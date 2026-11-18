@@ -33,14 +33,20 @@ const eyebrow = "text-xs font-bold uppercase tracking-[0.22em] text-[var(--sun-d
 const h2 = "mt-3 font-serif text-4xl font-bold leading-[1.05] text-[var(--ink)] sm:text-5xl";
 const lead = "mt-4 max-w-3xl text-base leading-7 text-[var(--muted)]";
 
-const NAV = [
-  { href: "#map", label: "Карта" },
-  { href: "#price", label: "Прайс" },
-  { href: "#calculator", label: "Калькулятор" },
-  { href: "#methodology", label: "Методология" },
-  { href: "#memorandum", label: "Меморандум" },
-  { href: "#request", label: "Заявка" },
-];
+const NAV = B.SHOW_PRICING
+  ? [
+      { href: "#map", label: "Карта" },
+      { href: "#price", label: "Прайс" },
+      { href: "#calculator", label: "Калькулятор" },
+      { href: "#methodology", label: "Методология" },
+      { href: "#memorandum", label: "Меморандум" },
+      { href: "#request", label: "Заявка" },
+    ]
+  : [
+      { href: "#map", label: "Карта точек" },
+      { href: "#formats", label: "Форматы партнёрства" },
+      { href: "#request", label: "Заявка" },
+    ];
 
 const TYPE_STYLE: Record<B.DataRow["type"], string> = {
   Факт: "bg-[var(--forest)]/10 text-[var(--forest-dark)]",
@@ -96,6 +102,33 @@ export default async function PartnersDetail({ params }: PageProps) {
           </div>
         </section>
 
+        {/* ── 02 · Форматы партнёрства (без цен, пока SHOW_PRICING = false) ── */}
+        {!B.SHOW_PRICING && (
+          <section id="formats" className="scroll-mt-36 bg-[var(--surface)] py-14 sm:py-20">
+            <div className={wrap}>
+              <p className={eyebrow}>{B.formatsBlock.eyebrow}</p>
+              <h2 className={h2}>{B.formatsBlock.title}</h2>
+              <p className={lead}>{B.formatsBlock.lead}</p>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {B.priceBlock.rows.map((r) => (
+                  <article key={r.pkg} className={`flex flex-col rounded-3xl p-6 shadow-[var(--shadow-card)] ${r.pkg === "title" ? "bg-[var(--ink)] text-white sm:col-span-2 lg:col-span-1" : "bg-white"}`}>
+                    <p className={`text-[11px] font-bold uppercase tracking-[0.16em] ${r.pkg === "title" ? "text-[var(--sun)]" : "text-[var(--sun-dark)]"}`}>
+                      {r.pkg === "title" ? "Эксклюзив" : B.priceBlock.windowLabel(r.pkg)}
+                    </p>
+                    <h3 className="mt-2 font-serif text-2xl font-bold leading-tight">{r.title}</h3>
+                    <p className={`mt-2 flex-1 text-sm leading-6 ${r.pkg === "title" ? "text-white/80" : "text-[var(--muted)]"}`}>{r.what}</p>
+                    <p className={`mt-4 text-xs font-semibold ${r.pkg === "title" ? "text-white/60" : "text-[var(--ink)]/60"}`}>{r.zones}</p>
+                  </article>
+                ))}
+              </div>
+              <a href="#request" className="mt-8 inline-flex rounded-full bg-[var(--sun)] px-7 py-3.5 font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
+                Подобрать формат под задачу →
+              </a>
+            </div>
+          </section>
+        )}
+
+        {B.SHOW_PRICING && (<>
         {/* ── 02 · Прайс ── */}
         <section id="price" className="scroll-mt-36 bg-[var(--surface)] py-14 sm:py-20 print:hidden">
           <div className={wrap}>
@@ -191,6 +224,7 @@ export default async function PartnersDetail({ params }: PageProps) {
           </div>
           <Memorandum />
         </section>
+        </>)}
 
         {/* ── Заявка ── */}
         <section id="request" className="scroll-mt-36 border-t border-[var(--line)] bg-[var(--surface)] py-14 sm:py-20 print:hidden">
@@ -198,7 +232,11 @@ export default async function PartnersDetail({ params }: PageProps) {
             <div>
               <p className={eyebrow}>Следующий шаг</p>
               <h2 className={h2}>{B.request.title}</h2>
-              <p className={lead}>Ваш расчёт — отрасль, пакет, бюджет и ROMI — придёт менеджеру вместе с заявкой. Разговор начнётся с вашего сценария.</p>
+              <p className={lead}>
+                {B.SHOW_PRICING
+                  ? "Ваш расчёт — отрасль, пакет, бюджет и ROMI — придёт менеджеру вместе с заявкой. Разговор начнётся с вашего сценария."
+                  : B.request.lead}
+              </p>
             </div>
             <div className="rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
               <DetailRequest locale={locale} />

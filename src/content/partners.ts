@@ -91,9 +91,9 @@ export const partnersPage = {
     image: "chimganMountains" as ResortImageKey,
     title: { ru: "Локация", uz: "Joylashuv", en: "Location" },
     text: {
-      ru: "Курорт стоит на дороге к Чимгану, Амирсою и Бельдерсаю — главному горному направлению выходного дня из Ташкента. Для гостя это и самостоятельная цель поездки, и удобная остановка по пути: поесть, прокатиться, переночевать. Время до подъёмников добавим после замера до конкретных парковок.",
-      uz: "Kurort Chimgan, Amirsoy va Beldersoyga boradigan yo'lda — Toshkentdan dam olish kunlarining asosiy tog' yo'nalishida joylashgan. Mehmon uchun bu ham alohida sayohat maqsadi, ham yo'l ustidagi qulay to'xtash joyi: ovqatlanish, uchish, tunash. Ko'targichlargacha bo'lgan vaqtni aniq to'xtash joylarigacha o'lchagandan keyin qo'shamiz.",
-      en: "The resort sits on the road to Chimgan, Amirsoy and Beldersay — the main weekend mountain route out of Tashkent. For guests it is both a destination in itself and a convenient stop on the way: a meal, a ride, a night's stay. Travel times to the lifts will be added once measured to specific car parks.",
+      ru: "Курорт стоит на дороге к Чимгану и Бельдерсаю — главному горному направлению выходного дня из Ташкента. Для гостя это и самостоятельная цель поездки, и удобная остановка по пути: поесть, прокатиться, переночевать. Время до подъёмников добавим после замера до конкретных парковок.",
+      uz: "Kurort Chimgan va Beldersoyga boradigan yo'lda — Toshkentdan dam olish kunlarining asosiy tog' yo'nalishida joylashgan. Mehmon uchun bu ham alohida sayohat maqsadi, ham yo'l ustidagi qulay to'xtash joyi: ovqatlanish, uchish, tunash. Ko'targichlargacha bo'lgan vaqtni aniq to'xtash joylarigacha o'lchagandan keyin qo'shamiz.",
+      en: "The resort sits on the road to Chimgan and Beldersay — the main weekend mountain route out of Tashkent. For guests it is both a destination in itself and a convenient stop on the way: a meal, a ride, a night's stay. Travel times to the lifts will be added once measured to specific car parks.",
     },
   },
 

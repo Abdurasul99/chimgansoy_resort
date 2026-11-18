@@ -82,7 +82,7 @@ export function windowBase(window: SeasonWindow, guestsYear: number = TRAFFIC.gu
 
 /* ───────────────────────── Пакеты и прайс ───────────────────────── */
 
-export const PACKAGE_KEYS = ["title", "z4", "z6", "z5", "map", "contour", "project"] as const;
+export const PACKAGE_KEYS = ["title", "z4", "z6", "map", "contour", "project"] as const;
 export type PackageKey = (typeof PACKAGE_KEYS)[number];
 
 export type PackageDef = {
@@ -105,7 +105,9 @@ export const PROJECT_RIGHTS = { min: 20_000_000, max: 150_000_000, step: 5_000_0
 
 export const PACKAGES: Record<PackageKey, PackageDef> = {
   title: {
-    label: "Титульный пакет (зоны 1+2+3+7)",
+    // Владелец, 18.11.2026: эксклюзив, все точки плана, кроме аквазоны и топчанов
+    // (у них свои пакеты). Цена пока прежняя — владелец утвердит в конце.
+    label: "Титульный пакет",
     price: 1_037_500_000,
     period: "год",
     window: ALL_YEAR,
@@ -113,7 +115,7 @@ export const PACKAGES: Record<PackageKey, PackageDef> = {
     contactShare: 0.9,
   },
   z4: {
-    label: "Зона 4 • Топчаны",
+    label: "Пикник-зона / Топчаны",
     price: 364_100_000,
     period: "сезон",
     // апрель – сентябрь: весна — апрель и май (2/3), лето целиком, осень — сентябрь (1/2).
@@ -122,21 +124,13 @@ export const PACKAGES: Record<PackageKey, PackageDef> = {
     contactShare: 0.45,
   },
   z6: {
-    label: "Зона 6 • Аквазона",
+    label: "Аквазона",
     price: 185_500_000,
     period: "сезон",
     // май – середина сентября: весна — май (1/3), лето целиком, осень — полмесяца из двух (1/4).
     window: { winter: 0, spring: 1 / 3, summer: 1, autumn: 1 / 4 },
     windowLabel: "май – середина сентября",
     contactShare: 0.3,
-  },
-  z5: {
-    label: "Зона 5 • Магазин и корнер",
-    price: 187_700_000,
-    period: "год",
-    window: ALL_YEAR,
-    windowLabel: "круглый год",
-    contactShare: 0.55,
   },
   map: {
     label: "Брендированная карта гостя",

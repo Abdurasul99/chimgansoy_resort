@@ -1,290 +1,358 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PACKAGES } from "@/lib/partners/economics";
 import { fmtMln } from "@/lib/partners/format";
-import { mapBlock, zones, type ZonePassport } from "@/content/partners-b2b";
+import { mapLegend, mapPoints, type MapPoint, type MapSeason } from "@/content/partners-map";
+import { SHOW_PRICING } from "@/content/partners-b2b";
 import { trackEvent } from "@/lib/analytics";
 import { useWorkbench } from "./Workbench";
 
 /**
- * Схематичная карта семи зон (из макета владельца, перекрашена в палитру
- * сайта). Клик или Enter по зоне открывает паспорт; «Включить в расчёт»
- * переключает пакет калькулятора и прокручивает к нему.
+ * Карта носителей по реальному плану курорта. Каждая точка — кнопка: клик,
+ * Enter или пробел открывают паспорт с галереей ракурсов, описанием,
+ * форматами и условиями. Данные — src/content/partners-map.ts.
  */
 
 const GOLD = "#d98a14";
 const SKY = "#2d8fbf";
+const ICE = "#6aa9c9";
 
-function priceLine(z: ZonePassport): string {
-  const p = PACKAGES[z.pkg];
-  if (z.pkg === "title") return `Титульный пакет (зоны 1+2+3+7) · ${fmtMln(p.price as number)} / год`;
-  return `${fmtMln(p.price as number)} / ${p.period}`;
+const seasonColor: Record<MapSeason, string> = { all: GOLD, summer: SKY, winter: ICE };
+const seasonLabel: Record<MapSeason, string> = { all: "Всесезонная", summer: "Тёплый сезон", winter: "Зимний сезон" };
+
+function priceLine(p: MapPoint): string {
+  if (!SHOW_PRICING) {
+    if (p.pkg === "title") return "Титульный пакет · эксклюзив";
+    if (p.pkg) return `Отдельный пакет · ${PACKAGES[p.pkg].windowLabel}`;
+    return "Условия по запросу";
+  }
+  if (!p.pkg) return "Условия по запросу";
+  const pk = PACKAGES[p.pkg];
+  if (typeof pk.price !== "number") return "Условия по запросу";
+  if (p.pkg === "title") return `Титульный пакет · эксклюзив · ${fmtMln(pk.price)} / год`;
+  return `${fmtMln(pk.price)} / ${pk.period}`;
 }
+
+type Filter = "all" | "summer" | "winter";
 
 export function ZoneMap() {
   const { state, setPackage } = useWorkbench();
-  const [open, setOpen] = useState<ZonePassport | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [photo, setPhoto] = useState(0);
+  const [filter, setFilter] = useState<Filter>("all");
+  // Карта видна по умолчанию; прячем для плавного появления только если она ещё ниже экрана.
+  const [seen, setSeen] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  const open = useMemo(() => mapPoints.find((p) => p.id === openId) ?? null, [openId]);
+  const openIdx = open ? mapPoints.indexOf(open) : -1;
+
+  // Плавное появление карты при прокрутке до неё.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // уже на экране
+    setSeen(false);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+    if (open) d.scrollTop = 0;
   }, [open]);
 
-  const openZone = (id: string) => {
-    const z = zones.find((x) => x.id === id) ?? null;
-    setOpen(z);
-    if (z) trackEvent("partner_zone_open", { zone: z.id });
+  const openPoint = (id: string) => {
+    setOpenId(id);
+    setPhoto(0);
+    trackEvent("partner_zone_open", { zone: id });
+  };
+  const step = (dir: 1 | -1) => {
+    const next = mapPoints[(openIdx + dir + mapPoints.length) % mapPoints.length];
+    openPoint(next.id);
   };
 
-  const zoneProps = (id: string) => {
-    const z = zones.find((x) => x.id === id)!;
-    const selected = PACKAGES[z.pkg] && state.pkg === z.pkg;
-    return {
-      className: `cd-zone ${z.season === "summer" ? "is-summer" : ""} ${selected ? "is-selected" : ""}`,
-      role: "button" as const,
-      tabIndex: 0,
-      "aria-label": `${z.num}: ${z.name}. Открыть паспорт зоны`,
-      onClick: () => openZone(id),
-      onKeyDown: (e: React.KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openZone(id);
-        }
-      },
-    };
-  };
-
-  const beacon = (cx: number, cy: number, summer = false) => (
-    <g className="cd-beacon" color={summer ? SKY : GOLD}>
-      <circle className="cd-ring" cx={cx} cy={cy} r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx={cx} cy={cy} r="3.5" fill="currentColor" />
-    </g>
-  );
+  const dimmed = (p: MapPoint) => filter !== "all" && p.season !== filter && p.season !== "all";
 
   return (
     <div>
       <style>{`
-        .cd-map .cd-zone { cursor: pointer; outline: none; }
-        .cd-map .cd-zone .cd-hit { fill: transparent; }
-        .cd-map .cd-zone .cd-shape { fill: rgba(244,165,42,.12); stroke: ${GOLD}; stroke-opacity: .55; stroke-width: 1.4; transition: fill .2s, stroke-opacity .2s, stroke-width .2s; }
-        .cd-map .cd-zone.is-summer .cd-shape { fill: rgba(63,176,229,.12); stroke: ${SKY}; }
-        .cd-map .cd-zone:hover .cd-shape, .cd-map .cd-zone:focus-visible .cd-shape { fill: rgba(244,165,42,.26); stroke-opacity: 1; stroke-width: 2.2; }
-        .cd-map .cd-zone.is-summer:hover .cd-shape, .cd-map .cd-zone.is-summer:focus-visible .cd-shape { fill: rgba(63,176,229,.26); }
-        .cd-map .cd-zone.is-selected .cd-shape { stroke-opacity: 1; stroke-width: 2.6; fill: rgba(244,165,42,.3); }
-        .cd-map .cd-zone.is-summer.is-selected .cd-shape { fill: rgba(63,176,229,.3); }
-        .cd-map .cd-zone:focus-visible .cd-label { text-decoration: underline; }
-        .cd-map .cd-num { font: 700 11px var(--font-sans), sans-serif; letter-spacing: .14em; text-transform: uppercase; fill: ${GOLD}; }
-        .cd-map .is-summer .cd-num { fill: ${SKY}; }
-        .cd-map .cd-label { font: 700 15px var(--font-sans), sans-serif; fill: #1f2a33; }
-        .cd-map .cd-route { fill: none; stroke: rgba(31,42,51,.35); stroke-width: 1.6; stroke-dasharray: 4 6; }
-        .cd-map .cd-ring { transform-box: fill-box; transform-origin: center; animation: cd-pulse 2.4s ease-out infinite; }
-        @keyframes cd-pulse { 0% { transform: scale(.6); opacity: .9 } 100% { transform: scale(2.2); opacity: 0 } }
-        @media (prefers-reduced-motion: reduce) { .cd-map .cd-ring { animation: none; } .cd-map .cd-cabin { display: none; } }
-        .cd-dialog::backdrop { background: rgba(31,42,51,.45); backdrop-filter: blur(2px); }
+        .cd-map svg { transition: opacity .8s ease, transform .8s ease; }
+        .cd-map:not(.is-seen) svg { opacity: 0; transform: translateY(12px); }
+        .cd-map .cd-pt { cursor: pointer; outline: none; }
+        .cd-map .cd-pt .cd-dot { transition: r .2s; }
+        .cd-map .cd-pt:hover .cd-dot, .cd-map .cd-pt:focus-visible .cd-dot { r: 12; }
+        .cd-map .cd-hl { fill: rgba(244,165,42,0); stroke: rgba(217,138,20,0); stroke-width: 2.5; transition: fill .2s, stroke .2s; }
+        .cd-map .cd-pt:hover .cd-hl, .cd-map .cd-pt:focus-visible .cd-hl { fill: rgba(244,165,42,.14); stroke: rgba(217,138,20,.85); }
+        .cd-map .cd-pt.is-selected .cd-dot { r: 10; stroke: #1f2a33; stroke-width: 2.5; }
+        .cd-map .cd-veil { fill: #f6f0e4; opacity: 0; pointer-events: none; transition: opacity .3s; }
+        .cd-map .cd-pt.is-dim .cd-veil { opacity: .78; }
+        .cd-map .cd-pt.is-dim .cd-dot, .cd-map .cd-pt.is-dim .cd-ring { opacity: .25; }
+        .cd-map .cd-ring { transform-box: fill-box; transform-origin: center; animation: cd-pulse 2.6s ease-out infinite; }
+        .cd-map .cd-ripple { transform-box: fill-box; transform-origin: center; animation: cd-ripple 3.2s ease-out infinite; }
+        .cd-map .cd-wave { animation: cd-wave 3s ease-in-out infinite alternate; }
+        .cd-map .cd-ridge { animation: cd-drift 24s ease-in-out infinite alternate; }
+        @keyframes cd-pulse { 0% { transform: scale(.5); opacity: .9 } 100% { transform: scale(2.6); opacity: 0 } }
+        @keyframes cd-ripple { 0% { transform: scale(.7); opacity: .7 } 100% { transform: scale(1.5); opacity: 0 } }
+        @keyframes cd-flow { to { stroke-dashoffset: -16; } }
+        @keyframes cd-wave { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+        @keyframes cd-drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+        @media (prefers-reduced-motion: reduce) {
+          .cd-map .cd-lead, .cd-map .cd-ring, .cd-map .cd-ripple, .cd-map .cd-wave, .cd-map .cd-ridge { animation: none; }
+          .cd-map .cd-mover { display: none; }
+          .cd-map svg { transition: none; }
+        }
+        .cd-dialog { width: min(1040px, calc(100vw - 1.5rem)); max-height: min(90vh, 900px); }
+        @media (min-width: 1024px) {
+          .cd-dialog { max-height: min(88vh, 680px); overflow: hidden; }
+          .cd-card { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: min(88vh, 680px); }
+          .cd-photo, .cd-text { min-height: 0; }
+          .cd-scroll { overflow-y: auto; }
+          .cd-frame { flex: 1 1 auto; aspect-ratio: auto !important; min-height: 0; }
+        }
+        .cd-dialog::backdrop { background: rgba(31,42,51,.5); backdrop-filter: blur(3px); }
       `}</style>
 
-      <div className="cd-map overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
-        <svg viewBox="0 0 1000 640" className="block h-auto w-full" role="img" aria-label="Схематичная карта курорта CHIMGAN DARBAZA с семью зонами размещения">
-          <defs>
-            <linearGradient id="cdSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fbf8f2" />
-              <stop offset="1" stopColor="#f1ecdf" />
-            </linearGradient>
-            <radialGradient id="cdPool" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stopColor="#3fb0e5" stopOpacity=".42" />
-              <stop offset="1" stopColor="#3fb0e5" stopOpacity=".08" />
-            </radialGradient>
-          </defs>
-          <rect width="1000" height="640" fill="url(#cdSky)" />
-          <path d="M0,320 L80,222 L150,266 L262,140 L372,236 L470,166 L585,216 L700,96 L812,186 L905,150 L1000,236 L1000,640 L0,640 Z" fill="#ebe4d2" />
-          <path d="M262,140 L300,176 L282,174 L262,190 L244,170 Z M700,96 L742,140 L720,136 L700,152 L680,132 Z" fill="#fbf8f2" opacity=".9" />
-          <path d="M0,405 Q165,342 330,382 Q520,305 700,362 Q860,322 1000,372 L1000,640 L0,640 Z" fill="#e4ddca" />
-          <g fill="none" stroke="rgba(31,42,51,.07)">
-            <path d="M40,430 Q250,395 460,428 T960,415" />
-            <path d="M40,500 Q260,462 470,498 T960,485" />
-            <path d="M40,575 Q250,540 480,570 T960,558" />
-          </g>
-          <path className="cd-route" d="M500,556 C470,505 420,468 372,420" />
-          <path className="cd-route" d="M392,400 C480,378 530,352 588,346" />
-          <path className="cd-route" d="M705,402 C712,416 718,424 722,436" />
+      {/* Фильтр по сезону */}
+      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Фильтр по сезону">
+        {(
+          [
+            ["all", "Все точки"],
+            ["summer", "Лето"],
+            ["winter", "Зима"],
+          ] as [Filter, string][]
+        ).map(([k, l]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={filter === k}
+            onClick={() => setFilter(k)}
+            className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+              filter === k ? "border-[var(--sun)] bg-[var(--sun)] text-[var(--on-accent)]" : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--sun)]"
+            }`}
+          >
+            {l}
+          </button>
+        ))}
+        <span className="ml-auto hidden text-sm text-[var(--muted)] md:inline">{mapLegend.hint}</span>
+      </div>
 
-          {/* Зона 7 — апарт-отель */}
-          <g {...zoneProps("z7")}>
-            <rect className="cd-hit" x="100" y="150" width="210" height="115" />
-            <rect className="cd-shape" x="112" y="182" width="58" height="68" rx="3" />
-            <rect className="cd-shape" x="182" y="196" width="52" height="54" rx="3" />
-            <rect className="cd-shape" x="246" y="172" width="48" height="78" rx="3" />
-            <g fill="rgba(217,138,20,.55)">
-              {[[122, 192], [138, 192], [154, 192], [122, 210], [138, 210], [154, 210], [192, 206], [208, 206], [256, 182], [272, 182], [256, 200], [272, 200]].map(([x, y]) => (
-                <rect key={`${x}-${y}`} x={x} y={y} width="7" height="7" />
-              ))}
-            </g>
-            {beacon(205, 165)}
-            <text className="cd-num" x="112" y="140">Зона 7</text>
-            <text className="cd-label" x="178" y="140">Апарт-отель</text>
-          </g>
+      <div ref={wrap} className={`cd-map ${seen ? "is-seen" : ""} overflow-hidden rounded-3xl border border-[var(--line)] bg-[#f6f0e4] shadow-[var(--shadow-card)]`}>
+        <svg viewBox="0 0 1672 941" className="block h-auto w-full" role="group" aria-label="План курорта CHIMGAN DARBAZA с точками размещения носителей">
+          {/* Основа — план курорта владельца (подписи и выноски нарисованы на картинке). */}
+          <image href="/images/partners/map/plan.webp" x="0" y="0" width="1672" height="941" preserveAspectRatio="xMidYMid meet" />
 
-          {/* Зона 2 — гондола */}
-          <g {...zoneProps("z2")}>
-            <line x1="432" y1="470" x2="752" y2="148" stroke="transparent" strokeWidth="40" />
-            <line x1="432" y1="470" x2="752" y2="148" stroke={GOLD} strokeOpacity=".7" strokeWidth="2" strokeDasharray="2 5" />
-            <rect className="cd-shape" x="410" y="460" width="30" height="20" rx="3" />
-            <rect className="cd-shape" x="742" y="128" width="30" height="20" rx="3" />
-            <g className="cd-cabin">
-              <rect x="-9" y="-1" width="18" height="13" rx="2" fill={GOLD} />
-              <animateMotion dur="18s" repeatCount="indefinite" path="M432,470 L752,148" />
-            </g>
-            <g className="cd-cabin" opacity=".7">
-              <rect x="-9" y="-1" width="18" height="13" rx="2" fill="#b98a3e" />
-              <animateMotion dur="18s" begin="-9s" repeatCount="indefinite" path="M432,470 L752,148" />
-            </g>
-            {beacon(592, 309)}
-            <text className="cd-num" x="560" y="214" textAnchor="end">Зона 2</text>
-            <text className="cd-label" x="560" y="232" textAnchor="end">Гондола</text>
-          </g>
+          {/* Живая деталь поверх плана — рябь в бассейне. Движущиеся машинку и санки
+              владелец убрал 18.11.2026: на картинке-плане они шли мимо дороги и трасс. */}
+          <ellipse className="cd-ripple" cx="1212" cy="565" rx="40" ry="28" fill="none" stroke="#fff" strokeWidth="3" />
+          <ellipse className="cd-ripple" cx="1212" cy="565" rx="40" ry="28" fill="none" stroke="#fff" strokeWidth="2" style={{ animationDelay: "1.6s" }} />
 
-          {/* Зона 3 — сервис-центр */}
-          <g {...zoneProps("z3")}>
-            <rect className="cd-hit" x="288" y="318" width="155" height="100" />
-            <polygon className="cd-shape" points="298,352 362,326 426,352" />
-            <rect className="cd-shape" x="298" y="352" width="128" height="52" rx="3" />
-            <rect x="350" y="366" width="24" height="38" fill="rgba(217,138,20,.35)" />
-            {beacon(362, 316)}
-            <text className="cd-num" x="236" y="300">Зона 3</text>
-            <text className="cd-label" x="302" y="300">Сервис-центр</text>
-          </g>
-
-          {/* Зона 5 — магазин */}
-          <g {...zoneProps("z5")}>
-            <rect className="cd-hit" x="240" y="440" width="115" height="76" />
-            <rect className="cd-shape" x="250" y="458" width="96" height="50" rx="3" />
-            <rect x="286" y="476" width="22" height="32" fill="rgba(217,138,20,.35)" />
-            {beacon(298, 448)}
-            <text className="cd-num" x="160" y="536">Зона 5</text>
-            <text className="cd-label" x="226" y="536">Магазин</text>
-          </g>
-
-          {/* Зона 4 — топчаны */}
-          <g {...zoneProps("z4")}>
-            <rect className="cd-hit" x="580" y="285" width="228" height="118" />
-            <rect className="cd-shape" x="588" y="298" width="212" height="98" rx="12" />
-            <g fill="rgba(63,176,229,.2)" stroke={SKY} strokeOpacity=".7">
-              {[[622, 326], [672, 326], [722, 326], [622, 368], [672, 368], [722, 368]].map(([cx, cy]) => (
-                <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="11" />
-              ))}
-            </g>
-            <rect x="758" y="316" width="28" height="64" rx="3" fill="none" stroke={SKY} strokeOpacity=".5" strokeDasharray="3 4" />
-            {beacon(694, 288, true)}
-            <text className="cd-num" x="820" y="330">Зона 4</text>
-            <text className="cd-label" x="820" y="348">Топчаны</text>
-          </g>
-
-          {/* Зона 6 — аквазона */}
-          <g {...zoneProps("z6")}>
-            <rect className="cd-hit" x="618" y="428" width="212" height="122" />
-            <rect className="cd-shape" x="626" y="440" width="200" height="104" rx="14" />
-            <ellipse cx="726" cy="492" rx="72" ry="34" fill="url(#cdPool)" stroke={SKY} strokeOpacity=".7" />
-            <path d="M672,486 q12,-8 24,0 q12,8 24,0 q12,-8 24,0" fill="none" stroke={SKY} strokeOpacity=".7" strokeWidth="1.6" />
-            <path d="M678,502 q12,-8 24,0 q12,8 24,0 q12,-8 24,0" fill="none" stroke={SKY} strokeOpacity=".45" strokeWidth="1.4" />
-            {beacon(726, 430, true)}
-            <text className="cd-num" x="840" y="486">Зона 6</text>
-            <text className="cd-label" x="840" y="504">Аквазона</text>
-          </g>
-
-          {/* Зона 1 — ворота */}
-          <g {...zoneProps("z1")}>
-            <rect className="cd-hit" x="415" y="505" width="170" height="105" />
-            <path d="M432,606 L432,560 Q500,512 568,560 L568,606" fill="none" stroke={GOLD} strokeWidth="6" strokeOpacity=".75" />
-            <rect className="cd-shape" x="418" y="560" width="16" height="46" />
-            <rect className="cd-shape" x="566" y="560" width="16" height="46" />
-            {beacon(500, 512)}
-            <text className="cd-num" x="598" y="572">Зона 1</text>
-            <text className="cd-label" x="598" y="590">Ворота «Дарбаза»</text>
-          </g>
-
-          <g opacity=".6" stroke="#1f2a33" fill="#1f2a33">
-            <line x1="950" y1="600" x2="950" y2="568" strokeWidth="1.4" />
-            <polygon points="950,560 945,572 955,572" />
-            <text x="950" y="620" textAnchor="middle" fontSize="11" letterSpacing="2" stroke="none">С · 1700 м</text>
-          </g>
+          {/* Точки: маяк на точке плана + зона клика по подписи */}
+          {mapPoints.map((p, i) => {
+            const c = seasonColor[p.season];
+            const selected = !!p.pkg && state.pkg === p.pkg;
+            return (
+              <g
+                key={p.id}
+                className={`cd-pt ${dimmed(p) ? "is-dim" : ""} ${selected ? "is-selected" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`${p.name}${p.subtitle ? `, ${p.subtitle}` : ""}. Открыть паспорт точки`}
+                onClick={() => openPoint(p.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openPoint(p.id);
+                  }
+                }}
+              >
+                <rect className="cd-hl" x={p.hit.x - 8} y={p.hit.y - 6} width={p.hit.w + 16} height={p.hit.h + 12} rx="12" />
+                <rect className="cd-veil" x={p.hit.x - 8} y={p.hit.y - 6} width={p.hit.w + 16} height={p.hit.h + 12} rx="12" />
+                <circle cx={p.x} cy={p.y} r="28" fill="transparent" />
+                <circle className="cd-ring" cx={p.x} cy={p.y} r="11" fill="none" stroke={c} strokeWidth="3" style={{ animationDelay: `${(i % 5) * 0.45}s` }} />
+                <circle className="cd-dot" cx={p.x} cy={p.y} r="8" fill={c} stroke="#fff" strokeWidth="3" />
+              </g>
+            );
+          })}
         </svg>
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--muted)]">
-        <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm border-2" style={{ borderColor: GOLD, background: "rgba(244,165,42,.2)" }} />{mapBlock.legendAll}</li>
-        <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm border-2" style={{ borderColor: SKY, background: "rgba(63,176,229,.2)" }} />{mapBlock.legendSummer}</li>
-        <li className="flex items-center gap-2"><span className="h-0 w-5 border-t-2 border-dashed border-[var(--ink)]/40" />{mapBlock.legendRoutes}</li>
+        {(["all", "summer", "winter"] as MapSeason[]).map((s) => (
+          <li key={s} className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full" style={{ background: seasonColor[s] }} />
+            {mapLegend[s]}
+          </li>
+        ))}
       </ul>
 
-      {/* Список зон — тот же вход без карты: телефон, клавиатура, скринридер. */}
-      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        {zones.map((z) => (
+      {/* Список точек — тот же вход без карты: телефон, клавиатура, скринридер. */}
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        {mapPoints.map((p) => (
           <button
-            key={z.id}
+            key={p.id}
             type="button"
-            onClick={() => openZone(z.id)}
-            className={`rounded-2xl border px-3 py-2.5 text-left text-sm transition hover:border-[var(--sun)] ${
-              state.pkg === z.pkg ? "border-[var(--sun)] bg-[var(--sun)]/10" : "border-[var(--line)] bg-white"
+            onClick={() => openPoint(p.id)}
+            className={`rounded-2xl border px-3 py-2.5 text-left text-sm transition hover:border-[var(--sun)] ${dimmed(p) ? "opacity-40" : ""} ${
+              p.pkg && state.pkg === p.pkg ? "border-[var(--sun)] bg-[var(--sun)]/10" : "border-[var(--line)] bg-white"
             }`}
           >
-            <span className={`block text-[11px] font-bold uppercase tracking-[0.14em] ${z.season === "summer" ? "text-[var(--sky-dark)]" : "text-[var(--sun-dark)]"}`}>{z.num}</span>
-            <span className="block font-semibold leading-snug text-[var(--ink)]">{z.name}</span>
+            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: seasonColor[p.season] }}>
+              <span className="h-2 w-2 rounded-full" style={{ background: seasonColor[p.season] }} />
+              {seasonLabel[p.season]}
+            </span>
+            <span className="mt-0.5 block font-semibold leading-snug text-[var(--ink)]">{p.name}</span>
+            {p.subtitle && <span className="block text-xs text-[var(--muted)]">{p.subtitle}</span>}
           </button>
         ))}
       </div>
 
       <dialog
         ref={dialog}
-        onClose={() => setOpen(null)}
+        onClose={() => setOpenId(null)}
         onClick={(e) => {
-          if (e.target === e.currentTarget) setOpen(null);
+          if (e.target === e.currentTarget) setOpenId(null);
         }}
-        className="cd-dialog m-auto w-[min(560px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-3xl bg-[var(--paper)] p-0 text-[var(--ink)] shadow-[var(--shadow-card-hover)]"
-        aria-labelledby="cd-zone-title"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") step(1);
+          if (e.key === "ArrowLeft") step(-1);
+        }}
+        className="cd-dialog m-auto overflow-y-auto rounded-3xl bg-[var(--paper)] p-0 text-[var(--ink)] shadow-[var(--shadow-card-hover)]"
+        aria-labelledby="cd-point-title"
       >
         {open && (
-          <div className="p-6 sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] ${
-                  open.season === "summer" ? "bg-[var(--sky)]/15 text-[var(--sky-dark)]" : "bg-[var(--sun)]/15 text-[var(--sun-dark)]"
-                }`}
-              >
-                {open.season === "summer" ? `Тёплый сезон: ${PACKAGES[open.pkg].windowLabel}` : "Всесезонная"}
-              </span>
-              <button type="button" onClick={() => setOpen(null)} className="-mr-2 -mt-2 rounded-full p-2 text-xl leading-none text-[var(--muted)] hover:bg-[var(--surface-warm)]" aria-label="Закрыть">
-                ✕
-              </button>
+          /* Единый шаблон карточки: слева фото (рамка 4:3), справа текст с прокруткой
+             и закреплёнными кнопками. На телефоне — одна колонка. */
+          <div className="cd-card relative grid">
+            <button type="button" onClick={() => setOpenId(null)} className="absolute right-3 top-3 z-10 rounded-full bg-white/90 px-3 py-2 text-lg leading-none shadow hover:bg-white" aria-label="Закрыть">✕</button>
+
+            {/* Фото */}
+            <div className="cd-photo flex flex-col bg-[var(--surface-warm)]">
+              <div className="cd-frame relative w-full overflow-hidden" style={{ aspectRatio: "4 / 3" }}>
+                {open.photos[photo]?.src ? (
+                  <Image src={open.photos[photo].src} alt={`${open.name} — ${open.photos[photo].caption}`} fill sizes="(max-width: 1024px) 100vw, 540px" className="object-cover" />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-[var(--muted)]">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                      <path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <span className="text-sm font-semibold">Фото готовится</span>
+                  </div>
+                )}
+                {open.photos[photo]?.src && (
+                  <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">
+                    {photo + 1} / {open.photos.length} · {open.photos[photo]?.caption}
+                  </span>
+                )}
+                {open.photos.length > 1 && (
+                  <>
+                    <button type="button" aria-label="Предыдущее фото" onClick={() => setPhoto((photo - 1 + open.photos.length) % open.photos.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/85 px-3 py-2 text-lg shadow hover:bg-white">‹</button>
+                    <button type="button" aria-label="Следующее фото" onClick={() => setPhoto((photo + 1) % open.photos.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/85 px-3 py-2 text-lg shadow hover:bg-white">›</button>
+                  </>
+                )}
+              </div>
+              {open.photos.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto px-4 pt-3">
+                  {open.photos.map((ph, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setPhoto(i)}
+                      aria-label={`Фото ${i + 1}: ${ph.caption}`}
+                      className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${i === photo ? "border-[var(--sun)]" : "border-transparent opacity-80 hover:opacity-100"}`}
+                    >
+                      <Image src={ph.src} alt="" fill sizes="64px" className="object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {open.photos.some((ph) => ph.src) && (
+                <p className="px-4 pb-3 pt-2 text-xs text-[var(--muted)]">Рекламные носители на фото — пример размещения.</p>
+              )}
             </div>
-            <h3 id="cd-zone-title" className="mt-4 font-serif text-3xl font-bold leading-tight">
-              {open.num} · {open.name}
-            </h3>
-            <p className="mt-2 text-lg font-bold text-[var(--sun-dark)]">{priceLine(open)}</p>
-            <h4 className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Форматы носителей</h4>
-            <ul className="mt-2 space-y-1.5">
-              {open.formats.map((f) => (
-                <li key={f} className="flex gap-2 text-[15px] leading-6">
-                  <span aria-hidden className="text-[var(--sun-dark)]">•</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <h4 className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Технические требования</h4>
-            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{open.tech}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(null);
-                setPackage(open.pkg, { scroll: true, source: "map" });
-              }}
-              className="mt-7 w-full rounded-full bg-[var(--sun)] px-6 py-3.5 font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white"
-            >
-              Включить зону в расчёт
-            </button>
+
+            {/* Текст */}
+            <div className="cd-text flex flex-col">
+              <div className="cd-scroll flex-1 px-6 pb-4 pt-6 sm:px-8">
+                <div className="flex flex-wrap items-center gap-2 pr-10">
+                  <span className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]" style={{ background: `${seasonColor[open.season]}22`, color: seasonColor[open.season] }}>
+                    {seasonLabel[open.season]}
+                  </span>
+                  {open.draft && <span className="rounded-full bg-[var(--surface-warm)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">Описание уточняется</span>}
+                </div>
+                <h3 id="cd-point-title" className="mt-3 font-serif text-3xl font-bold leading-tight">
+                  {open.name}
+                </h3>
+                {open.subtitle && <p className="text-sm font-semibold text-[var(--muted)]">{open.subtitle}</p>}
+                <p className="mt-2 font-bold text-[var(--sun-dark)]">{priceLine(open)}</p>
+                <p className="mt-3 text-[15px] leading-7">{open.description}</p>
+
+                {open.facts.length > 0 && (
+                  <dl className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-3">
+                    {open.facts.map((f) => (
+                      <div key={f.label} className="rounded-xl bg-[var(--surface-warm)] px-3 py-2">
+                        <dt className="text-[11px] text-[var(--muted)]">{f.label}</dt>
+                        <dd className="text-sm font-bold leading-snug">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                <h4 className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Форматы носителей</h4>
+                <ul className="mt-2 space-y-1">
+                  {open.formats.map((f) => (
+                    <li key={f} className="flex gap-2 text-sm leading-6">
+                      <span aria-hidden className="text-[var(--sun-dark)]">•</span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                {open.tech && (
+                  <>
+                    <h4 className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Технические требования</h4>
+                    <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{open.tech}</p>
+                  </>
+                )}
+              </div>
+
+              <div className="flex gap-2 border-t border-[var(--line)] bg-[var(--paper)] px-6 py-4 sm:px-8">
+                {SHOW_PRICING && open.pkg ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const pkg = open.pkg!;
+                      setOpenId(null);
+                      setPackage(pkg, { scroll: true, source: "map" });
+                    }}
+                    className="flex-1 rounded-full bg-[var(--sun)] px-5 py-3 font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white"
+                  >
+                    Включить в расчёт
+                  </button>
+                ) : (
+                  <a
+                    href="#request"
+                    onClick={() => {
+                      if (open.pkg) setPackage(open.pkg, { source: "map" });
+                      trackEvent("partner_point_request", { point: open.id });
+                      setOpenId(null);
+                    }}
+                    className="flex-1 rounded-full bg-[var(--sun)] px-5 py-3 text-center font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white"
+                  >
+                    Обсудить эту точку
+                  </a>
+                )}
+                <button type="button" onClick={() => step(-1)} aria-label="Предыдущая точка" className="rounded-full border border-[var(--line)] px-4 py-3 text-sm font-semibold hover:border-[var(--sun)]">←</button>
+                <button type="button" onClick={() => step(1)} aria-label="Следующая точка" className="rounded-full border border-[var(--line)] px-4 py-3 text-sm font-semibold hover:border-[var(--sun)]">→</button>
+              </div>
+            </div>
           </div>
         )}
       </dialog>

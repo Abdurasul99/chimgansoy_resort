@@ -12,7 +12,7 @@ import { AnalyticsEvents } from "@/components/ui/AnalyticsEvents";
 import { LogoIntro } from "@/components/ui/LogoIntro";
 import { YandexMetrica } from "@/components/ui/YandexMetrica";
 import { HideOnBron } from "@/components/ui/HideOnBron";
-import { HideOnPartners, PartnersHeader } from "@/components/layout/PartnersChrome";
+import { HideOnPartners, PartnersFooter, PartnersHeader } from "@/components/layout/PartnersChrome";
 import { restaurantListed } from "@/lib/restaurant/live";
 import { restaurantCopy } from "@/content/restaurant";
 import { dictionaries } from "@/content/translations";
@@ -243,6 +243,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         </HideOnPartners>
         <PartnersHeader />
         <main id="main">{children}</main>
+        <PartnersFooter />
         {/* Footer + FAQ widget hidden on /bron (Exely: no distractions on the
             booking page; the floating widget also overlaps the cart on mobile). */}
         <HideOnBron>

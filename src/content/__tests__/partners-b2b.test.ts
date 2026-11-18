@@ -5,11 +5,12 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as B2B from "../partners-b2b";
+import { mapPoints } from "../partners-map";
 import { PACKAGES, PACKAGE_KEYS, TRAFFIC } from "@/lib/partners/economics";
 
 /** Все файлы, из которых собираются две страницы. */
 function sources(): string[] {
-  const files = ["src/content/partners-b2b.ts", "src/lib/partners/economics.ts", "src/lib/partners/format.ts"];
+  const files = ["src/content/partners-b2b.ts", "src/content/partners.ts", "src/lib/partners/economics.ts", "src/lib/partners/format.ts"];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const p = join(dir, name);
@@ -48,20 +49,25 @@ describe("партнёрские страницы — содержание", () 
     expect(byPkg.title).toBe("1 037,5 млн сум / год");
     expect(byPkg.z4).toBe("364,1 млн сум / сезон");
     expect(byPkg.z6).toBe("185,5 млн сум / сезон");
-    expect(byPkg.z5).toBe("187,7 млн сум / год");
     expect(byPkg.map).toBe("240 млн сум / год");
     expect(byPkg.contour).toBe("от 60 млн сум / год");
   });
 
-  it("титул = розница зон × 0,9 (с точностью до 0,1 млн)", () => {
-    expect(Math.abs(B2B.TITLE_RETAIL_SUM * 0.9 - (PACKAGES.title.price as number))).toBeLessThan(100_000);
+  it("точки карты: пакет существует, сезонный пакет — только у летних точек", () => {
+    for (const p of mapPoints) {
+      if (!p.pkg) continue;
+      expect(PACKAGES[p.pkg], p.id).toBeDefined();
+      // Сезонный пакет — только у летних точек (летние могут входить и в годовой титульный).
+      if (PACKAGES[p.pkg].period === "сезон") expect(p.season, p.id).toBe("summer");
+    }
+    expect(new Set(mapPoints.map((p) => p.id)).size).toBe(mapPoints.length);
   });
 
-  it("каждая зона карты ведёт в существующий пакет; номера зон 1–7 без пропусков", () => {
-    expect(B2B.zones.map((z) => z.id).sort()).toEqual(["z1", "z2", "z3", "z4", "z5", "z6", "z7"]);
-    for (const z of B2B.zones) expect(PACKAGES[z.pkg], z.id).toBeDefined();
-    // Летние зоны на карте совпадают с сезонными пакетами модели.
-    for (const z of B2B.zones) expect(z.season === "summer", z.id).toBe(PACKAGES[z.pkg].period === "сезон");
+  it("убранных владельцем объектов нет: гондола, сервис-центр, магазин, апарт-отель", () => {
+    const files = [...sources(), "src/content/partners-map.ts"];
+    for (const f of files) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/гондол|канатн|сервис-центр|магазин|апарт/i);
+    }
   });
 
   it("сценарий каждой отрасли открывает существующий пакет", () => {

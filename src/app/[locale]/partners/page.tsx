@@ -68,7 +68,7 @@ export default async function PartnersLanding({ params }: PageProps) {
           <p className="mt-6 max-w-2xl text-lg leading-8 text-white/85">{B.hero.lead}</p>
           <p className="mt-3 max-w-2xl text-base leading-7 text-white/65">{B.hero.text}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <ToDetailLink href={`${detail}#calculator`} source="hero" className={btnPrimary}>
+            <ToDetailLink href={`${detail}#map`} source="hero" className={btnPrimary}>
               {B.hero.ctaPrimary} →
             </ToDetailLink>
             <a href="#numbers" className={btnGhostDark}>
@@ -179,21 +179,21 @@ export default async function PartnersLanding({ params }: PageProps) {
                   {c.zones}
                 </p>
                 <ToDetailLink
-                  href={`${detail}?industry=${k}&pkg=${c.pkg}#calculator`}
+                  href={`${detail}?industry=${k}&pkg=${c.pkg}#map`}
                   source="industries"
                   className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-[var(--surface-warm)] px-5 py-2.5 text-sm font-bold text-[var(--ink)] transition group-hover:bg-[var(--sun)] group-hover:text-[var(--on-accent)]"
                 >
-                  Рассчитать сценарий →
+                  Смотреть точки →
                 </ToDetailLink>
               </article>
             );
           })}
           <article className="flex flex-col justify-center rounded-3xl bg-[var(--ink)] p-6 text-white">
             <p className="font-serif text-2xl font-bold leading-snug">Не нашли свою отрасль?</p>
-            <p className="mt-2 text-sm leading-6 text-white/70">Калькулятор принимает любые значения ER, CR, LTV и маржи — задайте свои.</p>
-            <ToDetailLink href={`${detail}#calculator`} source="industries_other" className="mt-5 self-start font-bold text-[var(--sun)] hover:underline">
-              Открыть калькулятор →
-            </ToDetailLink>
+            <p className="mt-2 text-sm leading-6 text-white/70">Расскажите о задаче — подберём точки и формат присутствия под ваш бренд.</p>
+            <a href="#request" className="mt-5 self-start font-bold text-[var(--sun)] hover:underline">
+              Обсудить задачу →
+            </a>
           </article>
         </div>
       </section>
@@ -205,9 +205,9 @@ export default async function PartnersLanding({ params }: PageProps) {
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--sun)]">{B.bonus.eyebrow}</p>
             <h2 className="mt-3 font-serif text-4xl font-bold leading-[1.05] sm:text-5xl">{B.bonus.title}</h2>
             <p className="mt-5 text-lg leading-8 text-white/80">{B.bonus.text}</p>
-            <ToDetailLink href={`${detail}?bonus=annual#calculator`} source="bonus" className={`${btnPrimary} mt-8`}>
+            <a href="#request" className={`${btnPrimary} mt-8`}>
               {B.bonus.cta} →
-            </ToDetailLink>
+            </a>
           </div>
           <ul className="space-y-3">
             {B.bonus.points.map((p) => (
@@ -225,7 +225,7 @@ export default async function PartnersLanding({ params }: PageProps) {
         <p className={eyebrow}>{B.tools.eyebrow}</p>
         <h2 className={h2}>{B.tools.title}</h2>
         <p className={lead}>{B.tools.lead}</p>
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
           {B.tools.items.map((t, i) => (
             <ToDetailLink
               key={t.title}
@@ -242,10 +242,10 @@ export default async function PartnersLanding({ params }: PageProps) {
         </div>
         <div className="mt-10 flex flex-col items-start gap-3 rounded-3xl bg-[var(--surface-warm)] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
           <div>
-            <p className="font-serif text-3xl font-bold text-[var(--ink)]">Здесь — идея. Там — цифры под ваш бюджет.</p>
+            <p className="font-serif text-3xl font-bold text-[var(--ink)]">Здесь — идея. Там — каждая точка курорта.</p>
             <p className="mt-1 text-sm text-[var(--muted)]">{B.tools.ctaNote}</p>
           </div>
-          <ToDetailLink href={`${detail}#calculator`} source="transition" className={`${btnPrimary} shrink-0`}>
+          <ToDetailLink href={`${detail}#map`} source="transition" className={`${btnPrimary} shrink-0`}>
             {B.tools.cta} →
           </ToDetailLink>
         </div>

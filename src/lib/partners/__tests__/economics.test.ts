@@ -69,7 +69,7 @@ describe("константы модели", () => {
   it("базы окон сезонных зон — как в спецификации (Блок A)", () => {
     expectClose(windowBase(PACKAGES.z4.window, 250_000), 110_833.333333, "z4");
     expectClose(windowBase(PACKAGES.z6.window, 250_000), 92_916.666667, "z6");
-    for (const k of ["title", "z5", "map", "contour", "project"] as PackageKey[]) {
+    for (const k of ["title", "map", "contour", "project"] as PackageKey[]) {
       expect(windowBase(PACKAGES[k].window, 250_000), k).toBe(250_000);
     }
   });
@@ -84,7 +84,7 @@ describe("константы модели", () => {
     expect(PACKAGES.title.price).toBe(1_037_500_000);
     expect(PACKAGES.z4.price).toBe(364_100_000);
     expect(PACKAGES.z6.price).toBe(185_500_000);
-    expect(PACKAGES.z5.price).toBe(187_700_000);
+    expect("z5" in PACKAGES).toBe(false); // магазин убран владельцем 18.11.2026
     expect(PACKAGES.map.price).toBe(240_000_000);
     expect(PACKAGES.contour.price).toBe(60_000_000);
     expect(PACKAGES.project.price).toBeNull();
@@ -251,8 +251,8 @@ describe("инварианты I-01…I-10 и 1000 случайных входо
 
   it("семья не влияет на отрасли, кроме телекома", () => {
     for (const ind of ["bank", "auto", "fmcg", "retail"] as IndustryKey[]) {
-      const a = computeModel({ pkg: "z5", industry: ind, household: 1 });
-      const b = computeModel({ pkg: "z5", industry: ind, household: 6 });
+      const a = computeModel({ pkg: "map", industry: ind, household: 1 });
+      const b = computeModel({ pkg: "map", industry: ind, household: 6 });
       expect(a.contribution, ind).toBe(b.contribution);
     }
   });
