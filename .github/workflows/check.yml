@@ -46,5 +46,6 @@ jobs:
           "src/app/[locale]/adminpartners"
           src/app/actions/partner-offer.ts
           src/components/layout/PartnersChrome.tsx
+          src/components/partners
       - name: Тесты
         run: npx vitest run --maxWorkers=4

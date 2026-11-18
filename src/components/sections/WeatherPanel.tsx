@@ -33,13 +33,13 @@ const ICON: Record<number, string> = {
 const COND: Record<number,{ru:string;uz:string;en:string}> = {
   0:{ru:"Ясно",uz:"Ochiq",en:"Clear"},
   1:{ru:"Преимущественно ясно",uz:"Asosan ochiq",en:"Mostly clear"},
-  2:{ru:"Переменная облачность",uz:"O'zgaruvchan bulut",en:"Partly cloudy"},
+  2:{ru:"Переменная облачность",uz:"O'zgaruvchan bulutli",en:"Partly cloudy"},
   3:{ru:"Пасмурно",uz:"Bulutli",en:"Overcast"},
   45:{ru:"Туман",uz:"Tuman",en:"Foggy"},
-  48:{ru:"Изморозь",uz:"Qirov tuman",en:"Icy fog"},
-  51:{ru:"Лёгкая морось",uz:"Sekin yomg'ir",en:"Light drizzle"},
-  53:{ru:"Морось",uz:"Yomg'irsimon",en:"Drizzle"},
-  55:{ru:"Сильная морось",uz:"Kuchli sekin yomg'ir",en:"Dense drizzle"},
+  48:{ru:"Изморозь",uz:"Qirovli tuman",en:"Icy fog"},
+  51:{ru:"Лёгкая морось",uz:"Mayda yomg'ir",en:"Light drizzle"},
+  53:{ru:"Морось",uz:"Shivalama yomg'ir",en:"Drizzle"},
+  55:{ru:"Сильная морось",uz:"Kuchli shivalama yomg'ir",en:"Dense drizzle"},
   61:{ru:"Небольшой дождь",uz:"Yengil yomg'ir",en:"Light rain"},
   63:{ru:"Дождь",uz:"Yomg'ir",en:"Rain"},
   65:{ru:"Сильный дождь",uz:"Kuchli yomg'ir",en:"Heavy rain"},
@@ -78,23 +78,23 @@ const T:{[l:string]:{[k:string]:string}} = {
     bestBadge:"★ Лучший день",
     stargazing:"Отличные условия для наблюдения звёзд",
     kmh:"км/ч",hpa:"гПа",masl:"м н.у.м.",
-    openedYear:"Год открытия",formats:"Форматов",territory:"Территория",
+    openedYear:"Год открытия",formats:"Форматов",territory:"Территория",ha:"га",
     title:"Горный курорт рядом с Ташкентом",
     desc:`CHIMGAN DARBAZA — в горах Чимгана. Шале, глэмпинг, ${poolClosure.closed ? "ресторан и тюбинг-горка" : "бассейн и ресторан"} в 45 минутах от Ташкента.`,
   },
   uz:{
     badge:"KURORT ATMOSFERASI",location:"Chimgan Darbaza, O'zbekiston",
     sunrise:"Quyosh chiqishi",sunset:"Quyosh botishi",aqi:"AQI",
-    feelsLike:"His qilinadi",todayFor:"Bugun uchun yaxshi",
+    feelsLike:"Seziladi",todayFor:"Bugun uchun yaxshi",
     humidity:"Namlik",wind:"Shamol",pressure:"Bosim",uv:"UV Indeksi",
     moonLabel:"Oy fazasi",altitude:"Kurort balandligi",
-    forecast:"Haftalik prognoz",today:"Bug",
+    forecast:"Haftalik prognoz",today:"Bugun",
     bestBadge:"★ Eng yaxshi kun",
     stargazing:"Yulduzlarni kuzatish uchun ajoyib sharoit",
-    kmh:"km/soat",hpa:"gPa",masl:"m d.o.",
-    openedYear:"Ochilgan yil",formats:"Formatlar",territory:"Hudud",
+    kmh:"km/soat",hpa:"gPa",masl:"m (dengiz sathidan)",
+    openedYear:"Ochilgan yil",formats:"Formatlar",territory:"Hudud",ha:"ga",
     title:"Toshkent yaqinidagi tog' kurorti",
-    desc:`CHIMGAN DARBAZA — Chimgon tog'larida. Shale, glemping, ${poolClosure.closed ? "restoran va tubing gorkasi" : "basseyn va restoran"} Toshkentdan 45 daqiqada.`,
+    desc:`CHIMGAN DARBAZA — Chimyon tog'larida. Shale, glemping, ${poolClosure.closed ? "restoran va tyubing tepaligi" : "basseyn va restoran"} Toshkentdan 45 daqiqada.`,
   },
   en:{
     badge:"RESORT ATMOSPHERE",location:"Chimgan Darbaza, Uzbekistan",
@@ -106,7 +106,7 @@ const T:{[l:string]:{[k:string]:string}} = {
     bestBadge:"★ Best day",
     stargazing:"Great conditions for stargazing tonight",
     kmh:"km/h",hpa:"hPa",masl:"m a.s.l.",
-    openedYear:"Opened",formats:"Stay types",territory:"Territory",
+    openedYear:"Opened",formats:"Stay types",territory:"Territory",ha:"ha",
     title:"Mountain resort near Tashkent",
     desc:`CHIMGAN DARBAZA — in the Chimgan mountains. Chalets, glamping, ${poolClosure.closed ? "a restaurant and a tubing hill" : "a pool and restaurant"}, 45 min from Tashkent.`,
   },
@@ -179,7 +179,11 @@ export function WeatherPanel({ locale }: { locale: string }) {
 
   const resortToday = getResortTodayMeta();
   const moon = moonPhase(new Date(`${resortToday.isoDate}T12:00:00`));
-  const todayDate = `${days[resortToday.dayIndex]}, ${resortToday.day} ${months[resortToday.monthIndex]}`;
+  // По-узбекски дата пишется «11-noyabr»: число через дефис, месяц со строчной.
+  const todayDate =
+    locale === "uz"
+      ? `${resortToday.day}-${months[resortToday.monthIndex].toLowerCase()}, ${days[resortToday.dayIndex]}`
+      : `${days[resortToday.dayIndex]}, ${resortToday.day} ${months[resortToday.monthIndex]}`;
   const todayForecast = data?.daily.find((day)=>day.date === resortToday.isoDate) ?? data?.daily[0];
   const bestIdx = data ? bestDayIdx(data.daily) : 0;
   const aqi = data ? aqiLabel(data.aqi, locale) : {text:"",color:"#22c55e"};
@@ -206,7 +210,7 @@ export function WeatherPanel({ locale }: { locale: string }) {
               {[ 
                 {label:l.openedYear, val:RESORT_OPENED_YEAR},
                 {label:l.formats, val:"2"},
-                {label:l.territory, val:"9 га"},
+                {label:l.territory, val:"9 "+l.ha},
               ].map(s=>(
                 <div key={s.label}>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">{s.label}</p>
@@ -324,7 +328,7 @@ export function WeatherPanel({ locale }: { locale: string }) {
                 {label:l.wind,      val: data ? `${data.current.wind} ${l.kmh}` : null},
                 {label:l.pressure,  val: data ? `${data.current.pressure} ${l.hpa}` : null},
                 {label:l.uv,        val: data ? String(Math.round(data.current.uv)) : null},
-                {label:l.altitude,  val: "1 050 "+l.masl},
+                {label:l.altitude,  val: "1 700 "+l.masl},
                 {label:l.aqi,       val: data ? String(data.aqi)               : null, color: aqi.color},
               ].map(s=>(
                 <div key={s.label} className="rounded-xl bg-white/10 px-3 py-2.5 backdrop-blur-sm">

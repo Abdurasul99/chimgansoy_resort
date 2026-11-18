@@ -336,3 +336,25 @@ PARTNERS_DB_TEST=postgres://…/тестовая_база npx vitest run tests/i
 ```
 Никогда не на рабочей: тест создаёт и удаляет записи. 11.11.2026 все 7 проверок прошли на
 встроенном Postgres (PGlite).
+
+---
+
+## 10. /partners и /partners/detail — лендинг, карта точек, форматы (с 18.11.2026)
+
+Портал «B2B Media Valuation Engine» (версия от 11.11.2026: `PartnersPortal.tsx`, `partners-portal.ts`,
+`portal-calc.ts`) заменён и удалён. Восстановить — из истории git (коммит `d511e94`).
+
+| Что | Где |
+|---|---|
+| Лендинг /partners | `src/app/[locale]/partners/page.tsx`, тексты — `src/content/partners-b2b.ts` |
+| Карта точек: план владельца + 13 точек, паспорта, фото | `src/components/partners/ZoneMap.tsx`, `src/content/partners-map.ts`, `public/images/partners/map/` |
+| Модель расчёта (спецификация v2.0, golden-тесты) | `src/lib/partners/economics.ts` |
+| Шапка и подвал раздела | `src/components/layout/PartnersChrome.tsx` |
+
+- **Цены и калькулятор скрыты** флагом `SHOW_PRICING = false` (`partners-b2b.ts`): владелец
+  пересматривает цены и упрощает расчёт. Прайс, калькулятор, методология и меморандум не показываются,
+  вместо прайса — «Форматы партнёрства» без цен. Код и тесты модели сохранены.
+- Убраны отовсюду (владелец, 18.11.2026): гондола, сервис-центр, магазин (пакет z5), апарт-отель.
+- Титульный пакет — эксклюзив на 11 точек (все, кроме аквазоны и топчанов).
+- Конкурентов по имени на страницах и в коде нет — это проверяет тест `partners-b2b.test.ts`.
+

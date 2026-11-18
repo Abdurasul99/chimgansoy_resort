@@ -112,7 +112,7 @@ describe("срок акций", () => {
   });
 
   it("две акции: «Всё включено» и «Выходной без спешки» сняты 29.10.2026", () => {
-    expect(promotions.map((p) => p.slug).sort()).toEqual(["2plus1", "chalet-october"]);
+    expect(promotions.map((p) => p.slug).sort()).toEqual(["2plus1", "birthday", "chalet-october"]);
   });
 
   it("условия без срока не называют срок", () => {
@@ -175,7 +175,7 @@ describe("расчёт «2+1» — как его объясняет операт
   });
 });
 
-describe("«−20% на Chalet весь октябрь и ноябрь»", () => {
+describe("«−20% на Chalet весь ноябрь»", () => {
   const chalet = promotions.find((p) => p.slug === "chalet-october")!;
 
   it("расчёт оператора: 3 000 000 → 2 400 000, экономия 600 000, с человека 600 000", () => {

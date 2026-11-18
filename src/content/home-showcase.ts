@@ -35,7 +35,7 @@ export const homeShowcase: HomeShowcaseItem[] = [
     },
     copy: {
       ru: `Десять глэмпингов A-frame и десять шале с двумя спальнями. На территории — ${pool ? "бассейн 680 м² с детским бассейном и пул-баром, " : ""}летний ресторан и всесезонная тюбинг-горка${picnic ? " с пикник-зоной" : ""}. Завтрак включён в проживание, тюбинг — по одному бесплатному спуску каждому гостю, при работающей горке.`,
-      uz: `O'nta A-frame glemping va ikki yotoqxonali o'nta shale. Hududda — ${pool ? "bolalar basseyni va pul-bar bilan 680 m² basseyn, " : ""}yozgi restoran va ${picnic ? "piknik zonali " : ""}butun mavsumga tubing gorkasi. Nonushta yashash narxiga kiritilgan, tubing — gorka ishlayotgan bo'lsa, har bir mehmonga bittadan bepul uchish.`,
+      uz: `O'nta A-frame glemping va ikki yotoqxonali o'nta shale. Hududda — ${pool ? "bolalar basseyni va bar bilan 680 m² basseyn, " : ""}yozgi restoran va ${picnic ? "piknik zonali " : ""}yil bo'yi ishlaydigan tyubing tepaligi. Nonushta yashash narxiga kiritilgan, tyubing — tepalik ishlayotgan bo'lsa, har bir mehmonga bittadan bepul uchish.`,
       en: `Ten A-frame glamping cabins and ten two-bedroom chalets. On the grounds: ${pool ? "a 680 m² pool with a children's pool and a pool bar, " : ""}a summer restaurant and the all-season tubing hill${picnic ? " with its picnic area" : ""}. Breakfast comes with every stay, and tubing is included — one free ride per guest, whenever the hill is running.`,
     },
   },
@@ -52,16 +52,16 @@ export const homeShowcase: HomeShowcaseItem[] = [
       en: "A chalet with a kitchen-lounge — for family and friends",
     },
     copy: {
-      ru: "Две спальни, туалет и душ в каждой, кухня-зал с диваном, тёплый пол и терраса 42 м². До 6 гостей.",
-      uz: "Ikkita yotoqxona, har birida hojatxona va dush, divanli oshxona-zal, issiq pol va 35 m² terrasa. Standart 4 mehmon, maksimum 6.",
-      en: "Two bedrooms, each with its own toilet and shower, a kitchen-lounge with a sofa, heated floors, and a 42 m² terrace. Up to 6 guests.",
+      ru: "41 м²: две спальни, туалет и душ в каждой, кухня-зал с диваном, тёплый пол и терраса. До 6 гостей.",
+      uz: "41 m²: ikkita yotoqxona, har birida hojatxona va dush, divanli oshxona-zal, issiq pol va terrasa. Standart 4 mehmon, maksimum 6.",
+      en: "41 m²: two bedrooms, each with its own toilet and shower, a kitchen-lounge with a sofa, heated floors and a terrace. Up to 6 guests.",
     },
   },
   {
     image: "aframeTerraceView",
     title: {
       ru: "Горы Чимгана начинаются за террасой",
-      uz: "Chimgon tog'lari terrasa ortidan boshlanadi",
+      uz: "Chimyon tog'lari terrasa ortidan boshlanadi",
       en: "The Chimgan range starts off your terrace",
     },
     copy: {

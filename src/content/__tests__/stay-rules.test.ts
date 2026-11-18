@@ -555,7 +555,21 @@ describe("акции", () => {
     // иначе статистика по одной и той же акции разъедется на два счётчика.
     // «chalet-october» пока только на сайте (оператор, 30.09.2026: «на сайт»).
     // «all-inclusive» и «slow-weekend» сняты 29.10.2026 — и с визитки тоже.
-    expect(promotions.map((p) => p.slug)).toEqual(["2plus1", "chalet-october"]);
+    expect(promotions.map((p) => p.slug)).toEqual(["2plus1", "chalet-october", "birthday"]);
+  });
+
+  it("цифра на стикере совпадает с цифрой акции", () => {
+    // Стикер рисуется из текста `sticker.label`, а скидка считается из
+    // `discount.percent`, — поменяли одно, забыли другое, и на карточке
+    // «−25%» рядом с расчётом на 20%. Бейдж тоже должен начинаться с неё же.
+    for (const p of promotions) {
+      if (!p.sticker) continue;
+      if (p.discount) expect(p.sticker.label).toBe(`−${p.discount.percent}%`);
+      if (/^−\d+%$/.test(p.sticker.label)) {
+        for (const lang of ["ru", "uz", "en"] as const) expect(p.badge[lang].startsWith(p.sticker.label)).toBe(true);
+        for (const lang of ["ru", "uz", "en"] as const) expect(p.title[lang]).toContain(p.sticker.label.replace("−", ""));
+      }
+    }
   });
 
   it("связь акций объяснена на обеих карточках, а не в одной", () => {
@@ -602,23 +616,23 @@ describe("акции", () => {
     const october = venueFacts(undefined, "2026-10-29");
     expect(october).toContain("«2+1» — оплачиваются 2 ночи");
     expect(october).toContain("дата окончания не объявлена");
-    expect(october).toContain("«−20% на Chalet весь октябрь и ноябрь»");
+    expect(october).toContain("«−20% на Chalet весь ноябрь»");
     expect(october).toContain("«Всё включено» и «Выходной без спешки» СНЯТЫ");
     for (const text of [october, venueCore()]) {
       expect(text).not.toMatch(/трёхразовое питание|поздний выезд в воскресенье/i);
     }
   });
 
-  it("ИИ знает «−20% на Chalet» в октябре и ноябре и не суммирует её с другими", () => {
+  it("ИИ знает «−20% на Chalet» в ноябре и не суммирует её с другими", () => {
     const october = venueFacts(undefined, "2026-10-05");
-    expect(october).toContain("«−20% на Chalet весь октябрь и ноябрь»");
-    expect(october).toContain("в октябре и ноябре");
+    expect(october).toContain("«−20% на Chalet весь ноябрь»");
+    expect(october).toContain("в ноябре");
     expect(october).toContain("Действует до 30 ноября");
     expect(october).toContain("3 000 000 → 2 400 000 сум за ночь");
     expect(october).toContain("НЕ суммируется с другими акциями");
     // Владелец продлил акцию на ноябрь (30.10.2026): в ноябре бот её знает,
     // с декабря — не предлагает.
-    expect(venueFacts(undefined, "2026-11-30")).toContain("«−20% на Chalet весь октябрь и ноябрь»");
+    expect(venueFacts(undefined, "2026-11-30")).toContain("«−20% на Chalet весь ноябрь»");
     expect(venueFacts(undefined, "2026-12-01")).not.toContain("−20% на Chalet");
   });
 
@@ -651,39 +665,31 @@ describe("закрытый бассейн не обещают на главно�
   });
 });
 
-describe("площади домиков — с рабочего чертежа оператора", () => {
-  it("шале: 91 м² дом и 42 м² терраса — цифры оператора", () => {
-    /*
-     * Оператор назвал 91 и 42; на чертеже сумма комнат даёт 79,8, а терраса
-     * с навесом — около 35. Разница не ошибка: 91 и 42 габаритные, со стенами
-     * и перекрытием навеса. Публикуем то, что назвал оператор, — но держим обе
-     * величины рядом, чтобы следующий раз никто не «поправил» 91 на 79,8,
-     * посчитав комнаты заново.
-     */
-    const комнаты = 38.4 + 16.0 + 16.0 + 4.7 + 4.7;
-    expect(комнаты).toBeCloseTo(79.8, 1);
-
-    const chalet = rooms.find((r) => r.slug === "cottage");
-    expect(chalet?.size.ru).toContain("91 м²");
-    expect(chalet?.size.ru).toContain("42 м²");
+describe("площади домиков — владелец, 12.11.2026", () => {
+  /*
+   * Владелец: «глэмпинг = 32, шале = 41, убери размер террасы». До этого
+   * стояли цифры с чертежа оператора: шале 91 м² (комнаты 16,0 + 16,0 + 38,4 +
+   * 4,7 + 4,7 = 79,8) и терраса 42 м², глэмпинг 32 м² и терраса 15 м². С 41 м²
+   * метраж комнат шале не сходится, поэтому комнаты — без площадей.
+   */
+  it("глэмпинг 32 м², шале 41 м²", () => {
+    expect(rooms.find((r) => r.slug === "glamping")?.size).toEqual({ ru: "32 м²", uz: "32 m²", en: "32 m²" });
+    expect(rooms.find((r) => r.slug === "cottage")?.size).toEqual({ ru: "41 м²", uz: "41 m²", en: "41 m²" });
   });
 
-  it("глэмпинг: 32 м² дом и 15 м² терраса", () => {
-    // Прежде стояло 28 м² — занижено: внутренний контур на чертеже 4840 × 6660.
-    const glamping = rooms.find((r) => r.slug === "glamping");
-    expect(glamping?.size.ru).toContain("32 м²");
-    expect(glamping?.size.ru).toContain("15 м²");
-    expect(JSON.stringify(rooms)).not.toContain("28 м²");
+  it("размера террасы и старых площадей нет ни в карточках, ни в ответах ИИ", () => {
+    const texts = [JSON.stringify(rooms), venueFacts(), venueCore()];
+    for (const t of texts) {
+      expect(t).not.toMatch(/(91|42|35|15)s*(м²|m²)/);
+      expect(t).not.toMatch(/террас[аы]s*d|d+s*(м²|m²)s*(lis*)?terras|terraces*d|d+s*m²s*terrace/i);
+    }
   });
 
-  it("шале: обе спальни одинаковые, как на плане", () => {
-    // Прежде на сайте стояли 15,9 и 15,6 — разница, которой на чертеже нет.
-    const chalet = rooms.find((r) => r.slug === "cottage");
-    const текст = chalet!.features.ru.join(" ");
-    expect(текст).toContain("Спальня 1 (16,0 м²)");
-    expect(текст).toContain("Спальня 2 (16,0 м²)");
-    expect(текст).not.toContain("15,9");
-    expect(текст).not.toContain("15.6");
+  it("шале: комнаты без метража, который спорил бы с 41 м²", () => {
+    const chalet = rooms.find((r) => r.slug === "cottage")!;
+    const текст = [chalet.features.ru, chalet.features.uz, chalet.features.en].flat().join(" ");
+    expect(текст).toContain("Спальня 1: двуспальная кровать 180×200");
+    expect(текст).not.toMatch(/16[.,]0|38[.,]4|4[.,]7/);
   });
 });
 

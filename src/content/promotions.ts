@@ -13,7 +13,7 @@ import { cabinOccupancy } from "./pricing";
  * акция привела гостя. Совпадает с метками на визитке из шапки Instagram.
  */
 export type Promotion = {
-  slug: "2plus1" | "chalet-october";
+  slug: "2plus1" | "chalet-october" | "birthday";
   badge: LocalizedString;
   title: LocalizedString;
   description: LocalizedString;
@@ -54,6 +54,13 @@ export type Promotion = {
    * отель даёт, — а это хуже лишней карточки.
    */
   hiddenOnSite?: boolean;
+  /**
+   * Стикер-наклейка на карточке (components/sections/PromoSticker.tsx):
+   * главная цифра акции крупно. Золотой — акции проживания, розовый —
+   * праздничные. Если бейдж начинается с той же цифры, на карточке она в
+   * бейдже не повторяется.
+   */
+  sticker?: { label: string; tone: "gold" | "rose"; icon: "moon" | "house" | "gift" };
 };
 
 /**
@@ -85,6 +92,7 @@ export const promotions: Promotion[] = [
     // «Будни» своим текстом («сохранить как было ранее») — дни заезда названы
     // рядом, в условиях, и «Вс→Ср» там стоит первым.
     badge: { ru: "Будни · −33%", uz: "Ish kunlari · −33%", en: "Weekdays · −33%" },
+    sticker: { label: "2+1", tone: "gold", icon: "moon" },
     title: {
       ru: "«2+1» — третья ночь в подарок",
       uz: "«2+1» — uchinchi kecha sovg'a",
@@ -92,7 +100,7 @@ export const promotions: Promotion[] = [
     },
     description: {
       ru: "Оплачиваете две ночи, третью получаете бесплатно. Заезд в воскресенье, понедельник или вторник — три ночи в горах без спешки.",
-      uz: "Ikki kecha uchun to'laysiz, uchinchisi bepul. Kirish yakshanba, dushanba yoki seshanba — tog'larda shoshilmasdan uch kecha.",
+      uz: "Ikki kecha uchun to'laysiz, uchinchisi bepul. Kirish — yakshanba, dushanba yoki seshanba kuni: tog'larda shoshilmasdan uch kecha.",
       en: "Pay for two nights, get the third free. Arrive on Sunday, Monday or Tuesday — three unhurried nights in the mountains.",
     },
     savings: TWO_PLUS_ONE_SAVINGS,
@@ -114,15 +122,15 @@ export const promotions: Promotion[] = [
         "Дополнительное размещение оплачивается отдельно согласно тарифу за каждую ночь",
       ],
       uz: [
-        "Kirish yakshanba, dushanba yoki seshanba — aynan 3 kecha",
+        "Kirish — yakshanba, dushanba yoki seshanba kunlari, aynan 3 kecha",
         "Chiqish mumkin bo'lgan eng so'nggi kun — juma",
         "Kirish yakshanba ➔ chiqish chorshanba (3 kecha)",
         "Kirish dushanba ➔ chiqish payshanba (3 kecha)",
         "Kirish seshanba ➔ chiqish juma (3 kecha)",
-        "Boshqa aksiyalar va maxsus takliflar bilan jamlanmaydi",
-        "Nonushta kiritilgan",
-        `To'liq joylashganda — kishi boshiga kechasiga ${fmt(perPersonFrom)} so'mdan: glemping ${glampingGuests} mehmonga, shale ${chaletGuests} mehmonga`,
-        "Qo'shimcha joylashtirish har bir kecha uchun tarif bo'yicha alohida to'lanadi",
+        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+        "Nonushta narxga kiradi",
+        `Uycha to'liq band bo'lganda — kishi boshiga kechasiga ${fmt(perPersonFrom)} so'mdan: glemping ${glampingGuests} mehmonga, shale ${chaletGuests} mehmonga`,
+        "Qo'shimcha o'rin har bir kecha uchun tarif bo'yicha alohida to'lanadi",
       ],
       en: [
         "Arrive on Sunday, Monday or Tuesday — exactly 3 nights",
@@ -143,39 +151,82 @@ export const promotions: Promotion[] = [
     // в выгоде «2+1»). 30.10.2026 владелец продлил акцию на ноябрь: срок —
     // последний день ноября, дальше карточка гаснет сама. Slug остался
     // октябрьским — он уходит в метки заявок и визитки, смена разорвала бы счёт.
+    // 11.11.2026 владелец: «слово октябрь убери, оставь только ноябрь» — в
+    // названии, описании и условиях только ноябрь (октябрь прошёл).
     slug: "chalet-october",
     until: "2026-11-30",
-    badge: { ru: "−20% · Октябрь–ноябрь", uz: "−20% · Oktabr–noyabr", en: "−20% · October–November" },
+    badge: { ru: "−20% · Ноябрь", uz: "−20% · Noyabr", en: "−20% · November" },
+    sticker: { label: "−20%", tone: "gold", icon: "house" },
     title: {
-      ru: "−20% на Chalet весь октябрь и ноябрь",
-      uz: "Butun oktabr va noyabr Chalet'ga −20%",
-      en: "20% off the Chalet all October and November",
+      ru: "−20% на Chalet весь ноябрь",
+      uz: "Noyabr davomida shalega −20%",
+      en: "20% off the Chalet all November",
     },
     description: {
-      ru: "Бронируйте Chalet в октябре или ноябре и получайте скидку 20% на проживание. Большой Chalet для отдыха семьёй или компанией: отдельные спальни, кухня, санузлы и просторная терраса с видом на горы.",
-      uz: "Oktabr yoki noyabrda Chalet'ni bron qiling va yashashga 20% chegirma oling. Oila yoki do'stlar davrasida dam olish uchun katta Chalet: alohida yotoqxonalar, oshxona, sanuzellar va tog'larga qaragan keng terrasa.",
-      en: "Book the Chalet in October or November and get 20% off your stay. A big Chalet for a family or a group of friends: separate bedrooms, a kitchen, bathrooms and a spacious terrace facing the mountains.",
+      ru: "Бронируйте Chalet в ноябре и получайте скидку 20% на проживание. Большой Chalet для отдыха семьёй или компанией: отдельные спальни, кухня, санузлы и просторная терраса с видом на горы.",
+      uz: "Noyabrda shaleni bron qiling va yashash narxidan 20% chegirma oling. Oila yoki do'stlar davrasida dam olish uchun katta shale: alohida yotoqxonalar, oshxona, hammomlar va tog'larga qaragan keng terrasa.",
+      en: "Book the Chalet in November and get 20% off your stay. A big Chalet for a family or a group of friends: separate bedrooms, a kitchen, bathrooms and a spacious terrace facing the mountains.",
     },
     discount: {
-      label: { ru: "Базовая стоимость Chalet", uz: "Chalet'ning asosiy narxi", en: "Chalet base rate" },
+      label: { ru: "Базовая стоимость Chalet", uz: "Shalening asosiy narxi", en: "Chalet base rate" },
       base: 3_000_000,
       percent: 20,
       guests: cabinOccupancy.cottage.base,
     },
     terms: {
       ru: [
-        "Акция действует весь октябрь и ноябрь на проживание в Chalet",
+        "Акция действует весь ноябрь на проживание в Chalet",
         "Дополнительное размещение оплачивается отдельно согласно действующим тарифам",
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
-        "Aksiya butun oktabr va noyabr davomida Chalet'da yashash uchun amal qiladi",
-        "Qo'shimcha joylashtirish amaldagi tariflar bo'yicha alohida to'lanadi",
-        "Boshqa aksiyalar va maxsus takliflar bilan jamlanmaydi",
+        "Aksiya noyabr davomida shaleda yashash uchun amal qiladi",
+        "Qo'shimcha o'rin amaldagi tariflar bo'yicha alohida to'lanadi",
+        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
       ],
       en: [
-        "Valid for Chalet stays throughout October and November",
+        "Valid for Chalet stays throughout November",
         "Extra beds are charged separately at the current rates",
+        "Does not combine with other offers or special deals",
+      ],
+    },
+  },
+  {
+    // Владелец, 12.11.2026 — его текст: «Скидка 15% на День Рождения! Дарим 15%
+    // на проживание имениннику. Действует за 3 дня до и 3 дня после Дня Рождения
+    // (нужен паспорт/ID). Не действует на пакетные праздничные предложения. Не
+    // суммируется с другими акциями». Срока нет. Расчёта «было → стало» нет
+    // намеренно: скидка считается от цены выбранных дат и домика.
+    slug: "birthday",
+    badge: { ru: "−15% · День рождения", uz: "−15% · Tug'ilgan kun", en: "−15% · Birthday" },
+    sticker: { label: "−15%", tone: "rose", icon: "gift" },
+    title: {
+      ru: "Скидка 15% на День Рождения",
+      uz: "Tug'ilgan kunga 15% chegirma",
+      en: "15% off for your birthday",
+    },
+    description: {
+      ru: "Дарим 15% на проживание имениннику! Действует за 3 дня до и 3 дня после Дня Рождения.",
+      uz: "Tug'ilgan kun egasiga yashash narxidan 15% chegirma sovg'a qilamiz! Tug'ilgan kundan 3 kun oldin va 3 kun keyin amal qiladi.",
+      en: "A 15% gift off the stay for the birthday guest! Valid from 3 days before to 3 days after the birthday.",
+    },
+    terms: {
+      ru: [
+        "Действует за 3 дня до и 3 дня после Дня Рождения",
+        "Нужен паспорт или ID именинника",
+        "Не действует на пакетные праздничные предложения",
+        "Не суммируется с другими акциями и специальными предложениями",
+      ],
+      uz: [
+        "Tug'ilgan kundan 3 kun oldin va 3 kun keyin amal qiladi",
+        "Tug'ilgan kun egasining pasporti yoki ID kartasi kerak",
+        "Bayram paketlariga amal qilmaydi",
+        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+      ],
+      en: [
+        "Valid from 3 days before to 3 days after the birthday",
+        "The birthday guest's passport or ID is required",
+        "Not valid for holiday package offers",
         "Does not combine with other offers or special deals",
       ],
     },

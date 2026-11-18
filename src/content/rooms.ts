@@ -109,7 +109,7 @@ export const rooms: Room[] = [
       // "Шатры/tents/chodirlar" contradicted the photos: these are solid timber
       // A-frame cabins with tiled floors, AC and an ensuite — not tents.
       ru: "Отдельные домики A-frame с гостиничным комфортом, панорамным окном и быстрым доступом к активностям.",
-      uz: "Mehmonxona qulayligi, panoramali deraza va faoliyatlarga tez chiqish imkoni bo'lgan alohida A-frame uychalari.",
+      uz: "Mehmonxona qulayligi, panoramali deraza va ko'ngilochar joylarga yaqin alohida A-frame uychalari.",
       en: "Standalone A-frame cabins with hotel-level comfort, a panoramic window, and quick access to resort activities.",
     },
     description: {
@@ -118,7 +118,7 @@ export const rooms: Room[] = [
       // Сумма здесь не называется — она живая и стоит ниже на этой же странице;
       // две цифры в двух местах разошлись бы при первой правке в админке.
       ru: "Глэмпинг создан для гостей, которым важны тишина, воздух и ощущение природы без отказа от удобств. Формат подходит для романтического отдыха, коротких перезагрузок и камерных семейных поездок. Туристский сбор в стоимость проживания не входит и оплачивается отдельно при заселении — за каждую ночь с каждого гостя.",
-      uz: "Glemping sokinlik, toza havo va qulaylikdan voz kechmasdan tabiatni his qilishni istagan mehmonlar uchun. U romantik dam olish, qisqa hordiq va kichik oilaviy safarlar uchun mos. Turistik yig'im yashash narxiga kirmaydi va joylashuvda alohida to'lanadi — har bir kecha uchun har bir mehmondan.",
+      uz: "Glemping sokinlik, toza havo va qulaylikdan voz kechmasdan tabiatni his qilishni istagan mehmonlar uchun. U romantik dam olish, qisqa hordiq va kichik oilaviy safarlar uchun mos. Turistik yig'im yashash narxiga kirmaydi va joylashish paytida alohida to'lanadi — har bir kecha uchun har bir mehmondan.",
       en: "Glamping is designed for guests who want quiet air and a close-to-nature stay without giving up comfort. It fits romantic escapes, short resets, and intimate family trips. The tourist levy is not included in the rate and is paid separately at check-in, per person per night.",
     },
     priceFrom: { ru: "Цена при бронировании", uz: "Bron qilishda narx", en: "Price at booking" },
@@ -126,18 +126,20 @@ export const rooms: Room[] = [
     // the ceiling and not what the rate covers — a guest reading it planned for
     // three and met a surcharge at the desk. Both numbers, in the chip.
     capacity: { ru: "2 гостя, до 3 с доплатой", uz: "2 mehmon, qo'shimcha to'lov bilan 3 tagacha", en: "2 guests, up to 3 with a surcharge" },
-    size: { ru: "32 м² + терраса 15 м²", uz: "32 m² + terrasa 15 m²", en: "32 m² + 15 m² terrace" },
+    // Площади — владелец, 12.11.2026: глэмпинг 32 м², шале 41 м². Размер
+    // террасы не указываем нигде (тогда же): раньше он расходился между страницами.
+    size: { ru: "32 м²", uz: "32 m²", en: "32 m²" },
     // No bath anywhere on the property — every unit has a shower. Stated
     // explicitly so nobody books expecting one.
     amenities: {
       ru: ["Двуспальная кровать 180×200", "Собственная терраса", "Санузел с душем", "Кондиционер", "Тёплый пол", "Телевизор", "Wi-Fi", "Бесплатная парковка"],
-      uz: ["Ikki kishilik karavot 180×200", "Xususiy terrasa", "Dushli sanuzel", "Konditsioner", "Issiq pol", "Televizor", "Wi-Fi", "Bepul parking"],
+      uz: ["Ikki kishilik karavot 180×200", "Xususiy terrasa", "Dushli hammom", "Konditsioner", "Issiq pol", "Televizor", "Wi-Fi", "Bepul avtoturargoh"],
       en: ["Double bed 180×200", "Private terrace", "Shower room", "Air conditioning", "Heated floor", "TV", "Wi-Fi", "Free parking"],
     },
     features: {
-      ru: ["Стандартно 2 гостя, максимум 3 — третье место за доплату", "1 спальная комната, 32 м²", "Собственный санузел 3,6 м²", "Терраса 15 м²", "Заезд с 15:00, выезд до 12:00"],
-      uz: ["Standart 2 mehmon, maksimum 3 — uchinchi joy qo'shimcha to'lov evaziga", "1 yotoq xonasi, 32 m²", "Xususiy sanuzel 3,6 m²", "Terrasa 15 m²", "Kirish 15:00 dan, chiqish 12:00 gacha"],
-      en: ["2 guests as standard, 3 maximum — the third place is charged", "1 bedroom, 32 m²", "Private bathroom 3.6 m²", "Terrace 15 m²", "Check-in from 15:00, check-out by 12:00"],
+      ru: ["Стандартно 2 гостя, максимум 3 — третье место за доплату", "1 спальная комната, 32 м²", "Собственный санузел 3,6 м²", "Собственная терраса", "Заезд с 15:00, выезд до 12:00"],
+      uz: ["Standart 2 mehmon, maksimum 3 — uchinchi joy qo'shimcha to'lov evaziga", "1 yotoq xonasi, 32 m²", "Xususiy hammom 3,6 m²", "Xususiy terrasa", "Kirish 15:00 dan, chiqish 12:00 gacha"],
+      en: ["2 guests as standard, 3 maximum — the third place is charged", "1 bedroom, 32 m²", "Private bathroom 3.6 m²", "Private terrace", "Check-in from 15:00, check-out by 12:00"],
     },
     // Тюбинг: один бесплатный спуск на КАЖДОГО проживающего (оператор, голосом
     // 17.08.2026). Прежние «2 спуска глэмпингу, 4 шале» — то же самое правило,
@@ -161,7 +163,7 @@ export const rooms: Room[] = [
       {
         label: {
           ru: "Тюбинг: спуск каждому гостю",
-          uz: "Tubing: har bir mehmonga uchish",
+          uz: "Tyubing: har bir mehmonga bir uchish",
           en: "Tubing: a ride for every guest",
         },
         highlight: true,
@@ -170,8 +172,8 @@ export const rooms: Room[] = [
       { label: { ru: "Кондиционер", uz: "Konditsioner", en: "Air conditioning" } },
       { label: { ru: "Тёплый пол", uz: "Issiq pol", en: "Heated floor" } },
       { label: { ru: "Телевизор", uz: "Televizor", en: "TV" } },
-      { label: { ru: "Санузел с душем", uz: "Dushli sanuzel", en: "Shower room" } },
-      { label: { ru: "Бесплатная парковка", uz: "Bepul parking", en: "Free parking" } },
+      { label: { ru: "Санузел с душем", uz: "Dushli hammom", en: "Shower room" } },
+      { label: { ru: "Бесплатная парковка", uz: "Bepul avtoturargoh", en: "Free parking" } },
       { label: { ru: "Wi-Fi", uz: "Wi-Fi", en: "Wi-Fi" } },
     ],
     relatedServices: ["restaurant", "picnic-zone", "experience"],
@@ -221,7 +223,7 @@ export const rooms: Room[] = [
     },
     description: {
       ru: "Шале подходит гостям, которым нужен полноценный приватный формат. Две отдельные спальни: в одной двуспальная кровать, в другой две раздельные. К каждой спальне — свой туалет и душ. Плюс кухня-зал и собственная терраса для вечернего отдыха. Всё, что есть в глэмпинге — кондиционер, тёплый пол, телевизор, Wi-Fi и бесплатная парковка, — есть и здесь. Туристский сбор в стоимость проживания не входит и оплачивается отдельно при заселении — за каждую ночь с каждого гостя.",
-      uz: "Shale to'liq xususiy formatni istagan mehmonlar uchun. Ikkita alohida yotoqxona: birida ikki kishilik karavot, ikkinchisida ikkita alohida karavot. Har bir yotoqxonaga o'z hojatxonasi va dushi. Ustiga oshxona-zal va kechki dam olish uchun shaxsiy terrasa. Glempingdagi hamma narsa — konditsioner, issiq pol, televizor, Wi-Fi va bepul parking — bu yerda ham bor. Turistik yig'im yashash narxiga kirmaydi va joylashuvda alohida to'lanadi — har bir kecha uchun har bir mehmondan.",
+      uz: "Shale to'liq xususiy formatni istagan mehmonlar uchun. Ikkita alohida yotoqxona: birida ikki kishilik karavot, ikkinchisida ikkita alohida karavot. Har bir yotoqxonaga o'z hojatxonasi va dushi. Bundan tashqari, oshxona-zal va kechki dam olish uchun shaxsiy terrasa. Glempingdagi hamma narsa — konditsioner, issiq pol, televizor, Wi-Fi va bepul avtoturargoh — bu yerda ham bor. Turistik yig'im yashash narxiga kirmaydi va joylashish paytida alohida to'lanadi — har bir kecha uchun har bir mehmondan.",
       en: "The chalet is for guests who need a fully private format. Two separate bedrooms: a double bed in one, two single beds in the other, each bedroom with its own toilet and shower. Plus a kitchen-lounge and a private terrace for the evenings. Everything the glamping cabin has — air conditioning, heated floors, a TV, Wi-Fi and free parking — is here too. The tourist levy is not included in the rate and is paid separately at check-in, per person per night.",
     },
     priceFrom: { ru: "Цена при бронировании", uz: "Bron qilishda narx", en: "Price at booking" },
@@ -231,18 +233,18 @@ export const rooms: Room[] = [
     // accepted. What is new is the base: the rate covers four, and guests five
     // and six are surcharged.
     capacity: { ru: "4 гостя, до 6 с доплатой", uz: "4 mehmon, qo'shimcha to'lov bilan 6 tagacha", en: "4 guests, up to 6 with a surcharge" },
-    size: { ru: "91 м² + терраса 42 м²", uz: "91 m² + terrasa 42 m²", en: "91 m² + 42 m² terrace" },
+    size: { ru: "41 м²", uz: "41 m²", en: "41 m²" },
     amenities: {
       // Two ensuites, both with a shower — there is no bath anywhere on the
       // property, in any unit.
       ru: ["Туалет и душ в каждой спальне", "Собственная терраса", "Кондиционер", "Тёплый пол", "Телевизор", "Wi-Fi", "Бесплатная парковка", "Холодильник", "Электрическая плита", "Микроволновка", "Полный кухонный набор", "Минибар"],
-      uz: ["Har bir yotoqxonada hojatxona va dush", "Xususiy terrasa", "Konditsioner", "Issiq pol", "Televizor", "Wi-Fi", "Bepul parking", "Muzlatkich", "Elektr plita", "Mikroto'lqinli pech", "To'liq oshxona to'plami", "Minibar"],
+      uz: ["Har bir yotoqxonada hojatxona va dush", "Xususiy terrasa", "Konditsioner", "Issiq pol", "Televizor", "Wi-Fi", "Bepul avtoturargoh", "Sovutgich", "Elektr plita", "Mikroto'lqinli pech", "To'liq oshxona to'plami", "Minibar"],
       en: ["Toilet and shower in each bedroom", "Private terrace", "Air conditioning", "Heated floor", "TV", "Wi-Fi", "Free parking", "Fridge", "Electric stove", "Microwave", "Full kitchen set", "Minibar"],
     },
     features: {
-      ru: ["Стандартно 4 гостя, максимум 6 — места сверх стандарта за доплату", "Спальня 1 (16,0 м²): двуспальная кровать 180×200", "Спальня 2 (16,0 м²): две односпальные 90×200", "Кухня-гостиная 38,4 м²", "Кухня-зал с диваном", "Отдельный санузел в каждой спальне (4.7 м²)", "Заезд с 15:00, выезд до 12:00"],
-      uz: ["Standart 4 mehmon, maksimum 6 — standartdan ortiq joylar qo'shimcha to'lov evaziga", "Yotoqxona 1 (16,0 m²): ikki kishilik karavot 180×200", "Yotoqxona 2 (16,0 m²): ikkita bir kishilik karavot 90×200", "Oshxona-zal 38,4 m²", "Oshxona-zal divan bilan", "Har bir yotoqxonada alohida sanuzel (4.7 m²)", "Kirish 15:00 dan, chiqish 12:00 gacha"],
-      en: ["4 guests as standard, 6 maximum — places beyond the standard are charged", "Bedroom 1 (16.0 m²): double bed 180×200", "Bedroom 2 (16.0 m²): two single beds 90×200", "Kitchen-lounge 38.4 m²", "Kitchen-lounge with a sofa", "Ensuite bathroom in each bedroom (4.7 m²)", "Check-in from 15:00, check-out by 12:00"],
+      ru: ["Стандартно 4 гостя, максимум 6 — места сверх стандарта за доплату", "Спальня 1: двуспальная кровать 180×200", "Спальня 2: две односпальные 90×200", "Кухня-зал с диваном", "Отдельный санузел в каждой спальне", "Заезд с 15:00, выезд до 12:00"],
+      uz: ["Standart 4 mehmon, maksimum 6 — standartdan ortiq joylar qo'shimcha to'lov evaziga", "Yotoqxona 1: ikki kishilik karavot 180×200", "Yotoqxona 2: ikkita bir kishilik karavot 90×200", "Oshxona-zal divan bilan", "Har bir yotoqxonada alohida hammom", "Kirish 15:00 dan, chiqish 12:00 gacha"],
+      en: ["4 guests as standard, 6 maximum — places beyond the standard are charged", "Bedroom 1: double bed 180×200", "Bedroom 2: two single beds 90×200", "Kitchen-lounge with a sofa", "Ensuite bathroom in each bedroom", "Check-in from 15:00, check-out by 12:00"],
     },
     included: [
       {
@@ -261,16 +263,16 @@ export const rooms: Room[] = [
       {
         label: {
           ru: "Тюбинг: спуск каждому гостю",
-          uz: "Tubing: har bir mehmonga uchish",
+          uz: "Tyubing: har bir mehmonga bir uchish",
           en: "Tubing: a ride for every guest",
         },
         highlight: true,
       },
       { label: { ru: "Тёплый пол", uz: "Issiq pol", en: "Heated floor" } },
       { label: { ru: "Полная кухня", uz: "To'liq oshxona", en: "Full kitchen" } },
-      { label: { ru: "Терраса 42 м²", uz: "42 m² terrasa", en: "42 m² terrace" } },
-      { label: { ru: "Санузел в каждой спальне", uz: "Har bir yotoqxonada sanuzel", en: "Ensuite in every bedroom" } },
-      { label: { ru: "Парковка у домика", uz: "Uycha yonida parking", en: "Parking by the cabin" } },
+      { label: { ru: "Собственная терраса", uz: "Xususiy terrasa", en: "Private terrace" } },
+      { label: { ru: "Санузел в каждой спальне", uz: "Har bir yotoqxonada hammom", en: "Ensuite in every bedroom" } },
+      { label: { ru: "Парковка у домика", uz: "Uycha yonida avtoturargoh", en: "Parking by the cabin" } },
       { label: { ru: "Wi-Fi", uz: "Wi-Fi", en: "Wi-Fi" } },
     ],
     // Was ["kids-playground", "outdoor-cooking", "mini-football"]. Two of those
@@ -309,7 +311,7 @@ export const rooms: Room[] = [
       // the weekend rate, so the page was quoting a price the form would not
       // honour.
       ru: "Гостям глэмпинга и шале бассейн включён в стоимость проживания — отдельно бронировать не нужно. Приехать только на бассейн, без ночёвки, тоже можно, гостей без ограничения. Тариф с человека зависит от дня недели, дети 5–15 лет вдвое дешевле, до 5 лет бесплатно — суммы в форме заявки ниже. Оставьте заявку ниже — администратор перезвонит и подтвердит время. Рядом кухня и зона мангала.",
-      uz: "Glemping va shale mehmonlari uchun basseyn yashash narxiga kiritilgan — alohida bron qilish shart emas. Faqat basseynga, tunamasdan kelish ham mumkin, mehmonlar soni cheklanmagan. Bir kishidan tarif hafta kuniga bog'liq, 5–15 yoshli bolalar ikki barobar arzon, 5 yoshgacha bepul — summalar quyidagi ariza shaklida. Quyida ariza qoldiring — administrator qo'ng'iroq qilib, vaqtni tasdiqlaydi. Yaqinida oshxona va mangal zonasi.",
+      uz: "Glemping va shale mehmonlari uchun basseyn yashash narxiga kiritilgan — alohida bron qilish shart emas. Faqat basseynga, tunamasdan kelish ham mumkin, mehmonlar soni cheklanmagan. Kishi boshiga tarif hafta kuniga bog'liq, 5–15 yoshli bolalar ikki barobar arzon, 5 yoshgacha bepul — summalar quyidagi ariza shaklida. Quyida ariza qoldiring — administrator qo'ng'iroq qilib, vaqtni tasdiqlaydi. Yaqinida oshxona va mangal zonasi.",
       en: "For glamping and chalet guests the pool is included in the room rate — no separate booking needed. Coming just for the pool, without an overnight stay, also works, with no cap on group size. The per-person rate depends on the day of the week, children 5–15 are half price and under-fives are free — the figures are in the request form below. Send a request below and our administrator will call back to confirm the time. The kitchen and BBQ area are nearby.",
     },
     // Fixed tariff now — the engine no longer prices this one.
@@ -317,12 +319,12 @@ export const rooms: Room[] = [
     // тарифа (poolPriceChip), а этот текст — запасной вариант, если тариф
     // почему-то не прочитался. Цифра в двух местах разошлась бы при первой же
     // правке в админке.
-    priceFrom: { ru: "тариф с человека", uz: "bir kishidan tarif", en: "per-person rate" },
+    priceFrom: { ru: "тариф с человека", uz: "kishi boshiga tarif", en: "per-person rate" },
     capacity: { ru: "без ограничения по гостям", uz: "mehmonlar soni cheklanmagan", en: "any group size" },
     size: { ru: "Открытый бассейн 680 м²", uz: "680 m² ochiq basseyn", en: "680 m² outdoor pool" },
     amenities: {
       ru: ["Открытый бассейн 680 м²", "Детский бассейн", "Пул-бар с посадочными местами", "Бунгало Standard и Family у воды", "Панорама гор"],
-      uz: ["680 m² ochiq basseyn", "Bolalar basseyni", "O'tirish joylari bilan pul-bar", "Suv bo'yida Standard va Family bungalolar", "Tog' panoramasi"],
+      uz: ["680 m² ochiq basseyn", "Bolalar basseyni", "O'tirish joylari bilan bar", "Suv bo'yida Standard va Family bungalolar", "Tog' panoramasi"],
       en: ["680 m² outdoor pool", "Children's pool", "Pool bar with seating", "Standard and Family bungalows by the water", "Mountain panorama"],
     },
     features: {

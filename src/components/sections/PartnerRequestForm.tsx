@@ -22,11 +22,23 @@ const label = "mb-1.5 block text-sm font-semibold text-[var(--ink)]";
 /**
  * Заявка «Обсудить партнёрство» — в Telegram-группу, на почту и в журнал.
  *
- * calcSummary — сводка расчёта из рабочей панели (/partners/detail): менеджер
- * видит отрасль, пакет и ROMI, которые партнёр уже посчитал. hideProgram
- * убирает выбор программы там, где сценарий задаёт калькулятор.
+ * calcSummary — сводка с рабочей панели (/partners/detail), уходит менеджеру
+ * скрытым полем. hideProgram убирает выбор программы. defaultMessage /
+ * defaultProgram — заполнить поля заранее.
  */
-export function PartnerRequestForm({ locale, calcSummary, hideProgram = false }: { locale: Locale; calcSummary?: string; hideProgram?: boolean }) {
+export function PartnerRequestForm({
+  locale,
+  calcSummary,
+  hideProgram = false,
+  defaultMessage = "",
+  defaultProgram = "",
+}: {
+  locale: Locale;
+  calcSummary?: string;
+  hideProgram?: boolean;
+  defaultMessage?: string;
+  defaultProgram?: string;
+}) {
   const [state, action, pending] = useActionState(formAction, { status: "idle" } as State);
   const t = partnersPage.form;
   const tx = (s: Record<Locale, string>) => s[locale];
@@ -70,7 +82,7 @@ export function PartnerRequestForm({ locale, calcSummary, hideProgram = false }:
       {!hideProgram && (
       <label className="block">
         <span className={label}>{tx(t.program)}</span>
-        <select name="program" defaultValue="" className={input}>
+        <select name="program" defaultValue={defaultProgram} className={input}>
           <option value="">—</option>
           {partnersPage.programs.items.map((p) => (
             <option key={p.id} value={p.id}>
@@ -83,7 +95,7 @@ export function PartnerRequestForm({ locale, calcSummary, hideProgram = false }:
       )}
       <label className="block sm:col-span-2">
         <span className={label}>{tx(t.message)}</span>
-        <textarea name="message" rows={4} maxLength={2000} className={input} />
+        <textarea name="message" rows={defaultMessage ? 7 : 4} maxLength={2000} defaultValue={defaultMessage} className={input} />
       </label>
 
       <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--ink)]/80 sm:col-span-2">
