@@ -57,7 +57,7 @@ export function IndustryPicker({ detailHref }: { detailHref: string }) {
       <div className="mt-6 min-h-[5rem]" aria-live="polite">
         {ind ? (
           <div>
-            <p className="text-sm font-semibold text-[var(--muted)]">Подборка для отрасли «{ind.title}»:</p>
+            <p className="text-sm font-semibold text-[var(--muted)]">13 локаций для отрасли «{ind.title}». Приоритетные точки:</p>
             <p className="mt-1 text-base font-semibold">{ind.picks.map((p) => pointLabel(p.point)).join(" · ")}</p>
           </div>
         ) : (

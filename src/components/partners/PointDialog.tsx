@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { mapPoints } from "@/content/partners-map";
+import { INDUSTRY_SCENES } from "@/content/partners-industry-scenes";
 import { FRAME, SCENE, STAY_POINTS, fmtSum, industryByKey, rateForPoint } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 import { seasonBg, seasonColor, seasonLabel } from "./ZoneMap";
@@ -48,7 +49,7 @@ export function PointDialog() {
   const rate = point ? rateForPoint(point.id) : undefined;
   const isStay = point ? STAY_POINTS.includes(point.id) : false;
   const ind = industryByKey(industry);
-  const indIdea = ind && point ? ind.picks.find((p) => p.point === point.id)?.idea : undefined;
+  const indIdea = ind && point ? INDUSTRY_SCENES[point.id]?.[ind.key] : undefined;
   const scene = indIdea ?? (point ? SCENE[point.id] : "");
 
   return (

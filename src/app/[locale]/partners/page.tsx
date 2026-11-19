@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { AVG_CHECK_LABEL, DIGITAL_CARD, HERO_FACTS, HERO_LEAD, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+import { DIGITAL_CARD, HERO_FACTS, HERO_LEAD, INSTAGRAM_VIEWS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
 import { IndustryPicker } from "@/components/partners/IndustryPicker";
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
@@ -73,15 +73,20 @@ export default async function PartnersLanding({ params }: PageProps) {
       {/* ── Аудитория и сезоны ── */}
       <section id="audience" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
         <h2 className={h2}>Аудитория курорта</h2>
-        <p className={lead}>Гость проводит на курорте 5–7 часов. Бренд можно встретить у въезда, по дороге к тюбингу и во время отдыха — в любой сезон.</p>
+        <p className={lead}>Гости проводят на курорте 5–7 часов и делятся поездкой в фото и видео. Размещение связывает присутствие бренда на маршруте гостя с тем, как этот отдых видят онлайн.</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
-          <div className="flex flex-col justify-between rounded-3xl bg-[#1f2a33] p-6 text-white sm:p-7">
-            <p className="font-serif text-5xl font-bold leading-none">
-              {AVG_CHECK_LABEL} <span className="font-sans text-xl font-semibold text-white/70">сум</span>
-            </p>
-            <p className="mt-3 text-sm text-white/75">средний чек гостя — аудитория, которая платит, а не только смотрит</p>
-          </div>
+          <article className="cd-rise flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#1f2a33] p-6 text-white sm:p-7">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sun)]">Курорт в Instagram</h3>
+              <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">{INSTAGRAM_VIEWS}</p>
+              <p className="mt-2 text-sm text-white/85">просмотров контента за 30 дней</p>
+            </div>
+            <div className="border-t border-white/20 pt-4">
+              <p className="text-sm leading-6 text-white/85">Контент о поездках и отдыхе увеличивает видимость площадки. Бренд может стать частью этих кадров, если формат размещения подходит для съёмки.</p>
+              <p className="mt-3 text-xs text-white/70">Источник — Instagram Insights курорта за отчётный период.</p>
+            </div>
+          </article>
 
           <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -129,6 +134,29 @@ export default async function PartnersLanding({ params }: PageProps) {
             <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/85">{DIGITAL_CARD.text}</p>
             <p className="mt-3 text-sm text-[var(--ink)]/65">{DIGITAL_CARD.note}</p>
           </article>
+        </div>
+      </section>
+
+      <section className="border-y border-white/10 bg-[#1f2a33] py-14 text-white sm:py-20">
+        <div className={wrap}>
+          <h2 className={h2}>Новые сценарии отдыха</h2>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-white/85">CHIMGAN DARBAZA развивает активный отдых. Новые маршруты и поводы для съёмки могут расширить возможности размещения для брендов.</p>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            <article className="cd-rise rounded-2xl border border-white/20 bg-white/5 p-6">
+              <p className="text-sm font-semibold text-[var(--sun)]">В планах</p>
+              <h3 className="mt-1 font-serif text-3xl font-bold">Квадроциклы</h3>
+              <p className="mt-2 text-white/85">Планируем добавить поездки на квадроциклах как отдельный сценарий активного отдыха в горах.</p>
+            </article>
+            <article className="cd-rise rounded-2xl border border-white/20 bg-white/5 p-6" style={{ animationDelay: "120ms" }}>
+              <p className="text-sm font-semibold text-[var(--sun)]">В планах</p>
+              <h3 className="mt-1 font-serif text-3xl font-bold">Картинг</h3>
+              <p className="mt-2 text-white/85">Планируем площадку для картинга и новые форматы отдыха для семей и компаний.</p>
+            </article>
+          </div>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6">
+            <p className="max-w-2xl text-sm leading-6 text-white/85">Первые партнёры смогут заранее обсудить размещение и участие в новых форматах. Сроки запуска и условия согласуем отдельно.</p>
+            <a href="#contacts" className={btnPrimary}>Обсудить партнёрство</a>
+          </div>
         </div>
       </section>
 

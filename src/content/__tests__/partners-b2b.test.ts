@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as B2B from "../partners-b2b";
 import { mapPoints } from "../partners-map";
+import { INDUSTRIES } from "../partners-offer";
+import { INDUSTRY_SCENES } from "../partners-industry-scenes";
 import { PACKAGES, PACKAGE_KEYS, TRAFFIC } from "@/lib/partners/economics";
 
 /** Все файлы, из которых собираются две страницы. */
@@ -24,6 +26,14 @@ function sources(): string[] {
 }
 
 describe("партнёрские страницы — содержание", () => {
+  it("у каждой локации есть сценарий для всех отраслей", () => {
+    const pointIds = mapPoints.map((point) => point.id).sort();
+    expect(Object.keys(INDUSTRY_SCENES).sort()).toEqual(pointIds);
+    for (const id of pointIds) {
+      for (const { key } of INDUSTRIES) expect(INDUSTRY_SCENES[id][key]?.trim(), `${id} / ${key}`).toBeTruthy();
+    }
+  });
+
   it("конкурентов по имени нет ни в текстах, ни в коде страниц", () => {
     for (const f of sources()) {
       expect(readFileSync(f, "utf8"), f).not.toMatch(/amirsoy|амирсо|amirsay/i);
