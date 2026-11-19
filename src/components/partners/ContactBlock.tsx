@@ -8,14 +8,13 @@ import { useOfferOptional } from "./OfferState";
 /**
  * Прямой контакт с командой партнёрств (макет Codex): Telegram, WhatsApp,
  * звонок, почта. Быстрая форма собирает текст с выбранными зонами и отраслью
- * и открывает WhatsApp — партнёр проверяет сообщение и отправляет сам.
+ * и открывает Telegram — партнёр проверяет сообщение и отправляет сам.
  */
 export function ContactBlock() {
   const offer = useOfferOptional();
   const [company, setCompany] = useState("");
   const [task, setTask] = useState("");
   const [reply, setReply] = useState("");
-  const [copied, setCopied] = useState(false);
 
   const zones = offer ? RATES.filter((r) => offer.selected.includes(r.id)).map((r) => r.name) : [];
   const ind = industryByKey(offer?.industry);
@@ -111,23 +110,8 @@ export function ContactBlock() {
         <button type="submit" className="mt-6 w-full rounded-full bg-[var(--sun)] px-6 py-3.5 font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
           Открыть Telegram с сообщением
         </button>
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(message);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2500);
-            } catch {
-              setCopied(false);
-            }
-          }}
-          className="mt-2 w-full rounded-full border border-[var(--line)] px-6 py-3 text-sm font-semibold transition hover:border-[var(--sun)]"
-        >
-          {copied ? "Текст скопирован ✓" : "Скопировать текст сообщения"}
-        </button>
         <p className="mt-3 text-center text-xs text-[var(--muted)]">
-          Черновик откроется в Telegram — проверьте и отправьте. Если Telegram не подставит текст, вставьте скопированный.
+          Черновик откроется в Telegram — проверьте и отправьте.
         </p>
         <details className="mt-3 text-xs text-[var(--muted)]">
           <summary className="cursor-pointer">Показать текст сообщения</summary>

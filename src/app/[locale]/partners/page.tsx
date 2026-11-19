@@ -1,3 +1,4 @@
+import { ResortGallery } from "@/components/partners/ResortGallery";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -31,27 +32,6 @@ const lead = "mt-3 max-w-2xl text-base leading-7 text-[var(--muted)]";
 const btnPrimary =
   "inline-flex items-center justify-center rounded-full bg-[var(--sun)] px-7 py-3.5 font-bold text-[var(--on-accent)] shadow-[var(--shadow-glow)] transition hover:bg-[var(--sun-dark)] hover:text-white";
 
-const resortMoments = [
-  {
-    title: "Утро на террасе",
-    text: "Выйдите на террасу и посмотрите, как свет ложится на горные склоны.",
-    photo: "/images/resort/2026-08/chalet-peaks.jpg",
-    alt: "Деревянные шале с террасами на фоне гор Чимгана",
-  },
-  {
-    title: "Ещё один спуск",
-    text: "Разгонитесь на тюбинге. А внизу решите вместе, спускаться ли ещё раз.",
-    photo: "/images/resort/tubing-vecher/dusk-family-run.jpg",
-    alt: "Гости на тюбах у трассы CHIMGAN DARBAZA",
-  },
-  {
-    title: "Вечер в шале",
-    text: "Вернитесь в шале, когда в долине зажигаются огни.",
-    photo: "/images/resort/2026-08/chalet-dusk-facade.jpg",
-    alt: "Терраса деревянного шале в вечернем свете",
-  },
-] as const;
-
 export default async function PartnersLanding({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   const detail = locale === "ru" && (await headers()).get("host") === "partners.chimgandarbaza.uz"
@@ -75,52 +55,29 @@ export default async function PartnersLanding({ params }: PageProps) {
         <div className={`${wrap} flex min-h-[74svh] flex-col justify-end pb-10 pt-28 sm:pb-16 lg:min-h-[78svh]`}>
           <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[var(--sun)]">Партнёрство с CHIMGAN DARBAZA</p>
           <h1 id="b2b-hero-title" className="max-w-4xl font-serif text-5xl font-bold leading-[0.98] text-white sm:text-7xl lg:text-8xl">
-            Останьтесь <em className="whitespace-nowrap italic text-[var(--sun)]">до заката</em>
+            В горы <em className="italic text-[var(--sun)]">на целый день</em>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white sm:text-lg">
-            Терраса с видом на горы, спуск на тюбинге и вечер, когда в Чимгане зажигаются огни.
+            Летом — бассейн и обед на топчане, зимой — спуски и вечер в шале. В CHIMGAN DARBAZA можно приехать на день и остаться на выходные.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
             <a href="#experience" className={btnPrimary}>
-              День на курорте <span aria-hidden="true" className="ml-2">↓</span>
+              Посмотреть курорт <span aria-hidden="true" className="ml-2">↓</span>
             </a>
-            <a href="#partnership" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-white underline decoration-white/60 underline-offset-4 transition hover:decoration-white">
+            <a href="#partnership" className="inline-flex items-center justify-center rounded-full border border-white/60 bg-black/25 px-6 py-3 font-bold text-white hover:bg-black/50">
               К партнёрству
             </a>
           </div>
         </div>
       </section>
 
-      <section id="experience" aria-labelledby="experience-title" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
-        <h2 id="experience-title" className={h2}>Один день в Чимгане</h2>
-        <div className="mt-7 grid gap-7 md:grid-cols-3 md:gap-5">
-          {resortMoments.map((moment) => (
-            <figure key={moment.title} className="group min-w-0">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--surface-warm)] md:aspect-[4/3]">
-                <Image
-                  src={moment.photo}
-                  alt={moment.alt}
-                  fill
-                  sizes="(min-width: 1152px) 350px, (min-width: 768px) 31vw, 94vw"
-                  className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
-                />
-              </div>
-              <figcaption className="mt-4">
-                <h3 className="font-serif text-2xl font-bold text-[var(--ink)]">{moment.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{moment.text}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
       <section id="partnership" aria-labelledby="partnership-title" className="scroll-mt-24 border-y border-[var(--line)] bg-[var(--surface-warm)] py-10 sm:py-14">
         <div className={wrap}>
           <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
-          <p className={lead}>От первых минут у ворот до вечера в шале. Из 13 локаций курорта выберите те, где гость может встретить ваш бренд.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <p className={lead}>Гости обедают, катаются и остаются на ночь. Выберите одну из 13 локаций или несколько по пути гостя — от въезда до дверей шале.</p>
+          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
             <Link href={`${detail}#map`} className={btnPrimary}>Смотреть карту локаций →</Link>
-            <a href="#contacts" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-[var(--ink)] underline underline-offset-4">
+            <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
               Связаться с командой
             </a>
           </div>
@@ -182,6 +139,8 @@ export default async function PartnersLanding({ params }: PageProps) {
         </div>
       </section>
 
+      <ResortGallery />
+
       {/* ── Как бренд встречает гостя ── */}
       <section id="model" className="scroll-mt-24 bg-[var(--surface-warm)] py-14 sm:py-20">
         <div className={wrap}>
@@ -203,10 +162,10 @@ export default async function PartnersLanding({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-[#1f2a33] py-14 text-white sm:py-20">
+      <section className="border-y border-white/10 bg-[#1f2a33] py-9 text-white sm:py-14">
         <div className={wrap}>
-          <h2 className={h2}>Новые сценарии отдыха</h2>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-white/85">CHIMGAN DARBAZA развивает активный отдых. Новые маршруты и поводы для съёмки могут расширить возможности размещения для брендов.</p>
+          <h2 className="font-serif text-4xl font-bold leading-tight text-white sm:text-5xl">Как развивается курорт</h2>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-white/85">Зимой гости приезжают на трассу и остаются в шале. На будущие сезоны планируем ещё два повода для поездки. Первые партнёры уже сейчас могут обсудить участие в их запуске.</p>
           <div className="mt-7 grid gap-4 sm:grid-cols-2">
             <article className="cd-rise rounded-2xl border border-white/20 bg-white/5 p-6">
               <p className="text-sm font-semibold text-[var(--sun)]">В планах</p>
