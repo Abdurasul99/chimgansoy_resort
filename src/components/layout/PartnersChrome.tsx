@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { contacts } from "@/content/contacts";
+import { PARTNER_CONTACTS as C } from "@/content/partners-offer";
 
 /**
  * Партнёрский раздел живёт без гостевой обвязки.
@@ -10,8 +11,9 @@ import { contacts } from "@/content/contacts";
  * Владелец, 11.11.2026: «сегмент B2B никак не пересекается с B2C». На
  * /partners, /partners/o/<ключ> и /adminpartners нет гостевой шапки с
  * «Забронировать», подвала с формой отдыха и ИИ-консьержа — вместо них своя
- * светлая шапка в палитре сайта (с 14.11.2026; до того была тёмной). Обёртки — клиентские, как HideOnBron: путь известен только
- * здесь, а сами шапка и подвал рендерятся на сервере и приходят готовыми.
+ * шапка. С 19.11.2026 (макет Codex): тёмная шапка и подвал с цветным логотипом,
+ * контакты команды партнёрств (не гостевой номер). Обёртки — клиентские: путь
+ * известен только здесь.
  */
 const PARTNERS_PATH = /^\/(ru|uz|en)\/(partners|adminpartners)(\/|$)/;
 
@@ -26,156 +28,166 @@ export function HideOnPartners({ children }: { children: React.ReactNode }) {
 }
 
 const LANGS = ["ru", "uz", "en"] as const;
+const DARK = "#1f2a33";
 
 /** Навигация партнёрского раздела — одна и та же в шапке и подвале. */
 function b2bNav(locale: string) {
   const l = `/${locale}/partners`;
   return [
-    { href: `${l}#numbers`, label: "О площадке" },
     { href: `${l}#industries`, label: "Отрасли" },
-    { href: `${l}/detail#map`, label: "Карта точек" },
-    { href: `${l}/detail#formats`, label: "Форматы" },
+    { href: `${l}/detail#map`, label: "Карта" },
+    { href: `${l}/detail#formats`, label: "Форматы и цены" },
   ];
 }
 
-const HOURS = "Ежедневно 08:00–21:00";
-
-export function PartnersFooter() {
-  const pathname = usePathname();
-  if (!isPartnersPath(pathname)) return null;
+function parts(pathname: string) {
   const [, current = "ru", ...rest] = pathname.split("/");
-  if (rest[0] === "adminpartners") return null;
-  const tel = `tel:${contacts.phone.replace(/\s/g, "")}`;
-  const linkCls = "text-white/75 transition hover:text-[var(--sun)]";
-  // На персональных страницах /partners/o/<ключ> своей формы нет — ведём на лендинг.
-  const req = rest[1] === "o" ? `/${current}/partners#request` : "#request";
+  return { current, rest, admin: rest[0] === "adminpartners", offerPage: rest[1] === "o" };
+}
 
+function Logo({ href, className = "" }: { href: string; className?: string }) {
   return (
-    <footer className="text-white print:hidden" style={{ background: "#1f2a33" }}>
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        <div>
-          <p className="font-serif text-2xl font-bold tracking-wide">CHIMGAN DARBAZA</p>
-          <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--sun)]">Партнёрства и развитие</p>
-          <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">
-            Всесезонный горный курорт на высоте 1700 м в Чимгане. Место, где бренд сопровождает гостя весь день.
-          </p>
-          <a href={req} className="mt-6 inline-flex rounded-full bg-[var(--sun)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
-            Обсудить партнёрство →
-          </a>
-        </div>
-
-        <nav aria-label="Разделы">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Разделы</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {b2bNav(current).map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className={linkCls}>{n.label}</Link>
-              </li>
-            ))}
-            <li>
-              <a href={req} className={linkCls}>Заявка</a>
-            </li>
-          </ul>
-        </nav>
-
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Контакты</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            <li><a href={tel} className="text-base font-bold text-white hover:text-[var(--sun)]">{contacts.phone}</a></li>
-            <li><a href={`mailto:${contacts.email}`} className={linkCls}>{contacts.email}</a></li>
-            <li className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-              <a href={contacts.telegram} target="_blank" rel="noopener noreferrer" className={linkCls}>Telegram</a>
-              <a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className={linkCls}>WhatsApp</a>
-              <a href={contacts.instagram} target="_blank" rel="noopener noreferrer" className={linkCls}>Instagram</a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Где мы</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            <li className="text-white/75">{contacts.address.ru}</li>
-            <li className="text-white/75">{HOURS}</li>
-            <li className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-              <a href={contacts.yandexMapsUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>Яндекс Карты</a>
-              <a href={contacts.googleMapsUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>Google Maps</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-white/45 sm:px-6">
-          © {new Date().getFullYear()} CHIMGAN DARBAZA RESORT · Материалы для партнёров. Цифры — оценки курорта.
-        </p>
-      </div>
-    </footer>
+    <Link href={href} aria-label="CHIMGAN DARBAZA — партнёрам, в начало" className={`block shrink-0 ${className}`}>
+      <Image src="/images/partners/logo.webp" alt="CHIMGAN DARBAZA" width={360} height={224} className="h-11 w-auto sm:h-12" priority />
+    </Link>
   );
 }
 
 export function PartnersHeader() {
   const pathname = usePathname();
   if (!isPartnersPath(pathname)) return null;
-  const [, current = "ru", ...rest] = pathname.split("/");
-  // Общая страница /partners — портал со своей шапкой (навигация, Board Memo,
-  // AI-экспорт); две шапки друг над другом не нужны.
-  if (rest.length === 1 && rest[0] === "partners") return null;
-  const admin = rest[0] === "adminpartners";
-  const tail = rest.join("/");
-  const label = { ru: "Партнёрам", uz: "Hamkorlar uchun", en: "For partners" }[current as "ru"] ?? "Партнёрам";
-  // Лендинг и рабочая панель пока только на русском: переключатель языка там
-  // вёл бы на ту же русскую страницу, поэтому вместо него — кнопка к расчёту.
-  const b2b = rest[0] === "partners" && (rest.length === 1 || rest[1] === "" || rest[1] === "detail");
+  const { current, rest, admin, offerPage } = parts(pathname);
+
+  if (admin) {
+    return (
+      <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--glass-bg-strong)] text-[var(--ink)] backdrop-blur print:hidden">
+        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center px-4 sm:px-6">
+          <Link href="/ru/adminpartners" className="leading-tight">
+            <span className="block font-serif text-lg font-bold">CHIMGAN DARBAZA</span>
+            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--sun-dark)]">Админка партнёров</span>
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--glass-bg-strong)] text-[var(--ink)] backdrop-blur print:hidden">
+    <header className="sticky top-0 z-50 text-white print:hidden" style={{ background: DARK }}>
       <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href={admin ? "/ru/adminpartners" : `/${current}/partners`} className="min-w-0 leading-tight">
-          <span className="block truncate font-serif text-lg font-bold tracking-wide sm:text-xl">
-            CHIMGAN DARBAZA<span className="hidden sm:inline"> RESORT</span>
-          </span>
-          <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--sun-dark)]">
-            {admin ? "Админка партнёров" : label}
-          </span>
-        </Link>
-        {b2b && (
-          <nav aria-label="Разделы партнёрам" className="hidden items-center gap-1 lg:flex">
+        <Logo href={`/${current}/partners`} />
+        {!offerPage && (
+          <nav aria-label="Разделы для партнёров" className="hidden items-center gap-1 md:flex">
             {b2bNav(current).map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-semibold text-[var(--ink)]/70 transition hover:bg-[var(--surface-warm)] hover:text-[var(--ink)]">
+              <Link key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">
                 {n.label}
               </Link>
             ))}
           </nav>
         )}
-        <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-          <a href={`tel:${contacts.phone.replace(/\s/g, "")}`} className="hidden text-sm font-semibold text-[var(--ink)]/75 hover:text-[var(--ink)] md:block" aria-label={`Позвонить: ${contacts.phone}`}>
-            {contacts.phone}
-          </a>
-          {b2b ? (
-            <a
-              href="#request"
-              className="rounded-full bg-[var(--sun)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white sm:px-5"
-            >
-              <span className="sm:hidden">Заявка</span>
-              <span className="hidden sm:inline">Обсудить партнёрство</span>
-            </a>
+        <div className="flex shrink-0 items-center gap-3">
+          {offerPage ? (
+            <nav aria-label="Language" className="flex gap-1 text-xs font-bold">
+              {LANGS.map((l) => (
+                <Link
+                  key={l}
+                  href={`/${l}/${rest.join("/")}`}
+                  aria-current={l === current ? "true" : undefined}
+                  className={`rounded-full px-2.5 py-1.5 uppercase ${l === current ? "bg-white text-[#1f2a33]" : "text-white/60 hover:text-white"}`}
+                >
+                  {l}
+                </Link>
+              ))}
+            </nav>
           ) : (
-            !admin && (
-              <nav aria-label="Language" className="flex gap-1 text-xs font-bold">
-                {LANGS.map((l) => (
-                  <Link
-                    key={l}
-                    href={`/${l}/${tail}`}
-                    aria-current={l === current ? "true" : undefined}
-                    className={`rounded-full px-2.5 py-1.5 uppercase ${l === current ? "bg-[var(--ink)] text-white" : "text-[var(--ink)]/55 hover:text-[var(--ink)]"}`}
-                  >
-                    {l}
-                  </Link>
-                ))}
-              </nav>
-            )
+            <a href="#contacts" className="rounded-full bg-[var(--sun)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white sm:px-5">
+              Связаться
+            </a>
           )}
         </div>
       </div>
+      {/* Навигация на телефоне — вторая строка, чтобы ничего не пряталось. */}
+      {!offerPage && (
+        <nav aria-label="Разделы для партнёров" className="flex justify-center gap-1 border-t border-white/10 px-2 py-1.5 md:hidden">
+          {b2bNav(current).map((n) => (
+            <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-semibold text-white/80">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
+  );
+}
+
+export function PartnersFooter() {
+  const pathname = usePathname();
+  if (!isPartnersPath(pathname)) return null;
+  const { current, admin, offerPage } = parts(pathname);
+  if (admin) return null;
+  const linkCls = "text-white/75 transition hover:text-[var(--sun)]";
+  const contactsHref = offerPage ? `/${current}/partners#contacts` : "#contacts";
+
+  return (
+    <footer className="text-white print:hidden" style={{ background: DARK }}>
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <div>
+          <Logo href={`/${current}/partners`} />
+          <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">Горный курорт на высоте 1700 м в Чимгане. 13 локаций для брендов круглый год.</p>
+          <a href={contactsHref} className="mt-5 inline-flex rounded-full bg-[var(--sun)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
+            Обсудить размещение →
+          </a>
+        </div>
+
+        <nav aria-label="Разделы в подвале">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Разделы</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            {b2bNav(current).map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} className={linkCls}>
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Контакты</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a href={C.tel} className="text-base font-bold text-white hover:text-[var(--sun)]">
+                {C.phoneLabel}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${C.email}`} className={linkCls}>
+                {C.email}
+              </a>
+            </li>
+            <li className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+              <a href={C.telegram} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                Telegram
+              </a>
+              <a href={C.whatsapp} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Где мы</p>
+          <ul className="mt-4 space-y-2.5 text-sm text-white/75">
+            <li>{C.address}</li>
+            <li>{C.hours}</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-white/45 sm:px-6">
+          © {new Date().getFullYear()} CHIMGAN DARBAZA · Материалы для партнёров. Ставки без НДС, монтажа и печати.
+        </p>
+      </div>
+    </footer>
   );
 }

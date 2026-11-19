@@ -1,267 +1,164 @@
 import type { Metadata } from "next";
-import { partnersPage } from "@/content/partners";
-import * as B from "@/content/partners-b2b";
-import { resortImages } from "@/content/images";
-import { PartnerRequestForm } from "@/components/sections/PartnerRequestForm";
-import { ToDetailLink } from "@/components/partners/ToDetailLink";
+import Image from "next/image";
+import Link from "next/link";
+import { mapPoints } from "@/content/partners-map";
+import { AVG_CHECK_LABEL, HERO_FACTS, INDUSTRIES, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
-import { imageStyle } from "@/lib/images";
 import { localizePath } from "@/i18n/routing";
-import { INDUSTRY_KEYS } from "@/lib/partners/economics";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
 /**
- * Партнёрский раздел (B2B) — лендинг, первая из двух страниц.
+ * Партнёрский лендинг (макет Codex 19.11.2026, решения владельца): первый экран,
+ * аудитория и сезоны, как бренд встречает гостя, подборки по отраслям, контакт.
+ * Карта, карточки точек и ставки — на /partners/detail.
  *
- * Работа страницы — объяснить идею и масштаб и довести до рабочей панели
- * /partners/detail, где партнёр считает под себя. Тексты — src/content/partners-b2b.ts,
- * цифры расчёта — src/lib/partners/economics.ts.
- *
- * Только по прямой ссылке (владелец, 11.11.2026): noindex здесь, X-Robots-Tag
- * в next.config.ts, в карте сайта и навигации её нет. Пока только на русском —
- * /uz/ и /en/ показывают ту же русскую версию.
+ * Только по прямой ссылке: noindex, X-Robots-Tag в next.config.ts, нет в меню и sitemap.
  */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await getLocaleParam(params);
-  const t = { ru: B.seo.title, uz: B.seo.title, en: B.seo.title };
-  const d = { ru: B.seo.description, uz: B.seo.description, en: B.seo.description };
-  return buildMetadata(locale, { title: t, description: d }, "/partners", { noindex: true });
+  const t = "Реклама и партнёрство — CHIMGAN DARBAZA";
+  const d = "13 локаций горного курорта CHIMGAN DARBAZA для брендов: 250 000 гостей в год, 5–7 часов визита. Карта размещения, ставки и подборки по отраслям.";
+  return buildMetadata(locale, { title: { ru: t, uz: t, en: t }, description: { ru: d, uz: d, en: d } }, "/partners", { noindex: true });
 }
 
 const wrap = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.22em] text-[var(--sun-dark)]";
-const h2 = "mt-3 font-serif text-4xl font-bold leading-[1.05] text-[var(--ink)] sm:text-5xl";
-const lead = "mt-4 max-w-2xl text-base leading-7 text-[var(--muted)] sm:text-lg";
+const h2 = "font-serif text-4xl font-bold leading-[1.05] text-[var(--ink)] sm:text-5xl";
+const lead = "mt-3 max-w-2xl text-base leading-7 text-[var(--muted)]";
 const btnPrimary =
   "inline-flex items-center justify-center rounded-full bg-[var(--sun)] px-7 py-3.5 font-bold text-[var(--on-accent)] shadow-[var(--shadow-glow)] transition hover:bg-[var(--sun-dark)] hover:text-white";
-const btnGhostDark = "inline-flex items-center justify-center rounded-full border border-white/40 px-7 py-3.5 font-bold text-white transition hover:bg-white/10";
-
-const SEASON_COLORS: Record<string, string> = {
-  winter: "#2d8fbf",
-  spring: "#7fb069",
-  summer: "#f4a52a",
-  autumn: "#c4703a",
-};
 
 export default async function PartnersLanding({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   const detail = localizePath(locale, "/partners/detail");
-  const hero = resortImages[partnersPage.hero.image];
-  const link = (href: string) => (href.startsWith("/") ? localizePath(locale, href) : href);
+  const pointName = (id: string) => {
+    const p = mapPoints.find((m) => m.id === id);
+    return p ? `${p.name}${p.subtitle && p.name === "Парковка" ? ` ${p.subtitle}` : ""}` : id;
+  };
 
   return (
     <div lang="ru" className="bg-[var(--paper)]">
       {/* ── Первый экран ── */}
-      <section className="relative isolate overflow-hidden bg-[var(--ink)]" aria-labelledby="b2b-hero-title">
-        <div className="absolute inset-0 -z-20 bg-cover bg-center" style={imageStyle(hero)} role="img" aria-label={hero.alt.ru} />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,29,37,0.92)_0%,rgba(18,29,37,0.7)_48%,rgba(18,29,37,0.25)_100%)]" />
-        <p aria-hidden className="pointer-events-none absolute -bottom-8 right-2 select-none font-serif text-[9rem] font-bold leading-none text-white/[0.06] sm:text-[16rem]">
-          1700
-        </p>
-        <div className={`${wrap} flex min-h-[82vh] flex-col justify-end pb-14 pt-24 sm:pb-20`}>
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[var(--sun)]">{B.hero.eyebrow}</p>
-          <h1 id="b2b-hero-title" className="mt-4 max-w-4xl font-serif text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
-            {B.hero.titleLead} <em className="italic text-[var(--sun)]">{B.hero.titleAccent}</em>
+      <section className="relative isolate overflow-hidden bg-[#1f2a33]" aria-labelledby="b2b-hero-title">
+        <Image src="/images/partners/hero.webp" alt="Трасса тюбинга CHIMGAN DARBAZA на закате" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_62%]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,29,37,0.92)_0%,rgba(18,29,37,0.72)_50%,rgba(18,29,37,0.3)_100%)]" />
+        <div className={`${wrap} cd-rise flex min-h-[78vh] flex-col justify-end pb-12 pt-24 sm:pb-16`}>
+          <h1 id="b2b-hero-title" className="max-w-3xl font-serif text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
+            Ваш бренд <em className="italic text-[var(--sun)]">на горном курорте</em>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-white/85">{B.hero.lead}</p>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-white/65">{B.hero.text}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <ToDetailLink href={`${detail}#map`} source="hero" className={btnPrimary}>
-              {B.hero.ctaPrimary} →
-            </ToDetailLink>
-            <a href="#numbers" className={btnGhostDark}>
-              {B.hero.ctaSecondary} ↓
+          <p className="mt-5 max-w-2xl text-lg leading-8 text-white/85">
+            Выберите из 13 локаций CHIMGAN DARBAZA. Дополните размещение QR-сценарием, контентом или цифровой акцией.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={`${detail}#map`} className={btnPrimary}>
+              Выбрать точки на карте →
+            </Link>
+            <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-white/40 px-7 py-3.5 font-bold text-white transition hover:bg-white/10">
+              Связаться с командой
             </a>
           </div>
-        </div>
-      </section>
-
-      {/* ── Лента фактов ── */}
-      <div className="border-b border-[var(--line)] bg-[var(--surface-warm)]">
-        <ul className={`${wrap} flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-4 text-sm font-semibold text-[var(--ink)]/80`}>
-          {B.ticker.map((t, i) => (
-            <li key={t} className="flex items-center gap-6">
-              {i > 0 && <span aria-hidden className="text-[var(--sun-dark)]">▲</span>}
-              {t}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* ── 01 · Цифры ── */}
-      <section id="numbers" className={`${wrap} scroll-mt-24 py-16 sm:py-24`}>
-        <p className={eyebrow}>{B.facts.eyebrow}</p>
-        <h2 className={h2}>{B.facts.title}</h2>
-        <p className={lead}>{B.facts.lead}</p>
-
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {B.facts.items.map((f, i) => (
-            <article key={f.label} className="flex flex-col rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-card-hover)]">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
-                {f.label} <span className="text-[var(--sun-dark)]">/ 0{i + 1}</span>
-              </p>
-              <p className="mt-3 whitespace-nowrap font-serif text-5xl font-bold leading-none text-[var(--ink)]">
-                {f.value}
-                {f.unit && <span className="ml-2 font-sans text-base font-semibold text-[var(--muted)]">{f.unit}</span>}
-              </p>
-              <h3 className="mt-5 text-base font-bold text-[var(--ink)]">{f.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{f.text}</p>
-              {f.link && (
-                <ToDetailLink href={link(f.link.href)} source="numbers" className="mt-4 text-sm font-bold text-[var(--sun-dark)] hover:underline">
-                  {f.link.label} →
-                </ToDetailLink>
-              )}
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-10 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-serif text-2xl font-bold text-[var(--ink)]">{B.seasonsBlock.title}</h3>
-            <p className="text-sm text-[var(--muted)]">{B.seasonsBlock.note}</p>
-          </div>
-          <div className="mt-5 flex h-4 overflow-hidden rounded-full" role="img" aria-label={B.seasonsBlock.items.map((s) => `${s.name} ${s.pct} %`).join(", ")}>
-            {B.seasonsBlock.items.map((s) => (
-              <span key={s.key} style={{ width: `${s.pct}%`, background: SEASON_COLORS[s.key] }} />
-            ))}
-          </div>
-          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {B.seasonsBlock.items.map((s) => (
-              <div key={s.key}>
-                <p className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEASON_COLORS[s.key] }} />
-                  {s.name} · {s.pct} %
-                </p>
-                <p className="mt-1 text-sm text-[var(--ink)]/80">{s.guests} гостей</p>
-                <p className="text-xs leading-5 text-[var(--muted)]">{s.months} · {s.peak}</p>
+          <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/15 pt-6">
+            {HERO_FACTS.map((f) => (
+              <div key={f.label}>
+                <dt className="font-serif text-2xl font-bold text-white sm:text-4xl">{f.value}</dt>
+                <dd className="mt-1 text-xs text-white/70 sm:text-sm">{f.label}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
-        <p className="mt-3 text-xs text-[var(--muted)]">{B.facts.note}</p>
+        <style>{`.cd-rise { animation: cd-rise .7s ease both } @keyframes cd-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { .cd-rise { animation: none } }`}</style>
       </section>
 
-      {/* ── 02 · Модель ── */}
-      <section id="model" className="scroll-mt-24 bg-[var(--surface-warm)] py-16 sm:py-24">
+      {/* ── Аудитория и сезоны ── */}
+      <section id="audience" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
+        <h2 className={h2}>Аудитория курорта</h2>
+        <p className={lead}>Гость проводит на курорте 5–7 часов. Бренд можно встретить у въезда, по дороге к тюбингу и во время отдыха — в любой сезон.</p>
+
+        <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
+          <div className="flex flex-col justify-between rounded-3xl bg-[#1f2a33] p-6 text-white sm:p-7">
+            <p className="font-serif text-5xl font-bold leading-none">
+              {AVG_CHECK_LABEL} <span className="font-sans text-xl font-semibold text-white/70">сум</span>
+            </p>
+            <p className="mt-3 text-sm text-white/75">средний чек гостя — аудитория, которая платит, а не только смотрит</p>
+          </div>
+
+          <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="font-serif text-2xl font-bold">Курорт в разные сезоны</h3>
+              <p className="text-sm text-[var(--muted)]">Доля гостей за год · из 250 000</p>
+            </div>
+            <div className="mt-5 flex h-4 overflow-hidden rounded-full" role="img" aria-label={SEASON_BAR.map((s) => `${s.name} ${s.pct} %`).join(", ")}>
+              {SEASON_BAR.map((s, i) => (
+                <span key={s.key} className="cd-grow h-full" style={{ width: `${s.pct}%`, background: s.color, animationDelay: `${i * 120}ms` }} />
+              ))}
+            </div>
+            <style>{`.cd-grow { transform-origin: left; animation: cd-grow .8s cubic-bezier(.2,.8,.3,1) both } @keyframes cd-grow { from { transform: scaleX(0) } to { transform: none } } @media (prefers-reduced-motion: reduce) { .cd-grow { animation: none } }`}</style>
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
+              {SEASON_BAR.map((s) => (
+                <div key={s.key} className="border-t-2 pt-3" style={{ borderColor: s.color }}>
+                  <p className="flex items-center gap-2 font-bold">
+                    {s.name} · {s.pct} %
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--ink)]/80">≈ {s.guests} тыс. гостей</p>
+                  <p className="text-xs text-[var(--muted)]">{s.months}</p>
+                  <p className="mt-2 text-sm font-semibold text-[var(--ink)]">{s.scenario}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-xs text-[var(--muted)]">Оценка курорта по операционным данным.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Как бренд встречает гостя ── */}
+      <section id="model" className="scroll-mt-24 bg-[var(--surface-warm)] py-14 sm:py-20">
         <div className={wrap}>
-          <p className={eyebrow}>{B.model.eyebrow}</p>
-          <h2 className={h2}>{B.model.title}</h2>
-          <p className={lead}>{B.model.lead}</p>
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {B.model.items.map((m) => (
-              <article key={m.tag} className="rounded-3xl bg-[var(--paper)] p-7 shadow-[var(--shadow-card)]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--sun-dark)]">{m.tag}</p>
-                <h3 className="mt-3 font-serif text-3xl font-bold leading-tight text-[var(--ink)]">{m.title}</h3>
-                <p className="mt-3 text-[15px] leading-7 text-[var(--muted)]">{m.text}</p>
+          <h2 className={h2}>Как бренд встречает гостя</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PRINCIPLES.map((p, i) => (
+              <article key={p.title} className={`rounded-3xl p-6 shadow-[var(--shadow-card)] ${p.accent ? "bg-[#e3efe4]" : "bg-[var(--paper)]"}`}>
+                <p className="font-serif text-4xl font-bold text-[var(--sun)]">0{i + 1}</p>
+                <h3 className="mt-2 text-xl font-bold">{p.title}</h3>
+                <p className="mt-2 text-[15px] leading-7 text-[var(--ink)]/75">{p.text}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── 03 · Отрасли ── */}
-      <section id="industries" className={`${wrap} scroll-mt-24 py-16 sm:py-24`}>
-        <p className={eyebrow}>{B.industries.eyebrow}</p>
-        <h2 className={h2}>{B.industries.title}</h2>
-        <p className={lead}>{B.industries.lead}</p>
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {INDUSTRY_KEYS.map((k) => {
-            const c = B.industries.items[k];
-            return (
-              <article key={k} className="group flex flex-col rounded-3xl border border-[var(--line)] bg-white p-6 transition hover:border-[var(--sun)] hover:shadow-[var(--shadow-card-hover)]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">{c.code}</p>
-                <h3 className="mt-2 font-serif text-3xl font-bold text-[var(--ink)]">{c.title}</h3>
-                <p className="mt-3 text-[15px] leading-7 text-[var(--ink)]/80">{c.task}</p>
-                <p className="mt-4 flex-1 text-sm leading-6 text-[var(--muted)]">
-                  <span className="font-semibold text-[var(--ink)]">Зоны: </span>
-                  {c.zones}
-                </p>
-                <ToDetailLink
-                  href={`${detail}?industry=${k}&pkg=${c.pkg}#map`}
-                  source="industries"
-                  className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-[var(--surface-warm)] px-5 py-2.5 text-sm font-bold text-[var(--ink)] transition group-hover:bg-[var(--sun)] group-hover:text-[var(--on-accent)]"
-                >
-                  Смотреть точки →
-                </ToDetailLink>
-              </article>
-            );
-          })}
-          <article className="flex flex-col justify-center rounded-3xl bg-[var(--ink)] p-6 text-white">
-            <p className="font-serif text-2xl font-bold leading-snug">Не нашли свою отрасль?</p>
-            <p className="mt-2 text-sm leading-6 text-white/70">Расскажите о задаче — подберём точки и формат присутствия под ваш бренд.</p>
-            <a href="#request" className="mt-5 self-start font-bold text-[var(--sun)] hover:underline">
-              Обсудить задачу →
-            </a>
-          </article>
-        </div>
-      </section>
-
-      {/* ── 04 · Годовой контракт ── */}
-      <section id="bonus" className="scroll-mt-24 bg-[var(--ink)] py-16 text-white sm:py-24">
-        <div className={`${wrap} grid grid-cols-1 items-center gap-10 lg:grid-cols-2`}>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--sun)]">{B.bonus.eyebrow}</p>
-            <h2 className="mt-3 font-serif text-4xl font-bold leading-[1.05] sm:text-5xl">{B.bonus.title}</h2>
-            <p className="mt-5 text-lg leading-8 text-white/80">{B.bonus.text}</p>
-            <a href="#request" className={`${btnPrimary} mt-8`}>
-              {B.bonus.cta} →
-            </a>
-          </div>
-          <ul className="space-y-3">
-            {B.bonus.points.map((p) => (
-              <li key={p} className="flex gap-4 rounded-2xl bg-white/[0.06] p-5">
-                <span aria-hidden className="mt-0.5 text-[var(--sun)]">✓</span>
-                <span className="text-[15px] leading-6 text-white/85">{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ── 05 · Инструменты ── */}
-      <section id="transition" className={`${wrap} scroll-mt-24 py-16 sm:py-24`}>
-        <p className={eyebrow}>{B.tools.eyebrow}</p>
-        <h2 className={h2}>{B.tools.title}</h2>
-        <p className={lead}>{B.tools.lead}</p>
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
-          {B.tools.items.map((t, i) => (
-            <ToDetailLink
-              key={t.title}
-              href={`${detail}${t.href}`}
-              source="tools"
-              className="group flex flex-col rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
+      {/* ── Подборки по отраслям ── */}
+      <section id="industries" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
+        <h2 className={h2}>Подборки по отраслям</h2>
+        <p className={lead}>Выберите свою отрасль: откроется карта с подходящими точками и идеями — что именно бренд вашей отрасли делает в каждой из них.</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {INDUSTRIES.map((ind) => (
+            <Link
+              key={ind.key}
+              href={`${detail}?industry=${ind.key}#map`}
+              className="group flex flex-col rounded-3xl border border-[var(--line)] bg-white p-5 transition hover:-translate-y-1 hover:border-[var(--sun)] hover:shadow-[var(--shadow-card-hover)]"
             >
-              <span className="font-serif text-4xl font-bold text-[var(--sun)]">0{i + 1}</span>
-              <span className="mt-3 text-lg font-bold leading-snug text-[var(--ink)]">{t.title}</span>
-              <span className="mt-2 flex-1 text-sm leading-6 text-[var(--muted)]">{t.text}</span>
-              <span className="mt-4 text-sm font-bold text-[var(--sun-dark)] group-hover:underline">Открыть →</span>
-            </ToDetailLink>
+              <h3 className="font-serif text-3xl font-bold">{ind.title}</h3>
+              <p className="mt-2 text-sm font-bold leading-snug">{ind.purpose}</p>
+              <ul className="mt-3 flex-1 space-y-1 text-sm text-[var(--ink)]/70">
+                {ind.picks.map((p) => (
+                  <li key={p.point} className="flex gap-2">
+                    <span aria-hidden className="text-[var(--sun-dark)]">•</span>
+                    {pointName(p.point)}
+                  </li>
+                ))}
+              </ul>
+              <span className="mt-4 text-sm font-bold text-[var(--sun-dark)] group-hover:underline">Смотреть на карте →</span>
+            </Link>
           ))}
         </div>
-        <div className="mt-10 flex flex-col items-start gap-3 rounded-3xl bg-[var(--surface-warm)] p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
-          <div>
-            <p className="font-serif text-3xl font-bold text-[var(--ink)]">Здесь — идея. Там — каждая точка курорта.</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">{B.tools.ctaNote}</p>
-          </div>
-          <ToDetailLink href={`${detail}#map`} source="transition" className={`${btnPrimary} shrink-0`}>
-            {B.tools.cta} →
-          </ToDetailLink>
-        </div>
       </section>
 
-      {/* ── Заявка ── */}
-      <section id="request" className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--surface)] py-16 sm:py-24">
-        <div className={`${wrap} grid grid-cols-1 gap-10 lg:grid-cols-2`}>
-          <div>
-            <p className={eyebrow}>Следующий шаг</p>
-            <h2 className={h2}>{B.request.title}</h2>
-            <p className={lead}>{B.request.lead}</p>
-          </div>
-          <div className="rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
-            <PartnerRequestForm locale={locale} hideProgram />
-          </div>
+      {/* ── Контакт ── */}
+      <section id="contacts" className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--surface)] py-14 sm:py-20">
+        <div className={wrap}>
+          <ContactBlock />
         </div>
       </section>
     </div>
