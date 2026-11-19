@@ -19,15 +19,12 @@ export const PARTNER_CONTACTS = {
 
 /** Публичные факты (формулировка владельца): одна и та же везде в разделе. */
 export const GUESTS_YEAR = 250_000;
-export const HERO_FACTS = [
+export const PARTNERSHIP_FACTS = [
   { value: "250 000", label: "гостей в год" },
   { value: "5–7 часов", label: "длится визит" },
   { value: "Зима 2027", label: "бонусный сезон" },
 ];
 export const INSTAGRAM_VIEWS = "7,44 млн";
-
-export const HERO_LEAD =
-  "Выберите из 13 локаций CHIMGAN DARBAZA. Размещение на курорте даёт бренду присутствие на маршруте гостя и возможность появляться в фото и видео об отдыхе.";
 
 export const DIGITAL_CARD = {
   title: "Digital усиливает размещение",

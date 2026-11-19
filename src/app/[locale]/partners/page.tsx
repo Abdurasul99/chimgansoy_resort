@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { DIGITAL_CARD, HERO_FACTS, HERO_LEAD, INSTAGRAM_VIEWS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+import { DIGITAL_CARD, INSTAGRAM_VIEWS, PARTNERSHIP_FACTS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
 import { IndustryPicker } from "@/components/partners/IndustryPicker";
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
@@ -12,8 +12,8 @@ import { localizePath } from "@/i18n/routing";
 type PageProps = { params: Promise<{ locale: string }> };
 
 /**
- * Партнёрский лендинг (макет Codex 19.11.2026, решения владельца): первый экран,
- * аудитория и сезоны, как бренд встречает гостя, подборки по отраслям, контакт.
+ * Партнёрский лендинг: день на курорте, возможности размещения,
+ * аудитория и сезоны, подборки по отраслям, контакт.
  * Карта, карточки точек и ставки — на /partners/detail.
  *
  * Только по прямой ссылке: noindex, X-Robots-Tag в next.config.ts, нет в меню и sitemap.
@@ -31,6 +31,27 @@ const lead = "mt-3 max-w-2xl text-base leading-7 text-[var(--muted)]";
 const btnPrimary =
   "inline-flex items-center justify-center rounded-full bg-[var(--sun)] px-7 py-3.5 font-bold text-[var(--on-accent)] shadow-[var(--shadow-glow)] transition hover:bg-[var(--sun-dark)] hover:text-white";
 
+const resortMoments = [
+  {
+    title: "Утро на террасе",
+    text: "Выйдите на террасу и посмотрите, как свет ложится на горные склоны.",
+    photo: "/images/resort/2026-08/chalet-peaks.jpg",
+    alt: "Деревянные шале с террасами на фоне гор Чимгана",
+  },
+  {
+    title: "Ещё один спуск",
+    text: "Разгонитесь на тюбинге. А внизу решите вместе, спускаться ли ещё раз.",
+    photo: "/images/resort/tubing-vecher/dusk-family-run.jpg",
+    alt: "Гости на тюбах у трассы CHIMGAN DARBAZA",
+  },
+  {
+    title: "Вечер в шале",
+    text: "Вернитесь в шале, когда в долине зажигаются огни.",
+    photo: "/images/resort/2026-08/chalet-dusk-facade.jpg",
+    alt: "Терраса деревянного шале в вечернем свете",
+  },
+] as const;
+
 export default async function PartnersLanding({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   const detail = locale === "ru" && (await headers()).get("host") === "partners.chimgandarbaza.uz"
@@ -39,36 +60,81 @@ export default async function PartnersLanding({ params }: PageProps) {
 
   return (
     <div lang="ru" className="bg-[var(--paper)]">
-      {/* ── Первый экран ── */}
       <section className="relative isolate overflow-hidden bg-[#1f2a33]" aria-labelledby="b2b-hero-title">
-        <Image src="/images/partners/hero.webp" alt="Трасса тюбинга CHIMGAN DARBAZA на закате" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_62%]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(18,29,37,0.92)_0%,rgba(18,29,37,0.72)_50%,rgba(18,29,37,0.3)_100%)]" />
-        <div className={`${wrap} cd-rise flex min-h-[78vh] flex-col justify-end pb-12 pt-24 sm:pb-16`}>
-          <h1 id="b2b-hero-title" className="max-w-3xl font-serif text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
-            Ваш бренд <em className="italic text-[var(--sun)]">на горном курорте</em>
+        <Image
+          src="/images/resort/tubing-vecher/dusk-valley-lights.jpg"
+          alt="Вечерние огни CHIMGAN DARBAZA у подножия гор"
+          fill
+          preload
+          sizes="100vw"
+          className="-z-20 object-cover object-[58%_center] max-sm:origin-bottom max-sm:scale-[1.14] md:object-[50%_46%]"
+        />
+        <div
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_6%,rgba(13,22,27,0.18)_38%,rgba(13,22,27,0.88)_84%,rgba(13,22,27,0.96)_100%)] md:bg-[linear-gradient(90deg,rgba(13,22,27,0.85),rgba(13,22,27,0.42)_50%,transparent_83%),linear-gradient(0deg,rgba(13,22,27,0.88),transparent_58%)]"
+        />
+        <div className={`${wrap} flex min-h-[74svh] flex-col justify-end pb-10 pt-28 sm:pb-16 lg:min-h-[78svh]`}>
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[var(--sun)]">Партнёрство с CHIMGAN DARBAZA</p>
+          <h1 id="b2b-hero-title" className="max-w-4xl font-serif text-5xl font-bold leading-[0.98] text-white sm:text-7xl lg:text-8xl">
+            Останьтесь <em className="whitespace-nowrap italic text-[var(--sun)]">до заката</em>
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-white/85">
-            {HERO_LEAD}
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-white sm:text-lg">
+            Терраса с видом на горы, спуск на тюбинге и вечер, когда в Чимгане зажигаются огни.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`${detail}#map`} className={btnPrimary}>
-              Выбрать точки на карте →
-            </Link>
-            <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-white/40 px-7 py-3.5 font-bold text-white transition hover:bg-white/10">
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="#experience" className={btnPrimary}>
+              День на курорте <span aria-hidden="true" className="ml-2">↓</span>
+            </a>
+            <a href="#partnership" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-white underline decoration-white/60 underline-offset-4 transition hover:decoration-white">
+              К партнёрству
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" aria-labelledby="experience-title" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
+        <h2 id="experience-title" className={h2}>Один день в Чимгане</h2>
+        <div className="mt-7 grid gap-7 md:grid-cols-3 md:gap-5">
+          {resortMoments.map((moment) => (
+            <figure key={moment.title} className="group min-w-0">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--surface-warm)] md:aspect-[4/3]">
+                <Image
+                  src={moment.photo}
+                  alt={moment.alt}
+                  fill
+                  sizes="(min-width: 1152px) 350px, (min-width: 768px) 31vw, 94vw"
+                  className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                />
+              </div>
+              <figcaption className="mt-4">
+                <h3 className="font-serif text-2xl font-bold text-[var(--ink)]">{moment.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{moment.text}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section id="partnership" aria-labelledby="partnership-title" className="scroll-mt-24 border-y border-[var(--line)] bg-[var(--surface-warm)] py-10 sm:py-14">
+        <div className={wrap}>
+          <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
+          <p className={lead}>От первых минут у ворот до вечера в шале. Из 13 локаций курорта выберите те, где гость может встретить ваш бренд.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href={`${detail}#map`} className={btnPrimary}>Смотреть карту локаций →</Link>
+            <a href="#contacts" className="inline-flex min-h-11 items-center rounded-sm px-1 font-semibold text-[var(--ink)] underline underline-offset-4">
               Связаться с командой
             </a>
           </div>
-          <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-3 border-t border-white/15 pt-6">
-            {HERO_FACTS.map((f) => (
-              <div key={f.label}>
-                <dt className="font-serif text-2xl font-bold text-white sm:text-4xl">{f.value}</dt>
-                <dd className="mt-1 text-xs text-white/70 sm:text-sm">{f.label}</dd>
+          <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-6 sm:gap-8">
+            {PARTNERSHIP_FACTS.map((fact) => (
+              <div key={fact.label}>
+                <dt className="font-serif text-xl font-bold leading-tight text-[var(--ink)] sm:text-3xl">{fact.value}</dt>
+                <dd className="mt-1 text-xs text-[var(--muted)] sm:text-sm">{fact.label}</dd>
               </div>
             ))}
           </dl>
         </div>
-        <style>{`.cd-rise { animation: cd-rise .7s ease both } @keyframes cd-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { .cd-rise { animation: none } }`}</style>
       </section>
+      <style>{`.cd-rise { animation: cd-rise .7s ease both } @keyframes cd-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { .cd-rise { animation: none } }`}</style>
 
       {/* ── Аудитория и сезоны ── */}
       <section id="audience" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
