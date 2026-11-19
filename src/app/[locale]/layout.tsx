@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Cormorant, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
@@ -97,7 +98,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
 
   // Ресторан в меню сайта — только когда владелец открыл раздел. Чтение из
   // кэша с тегом: переключатель в панели сбрасывает его сразу.
-  const listed = await restaurantListed();
+  const [listed, requestHeaders] = await Promise.all([restaurantListed(), headers()]);
+  const shortPartnerRoutes = requestHeaders.get("host") === "partners.chimgandarbaza.uz";
 
   const schemaJson = JSON.stringify({
     "@context": "https://schema.org",
@@ -169,7 +171,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             the site if the JS bundle ever fails to load. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;var p=location.pathname.replace(/\\/+$/,"")||"/";var h=/^\\/(ru|uz|en)$/.test(p);var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(h&&!rm){d.setAttribute("data-intro","pending");setTimeout(function(){if(d.getAttribute("data-intro")==="pending"){d.removeAttribute("data-intro")}},4000);setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro")}},6000)}}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;var p=location.pathname.replace(/\\/+$/,"")||"/";var h=!${shortPartnerRoutes}&&/^\\/(ru|uz|en)$/.test(p);var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(h&&!rm){d.setAttribute("data-intro","pending");setTimeout(function(){if(d.getAttribute("data-intro")==="pending"){d.removeAttribute("data-intro")}},4000);setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro")}},6000)}}catch(e){}})();`,
           }}
         />
         {/* Resource hints — establish connections to external domains early */}
@@ -217,7 +219,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         {/* Tick rail on the right edge — same --scroll-progress, no extra JS.
             Hidden on /bron so nothing floats over the Exely booking cart. */}
         <HideOnBron>
-          <HideOnPartners>
+          <HideOnPartners shortRoutes={shortPartnerRoutes}>
           <div className="scroll-ticks" aria-hidden="true">
             {Array.from({ length: 22 }, (_, i) => (
               <span
@@ -231,7 +233,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         </HideOnBron>
         {/* Партнёрский раздел (B2B) — без гостевой шапки, подвала и консьержа,
             со своей шапкой: components/layout/PartnersChrome.tsx. */}
-        <HideOnPartners>
+        <HideOnPartners shortRoutes={shortPartnerRoutes}>
           <Header
             locale={locale as Locale}
             restaurant={
@@ -241,25 +243,25 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             }
           />
         </HideOnPartners>
-        <PartnersHeader />
+        <PartnersHeader shortRoutes={shortPartnerRoutes} />
         <main id="main">{children}</main>
-        <PartnersFooter />
+        <PartnersFooter shortRoutes={shortPartnerRoutes} />
         {/* Footer + FAQ widget hidden on /bron (Exely: no distractions on the
             booking page; the floating widget also overlaps the cart on mobile). */}
         <HideOnBron>
-          <HideOnPartners>
+          <HideOnPartners shortRoutes={shortPartnerRoutes}>
             <Footer locale={locale as Locale} />
           </HideOnPartners>
         </HideOnBron>
         <SmoothScroll />
         <ScrollObserver />
         <HideOnBron>
-          <HideOnPartners>
+          <HideOnPartners shortRoutes={shortPartnerRoutes}>
             <FaqPanel key={locale} locale={locale} />
           </HideOnPartners>
         </HideOnBron>
         <AnalyticsEvents />
-        <LogoIntro locale={locale as Locale} />
+        {!shortPartnerRoutes && <LogoIntro locale={locale as Locale} />}
         {/* GA4 — afterInteractive, not lazyOnload.
             lazyOnload waits for window.load, which on a page this photo-heavy
             lands seconds in; every visitor who bounced before that was simply

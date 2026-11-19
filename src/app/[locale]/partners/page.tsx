@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { AVG_CHECK_LABEL, DIGITAL_CARD, HERO_FACTS, HERO_LEAD, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
@@ -32,7 +33,9 @@ const btnPrimary =
 
 export default async function PartnersLanding({ params }: PageProps) {
   const locale = await getLocaleParam(params);
-  const detail = localizePath(locale, "/partners/detail");
+  const detail = locale === "ru" && (await headers()).get("host") === "partners.chimgandarbaza.uz"
+    ? "/ru/detail"
+    : localizePath(locale, "/partners/detail");
 
   return (
     <div lang="ru" className="bg-[var(--paper)]">

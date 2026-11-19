@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { OfferState } from "@/components/partners/OfferState";
 import { IndustryGuide } from "@/components/partners/IndustryGuide";
@@ -40,7 +41,9 @@ const NAV = [
 
 export default async function PartnersDetail({ params }: PageProps) {
   const locale = await getLocaleParam(params);
-  const landing = localizePath(locale, "/partners");
+  const landing = locale === "ru" && (await headers()).get("host") === "partners.chimgandarbaza.uz"
+    ? "/ru/"
+    : localizePath(locale, "/partners");
 
   return (
     <div lang="ru" className="bg-[var(--paper)]">

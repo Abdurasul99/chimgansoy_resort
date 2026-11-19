@@ -17,13 +17,13 @@ import { PARTNER_CONTACTS as C } from "@/content/partners-offer";
  */
 const PARTNERS_PATH = /^\/(ru|uz|en)\/(partners|adminpartners)(\/|$)/;
 
-export function isPartnersPath(pathname: string): boolean {
-  return PARTNERS_PATH.test(pathname);
+export function isPartnersPath(pathname: string, shortRoutes = false): boolean {
+  return PARTNERS_PATH.test(pathname) || (shortRoutes && /^\/ru(?:\/detail)?\/?$/.test(pathname));
 }
 
-export function HideOnPartners({ children }: { children: React.ReactNode }) {
+export function HideOnPartners({ children, shortRoutes = false }: { children: React.ReactNode; shortRoutes?: boolean }) {
   const pathname = usePathname();
-  if (isPartnersPath(pathname)) return null;
+  if (isPartnersPath(pathname, shortRoutes)) return null;
   return <>{children}</>;
 }
 
@@ -31,12 +31,13 @@ const LANGS = ["ru", "uz", "en"] as const;
 const DARK = "#1f2a33";
 
 /** Навигация партнёрского раздела — одна и та же в шапке и подвале. */
-function b2bNav(locale: string) {
-  const l = `/${locale}/partners`;
+function b2bNav(locale: string, shortRoutes: boolean) {
+  const l = shortRoutes && locale === "ru" ? "/ru/" : `/${locale}/partners`;
+  const detail = shortRoutes && locale === "ru" ? "/ru/detail" : `${l}/detail`;
   return [
     { href: `${l}#industries`, label: "Отрасли" },
-    { href: `${l}/detail#map`, label: "Карта" },
-    { href: `${l}/detail#formats`, label: "Форматы и цены" },
+    { href: `${detail}#map`, label: "Карта" },
+    { href: `${detail}#formats`, label: "Форматы и цены" },
   ];
 }
 
@@ -53,9 +54,9 @@ function Logo({ href, className = "" }: { href: string; className?: string }) {
   );
 }
 
-export function PartnersHeader() {
+export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean }) {
   const pathname = usePathname();
-  if (!isPartnersPath(pathname)) return null;
+  if (!isPartnersPath(pathname, shortRoutes)) return null;
   const { current, rest, admin, offerPage } = parts(pathname);
 
   if (admin) {
@@ -74,10 +75,10 @@ export function PartnersHeader() {
   return (
     <header className="sticky top-0 z-50 text-white print:hidden" style={{ background: DARK }}>
       <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Logo href={`/${current}/partners`} />
+        <Logo href={shortRoutes && current === "ru" ? "/ru/" : `/${current}/partners`} />
         {!offerPage && (
           <nav aria-label="Разделы для партнёров" className="hidden items-center gap-1 md:flex">
-            {b2bNav(current).map((n) => (
+            {b2bNav(current, shortRoutes).map((n) => (
               <Link key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">
                 {n.label}
               </Link>
@@ -108,7 +109,7 @@ export function PartnersHeader() {
       {/* Навигация на телефоне — вторая строка, чтобы ничего не пряталось. */}
       {!offerPage && (
         <nav aria-label="Разделы для партнёров" className="flex justify-center gap-1 border-t border-white/10 px-2 py-1.5 md:hidden">
-          {b2bNav(current).map((n) => (
+          {b2bNav(current, shortRoutes).map((n) => (
             <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-semibold text-white/80">
               {n.label}
             </Link>
@@ -119,9 +120,9 @@ export function PartnersHeader() {
   );
 }
 
-export function PartnersFooter() {
+export function PartnersFooter({ shortRoutes = false }: { shortRoutes?: boolean }) {
   const pathname = usePathname();
-  if (!isPartnersPath(pathname)) return null;
+  if (!isPartnersPath(pathname, shortRoutes)) return null;
   const { current, admin, offerPage } = parts(pathname);
   if (admin) return null;
   const linkCls = "text-white/75 transition hover:text-[var(--sun)]";
@@ -131,7 +132,7 @@ export function PartnersFooter() {
     <footer className="text-white print:hidden" style={{ background: DARK }}>
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
-          <Logo href={`/${current}/partners`} />
+          <Logo href={shortRoutes && current === "ru" ? "/ru/" : `/${current}/partners`} />
           <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">Горный курорт на высоте 1700 м в Чимгане. 13 локаций для брендов круглый год.</p>
           <a href={contactsHref} className="mt-5 inline-flex rounded-full bg-[var(--sun)] px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
             Обсудить размещение →
@@ -141,7 +142,7 @@ export function PartnersFooter() {
         <nav aria-label="Разделы в подвале">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Разделы</p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {b2bNav(current).map((n) => (
+            {b2bNav(current, shortRoutes).map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className={linkCls}>
                   {n.label}
