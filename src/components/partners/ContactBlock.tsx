@@ -15,6 +15,7 @@ export function ContactBlock() {
   const [company, setCompany] = useState("");
   const [task, setTask] = useState("");
   const [reply, setReply] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const zones = offer ? RATES.filter((r) => offer.selected.includes(r.id)).map((r) => r.name) : [];
   const ind = industryByKey(offer?.industry);
@@ -60,7 +61,7 @@ export function ContactBlock() {
           ))}
         </div>
         <p className="mt-4 text-sm text-[var(--muted)]">
-          {C.address} · {C.hours}
+          {C.hours} · {C.address}
         </p>
       </div>
 
@@ -68,8 +69,9 @@ export function ContactBlock() {
         className="rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
         onSubmit={(e) => {
           e.preventDefault();
-          trackEvent("partner_request_whatsapp", { zones: zones.length, industry: ind?.key ?? null });
-          window.open(`${C.whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+          trackEvent("partner_request_telegram", { zones: zones.length, industry: ind?.key ?? null });
+          // Черновик в Telegram (public username link + text); отправляет сам пользователь.
+          window.open(`${C.telegram}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
         }}
       >
         <h3 className="font-serif text-2xl font-bold">Подготовить сообщение</h3>
@@ -107,9 +109,30 @@ export function ContactBlock() {
           <input className={field} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Телефон, рабочая почта или Telegram" />
         </label>
         <button type="submit" className="mt-6 w-full rounded-full bg-[var(--sun)] px-6 py-3.5 font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
-          Открыть WhatsApp с сообщением
+          Открыть Telegram с сообщением
         </button>
-        <p className="mt-3 text-center text-xs text-[var(--muted)]">Сообщение откроется в WhatsApp — там его можно проверить и отправить.</p>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(message);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2500);
+            } catch {
+              setCopied(false);
+            }
+          }}
+          className="mt-2 w-full rounded-full border border-[var(--line)] px-6 py-3 text-sm font-semibold transition hover:border-[var(--sun)]"
+        >
+          {copied ? "Текст скопирован ✓" : "Скопировать текст сообщения"}
+        </button>
+        <p className="mt-3 text-center text-xs text-[var(--muted)]">
+          Черновик откроется в Telegram — проверьте и отправьте. Если Telegram не подставит текст, вставьте скопированный.
+        </p>
+        <details className="mt-3 text-xs text-[var(--muted)]">
+          <summary className="cursor-pointer">Показать текст сообщения</summary>
+          <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--surface)] p-3 font-sans text-[var(--ink)]">{message}</pre>
+        </details>
       </form>
     </div>
   );

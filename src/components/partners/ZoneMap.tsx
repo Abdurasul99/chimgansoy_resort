@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { mapPoints, type MapPoint, type MapSeason } from "@/content/partners-map";
-import { industryByKey } from "@/content/partners-offer";
+import { SEASON_STYLE, industryByKey } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 
 /**
@@ -11,17 +11,13 @@ import { useOffer } from "./OfferState";
  * точки. Клик по точке открывает карточку (PointDialog).
  */
 
-const GOLD = "#d98a14";
-const SKY = "#2d8fbf";
-const ICE = "#6aa9c9";
-export const seasonColor: Record<MapSeason, string> = { all: GOLD, summer: SKY, winter: ICE };
-export const seasonLabel: Record<MapSeason, string> = { all: "Круглый год", summer: "Тёплый сезон", winter: "Зимний сезон" };
-
-type Filter = "all" | "summer" | "winter";
+/** Цвета меток (пакет Codex 02): круглый год — золото, лето — янтарь, зима — синий. */
+export const seasonColor: Record<MapSeason, string> = { all: "#d98a14", summer: SEASON_STYLE.summer.fg, winter: SEASON_STYLE.winter.fg };
+export const seasonBg: Record<MapSeason, string> = { all: "#fbf1de", summer: SEASON_STYLE.summer.bg, winter: SEASON_STYLE.winter.bg };
+export const seasonLabel: Record<MapSeason, string> = { all: "Круглый год", summer: "Летний сезон", winter: "Зимний сезон" };
 
 export function ZoneMap() {
-  const { industry, setOpenPoint } = useOffer();
-  const [filter, setFilter] = useState<Filter>("all");
+  const { industry, setOpenPoint, season: filter, setSeason: setFilter } = useOffer();
   const [seen, setSeen] = useState(true);
   const wrap = useRef<HTMLDivElement>(null);
 
@@ -39,7 +35,9 @@ export function ZoneMap() {
   const ind = industryByKey(industry);
   const picks = ind ? ind.picks.map((p) => p.point) : [];
   const isPick = (p: MapPoint) => picks.includes(p.id);
+  // Выбран сезон: точки этого сезона выделены, круглогодичные доступны, противоположный сезон скрыт.
   const dimmed = (p: MapPoint) => filter !== "all" && p.season !== filter && p.season !== "all";
+  const inSeason = (p: MapPoint) => filter !== "all" && p.season === filter;
   const visible = mapPoints.filter((p) => !dimmed(p));
 
   return (
@@ -71,25 +69,29 @@ export function ZoneMap() {
       `}</style>
 
       <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Сезон">
-        {(
-          [
-            ["all", "Все точки"],
-            ["summer", "Тёплый сезон"],
-            ["winter", "Зима"],
-          ] as [Filter, string][]
-        ).map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={filter === k}
-            onClick={() => setFilter(k)}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-              filter === k ? "border-[var(--ink)] bg-[var(--ink)] text-white" : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--sun)]"
-            }`}
-          >
-            {l}
-          </button>
-        ))}
+        {(["all", "summer", "winter"] as const).map((k) => {
+          const s = SEASON_STYLE[k];
+          const on = filter === k;
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setFilter(k)}
+              className="min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition"
+              style={{
+                color: s.fg,
+                background: s.bg,
+                borderColor: on ? s.fg : "transparent",
+                outline: on ? `2px solid ${s.fg}` : "none",
+                outlineOffset: 2,
+              }}
+            >
+              {on && <span aria-hidden>✓ </span>}
+              {s.label}
+            </button>
+          );
+        })}
       </div>
 
       <div ref={wrap} className={`cd-map ${seen ? "is-seen" : ""} overflow-hidden rounded-3xl border border-[var(--line)] bg-[#f6f0e4] shadow-[var(--shadow-card)]`}>
@@ -103,7 +105,7 @@ export function ZoneMap() {
             return (
               <g
                 key={p.id}
-                className={`cd-pt ${dimmed(p) ? "is-dim" : ""} ${isPick(p) ? "is-pick" : ""}`}
+                className={`cd-pt ${dimmed(p) ? "is-dim" : ""} ${isPick(p) || inSeason(p) ? "is-pick" : ""}`}
                 role="button"
                 tabIndex={0}
                 aria-label={`${p.name}${p.subtitle ? `, ${p.subtitle}` : ""}. Открыть карточку`}
@@ -120,7 +122,7 @@ export function ZoneMap() {
                 {/* Зона касания ~44 px на телефоне. */}
                 <circle cx={p.x} cy={p.y} r="52" fill="transparent" />
                 <g className="cd-pin" style={{ animationDelay: `${i * 70}ms` }}>
-                  <circle className="cd-halo" cx={p.x} cy={p.y} r="24" fill="rgba(244,165,42,.35)" />
+                  <circle className="cd-halo" cx={p.x} cy={p.y} r="24" fill={isPick(p) ? "rgba(244,165,42,.35)" : `${c}55`} />
                   <circle className="cd-ring" cx={p.x} cy={p.y} r="11" fill="none" stroke={c} strokeWidth="3" style={{ animationDelay: `${(i % 5) * 0.45}s` }} />
                   <circle className="cd-dot" cx={p.x} cy={p.y} r="9" fill={c} stroke="#fff" strokeWidth="3" />
                 </g>
@@ -132,7 +134,7 @@ export function ZoneMap() {
 
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--muted)]">
         {(["all", "summer", "winter"] as MapSeason[]).map((s) => (
-          <li key={s} className="flex items-center gap-2">
+          <li key={s} className="flex items-center gap-2 rounded-full px-2.5 py-1" style={{ background: seasonBg[s], color: seasonColor[s] }}>
             <span className="h-3 w-3 rounded-full" style={{ background: seasonColor[s] }} />
             {seasonLabel[s]}
           </li>
@@ -155,8 +157,9 @@ export function ZoneMap() {
             className={`rounded-2xl border px-3 py-2.5 text-left text-sm transition hover:-translate-y-0.5 hover:border-[var(--sun)] ${
               isPick(p) ? "border-[var(--sun)] bg-[var(--sun)]/12" : "border-[var(--line)] bg-white"
             }`}
+            style={inSeason(p) && !isPick(p) ? { borderColor: seasonColor[p.season], background: seasonBg[p.season] } : undefined}
           >
-            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em]" style={{ color: seasonColor[p.season] }}>
+            <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em]" style={{ color: seasonColor[p.season], background: seasonBg[p.season] }}>
               <span className="h-2 w-2 rounded-full" style={{ background: seasonColor[p.season] }} />
               {seasonLabel[p.season]}
             </span>

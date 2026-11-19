@@ -16,13 +16,20 @@ type Ctx = {
   setIndustry: (k: IndustryKey | null) => void;
   selected: RateId[];
   toggle: (id: RateId) => void;
+  /** Последняя отмеченная строка — туда возвращается фокус после закрытия панели выбора. */
+  lastRow: RateId | null;
   /** Отметить несколько строк сразу (подборка отрасли) — режим «несколько зон». */
   addMany: (ids: RateId[]) => void;
   mode: Mode;
   setMode: (m: Mode) => void;
   openPoint: string | null;
   setOpenPoint: (id: string | null) => void;
+  /** Сезонный фильтр карты: влияет на список точек и на перелистывание в карточке. */
+  season: SeasonFilter;
+  setSeason: (s: SeasonFilter) => void;
 };
+
+export type SeasonFilter = "all" | "summer" | "winter";
 
 const OfferCtx = createContext<Ctx | null>(null);
 
@@ -31,6 +38,8 @@ export function OfferState({ children }: { children: React.ReactNode }) {
   const [selected, setSelected] = useState<RateId[]>([]);
   const [mode, setModeState] = useState<Mode>("many");
   const [openPoint, setOpenPointState] = useState<string | null>(null);
+  const [season, setSeason] = useState<SeasonFilter>("all");
+  const [lastRow, setLastRow] = useState<RateId | null>(null);
 
   // Отрасль из адреса (?industry=bank — так ведёт лендинг). Адрес есть только в
   // браузере, поэтому читаем после гидратации.
@@ -52,12 +61,14 @@ export function OfferState({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggle = useCallback(
-    (id: RateId) =>
+    (id: RateId) => {
+      setLastRow(id);
       setSelected((s) => {
         if (s.includes(id)) return s.filter((x) => x !== id);
         if (mode === "one") return [id];
         return [...s, id];
-      }),
+      });
+    },
     [mode],
   );
 
@@ -78,8 +89,8 @@ export function OfferState({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ industry, setIndustry, selected, toggle, addMany, mode, setMode, openPoint, setOpenPoint }),
-    [industry, setIndustry, selected, toggle, addMany, mode, setMode, openPoint, setOpenPoint],
+    () => ({ industry, setIndustry, selected, toggle, lastRow, addMany, mode, setMode, openPoint, setOpenPoint, season, setSeason }),
+    [industry, setIndustry, selected, toggle, lastRow, addMany, mode, setMode, openPoint, setOpenPoint, season],
   );
   return <OfferCtx.Provider value={value}>{children}</OfferCtx.Provider>;
 }

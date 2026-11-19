@@ -22,7 +22,7 @@ export function IndustryGuide() {
 
   return (
     <div className="mb-8">
-      <p className="text-sm font-semibold text-[var(--muted)]">Ваша отрасль — подсветим подходящие точки:</p>
+      <p className="text-sm font-semibold text-[var(--muted)]">Выберите отрасль, чтобы увидеть подходящие локации и моменты, когда гость встречает бренд:</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Отрасль">
         <button
           type="button"
@@ -30,7 +30,7 @@ export function IndustryGuide() {
           onClick={() => setIndustry(null)}
           className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${!ind ? "border-[var(--sun)] bg-[var(--sun)] text-[var(--on-accent)]" : "border-[var(--line)] bg-white hover:border-[var(--sun)]"}`}
         >
-          Все отрасли
+          Без отрасли
         </button>
         {INDUSTRIES.map((i) => (
           <button
@@ -49,12 +49,10 @@ export function IndustryGuide() {
         <div key={ind.key} className="cd-guide mt-5 rounded-3xl border border-[var(--line)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
           <style>{`.cd-guide { animation: cd-fade .35s ease both } @keyframes cd-fade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { .cd-guide { animation: none } }`}</style>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-serif text-3xl font-bold">
-              {ind.title}: {ind.purpose.toLowerCase()}
-            </h3>
-            <span className="text-sm text-[var(--muted)]">{ind.picks.length} точки на карте выделены</span>
+            <h3 className="font-serif text-3xl font-bold">{ind.title}</h3>
+            <span className="text-sm text-[var(--muted)]">{ind.picks.length} точки на карте выделены · остальной маршрут открыт</span>
           </div>
-          <p className="mt-2 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/80">{ind.why}</p>
+          <p className="mt-2 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/80">{ind.route}</p>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2">
             {ind.picks.map((p, n) => {
               const pt = mapPoints.find((m) => m.id === p.point);
@@ -72,7 +70,7 @@ export function IndustryGuide() {
                         {pt?.subtitle && pt.name === "Парковка" ? ` ${pt.subtitle}` : ""}
                       </span>
                       <span className="mt-1 block text-sm leading-6 text-[var(--ink)]/75">{p.idea}</span>
-                      <span className="mt-1 block text-xs font-semibold text-[var(--sun-dark)] group-hover:underline">Фото и условия →</span>
+                      <span className="mt-1 block text-xs font-semibold text-[var(--sun-dark)] group-hover:underline">Фото и ставка →</span>
                     </span>
                   </button>
                 </li>

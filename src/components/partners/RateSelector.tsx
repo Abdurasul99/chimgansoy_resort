@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { RATES, RATES_TOTAL, fmtSum, industryByKey } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 
@@ -67,12 +68,14 @@ export function RateSelector() {
             return (
               <li
                 key={r.id}
+                data-row={r.id}
                 className={`grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 rounded-2xl border p-4 transition md:grid-cols-[auto_minmax(0,2.2fr)_1.3fr_.7fr_1.2fr_auto] ${
                   on ? "border-[var(--sun)] bg-[var(--sun)]/10" : "border-[var(--line)] bg-white hover:border-[var(--sun)]"
                 }`}
                 onClick={() => toggle(r.id)}
               >
                 <input
+                  id={`rate-${r.id}`}
                   type="checkbox"
                   checked={on}
                   onChange={() => toggle(r.id)}
@@ -111,37 +114,112 @@ export function RateSelector() {
         </p>
       </div>
 
-      {/* Итог выбора — закреплён снизу экрана, пока раздел на виду. */}
-      <div className="sticky bottom-3 z-30 mt-6">
-        <div className="flex flex-col gap-3 rounded-3xl bg-[#1f2a33] p-4 text-white shadow-[var(--shadow-card-hover)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          {chosen.length === 0 ? (
-            <p className="text-sm text-white/80">Отметьте зоны в таблице — здесь появится итог и кнопка для менеджера.</p>
-          ) : (
-            <div className="text-sm">
-              <p className="font-bold">
-                {mode === "all" ? "Весь курорт" : `Выбрано зон: ${chosen.length}`}
-                <span className="font-normal text-white/70"> · {chosen.map((r) => r.name).join(", ")}</span>
+      <SelectedZones chosen={chosen} monthly={monthly} total={total} all={mode === "all"} />
+    </div>
+  );
+}
+
+/**
+ * Круглая кнопка «Выбранные зоны» с числом (пакет Codex 02) вместо широкой
+ * плашки. Появляется после первого выбора, справа внизу с учётом безопасной зоны.
+ * Телефон — нижняя панель, ПК — компактное окно над кнопкой. Закрытие сохраняет
+ * выбор и возвращает фокус к строке, где он был сделан. Пока открыта карточка
+ * локации, кнопка скрыта, чтобы её не перекрывать.
+ */
+function SelectedZones({ chosen, monthly, total, all }: { chosen: typeof RATES; monthly: number; total: number; all: boolean }) {
+  const { toggle, openPoint, lastRow } = useOffer();
+  const [open, setOpen] = useState(false);
+
+  const close = () => {
+    setOpen(false);
+    const id = lastRow ?? chosen[0]?.id;
+    if (id) document.getElementById(`rate-${id}`)?.focus({ preventScroll: false });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (chosen.length === 0) setOpen(false);
+  }, [chosen.length]);
+
+  if (chosen.length === 0 || openPoint) return null;
+
+  return (
+    <>
+      {open && <div className="fixed inset-0 z-[60] bg-[#1f2a33]/30 sm:bg-transparent" onClick={close} aria-hidden />}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cd-sel-title"
+          className="fixed inset-x-0 bottom-0 z-[61] max-h-[80vh] overflow-y-auto rounded-t-3xl bg-[var(--paper)] p-5 shadow-[var(--shadow-card-hover)] sm:inset-x-auto sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:w-[380px] sm:rounded-3xl"
+          style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+        >
+          <div className="flex items-center justify-between">
+            <h3 id="cd-sel-title" className="font-serif text-2xl font-bold">
+              Ваш выбор · {chosen.length}
+            </h3>
+            <button type="button" onClick={close} aria-label="Закрыть" className="rounded-full px-3 py-1.5 text-lg hover:bg-[var(--surface-warm)]">
+              ✕
+            </button>
+          </div>
+          <ul className="mt-3 divide-y divide-[var(--line)]">
+            {chosen.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span>
+                  <span className="block font-semibold">{r.name}</span>
+                  <span className="text-xs text-[var(--muted)]">
+                    {fmtSum(r.monthly)} / {r.unit} в мес. · от {r.months} мес.
+                  </span>
+                </span>
+                <button type="button" onClick={() => toggle(r.id)} className="shrink-0 rounded-full border border-[var(--line)] px-3 py-1 text-xs font-semibold hover:border-[var(--sun)]">
+                  Убрать
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 rounded-2xl bg-[var(--surface-warm)] p-3 text-sm">
+            {all ? (
+              <p>
+                Сумма строк <b>{fmtSum(total)}</b> · пакетная цена — по согласованию
               </p>
-              <p className="mt-1 text-white/80">
-                {mode === "all" ? (
-                  <>Сумма строк {fmtSum(total)} · пакетная цена — по согласованию</>
-                ) : (
-                  <>
-                    ≈ {fmtSum(monthly)} в месяц · {fmtSum(total)} за минимальный срок
-                  </>
-                )}
+            ) : (
+              <p>
+                ≈ <b>{fmtSum(monthly)}</b> в месяц · <b>{fmtSum(total)}</b> за минимальный срок
               </p>
-            </div>
-          )}
+            )}
+            <p className="mt-1 text-xs text-[var(--muted)]">Без НДС, монтажа и печати.</p>
+          </div>
           <a
             href="#contacts"
-            className="shrink-0 rounded-full bg-[var(--sun)] px-6 py-3 text-center text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white"
+            onClick={() => setOpen(false)}
+            className="mt-4 block rounded-full bg-[var(--sun)] px-6 py-3 text-center font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white"
           >
-            Передать заявку менеджеру →
+            Подготовить сообщение
           </a>
         </div>
-      </div>
-    </div>
+      )}
+      <button
+        type="button"
+        onClick={() => (open ? close() : setOpen(true))}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Выбранные зоны: ${chosen.length}`}
+        className={`fixed z-[62] h-14 w-14 items-center justify-center rounded-full bg-[#1f2a33] text-white shadow-[var(--shadow-card-hover)] transition hover:scale-105 ${open ? "hidden sm:flex" : "flex"}`}
+        style={{ right: "max(1rem, env(safe-area-inset-right))", bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </svg>
+        <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-[var(--sun)] px-1.5 text-center text-sm font-bold leading-6 text-[var(--on-accent)]">{chosen.length}</span>
+      </button>
+    </>
   );
 }
 

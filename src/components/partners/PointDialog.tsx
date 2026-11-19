@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { mapPoints } from "@/content/partners-map";
-import { DIGITAL, STAY_POINTS, fmtSum, industryByKey, rateForPoint } from "@/content/partners-offer";
+import { FRAME, SCENE, STAY_POINTS, fmtSum, industryByKey, rateForPoint } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
-import { seasonColor, seasonLabel } from "./ZoneMap";
+import { seasonBg, seasonColor, seasonLabel } from "./ZoneMap";
 
 /**
  * Карточка точки — ознакомительная (владелец, 19.11.2026: без кнопок
@@ -13,16 +13,14 @@ import { seasonColor, seasonLabel } from "./ZoneMap";
  * что даёт выбранной отрасли. Фото вписано в рамку без обрезки; «Увеличить»
  * показывает оригинал PNG.
  */
-const original = (src: string) => src.replace("/map/", "/map/originals/").replace(/\.webp$/, ".png");
 
 export function PointDialog() {
-  const { openPoint, setOpenPoint, industry } = useOffer();
+  const { openPoint, setOpenPoint, industry, season } = useOffer();
   const dialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState(0);
   const [zoom, setZoom] = useState(false);
 
   const point = mapPoints.find((p) => p.id === openPoint) ?? null;
-  const idx = point ? mapPoints.indexOf(point) : -1;
 
   useEffect(() => {
     const d = dialog.current;
@@ -39,13 +37,19 @@ export function PointDialog() {
     setZoom(false);
   }, [openPoint]);
 
-  const step = (dir: 1 | -1) => setOpenPoint(mapPoints[(idx + dir + mapPoints.length) % mapPoints.length].id);
+  // Перелистывание учитывает сезонный фильтр: противоположный сезон исключён.
+  const pool = mapPoints.filter((p) => season === "all" || p.season === "all" || p.season === season || p.id === openPoint);
+  const pIdx = point ? pool.indexOf(point) : -1;
+  const prev = pool[(pIdx - 1 + pool.length) % pool.length];
+  const next = pool[(pIdx + 1) % pool.length];
+  const step = (dir: 1 | -1) => setOpenPoint((dir === 1 ? next : prev).id);
 
-  const photos = point ? point.photos.filter((p) => p.src) : [];
+  const photos = point ? point.photos : [];
   const rate = point ? rateForPoint(point.id) : undefined;
   const isStay = point ? STAY_POINTS.includes(point.id) : false;
   const ind = industryByKey(industry);
   const indIdea = ind && point ? ind.picks.find((p) => p.point === point.id)?.idea : undefined;
+  const scene = indIdea ?? (point ? SCENE[point.id] : "");
 
   return (
     <dialog
@@ -113,7 +117,7 @@ export function PointDialog() {
                     aria-pressed={i === photo}
                     className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition ${i === photo ? "border-[var(--sun)]" : "border-transparent opacity-75 hover:opacity-100"}`}
                   >
-                    <Image src={ph.src} alt="" fill sizes="64px" className="object-cover" />
+                    <Image src={ph.thumb} alt="" fill sizes="64px" className="object-cover" unoptimized />
                   </button>
                 ))}
               </div>
@@ -121,13 +125,13 @@ export function PointDialog() {
             {photos[photo] && (
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
                 <span>
-                  Ракурс {photo + 1} из {photos.length} · пример оформления
+                  Ракурс {photo + 1} из {photos.length} · {photos[photo].kind === "visual" ? "пример оформления" : "фото локации"}
                 </span>
                 <button type="button" onClick={() => setZoom(true)} className="font-semibold text-[var(--ink)] hover:underline">
                   Увеличить
                 </button>
-                <a href={original(photos[photo].src)} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ink)] hover:underline">
-                  Открыть оригинал ↗
+                <a href={photos[photo].large} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--ink)] hover:underline">
+                  Открыть в высоком качестве ↗
                 </a>
               </div>
             )}
@@ -136,21 +140,20 @@ export function PointDialog() {
           {/* Текст */}
           <div className="cd-side flex flex-col">
             <div className="cd-scroll flex-1 px-6 pb-6 pt-6 sm:px-8">
-              <p className="pr-10 text-xs font-bold uppercase tracking-[0.14em]" style={{ color: seasonColor[point.season] }}>
+              <p className="mr-10 inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]" style={{ color: seasonColor[point.season], background: seasonBg[point.season] }}>
                 {seasonLabel[point.season]}
               </p>
               <h3 id="cd-point-title" className="mt-1 font-serif text-4xl font-bold leading-tight">
                 {point.name}
               </h3>
               {point.subtitle && <p className="text-sm font-semibold text-[var(--muted)]">{point.subtitle}</p>}
-              <p className="mt-3 text-[15px] leading-7 text-[var(--ink)]/85">{point.description}</p>
-
-              {ind && indIdea && (
-                <div className="mt-4 rounded-2xl border border-[var(--sun)] bg-[var(--sun)]/12 p-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--sun-dark)]">Для отрасли «{ind.title}»</p>
-                  <p className="mt-1 text-sm leading-6">{indIdea}</p>
-                </div>
-              )}
+              <div className={`mt-4 rounded-2xl p-4 ${indIdea ? "border border-[var(--sun)] bg-[var(--sun)]/12" : "bg-[var(--surface)]"}`}>
+                <p className="font-bold">
+                  Как проходит отдых
+                  {ind && indIdea && <span className="ml-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--sun-dark)]">· {ind.title}</span>}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[var(--ink)]/85">{scene}</p>
+              </div>
 
               {rate && (
                 <div className="mt-4 rounded-2xl bg-[var(--surface-warm)] p-4">
@@ -164,29 +167,29 @@ export function PointDialog() {
                 </div>
               )}
 
-              {DIGITAL[point.id] && (
-                <div className="mt-4 rounded-2xl bg-[#e3efe4] p-4">
-                  <p className="font-bold">Digital для этой зоны</p>
-                  <p className="mt-1 text-sm leading-6 text-[var(--ink)]/85">{DIGITAL[point.id]}</p>
+              {FRAME[point.id] && (
+                <div className="mt-4 rounded-2xl bg-[#e0ebe1] p-4">
+                  <p className="font-bold">Как локация выглядит в кадре</p>
+                  <p className="mt-1 text-sm leading-6 text-[var(--ink)]/85">{FRAME[point.id]}</p>
                 </div>
               )}
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-[var(--line)] px-6 py-3 text-sm sm:px-8">
               <button type="button" onClick={() => step(-1)} className="rounded-full px-3 py-2 font-semibold hover:bg-[var(--surface-warm)]">
-                ← {mapPoints[(idx - 1 + mapPoints.length) % mapPoints.length].name}
+                ← {prev.name}
               </button>
               <button type="button" onClick={() => step(1)} className="rounded-full px-3 py-2 text-right font-semibold hover:bg-[var(--surface-warm)]">
-                {mapPoints[(idx + 1) % mapPoints.length].name} →
+                {next.name} →
               </button>
             </div>
           </div>
 
-          {/* Увеличение: оригинал PNG во весь экран карточки. */}
+          {/* Увеличение: версия 2400 во весь экран карточки. */}
           {zoom && photos[photo] && (
             <div className="absolute inset-0 z-30 flex flex-col bg-[#11181d]">
               <div className="relative flex-1">
-                {/* eslint-disable-next-line @next/next/no-img-element -- оригинал PNG без оптимизации, как просил владелец */}
-                <img src={original(photos[photo].src)} alt={`${point.name} — оригинал`} className="absolute inset-0 h-full w-full object-contain" />
+                {/* eslint-disable-next-line @next/next/no-img-element -- версия 2400 без повторной оптимизации */}
+                <img src={photos[photo].large} alt={`${point.name} — высокое качество`} className="absolute inset-0 h-full w-full object-contain" />
               </div>
               <button type="button" onClick={() => setZoom(false)} className="m-3 self-center rounded-full bg-white px-5 py-2 text-sm font-bold">
                 Уменьшить

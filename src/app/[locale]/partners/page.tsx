@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { mapPoints } from "@/content/partners-map";
-import { AVG_CHECK_LABEL, HERO_FACTS, INDUSTRIES, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+import { AVG_CHECK_LABEL, DIGITAL_CARD, HERO_FACTS, HERO_LEAD, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+import { IndustryPicker } from "@/components/partners/IndustryPicker";
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
@@ -33,10 +33,6 @@ const btnPrimary =
 export default async function PartnersLanding({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   const detail = localizePath(locale, "/partners/detail");
-  const pointName = (id: string) => {
-    const p = mapPoints.find((m) => m.id === id);
-    return p ? `${p.name}${p.subtitle && p.name === "Парковка" ? ` ${p.subtitle}` : ""}` : id;
-  };
 
   return (
     <div lang="ru" className="bg-[var(--paper)]">
@@ -49,7 +45,7 @@ export default async function PartnersLanding({ params }: PageProps) {
             Ваш бренд <em className="italic text-[var(--sun)]">на горном курорте</em>
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-white/85">
-            Выберите из 13 локаций CHIMGAN DARBAZA. Дополните размещение QR-сценарием, контентом или цифровой акцией.
+            {HERO_LEAD}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={`${detail}#map`} className={btnPrimary}>
@@ -116,42 +112,28 @@ export default async function PartnersLanding({ params }: PageProps) {
       <section id="model" className="scroll-mt-24 bg-[var(--surface-warm)] py-14 sm:py-20">
         <div className={wrap}>
           <h2 className={h2}>Как бренд встречает гостя</h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
             {PRINCIPLES.map((p, i) => (
-              <article key={p.title} className={`rounded-3xl p-6 shadow-[var(--shadow-card)] ${p.accent ? "bg-[#e3efe4]" : "bg-[var(--paper)]"}`}>
+              <article key={p.title} className="rounded-3xl bg-[var(--paper)] p-6 shadow-[var(--shadow-card)]">
                 <p className="font-serif text-4xl font-bold text-[var(--sun)]">0{i + 1}</p>
                 <h3 className="mt-2 text-xl font-bold">{p.title}</h3>
                 <p className="mt-2 text-[15px] leading-7 text-[var(--ink)]/75">{p.text}</p>
               </article>
             ))}
           </div>
+          <article className="mt-4 rounded-3xl bg-[#e0ebe1] p-6 sm:p-8">
+            <h3 className="font-serif text-3xl font-bold">{DIGITAL_CARD.title}</h3>
+            <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/85">{DIGITAL_CARD.text}</p>
+            <p className="mt-3 text-sm text-[var(--ink)]/65">{DIGITAL_CARD.note}</p>
+          </article>
         </div>
       </section>
 
       {/* ── Подборки по отраслям ── */}
       <section id="industries" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
         <h2 className={h2}>Подборки по отраслям</h2>
-        <p className={lead}>Выберите свою отрасль: откроется карта с подходящими точками и идеями — что именно бренд вашей отрасли делает в каждой из них.</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {INDUSTRIES.map((ind) => (
-            <Link
-              key={ind.key}
-              href={`${detail}?industry=${ind.key}#map`}
-              className="group flex flex-col rounded-3xl border border-[var(--line)] bg-white p-5 transition hover:-translate-y-1 hover:border-[var(--sun)] hover:shadow-[var(--shadow-card-hover)]"
-            >
-              <h3 className="font-serif text-3xl font-bold">{ind.title}</h3>
-              <p className="mt-2 text-sm font-bold leading-snug">{ind.purpose}</p>
-              <ul className="mt-3 flex-1 space-y-1 text-sm text-[var(--ink)]/70">
-                {ind.picks.map((p) => (
-                  <li key={p.point} className="flex gap-2">
-                    <span aria-hidden className="text-[var(--sun-dark)]">•</span>
-                    {pointName(p.point)}
-                  </li>
-                ))}
-              </ul>
-              <span className="mt-4 text-sm font-bold text-[var(--sun-dark)] group-hover:underline">Смотреть на карте →</span>
-            </Link>
-          ))}
+        <div className="mt-6">
+          <IndustryPicker detailHref={detail} />
         </div>
       </section>
 
