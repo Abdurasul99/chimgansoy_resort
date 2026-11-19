@@ -306,6 +306,17 @@ export const mapPoints: MapPoint[] = [
   },
 ];
 
+export type IndustryKey = "bank" | "telecom" | "auto" | "fmcg" | "retail";
+
+/** Рекомендованные точки по отраслям — подсвечиваются на карте при переходе с лендинга. */
+export const INDUSTRY_PICKS: Record<IndustryKey, { label: string; points: string[] }> = {
+  bank: { label: "Банки", points: ["topchan", "gates", "restaurant", "parking-ev"] },
+  telecom: { label: "Телеком", points: ["gates", "parking-mid", "glamping", "chalet"] },
+  auto: { label: "Авто", points: ["parking-ev", "gates", "parking-top", "parking-mid"] },
+  fmcg: { label: "FMCG", points: ["topchan", "aqua", "summer-restaurant", "restaurant"] },
+  retail: { label: "Ритейл", points: ["topchan", "aqua", "gates", "yurts"] },
+};
+
 export const mapLegend = {
   all: "Всесезонные точки",
   summer: "Тёплый сезон",

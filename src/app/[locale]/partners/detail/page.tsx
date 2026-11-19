@@ -43,8 +43,8 @@ const NAV = B.SHOW_PRICING
       { href: "#request", label: "Заявка" },
     ]
   : [
-      { href: "#map", label: "Карта точек" },
-      { href: "#formats", label: "Форматы партнёрства" },
+      { href: "#map", label: "Карта" },
+      { href: "#formats", label: "Форматы" },
       { href: "#request", label: "Заявка" },
     ];
 

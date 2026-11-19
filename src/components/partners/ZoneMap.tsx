@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PACKAGES } from "@/lib/partners/economics";
 import { fmtMln } from "@/lib/partners/format";
-import { mapLegend, mapPoints, type MapPoint, type MapSeason } from "@/content/partners-map";
+import { INDUSTRY_PICKS, mapLegend, mapPoints, type IndustryKey, type MapPoint, type MapSeason } from "@/content/partners-map";
 import { SHOW_PRICING } from "@/content/partners-b2b";
 import { trackEvent } from "@/lib/analytics";
 import { useWorkbench } from "./Workbench";
@@ -48,7 +48,6 @@ export function ZoneMap() {
   const wrap = useRef<HTMLDivElement>(null);
 
   const open = useMemo(() => mapPoints.find((p) => p.id === openId) ?? null, [openId]);
-  const openIdx = open ? mapPoints.indexOf(open) : -1;
 
   // Плавное появление карты при прокрутке до неё.
   useEffect(() => {
@@ -74,12 +73,26 @@ export function ZoneMap() {
     setPhoto(0);
     trackEvent("partner_zone_open", { zone: id });
   };
+  const dimmed = (p: MapPoint) => filter !== "all" && p.season !== filter && p.season !== "all";
+  // Фильтр сезона действует везде одинаково: план (приглушает), список и стрелки в паспорте.
+  const visible = mapPoints.filter((p) => !dimmed(p));
+
   const step = (dir: 1 | -1) => {
-    const next = mapPoints[(openIdx + dir + mapPoints.length) % mapPoints.length];
-    openPoint(next.id);
+    const list = open && visible.includes(open) ? visible : mapPoints;
+    const idx = open ? list.indexOf(open) : -1;
+    openPoint(list[(idx + dir + list.length) % list.length].id);
   };
 
-  const dimmed = (p: MapPoint) => filter !== "all" && p.season !== filter && p.season !== "all";
+  // Подборка по отрасли: /partners/detail?industry=bank — точки выделяются на плане и в списке.
+  const [industry, setIndustry] = useState<IndustryKey | null>(null);
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get("industry");
+    // Адрес доступен только в браузере; читаем один раз после гидратации, чтобы не было расхождения с серверной разметкой.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (k && k in INDUSTRY_PICKS) setIndustry(k as IndustryKey);
+  }, []);
+  const picks = industry ? INDUSTRY_PICKS[industry].points : [];
+  const isPick = (p: MapPoint) => picks.includes(p.id);
 
   return (
     <div>
@@ -144,6 +157,17 @@ export function ZoneMap() {
         <span className="ml-auto hidden text-sm text-[var(--muted)] md:inline">{mapLegend.hint}</span>
       </div>
 
+      {industry && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--sun)] bg-[var(--sun)]/10 px-4 py-3 text-sm">
+          <span>
+            <b>Подборка для отрасли «{INDUSTRY_PICKS[industry].label}»</b> — {picks.length} точки выделены на плане и в списке.
+          </span>
+          <button type="button" onClick={() => setIndustry(null)} className="ml-auto font-semibold text-[var(--sun-dark)] hover:underline">
+            Показать все
+          </button>
+        </div>
+      )}
+
       <div ref={wrap} className={`cd-map ${seen ? "is-seen" : ""} overflow-hidden rounded-3xl border border-[var(--line)] bg-[#f6f0e4] shadow-[var(--shadow-card)]`}>
         <svg viewBox="0 0 1672 941" className="block h-auto w-full" role="group" aria-label="План курорта CHIMGAN DARBAZA с точками размещения носителей">
           {/* Основа — план курорта владельца (подписи и выноски нарисованы на картинке). */}
@@ -157,7 +181,7 @@ export function ZoneMap() {
           {/* Точки: маяк на точке плана + зона клика по подписи */}
           {mapPoints.map((p, i) => {
             const c = seasonColor[p.season];
-            const selected = !!p.pkg && state.pkg === p.pkg;
+            const selected = SHOW_PRICING ? !!p.pkg && state.pkg === p.pkg : isPick(p);
             return (
               <g
                 key={p.id}
@@ -175,7 +199,8 @@ export function ZoneMap() {
               >
                 <rect className="cd-hl" x={p.hit.x - 8} y={p.hit.y - 6} width={p.hit.w + 16} height={p.hit.h + 12} rx="12" />
                 <rect className="cd-veil" x={p.hit.x - 8} y={p.hit.y - 6} width={p.hit.w + 16} height={p.hit.h + 12} rx="12" />
-                <circle cx={p.x} cy={p.y} r="28" fill="transparent" />
+                {/* Зона касания ~ 44 px на телефоне: план масштабируется, поэтому радиус большой. */}
+                <circle cx={p.x} cy={p.y} r="52" fill="transparent" />
                 <circle className="cd-ring" cx={p.x} cy={p.y} r="11" fill="none" stroke={c} strokeWidth="3" style={{ animationDelay: `${(i % 5) * 0.45}s` }} />
                 <circle className="cd-dot" cx={p.x} cy={p.y} r="8" fill={c} stroke="#fff" strokeWidth="3" />
               </g>
@@ -195,13 +220,13 @@ export function ZoneMap() {
 
       {/* Список точек — тот же вход без карты: телефон, клавиатура, скринридер. */}
       <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        {mapPoints.map((p) => (
+        {visible.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => openPoint(p.id)}
-            className={`rounded-2xl border px-3 py-2.5 text-left text-sm transition hover:border-[var(--sun)] ${dimmed(p) ? "opacity-40" : ""} ${
-              p.pkg && state.pkg === p.pkg ? "border-[var(--sun)] bg-[var(--sun)]/10" : "border-[var(--line)] bg-white"
+            className={`rounded-2xl border px-3 py-2.5 text-left text-sm transition hover:border-[var(--sun)] ${
+              isPick(p) ? "border-[var(--sun)] bg-[var(--sun)]/10" : "border-[var(--line)] bg-white"
             }`}
           >
             <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: seasonColor[p.season] }}>
@@ -341,6 +366,8 @@ export function ZoneMap() {
                     href="#request"
                     onClick={() => {
                       if (open.pkg) setPackage(open.pkg, { source: "map" });
+                      // Форма заявки (DetailRequest) показывает и отправляет выбранную точку.
+                      window.dispatchEvent(new CustomEvent("cd-point", { detail: `${open.name}${open.subtitle ? ` (${open.subtitle})` : ""}` }));
                       trackEvent("partner_point_request", { point: open.id });
                       setOpenId(null);
                     }}
