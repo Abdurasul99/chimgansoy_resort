@@ -199,3 +199,17 @@ export const SEASON_STYLE = {
 export const industryByKey = (k: string | null | undefined) => INDUSTRIES.find((i) => i.key === k) ?? null;
 
 export const fmtSum = (n: number) => `${new Intl.NumberFormat("ru-RU").format(n).replace(/ /g, " ")} сум`;
+
+
+export function selectedRateTotals(ids: readonly string[]) {
+  const chosen = RATES.filter(rate => ids.includes(rate.id));
+  return {
+    chosen,
+    zones: new Set(chosen.flatMap(rate => rate.points)).size,
+    monthly: chosen.reduce((sum, rate) => {
+      const units = Number(rate.stock.match(/^(\d+)\s/)?.[1] ?? 1);
+      return sum + rate.monthly * units;
+    }, 0),
+    total: chosen.reduce((sum, rate) => sum + rate.total, 0),
+  };
+}

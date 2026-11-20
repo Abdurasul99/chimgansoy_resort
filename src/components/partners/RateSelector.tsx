@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { RATES, RATES_TOTAL, fmtSum, industryByKey } from "@/content/partners-offer";
+import { RATES, RATES_TOTAL, fmtSum, industryByKey, selectedRateTotals } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 
 /**
@@ -20,9 +19,7 @@ export function RateSelector() {
   const ind = industryByKey(industry);
   const pickPoints = ind ? ind.picks.map((p) => p.point) : [];
 
-  const chosen = RATES.filter((r) => selected.includes(r.id));
-  const monthly = chosen.reduce((s, r) => s + r.monthly * qty(r.stock), 0);
-  const total = chosen.reduce((s, r) => s + r.total, 0);
+  const { chosen, zones, monthly, total } = selectedRateTotals(selected);
 
   return (
     <div>
@@ -50,6 +47,23 @@ export function RateSelector() {
             </button>
           );
         })}
+      </div>
+
+      <div className="sticky top-0 z-30 my-5 rounded-2xl border border-[var(--sun)] bg-[var(--paper)] p-4 shadow-lg md:top-20" aria-label="Итог выбора" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-bold">Выбрано локаций · {zones}</p>
+            <p className="text-sm">{fmtSum(monthly)} в месяц</p>
+            <p className="text-sm font-bold">{fmtSum(total)} за минимальные сроки</p>
+          </div>
+          <a href="#request-form" aria-disabled={chosen.length === 0} onClick={(event) => {
+            if (chosen.length === 0) { event.preventDefault(); return; }
+            requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#request-form input")?.focus({ preventScroll: true }));
+          }} className={`rounded-full px-5 py-3 text-center text-sm font-bold ${chosen.length ? "bg-[var(--sun)]" : "pointer-events-none bg-[var(--surface)] text-[var(--muted)]"}`}>
+            Подтвердить выбор и оформить заявку
+          </a>
+        </div>
+        <p className="mt-2 text-xs text-[var(--muted)]">Без НДС, монтажа и печати. Для каждой строки учтён её минимальный срок.{mode === "all" && " Пакетная цена согласовывается отдельно."}</p>
       </div>
 
       <div id="rates" className="mt-8 scroll-mt-40">
@@ -94,7 +108,7 @@ export function RateSelector() {
                   <b>{fmtSum(r.monthly)}</b> / {r.unit} в мес.
                 </p>
                 <p className="col-start-2 text-sm text-[var(--muted)] md:col-start-auto">от {r.months} мес.</p>
-                <p className="col-start-2 text-sm font-semibold md:col-start-auto">{fmtSum(r.total)}</p>
+                <p className="col-start-2 text-sm font-semibold md:col-start-auto">{fmtSum(r.total)}<span className="block text-xs font-normal text-[var(--muted)]">{on ? "Включено в расчёт" : "За минимальный срок"}</span></p>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -114,117 +128,6 @@ export function RateSelector() {
         </p>
       </div>
 
-      <SelectedZones chosen={chosen} monthly={monthly} total={total} all={mode === "all"} />
     </div>
   );
-}
-
-/**
- * Круглая кнопка «Выбранные зоны» с числом (пакет Codex 02) вместо широкой
- * плашки. Появляется после первого выбора, справа внизу с учётом безопасной зоны.
- * Телефон — нижняя панель, ПК — компактное окно над кнопкой. Закрытие сохраняет
- * выбор и возвращает фокус к строке, где он был сделан. Пока открыта карточка
- * локации, кнопка скрыта, чтобы её не перекрывать.
- */
-function SelectedZones({ chosen, monthly, total, all }: { chosen: typeof RATES; monthly: number; total: number; all: boolean }) {
-  const { toggle, openPoint, lastRow } = useOffer();
-  const [open, setOpen] = useState(false);
-
-  const close = () => {
-    setOpen(false);
-    const id = lastRow ?? chosen[0]?.id;
-    if (id) document.getElementById(`rate-${id}`)?.focus({ preventScroll: false });
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (chosen.length === 0) setOpen(false);
-  }, [chosen.length]);
-
-  if (chosen.length === 0 || openPoint) return null;
-
-  return (
-    <>
-      {open && <div className="fixed inset-0 z-[60] bg-[#1f2a33]/30 sm:bg-transparent" onClick={close} aria-hidden />}
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="cd-sel-title"
-          className="fixed inset-x-0 bottom-0 z-[61] max-h-[80vh] overflow-y-auto rounded-t-3xl bg-[var(--paper)] p-5 shadow-[var(--shadow-card-hover)] sm:inset-x-auto sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:right-[max(1rem,env(safe-area-inset-right))] sm:w-[380px] sm:rounded-3xl"
-          style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
-        >
-          <div className="flex items-center justify-between">
-            <h3 id="cd-sel-title" className="font-serif text-2xl font-bold">
-              Ваш выбор · {chosen.length}
-            </h3>
-            <button type="button" onClick={close} aria-label="Закрыть" className="rounded-full px-3 py-1.5 text-lg hover:bg-[var(--surface-warm)]">
-              ✕
-            </button>
-          </div>
-          <ul className="mt-3 divide-y divide-[var(--line)]">
-            {chosen.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span>
-                  <span className="block font-semibold">{r.name}</span>
-                  <span className="text-xs text-[var(--muted)]">
-                    {fmtSum(r.monthly)} / {r.unit} в мес. · от {r.months} мес.
-                  </span>
-                </span>
-                <button type="button" onClick={() => toggle(r.id)} className="shrink-0 rounded-full border border-[var(--line)] px-3 py-1 text-xs font-semibold hover:border-[var(--sun)]">
-                  Убрать
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 rounded-2xl bg-[var(--surface-warm)] p-3 text-sm">
-            {all ? (
-              <p>
-                Сумма строк <b>{fmtSum(total)}</b> · пакетная цена — по согласованию
-              </p>
-            ) : (
-              <p>
-                ≈ <b>{fmtSum(monthly)}</b> в месяц · <b>{fmtSum(total)}</b> за минимальный срок
-              </p>
-            )}
-            <p className="mt-1 text-xs text-[var(--muted)]">Без НДС, монтажа и печати.</p>
-          </div>
-          <a
-            href="#contacts"
-            onClick={() => setOpen(false)}
-            className="mt-4 block rounded-full bg-[var(--sun)] px-6 py-3 text-center font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white"
-          >
-            Подготовить сообщение
-          </a>
-        </div>
-      )}
-      <button
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={`Выбранные зоны: ${chosen.length}`}
-        className={`fixed z-[62] h-14 w-14 items-center justify-center rounded-full bg-[#1f2a33] text-white shadow-[var(--shadow-card-hover)] transition hover:scale-105 ${open ? "hidden sm:flex" : "flex"}`}
-        style={{ right: "max(1rem, env(safe-area-inset-right))", bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-        </svg>
-        <span className="absolute -right-1 -top-1 min-w-6 rounded-full bg-[var(--sun)] px-1.5 text-center text-sm font-bold leading-6 text-[var(--on-accent)]">{chosen.length}</span>
-      </button>
-    </>
-  );
-}
-
-/** Количество единиц инвентаря из строки «6 рекламных поверхностей» / «40 топчанов…»; локация и блок — 1. */
-function qty(stock: string): number {
-  const m = stock.match(/^(\d+)\s/);
-  return m ? Number(m[1]) : 1;
 }

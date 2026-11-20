@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PARTNER_CONTACTS as C, RATES, industryByKey } from "@/content/partners-offer";
+import { PARTNER_CONTACTS as C, RATES, industryByKey, selectedRateTotals, fmtSum } from "@/content/partners-offer";
 import { trackEvent } from "@/lib/analytics";
 import { useOfferOptional } from "./OfferState";
 
@@ -17,6 +17,7 @@ export function ContactBlock() {
   const [reply, setReply] = useState("");
 
   const zones = offer ? RATES.filter((r) => offer.selected.includes(r.id)).map((r) => r.name) : [];
+  const totals = selectedRateTotals(offer?.selected ?? []);
   const ind = industryByKey(offer?.industry);
   const all = offer?.mode === "all" && zones.length === RATES.length;
 
@@ -25,6 +26,10 @@ export function ContactBlock() {
     company && `Имя и компания: ${company}`,
     ind && `Отрасль: ${ind.title}`,
     all ? "Интересует: весь курорт (полный набор)" : zones.length > 0 && `Локации: ${zones.join(", ")}`,
+    totals.chosen.length > 0 && `Выбрано локаций: ${totals.zones}`,
+    ...totals.chosen.map(rate => `${rate.name}: ${fmtSum(rate.total)} за ${rate.months} мес.`),
+    totals.chosen.length > 0 && `Итого в месяц: ${fmtSum(totals.monthly)}. За минимальные сроки: ${fmtSum(totals.total)}. Без НДС, монтажа и печати.`,
+    all && "Пакетная цена по согласованию.",
     task && `Задача: ${task}`,
     reply && `Контакт: ${reply}`,
   ]
@@ -64,8 +69,8 @@ export function ContactBlock() {
         </p>
       </div>
 
-      <form
-        className="rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
+      <form id="request-form"
+        className="scroll-mt-44 rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] sm:p-8"
         onSubmit={(e) => {
           e.preventDefault();
           trackEvent("partner_request_telegram", { zones: zones.length, industry: ind?.key ?? null });
@@ -73,7 +78,7 @@ export function ContactBlock() {
           window.open(`${C.telegram}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
         }}
       >
-        <h3 className="font-serif text-2xl font-bold">Подготовить сообщение</h3>
+        <h3 className="font-serif text-2xl font-bold">Оформить заявку</h3>
         {(zones.length > 0 || ind) && (
           <p className="mt-3 rounded-2xl bg-[var(--sun)]/12 px-4 py-3 text-sm" aria-live="polite">
             {ind && (
@@ -95,6 +100,12 @@ export function ContactBlock() {
             )}
           </p>
         )}
+        {totals.chosen.length > 0 && <div className="mt-4 rounded-2xl bg-[var(--surface)] p-4" aria-live="polite">
+          <p className="font-bold">Выбрано локаций · {totals.zones}</p>
+          <p>{fmtSum(totals.monthly)} в месяц</p>
+          <p className="font-bold">{fmtSum(totals.total)} за минимальные сроки</p>
+          <p className="mt-1 text-xs">Без НДС, монтажа и печати.{all && " Пакетная цена по согласованию."}</p>
+        </div>}
         <label className="mt-4 block text-sm font-semibold">
           Имя и компания
           <input className={field} value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" placeholder="Например, Анна, компания …" />
@@ -108,7 +119,7 @@ export function ContactBlock() {
           <input className={field} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Телефон, рабочая почта или Telegram" />
         </label>
         <button type="submit" className="mt-6 w-full rounded-full bg-[var(--sun)] px-6 py-3.5 font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white">
-          Открыть Telegram с сообщением
+          Открыть заявку в Telegram
         </button>
         <p className="mt-3 text-center text-xs text-[var(--muted)]">
           Черновик откроется в Telegram — проверьте и отправьте.
