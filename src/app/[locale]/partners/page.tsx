@@ -99,7 +99,7 @@ export default async function PartnersLanding({ params }: PageProps) {
         <p className={lead}>Гости проводят на курорте 5–7 часов и делятся поездкой в фото и видео. Размещение связывает присутствие бренда на маршруте гостя с тем, как этот отдых видят онлайн.</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
-          <article className="cd-rise flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#1f2a33] p-6 text-white sm:p-7">
+          <Link href="/ru/partners/instagram" aria-label="Открыть отчёт Instagram для партнёров" className="group focus-visible:outline-4 cd-rise flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#1f2a33] p-6 text-white sm:p-7">
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sun)]">Цифровая аудитория · Instagram</h3>
               <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">1,18 млн</p>
@@ -109,7 +109,7 @@ export default async function PartnersLanding({ params }: PageProps) {
               <p className="text-sm leading-6 text-white/85">97,4% охваченных аккаунтов пришлись на зрителей вне числа подписчиков. За период Meta зафиксировала 598 398 взаимодействий с контентом.</p>
               <p className="mt-3 text-xs text-white/70">Источник — Instagram Insights, 20 августа — 17 ноября 2026.</p>
             </div>
-          </article>
+          <span className="font-bold text-[var(--sun)] group-hover:underline">Открыть отчёт Instagram →</span></Link>
 
           <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
