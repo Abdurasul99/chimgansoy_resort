@@ -9,7 +9,7 @@ export default function ProjectPage() {
   return (
     <main lang="ru" className="bg-[var(--paper)]">
       <section className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 lg:grid-cols-2 lg:py-20">
-        <div><Image src="/images/partners/placements/project-logo.webp" alt="" width={360} height={224} className="mb-5 h-16 w-auto rounded-xl bg-[#1f2a33] p-2" /><p className="text-sm font-bold text-[var(--muted)]">О проекте · Чимган, Узбекистан</p>
+        <div><Image src="/images/partners/placements/project-logo.webp" alt="" width={360} height={224} className="mb-5 h-24 w-auto sm:h-32" /><p className="text-sm font-bold text-[var(--muted)]">О проекте · Чимган, Узбекистан</p>
           <h1 className="mt-4 font-serif text-5xl font-bold sm:text-6xl">CHIMGAN DARBAZA</h1>
           <p className="mt-5 text-lg leading-8">Круглогодний горный курорт на высоте 1700 м. На девяти гектарах соседствуют домики для проживания, ресторан, семейные пикники и тюбинг. Летом день можно провести у бассейна, зимой — на трассе.</p>
         </div>

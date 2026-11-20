@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { instagramReportHref, instagramSnapshot } from "@/content/partners-instagram";
-import { DIGITAL_CARD, PARTNERSHIP_FACTS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+import { DIGITAL_CARD, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
 
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
@@ -79,38 +79,31 @@ export default async function PartnersLanding({ params }: PageProps) {
           <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
           <p className={lead}>Партнёрство связывает знакомство с брендом онлайн, встречу на курорте и новые публикации после поездки. CHIMGAN DARBAZA продолжает инвестировать в локации и досуг. Новые поводы для визита помогают спонсорскому размещению оставаться заметным в течение сезона и за его пределами.</p>
           <GuestJourney />
-          <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+          <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               [instagramSnapshot.views, "просмотров всего", "Instagram Insights · 90 дней"],
               ["≈ 7,9 млн", "просмотров Reels", "73,8% всех просмотров · 90 дней"],
-              ["≈ 250 тыс.", "гостей в год", "Оценка по операционным данным"],
+              ["≈ 250 тыс.", "гостей в год", "Операционная оценка"],
+              ["5–7 часов", "длительность визита", "Время на курорте"],
             ].map(([value, label, period]) => (
-              <div key={label} className="rounded-2xl bg-[#1f2a33] p-5 text-white">
+              <div key={label} className="rounded-2xl bg-[#1f2a33] p-3 text-white sm:p-5">
                 <dt className="text-sm text-white/85">{label}</dt>
-                <dd className="mt-1 font-serif text-3xl font-bold text-[var(--sun)]">{value}</dd>
+                <dd className="mt-1 font-serif text-2xl font-bold text-[var(--sun)] sm:text-3xl">{value}</dd>
                 <dd className="mt-1 text-xs text-white/80">{period}</dd>
               </div>
             ))}
           </dl>
 
-          <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
-            <Link href={`${detail}#map`} className={btnPrimary}>Доступные зоны размещения →</Link>
-            <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
-              Связаться с командой
-            </a>
-          </div>
           <Link href={instagramReportHref + "#creators"} className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-[#1f2a33] px-5 py-4 text-white hover:underline">
             <span className="font-serif text-3xl font-bold text-[var(--sun)]">3,3 млн</span>
             <span className="text-sm font-semibold">просмотров у одного авторского Reels из подборки · Смотреть примеры →</span>
           </Link>
-          <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-6 sm:gap-8">
-            {PARTNERSHIP_FACTS.map((fact) => (
-              <div key={fact.label}>
-                <dt className="font-serif text-xl font-bold leading-tight text-[var(--ink)] sm:text-3xl">{fact.value}</dt>
-                <dd className="mt-1 text-xs text-[var(--muted)] sm:text-sm">{fact.label}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
+            <Link href={`${detail}#map`} className={btnPrimary}>Доступные зоны размещения →</Link>
+            <a href="#contacts" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
+              Связаться с командой
+            </a>
+          </div>
         </div>
       </section>
       <style>{`.cd-rise { animation: cd-rise .7s ease both } @keyframes cd-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } } @media (prefers-reduced-motion: reduce) { .cd-rise { animation: none } }`}</style>

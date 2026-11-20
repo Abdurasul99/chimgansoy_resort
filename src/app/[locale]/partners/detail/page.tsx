@@ -74,6 +74,10 @@ export default async function PartnersDetail({ params }: PageProps) {
           <div className={wrap}>
             <h2 className={h2}>Форматы и цены</h2>
             <p className={lead}>Начните с одной зоны, соберите несколько или обсудите размещение по всему курорту.</p>
+            <aside className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-[#a9d5e4] bg-[#e7f4f8] p-5 text-[#1f2a33] sm:p-6" aria-label="Бонусный сезон">
+              <strong className="font-serif text-3xl">Зима 2027</strong>
+              <p className="font-semibold">Бонусный сезон для партнёров</p>
+            </aside>
             <div className="mt-8">
               <RateSelector />
             </div>

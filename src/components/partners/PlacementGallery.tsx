@@ -40,24 +40,23 @@ export function PlacementGallery() {
           })}
           className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {zones.map(({ title, copy, photos }) => (
-            <article key={title} className="w-full shrink-0 snap-start rounded-2xl border border-[var(--line)] bg-white p-2 sm:p-4 lg:w-[calc((100%_-_0.75rem)/2)]">
-              <div className={photos.length === 1 ? "" : "grid grid-cols-2 gap-2"}>
-                {photos.map((photo, index) => (
-                  <div key={photo} className={photos.length === 1 ? "relative aspect-[16/9] overflow-hidden rounded-xl bg-[var(--surface)]" : "relative aspect-[16/9] overflow-hidden rounded-lg bg-[var(--surface)]"}>
-                    <Image
-                      src={photo.startsWith("tubing") ? "/images/partners/instagram/" + photo + ".webp" : "/images/partners/placements/" + photo + ".webp"}
-                      alt={photos.length === 1 ? title : title + ", ракурс " + (index + 1)}
-                      fill sizes={photos.length === 1 ? "(min-width: 1024px) 500px, 80vw" : "(min-width: 1024px) 250px, 40vw"}
-                      className="object-contain"
-                    />
-                  </div>
-                ))}
+          {zones.flatMap(({ title, copy, photos }) => photos.map((photo, index) => (
+            <figure key={photo} className="w-full shrink-0 snap-start sm:w-[calc((100%_-_0.75rem)/2)] lg:w-[calc((100%_-_1.5rem)/3)]">
+              <div className="relative aspect-video overflow-hidden rounded-2xl bg-[var(--surface)]">
+                <Image
+                  src={photo.startsWith("tubing") ? "/images/partners/instagram/" + photo + ".webp" : "/images/partners/placements/" + photo + ".webp"}
+                  alt={photos.length === 1 ? title : title + ", ракурс " + (index + 1)}
+                  fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 80vw"
+                  loading="eager"
+                  className="object-contain"
+                />
               </div>
-              <h4 className="mt-3 font-serif text-xl font-bold">{title}</h4>
-              <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{copy}</p>
-            </article>
-          ))}
+              <figcaption className="px-1 pt-3">
+                <h4 className="font-serif text-xl font-bold">{title}</h4>
+                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{copy}</p>
+              </figcaption>
+            </figure>
+          )))}
         </div>
         <button type="button" aria-label="Следующие зоны" aria-controls="placement-rail" disabled={edges.last} onClick={() => move(1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-white disabled:opacity-40">→</button>
       </div>

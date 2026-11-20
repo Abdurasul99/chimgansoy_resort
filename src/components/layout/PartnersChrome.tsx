@@ -79,7 +79,7 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
   }
 
   return (
-    <header className="sticky top-0 z-50 text-white print:hidden" style={{ background: DARK }}>
+    <header className="relative z-50 text-white md:sticky md:top-0 print:hidden" style={{ background: DARK }}>
       <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo href={shortRoutes && current === "ru" ? "/ru/" : `/${current}/partners`} />
         {!offerPage && (
@@ -104,9 +104,9 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
               ))}
             </nav>
           ) : (
-            <a href="#contacts" className="rounded-full bg-[var(--sun)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white sm:px-5">
+            <NavItem href={rest[1] === "instagram" ? (shortRoutes ? "/ru/detail#contacts" : `/${current}/partners/detail#contacts`) : "#contacts"} className="rounded-full bg-[var(--sun)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--sun-dark)] hover:text-white sm:px-5">
               Связаться
-            </a>
+            </NavItem>
           )}
         </div>
       </div>
