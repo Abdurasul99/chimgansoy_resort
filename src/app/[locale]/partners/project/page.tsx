@@ -9,11 +9,11 @@ export default function ProjectPage() {
   return (
     <main lang="ru" className="bg-[var(--paper)]">
       <section className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 lg:grid-cols-2 lg:py-20">
-        <div><Image src="/images/partners/placements/project-logo.webp" alt="" width={360} height={224} className="mb-5 h-24 w-auto sm:h-32" /><p className="text-sm font-bold text-[var(--muted)]">О проекте · Чимган, Узбекистан</p>
-          <h1 className="mt-4 font-serif text-5xl font-bold sm:text-6xl">CHIMGAN DARBAZA</h1>
+        <div><p className="text-sm font-bold text-[var(--muted)]">О проекте · Чимган, Узбекистан</p>
+          <h1 className="mt-4 font-serif text-4xl font-bold sm:text-5xl">CHIMGAN DARBAZA</h1>
           <p className="mt-5 text-lg leading-8">Круглогодний горный курорт на высоте 1700 м. На девяти гектарах соседствуют домики для проживания, ресторан, семейные пикники и тюбинг. Летом день можно провести у бассейна, зимой — на трассе.</p>
         </div>
-        <Image src="/images/resort/2026-08/chalet-peaks.jpg" alt="Шале у подножия гор" width={900} height={675} className="w-full rounded-3xl" />
+        <Image src="/images/resort/2026-08/chalet-peaks.jpg" alt="Шале у подножия гор" width={900} height={675} className="aspect-[4/3] w-full rounded-3xl object-cover" />
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-12" aria-labelledby="resort-stats">
         <h2 id="resort-stats" className="font-serif text-3xl font-bold">Курорт в цифрах</h2>

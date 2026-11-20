@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CreativeOpportunities } from "@/components/partners/CreativeOpportunities";
 import { instagramSnapshot, novemberReels } from "@/content/partners-instagram";
 import { GuestJourney } from "@/components/partners/GuestJourney";
 import { ResortGallery } from "@/components/partners/ResortGallery";
@@ -11,74 +12,6 @@ const examples = [
   { title: "Октябрьское предложение 2+1", views: 106468, shares: 3197, saves: 935 },
   { title: "Спуск на тюбинге", views: 97366, shares: 4561, saves: 614 },
   { title: "Романтический отдых", views: 90936, shares: 3887, saves: 825 },
-];
-
-const placements = [
-  [
-    "Въездные ворота",
-    "Прибытие и отъезд",
-    "Бренд виден на въезде и в кадрах дороги."
-  ],
-  [
-    "Парковка и электрозарядка",
-    "Остановка перед отдыхом",
-    "Визуальный контакт рядом с автомобилем и зарядной станцией."
-  ],
-  [
-    "Парковка вдоль аллеи",
-    "Путь к локациям",
-    "Флаги и оформление видны вдоль пешеходного маршрута."
-  ],
-  [
-    "Верхняя парковка",
-    "Переход от машины к отдыху",
-    "Размещение видно на подходе к локациям."
-  ],
-  [
-    "Тюбинг",
-    "Старт, спуск и финиш",
-    "Бренд может быть заметен в динамичных кадрах трассы."
-  ],
-  [
-    "Зимняя трасса",
-    "Катание на снегу",
-    "Размещение считывается на фоне зимнего маршрута."
-  ],
-  [
-    "Аквазона",
-    "День у воды",
-    "Бренд виден гостям во время отдыха и на общих планах бассейна."
-  ],
-  [
-    "Пикник-зона / Топчаны",
-    "Семейный пикник",
-    "Размещение сопровождает отдых за общим столом."
-  ],
-  [
-    "Ресторан",
-    "Обед или ужин",
-    "Бренд присутствует там, где гости надолго остаются за столом."
-  ],
-  [
-    "Летний ресторан",
-    "Обед на открытом воздухе",
-    "В одном кадре могут встретиться стол, горный фон и бренд."
-  ],
-  [
-    "Глэмпинги",
-    "Выходные вдвоём",
-    "Панорамные окна и узнаваемый силуэт домика дают контекст для размещения."
-  ],
-  [
-    "Шале",
-    "Отдых с семьёй и друзьями",
-    "Бренд встречается в пространстве, где гости проводят день и остаются на ночь."
-  ],
-  [
-    "Юрты",
-    "Отдых с национальным колоритом",
-    "Узнаваемая архитектура создаёт фон для фото гостей."
-  ]
 ];
 
 const number = new Intl.NumberFormat("ru-RU");
@@ -195,19 +128,7 @@ export default function InstagramReport() {
 
         <div className="mt-10"><ResortGallery tubing /></div>
 
-        <section className="mt-10" aria-labelledby="placements">
-          <h2 id="placements" className="font-serif text-3xl font-bold">Креативные возможности размещения</h2>
-          <p className="mt-3 max-w-3xl text-[var(--muted)]">13 локаций дают бренду разные точки контакта. В каждой карточке показан момент визита и то, за счёт чего размещение становится заметным на площадке или в кадре.</p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {placements.map(([location, moment, opportunity]) => (
-              <article key={location} className="rounded-2xl border border-[var(--line)] bg-white p-5">
-                <h3 className="font-serif text-xl font-bold">{location}</h3>
-                <p className="mt-2 text-sm font-semibold">{moment}</p>
-                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{opportunity}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <CreativeOpportunities />
 
         <section className="mt-10 rounded-2xl bg-[var(--surface)] p-6 sm:p-8">
           <h2 className="font-serif text-3xl font-bold">Спонсорство CHIMGAN DARBAZA</h2>

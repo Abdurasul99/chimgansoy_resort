@@ -172,7 +172,20 @@ export default async function PartnersLanding({ params }: PageProps) {
           <article className="mt-4 rounded-3xl bg-[#e0ebe1] p-6 sm:p-8">
             <h3 className="font-serif text-3xl font-bold">{DIGITAL_CARD.title}</h3>
             <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/85">{DIGITAL_CARD.text}</p>
-            <p className="mt-3 text-sm text-[var(--ink)]/65">{DIGITAL_CARD.note}</p>
+            <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+              {[
+                ["73,8%", "просмотров дают Reels", "Знакомство через короткие видео"],
+                ["87,3%", "просмотров от неподписчиков", "Контент выходит к новой аудитории"],
+                ["97,3%", "взаимодействий дают Reels", "Реакции и распространение"],
+              ].map(([value, label, meaning]) => (
+                <div key={label} className="rounded-2xl bg-white/70 p-4">
+                  <dt className="text-sm">{label}</dt>
+                  <dd className="mt-2 font-serif text-3xl font-bold">{value}</dd>
+                  <dd className="mt-2 text-xs text-[var(--muted)]">{meaning}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-[var(--muted)]">Instagram Insights · последние 90 дней на 20 ноября 2026.</p>
           </article>
         </div>
       </section>

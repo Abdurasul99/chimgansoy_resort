@@ -74,21 +74,20 @@ export function ResortGallery({ tubing = false }: { tubing?: boolean }) {
     <section id={compact ? undefined : "experience"} aria-labelledby={titleId} className={compact ? "mt-7" : "mx-auto w-full max-w-6xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8"}>
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 id={titleId} className={compact ? "font-serif text-2xl font-bold" : "font-serif text-3xl font-bold sm:text-5xl"}>{title}</h2>
-        <div className="flex shrink-0 gap-2">
-          {[-1, 1].map(dir => (
-            <button key={dir} type="button" aria-label={dir < 0 ? "Предыдущее фото" : "Следующее фото"} disabled={dir < 0 ? edges.first : edges.last} onClick={() => move(dir)} className="grid size-11 place-items-center rounded-full border border-[var(--line)] bg-white text-xl hover:border-[var(--sun)] disabled:opacity-40">{dir < 0 ? "←" : "→"}</button>
-          ))}
-        </div>
       </div>
-      <div ref={rail} onScroll={updateEdges} tabIndex={0} role="region" aria-labelledby={titleId} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+        <button type="button" aria-label="Предыдущее фото" onClick={() => move(-1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-white disabled:opacity-40" disabled={edges.first}>←</button>
+      <div ref={rail} onScroll={updateEdges} tabIndex={0} role="region" aria-labelledby={titleId} className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {photos.map(moment => (
-          <figure key={moment.title} className="w-[86%] shrink-0 snap-start sm:w-[58%] lg:w-[43%]">
-            <div className={tubing ? "relative aspect-video overflow-hidden rounded-2xl" : "relative aspect-[3/2] overflow-hidden rounded-2xl"}>
-              <Image src={moment.photo} alt={moment.alt} fill sizes="(min-width: 1152px) 470px, (min-width: 640px) 55vw, 85vw" className={tubing ? "object-contain" : "object-cover"} />
+          <figure key={moment.title} className="w-full shrink-0 snap-start sm:w-[calc((100%_-_0.75rem)/2)] lg:w-[calc((100%_-_1.5rem)/3)]">
+            <div className="relative aspect-video overflow-hidden rounded-2xl bg-[var(--surface)]">
+              <Image src={moment.photo} alt={moment.alt} fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 80vw" className="object-contain" />
             </div>
             {moment.text && <figcaption className="pt-3"><h3 className="font-serif text-2xl font-bold">{moment.title}</h3><p className="mt-1 text-sm leading-6 text-[var(--muted)]">{moment.text}</p></figcaption>}
           </figure>
         ))}
+      </div>
+        <button type="button" aria-label="Следующее фото" onClick={() => move(1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-white disabled:opacity-40" disabled={edges.last}>→</button>
       </div>
     </section>
   );
