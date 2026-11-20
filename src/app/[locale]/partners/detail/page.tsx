@@ -14,7 +14,7 @@ import { localizePath } from "@/i18n/routing";
 type PageProps = { params: Promise<{ locale: string }> };
 
 /**
- * Карта размещения и ставки — вторая страница партнёрского раздела (макет Codex
+ * Зоны размещения и ставки — вторая страница партнёрского раздела (макет Codex
  * 19.11.2026): отрасль → карта → карточка точки → форматы и цены → прямой контакт.
  * Всё на одном состоянии (OfferState): выбранная отрасль и отмеченные зоны
  * доходят до сообщения менеджеру.
@@ -24,7 +24,7 @@ type PageProps = { params: Promise<{ locale: string }> };
  */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await getLocaleParam(params);
-  const t = "Карта размещения и ставки — CHIMGAN DARBAZA";
+  const t = "Зоны размещения и ставки — CHIMGAN DARBAZA";
   const d = "13 локаций горного курорта CHIMGAN DARBAZA: фото, ставки размещения, идеи для Digital и подборки по отраслям.";
   return buildMetadata(locale, { title: { ru: t, uz: t, en: t }, description: { ru: d, uz: d, en: d } }, "/partners/detail", { noindex: true });
 }
@@ -34,7 +34,7 @@ const h2 = "font-serif text-4xl font-bold leading-[1.05] text-[var(--ink)] sm:te
 const lead = "mt-3 max-w-3xl text-base leading-7 text-[var(--muted)]";
 
 const NAV = [
-  { href: "#map", label: "Карта" },
+  { href: "#map", label: "Зоны размещения" },
   { href: "#formats", label: "Цены" },
   { href: "#contacts", label: "Контакт" },
 ];
@@ -62,7 +62,7 @@ export default async function PartnersDetail({ params }: PageProps) {
         </nav>
 
         <section id="map" className={`${wrap} scroll-mt-36 py-12 sm:py-16`}>
-          <h1 className={h2}>Карта размещения</h1>
+          <h1 className={h2}>Доступные зоны размещения</h1>
           <p className={lead}>Выберите локацию на карте. В карточке видно, где проходит гость, какой ракурс попадает в его фото и видео и сколько стоит размещение.</p>
           <div className="mt-8">
 

@@ -31,15 +31,20 @@ const LANGS = ["ru", "uz", "en"] as const;
 const DARK = "#1f2a33";
 
 /** Навигация партнёрского раздела — одна и та же в шапке и подвале. */
-function b2bNav(locale: string, shortRoutes: boolean) {
+function b2bNav(locale: string, shortRoutes: boolean, pathname: string) {
   const l = shortRoutes && locale === "ru" ? "/ru/" : `/${locale}/partners`;
   const detail = shortRoutes && locale === "ru" ? "/ru/detail" : `${l}/detail`;
   return [
     { href: `/${locale}/partners/project`, label: "О проекте" },
-    { href: `${l}#industries`, label: "Брендам" },
-    { href: `${detail}#map`, label: "Карта" },
+    { href: pathname.replace(/\/$/, "") === l.replace(/\/$/, "") ? "#industries" : `${l}#industries`, label: "Для брендов" },
+    { href: `${detail}#map`, label: "Зоны размещения" },
     { href: `${detail}#formats`, label: "Форматы и цены" },
   ];
+}
+
+function NavItem({ href, className, children }: { href: string; className: string; children: string }) {
+  if (href.startsWith("#")) return <a href={href} className={className}>{children}</a>;
+  return <Link href={href} className={className}>{children}</Link>;
 }
 
 function parts(pathname: string) {
@@ -79,10 +84,8 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
         <Logo href={shortRoutes && current === "ru" ? "/ru/" : `/${current}/partners`} />
         {!offerPage && (
           <nav aria-label="Разделы для партнёров" className="hidden items-center gap-1 md:flex">
-            {b2bNav(current, shortRoutes).map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">
-                {n.label}
-              </Link>
+            {b2bNav(current, shortRoutes, pathname).map((n) => (
+              <NavItem key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">{n.label}</NavItem>
             ))}
           </nav>
         )}
@@ -109,11 +112,9 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
       </div>
       {/* Навигация на телефоне — вторая строка, чтобы ничего не пряталось. */}
       {!offerPage && (
-        <nav aria-label="Разделы для партнёров" className="flex justify-center gap-1 border-t border-white/10 px-2 py-1.5 md:hidden">
-          {b2bNav(current, shortRoutes).map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-1.5 py-1.5 text-xs sm:text-sm font-semibold text-white/80">
-              {n.label}
-            </Link>
+        <nav aria-label="Разделы для партнёров" className="flex flex-wrap justify-center gap-1 border-t border-white/10 px-2 py-1.5 md:hidden">
+          {b2bNav(current, shortRoutes, pathname).map((n) => (
+            <NavItem key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-1.5 py-1.5 text-xs sm:text-sm font-semibold text-white/80">{n.label}</NavItem>
           ))}
         </nav>
       )}
@@ -143,11 +144,11 @@ export function PartnersFooter({ shortRoutes = false }: { shortRoutes?: boolean 
         <nav aria-label="Разделы в подвале">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/45">Разделы</p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {b2bNav(current, shortRoutes).map((n) => (
+            {b2bNav(current, shortRoutes, pathname).map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className={linkCls}>
+                <NavItem href={n.href} className={linkCls}>
                   {n.label}
-                </Link>
+                </NavItem>
               </li>
             ))}
           </ul>

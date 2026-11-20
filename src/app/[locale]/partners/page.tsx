@@ -76,7 +76,7 @@ export default async function PartnersLanding({ params }: PageProps) {
           <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
           <p className={lead}>Гости снимают заселение, спуски и встречи за общим столом. Выберите место на этом маршруте, где бренд хорошо виден вживую и органично попадает в кадр, которым хочется поделиться.</p>
           <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
-            <Link href={`${detail}#map`} className={btnPrimary}>Смотреть карту локаций →</Link>
+            <Link href={`${detail}#map`} className={btnPrimary}>Доступные зоны размещения →</Link>
             <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
               Связаться с командой
             </a>
@@ -186,11 +186,12 @@ export default async function PartnersLanding({ params }: PageProps) {
       </section>
 
       {/* ── Подборки по отраслям ── */}
-      <section id="industries" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
+      <section id="industries" className={`${wrap} scroll-mt-36 py-14 sm:py-20`}>
         <h2 className={h2}>Место для вашего бренда</h2>
         <div className="mt-6">
           <p className={lead}>Для банков, телекома, автобрендов, FMCG и ритейла важны разные моменты поездки. Подберём заметное место там, где гость проводит время. У каждой из 13 локаций свой ракурс и свой повод для съёмки.</p>
-          <Link href={`${detail}#map`} className={`mt-5 ${btnPrimary}`}>Посмотреть места размещения →</Link>
+          <ResortGallery placements />
+          <Link href={`${detail}#map`} className={`mt-5 ${btnPrimary}`}>Посмотреть все 13 зон →</Link>
         </div>
       </section>
 
