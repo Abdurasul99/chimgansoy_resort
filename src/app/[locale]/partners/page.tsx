@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
+import { instagramReportHref, instagramSnapshot } from "@/content/partners-instagram";
 import { DIGITAL_CARD, PARTNERSHIP_FACTS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
 
 import { ContactBlock } from "@/components/partners/ContactBlock";
@@ -74,13 +75,17 @@ export default async function PartnersLanding({ params }: PageProps) {
       <section id="partnership" aria-labelledby="partnership-title" className="scroll-mt-24 border-y border-[var(--line)] bg-[var(--surface-warm)] py-10 sm:py-14">
         <div className={wrap}>
           <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
-          <p className={lead}>Гости снимают заселение, спуски и встречи за общим столом. Выберите место на этом маршруте, где бренд хорошо виден вживую и органично попадает в кадр, которым хочется поделиться.</p>
+          <p className={lead}>Гости снимают спуски и делятся впечатлениями от поездки. Разместите бренд там, где его видят вживую, и снимите с амбассадором сюжет, который познакомит с вами его аудиторию.</p>
           <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
             <Link href={`${detail}#map`} className={btnPrimary}>Доступные зоны размещения →</Link>
             <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
               Связаться с командой
             </a>
           </div>
+          <Link href={instagramReportHref + "#creators"} className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-[#1f2a33] px-5 py-4 text-white hover:underline">
+            <span className="font-serif text-3xl font-bold text-[var(--sun)]">3,3 млн</span>
+            <span className="text-sm font-semibold">просмотров у одного авторского Reels из подборки · Смотреть примеры →</span>
+          </Link>
           <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-[var(--line)] pt-6 sm:gap-8">
             {PARTNERSHIP_FACTS.map((fact) => (
               <div key={fact.label}>
@@ -96,18 +101,18 @@ export default async function PartnersLanding({ params }: PageProps) {
       {/* ── Аудитория и сезоны ── */}
       <section id="audience" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
         <h2 className={h2}>Аудитория курорта</h2>
-        <p className={lead}>Гости проводят на курорте 5–7 часов и делятся поездкой в фото и видео. Размещение связывает присутствие бренда на маршруте гостя с тем, как этот отдых видят онлайн.</p>
+        <p className={lead}>Гости проводят на курорте 5–7 часов. Когда они или приглашённые авторы показывают поездку в Reels, курорт и бренд в кадре могут увидеть люди, которые ещё здесь не были.</p>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
-          <Link href="/ru/partners/instagram" aria-label="Открыть отчёт Instagram для партнёров" className="group focus-visible:outline-4 cd-rise flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#1f2a33] p-6 text-white sm:p-7">
+          <Link href={instagramReportHref} aria-label="Открыть отчёт Instagram для партнёров" className="group focus-visible:outline-4 cd-rise flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#1f2a33] p-6 text-white sm:p-7">
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sun)]">Цифровая аудитория · Instagram</h3>
-              <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">1,18 млн</p>
-              <p className="mt-2 text-sm text-white/85">аккаунтов увидели контент курорта за 90 дней</p>
+              <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">{instagramSnapshot.views}</p>
+              <p className="mt-2 text-sm text-white/85">просмотров контента за последние 90 дней</p>
             </div>
             <div className="border-t border-white/20 pt-4">
-              <p className="text-sm leading-6 text-white/85">97,4% охваченных аккаунтов пришлись на зрителей вне числа подписчиков. За период Meta зафиксировала 598 398 взаимодействий с контентом.</p>
-              <p className="mt-3 text-xs text-white/70">Источник — Instagram Insights, 20 августа — 17 ноября 2026.</p>
+              <p className="text-sm leading-6 text-white/85">{instagramSnapshot.nonFollowerViews.toLocaleString("ru-RU")}% просмотров пришлось на тех, кто не подписан на профиль. За этот период зафиксировано {instagramSnapshot.interactions} взаимодействие с контентом.</p>
+              <p className="mt-3 text-xs text-white/70">Instagram Insights · на {instagramSnapshot.date}.</p>
             </div>
           <span className="font-bold text-[var(--sun)] group-hover:underline">Открыть отчёт Instagram →</span></Link>
 
