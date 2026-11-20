@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { instagramSnapshot, novemberReels } from "@/content/partners-instagram";
+import { GuestJourney } from "@/components/partners/GuestJourney";
 import { ResortGallery } from "@/components/partners/ResortGallery";
 
 export const metadata = { title: "Instagram курорта — отчёт для партнёров", robots: { index: false } };
@@ -12,49 +13,72 @@ const examples = [
   { title: "Романтический отдых", views: 90936, shares: 3887, saves: 825 },
 ];
 
-const ideas = [
-  {
-    location: "Тюбинг",
-    format: "Первый спуск от лица гостя",
-    evidence: "97 366 воспроизведений и 4 561 пересылка у лидера. Другой ролик с той же ценой набрал 9 544 воспроизведения.",
-    brief: "Начать с момента старта или реакции на финише. Из одного выезда собрать спуск от первого лица, реакцию друзей и вечерний заезд. Бренд уместен в общем плане старта или финиша.",
-    measure: "Пересылки и досмотры",
-  },
-  {
-    location: "Глэмпинг и шале",
-    format: "Экскурсия по домику за несколько кадров",
-    evidence: "123 504 воспроизведения у обзора A-frame и 19 729 у обзора шале. Сентябрьский и октябрьский ролики 2+1 набрали 208 462 и 106 468.",
-    brief: "Открыть дверь в первом кадре и пройти маршрут гостя: спальня, кухня, вид из окна. Выпустить варианты для пары и семьи. Действующее предложение с понятными условиями можно вынести в отдельный ролик.",
-    measure: "Сохранения и переходы к проживанию",
-  },
-  {
-    location: "Проживание для двоих",
-    format: "Подготовка сюрприза и реакция",
-    evidence: "90 936 воспроизведений и 3 887 пересылок у романтического сюжета.",
-    brief: "Показать комнату до и после подготовки, затем — реакцию пары. Повторяемый формат для выходных и памятных дат. Бренд может появиться в подготовке сюрприза или в деталях ужина.",
-    measure: "Пересылки и сохранения",
-  },
-  {
-    location: "Трасса и зимние виды",
-    format: "Одна локация до и после снегопада",
-    evidence: "17 901 воспроизведение и 802 пересылки у ролика о первом снежном утре.",
-    brief: "Снять одинаковый ракурс в разные дни и добавить практическую информацию о доступных активностях. Выпускать серию при заметной смене погоды.",
-    measure: "Пересылки и переходы к информации о визите",
-  },
-  {
-    location: "Бассейн, топчаны и рестораны",
-    format: "Готовый маршрут семейного дня",
-    evidence: "Семейный отзыв у воды набрал 11 206 воспроизведений, открытие ресторана — 7 836. Потенциал маршрута через топчаны предстоит измерить.",
-    brief: "Объединить воду, пикник и обед в один короткий маршрут. Из того же выезда выпустить отдельные истории: чем заняться у воды, как устроен пикник и куда зайти на обед.",
-    measure: "Сохранения маршрута и пересылки",
-  },
-  {
-    location: "Ворота и парковки",
-    format: "Дорога в Чимган от первого лица",
-    evidence: "Ролик об электрозарядке набрал 8 928 воспроизведений и 24 пересылки.",
-    brief: "Снять связный маршрут через ворота и парковку к первой активности. Отдельная версия отвечает, где припарковаться и как добраться до нужной зоны. Проезд через ворота даёт естественный кадр для бренда.",
-    measure: "Сохранения и переходы к маршруту",
-  },
+const placements = [
+  [
+    "Въездные ворота",
+    "Прибытие и отъезд",
+    "Бренд виден на въезде и в кадрах дороги."
+  ],
+  [
+    "Парковка и электрозарядка",
+    "Остановка перед отдыхом",
+    "Визуальный контакт рядом с автомобилем и зарядной станцией."
+  ],
+  [
+    "Парковка вдоль аллеи",
+    "Путь к локациям",
+    "Флаги и оформление видны вдоль пешеходного маршрута."
+  ],
+  [
+    "Верхняя парковка",
+    "Переход от машины к отдыху",
+    "Размещение видно на подходе к локациям."
+  ],
+  [
+    "Тюбинг",
+    "Старт, спуск и финиш",
+    "Бренд может быть заметен в динамичных кадрах трассы."
+  ],
+  [
+    "Зимняя трасса",
+    "Катание на снегу",
+    "Размещение считывается на фоне зимнего маршрута."
+  ],
+  [
+    "Аквазона",
+    "День у воды",
+    "Бренд виден гостям во время отдыха и на общих планах бассейна."
+  ],
+  [
+    "Пикник-зона / Топчаны",
+    "Семейный пикник",
+    "Размещение сопровождает отдых за общим столом."
+  ],
+  [
+    "Ресторан",
+    "Обед или ужин",
+    "Бренд присутствует там, где гости надолго остаются за столом."
+  ],
+  [
+    "Летний ресторан",
+    "Обед на открытом воздухе",
+    "В одном кадре могут встретиться стол, горный фон и бренд."
+  ],
+  [
+    "Глэмпинги",
+    "Выходные вдвоём",
+    "Панорамные окна и узнаваемый силуэт домика дают контекст для размещения."
+  ],
+  [
+    "Шале",
+    "Отдых с семьёй и друзьями",
+    "Бренд встречается в пространстве, где гости проводят день и остаются на ночь."
+  ],
+  [
+    "Юрты",
+    "Отдых с национальным колоритом",
+    "Узнаваемая архитектура создаёт фон для фото гостей."
+  ]
 ];
 
 const number = new Intl.NumberFormat("ru-RU");
@@ -89,7 +113,7 @@ export default function InstagramReport() {
 
         <section className="mt-8 grid gap-4 md:grid-cols-2" aria-label="Статистика по форматам">
           {[
-            { title: "Доля просмотров", values: [73.8, 25.6, 0.7], detail: "Всего 10 698 117 просмотров. Instagram — 10 698 108, Facebook — 9. Доли округлены в Insights." },
+            { title: "Доля просмотров", values: [73.8, 25.6, 0.7], detail: "Всего 10 698 117 просмотров. Reels — около 7,9 млн просмотров по доле формата. Instagram — 10 698 108, Facebook — 9. Доли округлены в Insights." },
             { title: "Доля взаимодействий", values: [97.3, 2.4, 0.3], detail: "56,5% взаимодействий пришлись на аккаунты вне числа подписчиков." },
           ].map(({ title, values, detail }) => (
             <article key={title} className="rounded-2xl border border-[var(--line)] bg-white p-5">
@@ -111,20 +135,8 @@ export default function InstagramReport() {
         </section>
 
         <section id="creators" className="mt-10 scroll-mt-32" aria-labelledby="creator-title">
-          <h2 id="creator-title" className="font-serif text-3xl font-bold">Как один сюжет знакомит новую аудиторию с брендом</h2>
-          <p className="mt-3 max-w-3xl leading-7">Спуск на тюбинге, открытие двери шале или реакция гостей — понятные сюжеты, которыми хочется поделиться. Совместная съёмка с амбассадором позволяет показать бренд в таком кадре и выйти к аудитории автора.</p>
-          <ol className="mt-5 grid gap-3 sm:grid-cols-3">
-            {[
-              ["Локация", "Выбираем момент, который зритель понимает с первого кадра."],
-              ["Автор", "Снимаем сюжет в привычном для его аудитории формате и согласуем место бренда в кадре."],
-              ["Новая аудитория", "Проверяем, как ролик распространяется, и измеряем переходы по ссылке партнёра."],
-            ].map(([label, copy]) => (
-              <li key={label} className="rounded-2xl bg-[var(--surface)] p-5">
-                <h3 className="font-serif text-2xl font-bold">{label}</h3>
-                <p className="mt-2 text-sm leading-6">{copy}</p>
-              </li>
-            ))}
-          </ol>
+          <h2 id="creator-title" className="font-serif text-3xl font-bold">От первого просмотра к новому визиту</h2>
+          <GuestJourney />
           <h3 className="mt-8 font-serif text-2xl font-bold">9 Reels авторов и курорта</h3>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Снимок показателей на {instagramSnapshot.date}. В подборке есть ролики на 3,3 млн и 2,5 млн просмотров. У второго — 103,2 тыс. пересылок. Значения с K и M округлены Instagram.</p>
           <p className="mt-3 text-sm sm:hidden">Прокрутите таблицу, чтобы увидеть все показатели →</p>
@@ -183,27 +195,25 @@ export default function InstagramReport() {
 
         <div className="mt-10"><ResortGallery tubing /></div>
 
-        <section className="mt-10" aria-labelledby="series">
-          <h2 id="series" className="font-serif text-3xl font-bold">Что снимать в следующей серии</h2>
-          <p className="mt-2 max-w-3xl text-[var(--muted)]">Начать со спуска, обзора домика и сюжета для пары. Для каждой локации предлагаем формат, который можно повторять с новыми гостями, ракурсами или по сезону.</p>
-          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {ideas.map(({ location, format, evidence, brief, measure }) => (
+        <section className="mt-10" aria-labelledby="placements">
+          <h2 id="placements" className="font-serif text-3xl font-bold">Креативные возможности размещения</h2>
+          <p className="mt-3 max-w-3xl text-[var(--muted)]">13 локаций дают бренду разные точки контакта. В каждой карточке показан момент визита и то, за счёт чего размещение становится заметным на площадке или в кадре.</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {placements.map(([location, moment, opportunity]) => (
               <article key={location} className="rounded-2xl border border-[var(--line)] bg-white p-5">
-                <p className="text-sm font-semibold text-[var(--muted)]">{location}</p>
-                <h3 className="mt-1 font-serif text-2xl font-bold">{format}</h3>
-                <p className="mt-3 rounded-xl bg-[var(--surface)] p-3 text-sm leading-6">{evidence}</p>
-                <p className="mt-3 leading-7">{brief}</p>
-                <p className="mt-4 border-t border-[var(--line)] pt-3 text-sm"><strong>Показатели серии.</strong> {measure}</p>
+                <h3 className="font-serif text-xl font-bold">{location}</h3>
+                <p className="mt-2 text-sm font-semibold">{moment}</p>
+                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{opportunity}</p>
               </article>
             ))}
           </div>
         </section>
 
         <section className="mt-10 rounded-2xl bg-[var(--surface)] p-6 sm:p-8">
-          <h2 className="font-serif text-3xl font-bold">Как оценить совместную серию</h2>
-          <p className="mt-3 max-w-3xl leading-7">Сравнить через семь дней после публикации охват каждого ролика, пересылки и сохранения на 1 000 охваченных аккаунтов. Для переходов использовать отдельную размеченную ссылку. Если цель — публикации гостей, считать доступные публичные отметки курорта отдельно.</p>
+          <h2 className="font-serif text-3xl font-bold">Спонсорство CHIMGAN DARBAZA</h2>
+          <p className="mt-3 max-w-3xl leading-7">Партнёрство даёт бренду присутствие на курорте. Выберите локации, которые подходят вашей аудитории и задачам продвижения.</p>
           <p className="mt-4 max-w-3xl text-sm text-[var(--muted)]">Источники — профессиональный дашборд Instagram, показатели отдельных публикаций на 20 ноября и архивная выгрузка курорта. Просмотры могут быть повторными. Темы архивных роликов определены по подписям.</p>
-          <Link href="/ru/detail#contacts" className="mt-5 inline-block rounded-full bg-[var(--sun)] px-6 py-3 font-bold">Обсудить совместную съёмку →</Link>
+          <Link href="/ru/detail#contacts" className="mt-5 inline-block rounded-full bg-[var(--sun)] px-6 py-3 font-bold">Обсудить спонсорство →</Link>
         </section>
       </div>
     </main>

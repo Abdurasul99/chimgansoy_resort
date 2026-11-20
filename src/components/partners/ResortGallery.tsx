@@ -42,12 +42,6 @@ const resortMoments = [
   }
 ];
 
-const placementPhotos = [
-  { title: "Парковка", text: "Зона у парковки и зарядной станции, где гости начинают и заканчивают визит.", photo: "/images/partners/map/parking-ev/01-1280.webp", alt: "Парковка курорта" },
-  { title: "Въездные ворота", text: "Первая точка контакта с гостями, которые приезжают на курорт.", photo: "/images/partners/map/gates/01-1280.webp", alt: "Въездные ворота CHIMGAN DARBAZA" },
-  { title: "Тюбинг", text: "Зона активного отдыха, где гости встречаются перед спуском и снимают видео на трассе.", photo: "/images/partners/map/tubing/01-1280.webp", alt: "Зона тюбинга на курорте" },
-];
-
 const tubingPhotos = [1, 2, 3, 4].map(number => ({
   title: `Тюбинг · фото ${number}`,
   photo: `/images/partners/instagram/tubing-${number}.webp`,
@@ -55,11 +49,11 @@ const tubingPhotos = [1, 2, 3, 4].map(number => ({
   text: "",
 }));
 
-export function ResortGallery({ placements = false, tubing = false }: { placements?: boolean; tubing?: boolean }) {
-  const compact = placements || tubing;
-  const photos = tubing ? tubingPhotos : placements ? placementPhotos : resortMoments;
-  const title = tubing ? "Тюбинг в Чимгане" : placements ? "Примеры зон размещения" : "Один день в Чимгане";
-  const titleId = tubing ? "tubing-gallery-title" : placements ? "placement-gallery-title" : "gallery-title";
+export function ResortGallery({ tubing = false }: { tubing?: boolean }) {
+  const compact = tubing;
+  const photos = tubing ? tubingPhotos : resortMoments;
+  const title = tubing ? "Тюбинг в Чимгане" : "Один день в Чимгане";
+  const titleId = tubing ? "tubing-gallery-title" : "gallery-title";
 
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ first: true, last: false });
@@ -90,7 +84,7 @@ export function ResortGallery({ placements = false, tubing = false }: { placemen
         {photos.map(moment => (
           <figure key={moment.title} className="w-[86%] shrink-0 snap-start sm:w-[58%] lg:w-[43%]">
             <div className={tubing ? "relative aspect-video overflow-hidden rounded-2xl" : "relative aspect-[3/2] overflow-hidden rounded-2xl"}>
-              <Image src={moment.photo} alt={moment.alt} fill sizes="(min-width: 1152px) 470px, (min-width: 640px) 55vw, 85vw" className="object-cover" />
+              <Image src={moment.photo} alt={moment.alt} fill sizes="(min-width: 1152px) 470px, (min-width: 640px) 55vw, 85vw" className={tubing ? "object-contain" : "object-cover"} />
             </div>
             {moment.text && <figcaption className="pt-3"><h3 className="font-serif text-2xl font-bold">{moment.title}</h3><p className="mt-1 text-sm leading-6 text-[var(--muted)]">{moment.text}</p></figcaption>}
           </figure>

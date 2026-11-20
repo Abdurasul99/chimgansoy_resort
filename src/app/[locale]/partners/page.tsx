@@ -1,3 +1,5 @@
+import { GuestJourney } from "@/components/partners/GuestJourney";
+import { PlacementGallery } from "@/components/partners/PlacementGallery";
 import { ResortGallery } from "@/components/partners/ResortGallery";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -75,7 +77,22 @@ export default async function PartnersLanding({ params }: PageProps) {
       <section id="partnership" aria-labelledby="partnership-title" className="scroll-mt-24 border-y border-[var(--line)] bg-[var(--surface-warm)] py-10 sm:py-14">
         <div className={wrap}>
           <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
-          <p className={lead}>Гости снимают спуски и делятся впечатлениями от поездки. Разместите бренд там, где его видят вживую, и снимите с амбассадором сюжет, который познакомит с вами его аудиторию.</p>
+          <p className={lead}>Партнёрство связывает знакомство с брендом онлайн, встречу на курорте и новые публикации после поездки. CHIMGAN DARBAZA продолжает инвестировать в локации и досуг. Новые поводы для визита помогают спонсорскому размещению оставаться заметным в течение сезона и за его пределами.</p>
+          <GuestJourney />
+          <dl className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[
+              [instagramSnapshot.views, "просмотров всего", "Instagram Insights · 90 дней"],
+              ["≈ 7,9 млн", "просмотров Reels", "73,8% всех просмотров · 90 дней"],
+              ["≈ 250 тыс.", "гостей в год", "Оценка по операционным данным"],
+            ].map(([value, label, period]) => (
+              <div key={label} className="rounded-2xl bg-[#1f2a33] p-5 text-white">
+                <dt className="text-sm text-white/85">{label}</dt>
+                <dd className="mt-1 font-serif text-3xl font-bold text-[var(--sun)]">{value}</dd>
+                <dd className="mt-1 text-xs text-white/80">{period}</dd>
+              </div>
+            ))}
+          </dl>
+
           <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
             <Link href={`${detail}#map`} className={btnPrimary}>Доступные зоны размещения →</Link>
             <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
@@ -195,7 +212,7 @@ export default async function PartnersLanding({ params }: PageProps) {
         <h2 className={h2}>Место для вашего бренда</h2>
         <div className="mt-6">
           <p className={lead}>Для банков, телекома, автобрендов, FMCG и ритейла важны разные моменты поездки. Подберём заметное место там, где гость проводит время. У каждой из 13 локаций свой ракурс и свой повод для съёмки.</p>
-          <ResortGallery placements />
+          <PlacementGallery />
           <Link href={`${detail}#map`} className={`mt-5 ${btnPrimary}`}>Посмотреть все 13 зон →</Link>
         </div>
       </section>
