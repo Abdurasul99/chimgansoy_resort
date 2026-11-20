@@ -1,6 +1,6 @@
 "use client";
 
-import { RATES, RATES_TOTAL, fmtSum, industryByKey, selectedRateTotals } from "@/content/partners-offer";
+import { PARTNER_CONTACTS, RATES, RATES_TOTAL, fmtSum, industryByKey, selectedRateTotals } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 
 /**
@@ -20,6 +20,17 @@ export function RateSelector() {
   const pickPoints = ind ? ind.picks.map((p) => p.point) : [];
 
   const { chosen, zones, monthly, total } = selectedRateTotals(selected);
+  const message = [
+    "Здравствуйте! Хочу обсудить размещение бренда на CHIMGAN DARBAZA.",
+    `Выбрано локаций: ${zones}.`,
+    ...chosen.map(rate => `${rate.name}: ${fmtSum(rate.total)} за ${rate.months} мес.`),
+    `Итого в месяц: ${fmtSum(monthly)}.`,
+    `За минимальные сроки: ${fmtSum(total)}.`,
+    "Без НДС, монтажа и печати.",
+    mode === "all" && "Пакетная цена по согласованию.",
+  ].filter(Boolean).join("\n");
+  const telegramRequest = `${PARTNER_CONTACTS.telegram}?text=${encodeURIComponent(message)}`;
+
 
   return (
     <div>
@@ -47,23 +58,6 @@ export function RateSelector() {
             </button>
           );
         })}
-      </div>
-
-      <div className="sticky top-0 z-30 my-5 rounded-2xl border border-[var(--sun)] bg-[var(--paper)] p-4 shadow-lg md:top-20" aria-label="Итог выбора" aria-live="polite">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-bold">Выбрано локаций · {zones}</p>
-            <p className="text-sm">{fmtSum(monthly)} в месяц</p>
-            <p className="text-sm font-bold">{fmtSum(total)} за минимальные сроки</p>
-          </div>
-          <a href="#request-form" aria-disabled={chosen.length === 0} onClick={(event) => {
-            if (chosen.length === 0) { event.preventDefault(); return; }
-            requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#request-form input")?.focus({ preventScroll: true }));
-          }} className={`rounded-full px-5 py-3 text-center text-sm font-bold ${chosen.length ? "bg-[var(--sun)]" : "pointer-events-none bg-[var(--surface)] text-[var(--muted)]"}`}>
-            Подтвердить выбор и оформить заявку
-          </a>
-        </div>
-        <p className="mt-2 text-xs text-[var(--muted)]">Без НДС, монтажа и печати. Для каждой строки учтён её минимальный срок.{mode === "all" && " Пакетная цена согласовывается отдельно."}</p>
       </div>
 
       <div id="rates" className="mt-8 scroll-mt-40">
@@ -126,6 +120,22 @@ export function RateSelector() {
         <p className="mt-3 text-sm text-[var(--muted)]">
           Стоимость всех строк по отдельности — <b className="text-[var(--ink)]">{fmtSum(RATES_TOTAL)}</b>. Пакетная цена согласовывается отдельно.
         </p>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-[var(--sun)] bg-[var(--paper)] p-4 shadow-lg" aria-label="Итог выбора" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-bold">Выбрано локаций · {zones}</p>
+            <p className="text-sm">{fmtSum(monthly)} в месяц</p>
+            <p className="text-sm font-bold">{fmtSum(total)} за минимальные сроки</p>
+          </div>
+          <a href={telegramRequest} target="_blank" rel="noopener noreferrer" aria-disabled={chosen.length === 0} onClick={(event) => {
+            if (chosen.length === 0) event.preventDefault();
+          }} className={`rounded-full px-5 py-3 text-center text-sm font-bold ${chosen.length ? "bg-[var(--sun)]" : "pointer-events-none bg-[var(--surface)] text-[var(--muted)]"}`}>
+            Отправить заявку в Telegram
+          </a>
+        </div>
+        <p className="mt-2 text-xs text-[var(--muted)]">Без НДС, монтажа и печати. Для каждой строки учтён её минимальный срок.{mode === "all" && " Пакетная цена согласовывается отдельно."}</p>
       </div>
 
     </div>
