@@ -48,10 +48,19 @@ const placementPhotos = [
   { title: "Тюбинг", text: "Зона активного отдыха, где гости встречаются перед спуском и снимают видео на трассе.", photo: "/images/partners/map/tubing/01-1280.webp", alt: "Зона тюбинга на курорте" },
 ];
 
-export function ResortGallery({ placements = false }: { placements?: boolean }) {
-  const photos = placements ? placementPhotos : resortMoments;
-  const title = placements ? "Примеры зон размещения" : "Один день в Чимгане";
-  const titleId = placements ? "placement-gallery-title" : "gallery-title";
+const tubingPhotos = [1, 2, 3, 4].map(number => ({
+  title: `Тюбинг · фото ${number}`,
+  photo: `/images/partners/instagram/tubing-${number}.webp`,
+  alt: `Тюбинг в CHIMGAN DARBAZA, фото ${number} из 4`,
+  text: "",
+}));
+
+export function ResortGallery({ placements = false, tubing = false }: { placements?: boolean; tubing?: boolean }) {
+  const compact = placements || tubing;
+  const photos = tubing ? tubingPhotos : placements ? placementPhotos : resortMoments;
+  const title = tubing ? "Тюбинг в Чимгане" : placements ? "Примеры зон размещения" : "Один день в Чимгане";
+  const titleId = tubing ? "tubing-gallery-title" : placements ? "placement-gallery-title" : "gallery-title";
+
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ first: true, last: false });
 
@@ -68,9 +77,9 @@ export function ResortGallery({ placements = false }: { placements?: boolean }) 
   }
 
   return (
-    <section id={placements ? undefined : "experience"} aria-labelledby={titleId} className={placements ? "mt-7" : "mx-auto w-full max-w-6xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8"}>
+    <section id={compact ? undefined : "experience"} aria-labelledby={titleId} className={compact ? "mt-7" : "mx-auto w-full max-w-6xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8"}>
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 id={titleId} className={placements ? "font-serif text-2xl font-bold" : "font-serif text-3xl font-bold sm:text-5xl"}>{title}</h2>
+        <h2 id={titleId} className={compact ? "font-serif text-2xl font-bold" : "font-serif text-3xl font-bold sm:text-5xl"}>{title}</h2>
         <div className="flex shrink-0 gap-2">
           {[-1, 1].map(dir => (
             <button key={dir} type="button" aria-label={dir < 0 ? "Предыдущее фото" : "Следующее фото"} disabled={dir < 0 ? edges.first : edges.last} onClick={() => move(dir)} className="grid size-11 place-items-center rounded-full border border-[var(--line)] bg-white text-xl hover:border-[var(--sun)] disabled:opacity-40">{dir < 0 ? "←" : "→"}</button>
@@ -80,10 +89,10 @@ export function ResortGallery({ placements = false }: { placements?: boolean }) 
       <div ref={rail} onScroll={updateEdges} tabIndex={0} role="region" aria-labelledby={titleId} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
         {photos.map(moment => (
           <figure key={moment.title} className="w-[86%] shrink-0 snap-start sm:w-[58%] lg:w-[43%]">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-2xl">
+            <div className={tubing ? "relative aspect-video overflow-hidden rounded-2xl" : "relative aspect-[3/2] overflow-hidden rounded-2xl"}>
               <Image src={moment.photo} alt={moment.alt} fill sizes="(min-width: 1152px) 470px, (min-width: 640px) 55vw, 85vw" className="object-cover" />
             </div>
-            <figcaption className="pt-3"><h3 className="font-serif text-2xl font-bold">{moment.title}</h3><p className="mt-1 text-sm leading-6 text-[var(--muted)]">{moment.text}</p></figcaption>
+            {moment.text && <figcaption className="pt-3"><h3 className="font-serif text-2xl font-bold">{moment.title}</h3><p className="mt-1 text-sm leading-6 text-[var(--muted)]">{moment.text}</p></figcaption>}
           </figure>
         ))}
       </div>
