@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { DIGITAL_CARD, INSTAGRAM_VIEWS, PARTNERSHIP_FACTS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
-import { IndustryPicker } from "@/components/partners/IndustryPicker";
+import { DIGITAL_CARD, PARTNERSHIP_FACTS, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
+
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
@@ -42,8 +42,8 @@ export default async function PartnersLanding({ params }: PageProps) {
     <div lang="ru" className="bg-[var(--paper)]">
       <section className="relative isolate overflow-hidden bg-[#1f2a33]" aria-labelledby="b2b-hero-title">
         <Image
-          src="/images/resort/tubing-vecher/dusk-valley-lights.jpg"
-          alt="Вечерние огни CHIMGAN DARBAZA у подножия гор"
+          src="/images/resort/2026-08/chalet-peaks.jpg"
+          alt="Шале CHIMGAN DARBAZA под горным хребтом"
           fill
           preload
           sizes="100vw"
@@ -53,12 +53,12 @@ export default async function PartnersLanding({ params }: PageProps) {
           className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_6%,rgba(13,22,27,0.18)_38%,rgba(13,22,27,0.88)_84%,rgba(13,22,27,0.96)_100%)] md:bg-[linear-gradient(90deg,rgba(13,22,27,0.85),rgba(13,22,27,0.42)_50%,transparent_83%),linear-gradient(0deg,rgba(13,22,27,0.88),transparent_58%)]"
         />
         <div className={`${wrap} flex min-h-[74svh] flex-col justify-end pb-10 pt-28 sm:pb-16 lg:min-h-[78svh]`}>
-          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[var(--sun)]">Партнёрство с CHIMGAN DARBAZA</p>
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[var(--sun)]">CHIMGAN DARBAZA · Для партнёров</p>
           <h1 id="b2b-hero-title" className="max-w-4xl font-serif text-5xl font-bold leading-[0.98] text-white sm:text-7xl lg:text-8xl">
-            В горы <em className="italic text-[var(--sun)]">на целый день</em>
+            Горный курорт <em className="italic text-[var(--sun)]">круглый год</em>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white sm:text-lg">
-            Летом — бассейн и обед на топчане, зимой — спуски и вечер в шале. В CHIMGAN DARBAZA можно приехать на день и остаться на выходные.
+            Устроить семейный пикник, прокатиться на тюбинге, собраться на ужин и остаться в шале. В Чимган приезжают и на день, и на несколько ночей.
           </p>
           <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
             <a href="#experience" className={btnPrimary}>
@@ -74,7 +74,7 @@ export default async function PartnersLanding({ params }: PageProps) {
       <section id="partnership" aria-labelledby="partnership-title" className="scroll-mt-24 border-y border-[var(--line)] bg-[var(--surface-warm)] py-10 sm:py-14">
         <div className={wrap}>
           <h2 id="partnership-title" className={h2}>Ваш бренд на маршруте гостя</h2>
-          <p className={lead}>Гости обедают, катаются и остаются на ночь. Выберите одну из 13 локаций или несколько по пути гостя — от въезда до дверей шале.</p>
+          <p className={lead}>Гости снимают заселение, спуски и встречи за общим столом. Выберите место на этом маршруте, где бренд хорошо виден вживую и органично попадает в кадр, которым хочется поделиться.</p>
           <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
             <Link href={`${detail}#map`} className={btnPrimary}>Смотреть карту локаций →</Link>
             <a href="#contacts" className="inline-flex items-center justify-center rounded-full border border-[var(--ink)]/45 bg-[var(--paper)] px-6 py-3 font-bold text-[var(--ink)] hover:border-[var(--ink)]">
@@ -101,13 +101,13 @@ export default async function PartnersLanding({ params }: PageProps) {
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
           <article className="cd-rise flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-[#1f2a33] p-6 text-white sm:p-7">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sun)]">Курорт в Instagram</h3>
-              <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">{INSTAGRAM_VIEWS}</p>
-              <p className="mt-2 text-sm text-white/85">просмотров контента за 30 дней</p>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sun)]">Цифровая аудитория · Instagram</h3>
+              <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">1,18 млн</p>
+              <p className="mt-2 text-sm text-white/85">аккаунтов увидели контент курорта за 90 дней</p>
             </div>
             <div className="border-t border-white/20 pt-4">
-              <p className="text-sm leading-6 text-white/85">Контент о поездках и отдыхе увеличивает видимость площадки. Бренд может стать частью этих кадров, если формат размещения подходит для съёмки.</p>
-              <p className="mt-3 text-xs text-white/70">Источник — Instagram Insights курорта за отчётный период.</p>
+              <p className="text-sm leading-6 text-white/85">97,4% охваченных аккаунтов пришлись на зрителей вне числа подписчиков. За период Meta зафиксировала 598 398 взаимодействий с контентом.</p>
+              <p className="mt-3 text-xs text-white/70">Источник — Instagram Insights, 20 августа — 17 ноября 2026.</p>
             </div>
           </article>
 
@@ -179,7 +179,7 @@ export default async function PartnersLanding({ params }: PageProps) {
             </article>
           </div>
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/20 pt-6">
-            <p className="max-w-2xl text-sm leading-6 text-white/85">Первые партнёры смогут заранее обсудить размещение и участие в новых форматах. Сроки запуска и условия согласуем отдельно.</p>
+            <p className="max-w-2xl text-sm leading-6 text-white/85">Мы планируем увеличить номерной фонд и расширить семейную пикник-зону. Вместе с новыми развлечениями это даст больше поводов остаться на несколько дней. Первые партнёры смогут заранее обсудить размещение и участие в новых форматах. Сроки запуска и условия согласуем отдельно.</p>
             <a href="#contacts" className={btnPrimary}>Обсудить партнёрство</a>
           </div>
         </div>
@@ -187,9 +187,10 @@ export default async function PartnersLanding({ params }: PageProps) {
 
       {/* ── Подборки по отраслям ── */}
       <section id="industries" className={`${wrap} scroll-mt-24 py-14 sm:py-20`}>
-        <h2 className={h2}>Подборки по отраслям</h2>
+        <h2 className={h2}>Место для вашего бренда</h2>
         <div className="mt-6">
-          <IndustryPicker detailHref={detail} />
+          <p className={lead}>Для банков, телекома, автобрендов, FMCG и ритейла важны разные моменты поездки. Подберём заметное место там, где гость проводит время. У каждой из 13 локаций свой ракурс и свой повод для съёмки.</p>
+          <Link href={`${detail}#map`} className={`mt-5 ${btnPrimary}`}>Посмотреть места размещения →</Link>
         </div>
       </section>
 

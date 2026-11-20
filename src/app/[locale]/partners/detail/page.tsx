@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { OfferState } from "@/components/partners/OfferState";
-import { IndustryGuide } from "@/components/partners/IndustryGuide";
+
 import { ZoneMap } from "@/components/partners/ZoneMap";
 import { PointDialog } from "@/components/partners/PointDialog";
 import { RateSelector } from "@/components/partners/RateSelector";
@@ -63,9 +63,9 @@ export default async function PartnersDetail({ params }: PageProps) {
 
         <section id="map" className={`${wrap} scroll-mt-36 py-12 sm:py-16`}>
           <h1 className={h2}>Карта размещения</h1>
-          <p className={lead}>Нажмите на точку — в карточке фото, ставка и идея для Digital. Выберите отрасль, чтобы увидеть подходящие точки и что бренд вашей отрасли там делает.</p>
+          <p className={lead}>Выберите локацию на карте. В карточке видно, где проходит гость, какой ракурс попадает в его фото и видео и сколько стоит размещение.</p>
           <div className="mt-8">
-            <IndustryGuide />
+
             <ZoneMap />
           </div>
         </section>

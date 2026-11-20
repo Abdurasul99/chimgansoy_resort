@@ -35,7 +35,8 @@ function b2bNav(locale: string, shortRoutes: boolean) {
   const l = shortRoutes && locale === "ru" ? "/ru/" : `/${locale}/partners`;
   const detail = shortRoutes && locale === "ru" ? "/ru/detail" : `${l}/detail`;
   return [
-    { href: `${l}#industries`, label: "Отрасли" },
+    { href: `/${locale}/partners/project`, label: "О проекте" },
+    { href: `${l}#industries`, label: "Брендам" },
     { href: `${detail}#map`, label: "Карта" },
     { href: `${detail}#formats`, label: "Форматы и цены" },
   ];
@@ -110,7 +111,7 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
       {!offerPage && (
         <nav aria-label="Разделы для партнёров" className="flex justify-center gap-1 border-t border-white/10 px-2 py-1.5 md:hidden">
           {b2bNav(current, shortRoutes).map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-semibold text-white/80">
+            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-1.5 py-1.5 text-xs sm:text-sm font-semibold text-white/80">
               {n.label}
             </Link>
           ))}
