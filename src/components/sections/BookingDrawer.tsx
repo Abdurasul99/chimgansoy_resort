@@ -77,7 +77,7 @@ export function BookingDrawer({ locale, roomTitle, roomSlug, priceFrom }: Bookin
           It sat here as small muted text under the title — the same weight as a
           caption, on the panel where a guest decides. A rate is not a footnote
           to the room's name; on this card it is the question being answered. */}
-      <div className="mt-4 rounded-2xl bg-[var(--sun)]/12 px-4 py-3">
+      <div className="mt-4 rounded-2xl bg-[var(--glow)]/12 px-4 py-3">
         <p className="font-serif text-2xl font-bold leading-tight tabular-nums text-[var(--ink)] sm:text-[1.75rem]">
           {amount}
         </p>

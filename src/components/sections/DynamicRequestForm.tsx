@@ -62,7 +62,7 @@ const COPY: Record<Locale, Record<string, string>> = {
 };
 
 const field =
-  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--sun)] focus:ring-2 focus:ring-[var(--sun)]/30";
+  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/30";
 const labelCls = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--muted)]";
 
 /**

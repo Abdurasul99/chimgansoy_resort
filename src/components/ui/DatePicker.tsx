@@ -251,8 +251,8 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
       <button
         type="button"
         onClick={toggleOpen}
-        className={`flex w-full min-h-14 flex-col justify-center gap-1 rounded-[6px] border bg-[var(--surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--accent)]/40 ${
-          open ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/15" : "border-[color:var(--line)]"
+        className={`flex w-full min-h-14 flex-col justify-center gap-1 rounded-[6px] border bg-[var(--surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--glow)]/40 ${
+          open ? "border-[var(--glow)] ring-2 ring-[var(--glow)]/15" : "border-[color:var(--line)]"
         }`}
       >
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
@@ -343,7 +343,7 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
                         : cell.current
                           ? "text-[var(--ink)] hover:bg-[var(--surface)]"
                           : "text-[var(--muted)]/40 hover:bg-[var(--surface)]"
-                  } ${isToday && !isSelected ? "ring-1 ring-[var(--accent)]/40" : ""}`}
+                  } ${isToday && !isSelected ? "ring-1 ring-[var(--glow)]/40" : ""}`}
                 >
                   <span>{cell.day}</span>
                   {/* Цена под числом — мелко и приглушённо: гость выбирает

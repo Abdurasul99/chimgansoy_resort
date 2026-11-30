@@ -41,7 +41,9 @@ type Burst = {
 };
 
 const NIGHT = "linear-gradient(180deg, #08111f 0%, #0c1626 45%, #13233b 100%)";
-const DAY = "radial-gradient(60rem 32rem at 50% 0%, #fff4dc 0%, rgba(255,244,220,0) 70%), #faf7f1";
+// Дневной занавес «Обычный сайт» — цвета страницы, на которую уходим: в сезон
+// это снежная палитра (--paper из globals.css), иначе кремовая.
+const DAY = "radial-gradient(60rem 32rem at 50% 0%, #fff4dc 0%, rgba(255,244,220,0) 70%), var(--paper, #faf7f1)";
 
 function Sun({ className = "" }: { className?: string }) {
   return (

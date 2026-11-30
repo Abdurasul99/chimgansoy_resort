@@ -135,7 +135,7 @@ async function formAction(_prev: State, formData: FormData): Promise<State> {
 }
 
 const field =
-  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/80 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15";
+  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/80 focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/15";
 const labelCls =
   "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]";
 export function TubingRequestForm({
@@ -208,7 +208,7 @@ export function TubingRequestForm({
         </div>
       </div>
 
-      <p className="mt-4 rounded-2xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
+      <p className="mt-4 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
         <strong>{t.parkingNote(money(live.parking))}</strong>
       </p>
 
@@ -291,7 +291,7 @@ export function TubingRequestForm({
           <textarea name="message" rows={3} placeholder={t.messagePh} className={`${field} resize-none`} />
         </label>
 
-        <div className="rounded-2xl border border-[color:var(--sun)]/55 bg-[var(--sun)]/10 px-4 py-4 text-[var(--ink)]">
+        <div className="rounded-2xl border border-[color:var(--glow)]/55 bg-[var(--glow)]/10 px-4 py-4 text-[var(--ink)]">
           <p className="text-sm font-extrabold">{text(tubing100cmSummaryTitle, locale)}</p>
           <ul className="mt-2 space-y-1.5 text-sm leading-6">
             {list(tubing100cmFormSummary, locale).map((item) => (

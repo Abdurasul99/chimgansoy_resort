@@ -17,6 +17,7 @@ import { restaurantListed } from "@/lib/restaurant/live";
 import { restaurantCopy } from "@/content/restaurant";
 import { newYearButtonOn } from "@/content/new-year";
 import { lazyBackgroundsScript } from "@/lib/lazy-backgrounds";
+import { winterPaletteScript } from "@/lib/winter-palette";
 import { dictionaries } from "@/content/translations";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { localizedUrl, originForLocale } from "@/i18n/domains";
@@ -182,6 +183,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             Здесь, в <head>, чтобы правило «фон выключен» стояло до первой
             отрисовки — иначе браузер успеет запросить все кадры страницы. */}
         <script dangerouslySetInnerHTML={{ __html: lazyBackgroundsScript }} />
+        {/* Зимняя палитра (снег вместо бежевого) с 1.12 по 10.01 — src/lib/winter-palette.ts.
+            До первой отрисовки, иначе мелькнёт кремовый фон. */}
+        <script dangerouslySetInnerHTML={{ __html: winterPaletteScript }} />
         {/* Resource hints — establish connections to external domains early */}
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://cbu.uz" />

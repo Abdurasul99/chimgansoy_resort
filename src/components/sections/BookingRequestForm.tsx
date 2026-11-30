@@ -100,8 +100,8 @@ export function BookingRequestForm({
                   aria-pressed={active}
                   className={`rounded-xl border px-3.5 py-3 text-left transition ${
                     active
-                      ? "border-[var(--accent)] bg-[var(--accent)]/8 ring-2 ring-[var(--accent)]/15"
-                      : "border-[color:var(--line)] bg-[var(--surface)] hover:border-[var(--accent)]/40"
+                      ? "border-[var(--glow)] bg-[var(--glow)]/8 ring-2 ring-[var(--glow)]/15"
+                      : "border-[color:var(--line)] bg-[var(--surface)] hover:border-[var(--glow)]/40"
                   }`}
                 >
                   <span className="block text-sm font-bold text-[var(--ink)]">{text(o.title, locale)}</span>

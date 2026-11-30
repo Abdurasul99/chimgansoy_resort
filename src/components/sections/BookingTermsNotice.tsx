@@ -52,7 +52,7 @@ export function BookingTermsNotice({
 
   return (
     <div
-      className={`rounded-2xl border border-[color:var(--sun)]/40 bg-[var(--surface-warm)] p-5 sm:p-6 ${className}`}
+      className={`rounded-2xl border border-[color:var(--glow)]/40 bg-[var(--surface-warm)] p-5 sm:p-6 ${className}`}
     >
       <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
         {title}

@@ -95,8 +95,8 @@ export function GuestSelect({ name, label, defaultValue = "2", locale }: GuestSe
       <button
         type="button"
         onClick={toggleOpen}
-        className={`flex w-full min-h-14 flex-col justify-center gap-1 rounded-[6px] border bg-[var(--surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--accent)]/40 ${
-          open ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/15" : "border-[color:var(--line)]"
+        className={`flex w-full min-h-14 flex-col justify-center gap-1 rounded-[6px] border bg-[var(--surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--glow)]/40 ${
+          open ? "border-[var(--glow)] ring-2 ring-[var(--glow)]/15" : "border-[color:var(--line)]"
         }`}
       >
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
@@ -142,7 +142,7 @@ export function GuestSelect({ name, label, defaultValue = "2", locale }: GuestSe
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                   isSelected
-                    ? "bg-[var(--accent)]/10 text-[var(--accent-ink)]"
+                    ? "bg-[var(--glow)]/10 text-[var(--accent-ink)]"
                     : "text-[var(--ink)] hover:bg-[var(--surface)]"
                 }`}
               >

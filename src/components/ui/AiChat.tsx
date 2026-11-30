@@ -27,7 +27,7 @@ function AnswerLink({ href, children }: { href: string; children: ReactNode }) {
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="font-semibold text-[var(--accent-ink)] underline decoration-[var(--accent)]/40 underline-offset-2 transition-colors hover:decoration-[var(--accent-strong)]"
+      className="font-semibold text-[var(--accent-ink)] underline decoration-[var(--glow)]/40 underline-offset-2 transition-colors hover:decoration-[var(--accent-strong)]"
     >
       {children}
     </a>

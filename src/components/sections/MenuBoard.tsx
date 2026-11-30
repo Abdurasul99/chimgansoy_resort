@@ -111,7 +111,7 @@ export function MenuBoard({ locale }: { locale: Locale }) {
               data-delay={`${Math.min(i, 5) * 60}`}
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)]/12 text-[var(--accent-ink)]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--glow)]/12 text-[var(--accent-ink)]">
                   <GroupIcon name={g.icon} />
                 </span>
                 <h3 className="font-serif text-xl font-semibold text-[var(--ink)]">

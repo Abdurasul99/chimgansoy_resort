@@ -277,7 +277,7 @@ function DayCard({
               {clock(c)}
             </span>
           ))}
-          <span className="rounded-full bg-[var(--sun)]/15 px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">{price}</span>
+          <span className="rounded-full bg-[var(--glow)]/15 px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">{price}</span>
         </div>
 
         {/* Плашка — в той же рамке, что «Включено в стоимость» у домиков. */}

@@ -135,7 +135,7 @@ const COPY: Record<Locale, Record<string, string>> = {
 };
 
 const field =
-  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--sun)] focus:ring-2 focus:ring-[var(--sun)]/30";
+  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/30";
 const labelCls = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--muted)]";
 
 export function StayRequestForm({
@@ -269,7 +269,7 @@ export function StayRequestForm({
       {/* Правило видно до того, как гость начал заполнять: календарь ранние даты
           и так не предложит, но человек должен понимать почему. */}
       {now < STAY_OPENS_AT && (
-        <p className="mt-3 rounded-xl bg-[var(--sun)]/15 px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)]">
+        <p className="mt-3 rounded-xl bg-[var(--glow)]/15 px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)]">
           {t.opens}
         </p>
       )}
@@ -404,7 +404,7 @@ export function StayRequestForm({
       )}
 
       {promo && (promo.kind === "third-free" || promo.kind === "offer-third") && (
-        <div className="mt-3 rounded-xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/12 px-4 py-3">
+        <div className="mt-3 rounded-xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/12 px-4 py-3">
           <p className="text-sm font-bold text-[var(--ink)]">
             {promo.kind === "third-free" ? t.promoFree : t.promoOffer}
           </p>

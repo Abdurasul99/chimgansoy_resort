@@ -81,7 +81,7 @@ export function OffersSection({ locale }: Props) {
         key={promo.slug}
         className={`group relative flex flex-col overflow-hidden rounded-3xl border p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)] sm:p-7 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_380px] ${
           rose
-            ? "border-[#ffc9b8] bg-[linear-gradient(140deg,#fff4ec_0%,#ffe9e4_55%,#fff6dc_100%)]"
+            ? "border-[#ffc9b8] bg-[linear-gradient(140deg,#fff4ec_0%,#ffe9e4_55%,var(--bday-tail)_100%)]"
             : "border-[color:var(--line)] bg-[var(--paper)]"
         }`}
       >
@@ -248,7 +248,7 @@ export function OffersSection({ locale }: Props) {
         */}
         <aside
           className={`hidden lg:flex lg:flex-col lg:items-center lg:rounded-2xl lg:border lg:border-dashed lg:px-6 lg:pb-6 lg:pt-7 ${
-            rose ? "lg:border-[#ffb3a3] lg:bg-white/55" : "lg:border-[#efc679] lg:bg-[#fff7e6]"
+            rose ? "lg:border-[#ffb3a3] lg:bg-white/55" : "lg:border-[color:var(--coupon-edge)] lg:bg-[var(--coupon-stub)]"
           }`}
         >
           {sticker ? (
@@ -325,7 +325,7 @@ function DiscountCalc({ d, label, locale }: { d: DiscountMath; label: string; lo
         </dl>
         <p className="mt-2 text-[12.5px] text-[var(--muted)]">{c.breakfast}</p>
       </div>
-      <div className="rounded-2xl border border-[var(--sun)]/40 bg-[var(--sun)]/10 px-4 py-3">
+      <div className="rounded-2xl border border-[var(--glow)]/40 bg-[var(--glow)]/10 px-4 py-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--accent-ink)]">{c.four}</p>
         <p className="mt-2 text-[13.5px] text-[var(--ink)]">{c.lead(d.guests)}</p>
         <p className="mt-0.5 text-[13.5px] tabular-nums text-[var(--ink)]">{c.line(money(d.price), d.guests, money(d.perPerson))}</p>
