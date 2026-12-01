@@ -219,7 +219,10 @@ export function NewYearScene({
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
                 </svg>
-                {text(newYearCopy.call, locale)}
+                {/* Владелец, 01.12.2026: «Qo'ng'iroq qilish убери, напиши только
+                    номер». Слово остаётся для экранного диктора. */}
+                <span className="sr-only">{text(newYearCopy.call, locale)}: </span>
+                <span className="whitespace-nowrap tabular-nums">{phone}</span>
               </a>
             </motion.div>
           </motion.div>

@@ -14,7 +14,9 @@ export function ContactActions({ locale, compact = false }: ContactActionsProps)
   return (
     <div className={`flex flex-col gap-3 sm:flex-row ${compact ? "sm:flex-wrap" : ""}`}>
       <ButtonLink href={`tel:${contacts.phone.replaceAll(" ", "")}`} variant="secondary" icon="phone" external>
-        {dict.call}
+        {/* Только номер (владелец, 01.12.2026); слово — для экранного диктора. */}
+        <span className="sr-only">{dict.call}: </span>
+        <span className="whitespace-nowrap tabular-nums">{contacts.phone}</span>
       </ButtonLink>
       <ButtonLink href={contacts.whatsapp} variant="ghost" icon="whatsapp" external>
         {dict.writeWhatsapp}
