@@ -97,7 +97,7 @@ export function Countdown({
               // ночью; без них четыре серых квадрата читались формой ввода.
               className="relative overflow-hidden rounded-2xl border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.09),rgba(255,255,255,0.03)_55%,rgba(255,210,122,0.07))] px-1 pb-2.5 pt-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_14px_30px_-18px_rgba(0,0,0,0.8)] backdrop-blur-[2px]"
             >
-              <b className="block text-[clamp(1.6rem,6vw,2.2rem)] font-extrabold leading-none text-white [font-variant-numeric:tabular-nums] [text-shadow:0_0_18px_rgba(255,210,122,0.35)]">
+              <b className="block text-[clamp(1.6rem,6vw,2.2rem)] font-extrabold leading-none text-white [font-variant-numeric:tabular-nums]">
                 {parts ? (
                   v.split("").map((ch, i) => <Digit key={`${u}-${v.length - i}`} value={ch} />)
                 ) : (
