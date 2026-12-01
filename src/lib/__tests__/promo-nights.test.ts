@@ -111,8 +111,8 @@ describe("срок акций", () => {
     expect(rangeQualifies("2026-10-04", "2026-10-07", "2026-10-01")).toBe(true);
   });
 
-  it("две акции: «Всё включено» и «Выходной без спешки» сняты 29.10.2026", () => {
-    expect(promotions.map((p) => p.slug).sort()).toEqual(["2plus1", "birthday", "chalet-october"]);
+  it("«Всё включено» и «Выходной без спешки» сняты 29.10.2026; зимние — новогодний пакет и раннее бронирование (01.12.2026)", () => {
+    expect(promotions.map((p) => p.slug).sort()).toEqual(["2plus1", "birthday", "chalet-october", "early-booking", "new-year-package"]);
   });
 
   it("условия без срока не называют срок", () => {

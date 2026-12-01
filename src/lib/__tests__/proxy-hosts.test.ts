@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 import { sessionToken } from "@/lib/admin-session";
@@ -125,12 +125,20 @@ describe("публичный домен", () => {
   });
 
   it("корень уводит на язык, а не на админский домен", () => {
-    for (const host of ["chimgandarbaza.uz", "www.chimgandarbaza.uz"]) {
-      const res = proxy(req(host, "/"));
-      expect(res?.status, host).toBe(307);
-      const to = new URL(res!.headers.get("location")!);
-      expect(to.hostname, host).toBe(host);
-      expect(to.pathname, host).toMatch(/^\/(ru|uz|en)$/);
+    // Вне зимнего сезона: с 1.12 по 10.01 корень ведёт на зимний экран
+    // (proxy-winter.test.ts) — тест без даты упал 01.12.2026 сам по себе.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T07:00:00Z"));
+    try {
+      for (const host of ["chimgandarbaza.uz", "www.chimgandarbaza.uz"]) {
+        const res = proxy(req(host, "/"));
+        expect(res?.status, host).toBe(307);
+        const to = new URL(res!.headers.get("location")!);
+        expect(to.hostname, host).toBe(host);
+        expect(to.pathname, host).toMatch(/^\/(ru|uz|en)$/);
+      }
+    } finally {
+      vi.useRealTimers();
     }
   });
 

@@ -78,6 +78,37 @@ export const DISCOUNT_COPY = {
   },
 } as const;
 
+/**
+ * Таблица цены пакета (новогодний пакет): домик на сколько гостей, сумма за
+ * весь пакет и сколько это с гостя. «С гостя» — делением суммы на гостей.
+ */
+export const PACKAGE_COLS = {
+  ru: {
+    how: "Цена за весь пакет",
+    total: "2 ночи",
+    per: "С гостя",
+    guests: (n: number) => `на ${n} ${n === 1 ? "гостя" : "гостей"}`,
+    note: "Суммы в сумах. Проживание, программа и завтраки включены.",
+  },
+  uz: {
+    how: "Butun paket narxi",
+    total: "2 kecha",
+    per: "Har bir mehmon",
+    guests: (n: number) => `${n} mehmonga`,
+    note: "Narxlar so'mda. Yashash, dastur va nonushtalar narxga kiradi.",
+  },
+  en: {
+    how: "Price for the whole package",
+    total: "2 nights",
+    per: "Per guest",
+    guests: (n: number) => `for ${n} ${n === 1 ? "guest" : "guests"}`,
+    note: "Amounts in UZS. Stay, programme and breakfasts included.",
+  },
+} as const;
+
+/** Подпись над ступенями скидки (раннее бронирование). */
+export const TIERS_LABEL: Record<Locale, string> = { ru: "Сколько скидка", uz: "Chegirma miqdori", en: "How much you save" };
+
 /** Бейдж без цифры, которая уже крупно на стикере: «−20% · Ноябрь» → «Ноябрь». */
 export function badgeWithoutSticker(badge: string, stickerLabel?: string) {
   return stickerLabel && badge.startsWith(stickerLabel) ? badge.slice(stickerLabel.length).replace(/^\s*·\s*/, "") : badge;

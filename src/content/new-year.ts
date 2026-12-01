@@ -11,9 +11,11 @@ import type { LocalizedString, PageSeo } from "@/content/types";
  * декабря экран — главная по умолчанию (winterDefaultOn ниже); страницы
  * сайта при этом прежние.
  *
- * Цен и праздничных пакетов здесь нет намеренно: праздничные ночи считает
- * Exely, а коммерческие цифры подтверждает Роман. Экран ведёт в каталог и на
- * страницы домиков, где форма сама проверяет свободные даты.
+ * Цен по датам здесь нет: ночи считает Exely, а коммерческие цифры
+ * подтверждает Роман. Новогодний пакет (31.12–02.01) — акция из зимнего
+ * прайса владельца (01.12.2026): он в блоке акций, вместе с остальными
+ * (content/promotions.ts). Экран ведёт в каталог и на страницы домиков, где
+ * форма сама проверяет свободные даты.
  */
 
 export const NEW_YEAR_PATH = "/novyi-god";
@@ -184,14 +186,14 @@ export const newYearCopy = {
 
   /**
    * Акции на зимнем экране — те же, что в блоке акций на главной (27.11.2026,
-   * владелец: «перенеси все акции туда тоже»). Вторая фраза — чтобы расчёт
-   * «2+1» по будничным ночам не приняли за цену новогодней ночи.
+   * владелец: «перенеси все акции туда тоже»). С 01.12.2026 первым идёт
+   * новогодний пакет — цена праздничных ночей теперь в нём, а не «в движке».
    */
   offersTitle: L("Действующие акции", "Amaldagi aksiyalar", "Current offers"),
   offersLead: L(
-    "Условия и сроки — в каждой карточке. Цену новогодних ночей покажет онлайн-бронирование.",
-    "Shartlar va muddatlar — har bir kartochkada. Yangi yil kechalari narxini onlayn bron ko'rsatadi.",
-    "Terms and dates are on each card. Online booking shows the price of New Year nights.",
+    "Новогодний пакет на 31 декабря – 2 января и все акции зимы. Условия и сроки — в каждой карточке.",
+    "31-dekabr – 2-yanvar uchun Yangi yil paketi va qishning barcha aksiyalari. Shartlar va muddatlar — har bir kartochkada.",
+    "The New Year package for December 31 – January 2 and every winter offer. Terms and dates are on each card.",
   ),
 
   wishTitle: L("Загадайте желание", "Istak tilang", "Make a wish"),

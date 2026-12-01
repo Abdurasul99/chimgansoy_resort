@@ -9,6 +9,8 @@ import {
   ENGINE_LABEL,
   ONE_CLICK,
   TERMS_LABEL,
+  PACKAGE_COLS,
+  TIERS_LABEL,
   TWO_PLUS_ONE_COLS,
   badgeWithoutSticker,
 } from "@/content/offers-copy";
@@ -188,6 +190,9 @@ export function OffersSection({ locale }: Props) {
             <DiscountCalc d={discount} label={text(promo.discount.label, locale)} locale={locale} />
           ) : null}
 
+          {promo.packagePrices ? <PackageTable rows={promo.packagePrices} locale={locale} /> : null}
+          {promo.tiers ? <DiscountTiers tiers={promo.tiers} locale={locale} /> : null}
+
           {/* Условия до компьютера: на телефоне свёрнуты (девять строк мелкого
               текста растягивали карточку «2+1» на экран), на планшете — списком.
               На компьютере они в корешке купона справа. */}
@@ -299,6 +304,60 @@ export function OffersSection({ locale }: Props) {
  * 2 400 000 / ночь, скидка 20%, экономия 600 000; если вас четверо — 600 000
  * с человека». Все числа — из discountMath.
  */
+/**
+ * Цена пакета (новогодний): сумма за весь пакет и сколько это с гостя.
+ * «С гостя» — деление суммы на гостей, входящих в цену, а не отдельная цифра:
+ * так она не разойдётся с ценой пакета, если ту поменяют.
+ */
+function PackageTable({ rows, locale }: { rows: NonNullable<Promotion["packagePrices"]>; locale: Locale }) {
+  const c = PACKAGE_COLS[locale];
+  return (
+    <div className="mt-5 overflow-x-auto">
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">{c.how}</p>
+      <table className="mt-2 w-full max-w-xl text-left text-sm">
+        <thead>
+          <tr className="text-[11px] uppercase tracking-wider text-[var(--muted)]">
+            <th className="py-1.5 font-semibold" />
+            <th className="py-1.5 text-right font-semibold">{c.total}</th>
+            <th className="py-1.5 text-right font-semibold">{c.per}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label.ru} className="border-t border-dashed border-[color:var(--line)]">
+              <td className="py-2 text-[var(--ink)]">
+                {text(r.label, locale)} <span className="whitespace-nowrap text-[var(--muted)]">{c.guests(r.guests)}</span>
+              </td>
+              <td className="py-2 pl-2 text-right font-semibold tabular-nums text-[var(--ink)]">{money(r.amount)}</td>
+              <td className="py-2 pl-2 text-right text-base font-bold tabular-nums text-[var(--accent-ink)] sm:text-lg">
+                {money(Math.round(r.amount / r.guests))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1.5 text-[11px] text-[var(--muted)]">{c.note}</p>
+    </div>
+  );
+}
+
+/** Ступени скидки (раннее бронирование): плитка на ступень — цифра крупно, когда — под ней. */
+function DiscountTiers({ tiers, locale }: { tiers: NonNullable<Promotion["tiers"]>; locale: Locale }) {
+  return (
+    <div className="mt-5 max-w-xl">
+      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--muted)]">{TIERS_LABEL[locale]}</p>
+      <ul className="mt-2 grid grid-cols-2 gap-2.5">
+        {tiers.map((t) => (
+          <li key={t.value} className="rounded-2xl border border-[color:var(--glow)]/40 bg-[var(--glow)]/10 px-4 py-3">
+            <span className="block text-2xl font-extrabold tabular-nums text-[var(--accent-ink)]">{t.value}</span>
+            <span className="mt-0.5 block text-[13px] leading-5 text-[var(--ink)]">{text(t.when, locale)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function DiscountCalc({ d, label, locale }: { d: DiscountMath; label: string; locale: Locale }) {
   const c = DISCOUNT_COPY[locale];
   const cur = priceLabels.currencyShort[locale];

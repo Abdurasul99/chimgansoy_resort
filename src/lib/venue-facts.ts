@@ -5,7 +5,7 @@ import { ridesRu } from "@/lib/tariff";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
-import { promotions } from "@/content/promotions";
+import { NEW_YEAR_EXTRA_GUEST, promotions } from "@/content/promotions";
 import {
   promoActive,
   promoBookable,
@@ -141,6 +141,20 @@ function promoBlock(today = todayTashkent()): string {
     const d = discountMath(chalet.discount);
     lines.push(
       `  • «${chalet.title.ru}» — скидка ${d.percent}% на проживание в шале в ноябре: базовая стоимость ${money(d.base)} → ${money(d.price)} сум за ночь, экономия ${money(d.saving)} сум за каждую ночь. Завтрак включён. При ${d.guests} гостях — ${money(d.perPerson)} сум с человека за ночь. Базовая ${money(d.base)} — это ночь с воскресенья по четверг; на ночь пятницы и субботы скидка ${d.percent}% считается от их цены — точную сумму подтверждает администратор. Действует${chalet.until ? ` до ${ruDate(chalet.until)}` : ""}. Дополнительное размещение — отдельно по действующим тарифам. НЕ суммируется с другими акциями и спецпредложениями («2+1»): гость выбирает одно.`,
+    );
+  }
+  const nyPackage = promotions.find((p) => p.slug === "new-year-package");
+  if (nyPackage?.packagePrices && (!nyPackage.until || today <= nyPackage.until)) {
+    const prices = nyPackage.packagePrices
+      .map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} гостей — ${money(r.amount)} сум (${money(Math.round(r.amount / r.guests))} сум с гостя)`)
+      .join("; ");
+    lines.push(
+      `  • «${nyPackage.title.ru}» — 2 ночи с 31.12.2026 по 02.01.2027, цена за ВЕСЬ пакет: ${prices}. Входит: проживание 2 ночи; 31.12 с 20:00 гала-ужин, ведущий, DJ, шоу с Дедом Морозом и Снегурочкой, вечеринка после полуночи; 1.01 поздний завтрак, зимние развлечения, в 14:00 праздничный плов на открытом огне; завтраки 1 и 2 января. Заезд 31.12 с 15:00, выезд 02.01 до 12:00. Доп. гость за весь пакет: дети 5–11 лет — ${money(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${money(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно. Обычные посуточные доплаты и скидки (в том числе день рождения и раннее бронирование) на пакет НЕ действуют. Не суммируется с другими акциями. Свободные домики на эти даты подтверждает администратор.`,
+    );
+  }
+  if (promotions.some((p) => p.slug === "early-booking")) {
+    lines.push(
+      "  • «Раннее бронирование» — −10% при брони за 15–30 дней до заезда, −15% при брони больше чем за 30 дней. НЕ действует на праздничные пакеты (новогодний), заезд в субботу, государственные праздники и праздничные выходные Узбекистана. НЕ суммируется с другими акциями: гость выбирает одну. Точную сумму со скидкой подтверждает администратор.",
     );
   }
   if (promotions.some((p) => p.slug === "birthday")) {

@@ -5,6 +5,8 @@ import {
   ENGINE_LABEL,
   ONE_CLICK,
   TERMS_LABEL,
+  PACKAGE_COLS,
+  TIERS_LABEL,
   TWO_PLUS_ONE_COLS,
   badgeWithoutSticker,
 } from "@/content/offers-copy";
@@ -159,6 +161,9 @@ function WinterCoupon({ promo, locale }: { promo: Promotion; locale: Locale }) {
           <WinterDiscountCalc d={discount} label={text(promo.discount.label, locale)} locale={locale} />
         ) : null}
 
+        {promo.packagePrices ? <WinterPackageTable rows={promo.packagePrices} locale={locale} /> : null}
+        {promo.tiers ? <WinterTiers tiers={promo.tiers} locale={locale} /> : null}
+
         {/* Условия: на телефоне свёрнуты, на планшете списком, на компьютере — в корешке справа. */}
         <ul className="relative m-0 mt-auto hidden list-none p-0 pt-5 text-[12.5px] leading-6 text-[#a6b6cb] sm:block lg:hidden">
           {terms.map((t) => (
@@ -230,6 +235,56 @@ function WinterCoupon({ promo, locale }: { promo: Promotion; locale: Locale }) {
         </div>
       </aside>
     </article>
+  );
+}
+
+/** Цена пакета и «с гостя» — те же числа, что на главной (PackageTable в OffersSection). */
+function WinterPackageTable({ rows, locale }: { rows: NonNullable<Promotion["packagePrices"]>; locale: Locale }) {
+  const c = PACKAGE_COLS[locale];
+  return (
+    <div className="mt-5 overflow-x-auto">
+      <p className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8fa3bd]">{c.how}</p>
+      <table className="mt-2 w-full max-w-xl text-left text-sm">
+        <thead>
+          <tr className="text-[11px] uppercase tracking-wider text-[#8fa3bd]">
+            <th className="py-1.5 font-semibold" />
+            <th className="py-1.5 text-right font-semibold">{c.total}</th>
+            <th className="py-1.5 text-right font-semibold">{c.per}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label.ru} className="border-t border-dashed border-white/15">
+              <td className="py-2 text-[#eef3fa]">
+                {text(r.label, locale)} <span className="whitespace-nowrap text-[#8fa3bd]">{c.guests(r.guests)}</span>
+              </td>
+              <td className="py-2 pl-2 text-right font-semibold tabular-nums text-[#eef3fa]">{money(r.amount)}</td>
+              <td className="py-2 pl-2 text-right text-base font-bold tabular-nums text-[#ffd27a] sm:text-lg">
+                {money(Math.round(r.amount / r.guests))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mb-0 mt-1.5 text-[11px] text-[#8fa3bd]">{c.note}</p>
+    </div>
+  );
+}
+
+/** Ступени скидки — плитки инея с золотой цифрой. */
+function WinterTiers({ tiers, locale }: { tiers: NonNullable<Promotion["tiers"]>; locale: Locale }) {
+  return (
+    <div className="mt-5 max-w-xl">
+      <p className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] text-[#8fa3bd]">{TIERS_LABEL[locale]}</p>
+      <ul className="m-0 mt-2 grid list-none grid-cols-2 gap-2.5 p-0">
+        {tiers.map((t) => (
+          <li key={t.value} className="rounded-2xl bg-white/[0.05] px-4 py-3 ring-1 ring-[#ffd27a]/30">
+            <span className="block text-2xl font-extrabold tabular-nums text-[#ffd27a]">{t.value}</span>
+            <span className="mt-0.5 block text-[13px] leading-5 text-[#c3cfdf]">{text(t.when, locale)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -13,7 +13,7 @@ import { cabinOccupancy } from "./pricing";
  * акция привела гостя. Совпадает с метками на визитке из шапки Instagram.
  */
 export type Promotion = {
-  slug: "2plus1" | "chalet-october" | "birthday";
+  slug: "2plus1" | "chalet-october" | "birthday" | "new-year-package" | "early-booking";
   badge: LocalizedString;
   title: LocalizedString;
   description: LocalizedString;
@@ -28,6 +28,17 @@ export type Promotion = {
    * из текста: цена, вписанная словами, не поменялась бы вместе с тарифом.
    */
   discount?: { label: LocalizedString; base: number; percent: number; guests: number };
+  /**
+   * Цена пакета целиком — за весь срок, а не за ночь (новогодний пакет).
+   * Строка: домик, сколько гостей входит в цену и сумма; «с гостя» карточка
+   * считает сама — делением, чтобы цифра не разошлась с ценой пакета.
+   */
+  packagePrices?: { label: LocalizedString; amount: number; guests: number }[];
+  /**
+   * Ступени скидки: когда — и сколько (раннее бронирование: за 15–30 дней
+   * −10 %, раньше −15 %). Карточка рисует их плитками рядом.
+   */
+  tiers?: { when: LocalizedString; value: string }[];
   /** Условия — то, из-за чего на ресепшене спорят, если о них умолчать. */
   terms: LocalizedList;
   /**
@@ -66,7 +77,7 @@ export type Promotion = {
    * праздничные. Если бейдж начинается с той же цифры, на карточке она в
    * бейдже не повторяется.
    */
-  sticker?: { label: string; tone: "gold" | "rose"; icon: "moon" | "house" | "gift" };
+  sticker?: { label: string; tone: "gold" | "rose"; icon: "moon" | "house" | "gift" | "tree" | "calendar" };
 };
 
 /**
@@ -88,9 +99,128 @@ const perPersonFrom = Math.min(
   ...TWO_PLUS_ONE_SAVINGS.map((s) => Math.round((s.amount * 2) / 3 / s.guests / 1000) * 1000),
 );
 const fmt = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/**
+ * Доп. гость в новогоднем пакете — за весь пакет, не за ночь (зимний прайс,
+ * 01.12.2026). Числами, а не текстом: из них печатаются условия карточки и
+ * брифинг ИИ, и правка в одном месте доходит до обоих.
+ */
+export const NEW_YEAR_EXTRA_GUEST = { child: 2_500_000, adult: 4_000_000, freeThroughAge: 4 } as const;
 const [glampingGuests, chaletGuests] = TWO_PLUS_ONE_SAVINGS.map((s) => s.guests);
 
 export const promotions: Promotion[] = [
+  {
+    // Зимний прайс курорта «Декабрь 2026 – март 2027», присланный владельцем
+    // 01.12.2026 («залей акции, которых нет на сайте»). Цифры и состав — из
+    // прайса, без правок по смыслу. Юрты в прайсе две строки, но на сайте её
+    // нет (владелец, 01.12.2026: «не упоминать юрту»), поэтому здесь только
+    // глэмпинг и шале. Срок — последний день заезда, 31.12: после него
+    // карточка гаснет сама.
+    slug: "new-year-package",
+    until: "2026-12-31",
+    badge: { ru: "31.12 – 02.01 · 2 ночи", uz: "31.12 – 02.01 · 2 kecha", en: "Dec 31 – Jan 2 · 2 nights" },
+    sticker: { label: "2027", tone: "gold", icon: "tree" },
+    title: {
+      ru: "Новогодний пакет в горах",
+      uz: "Tog'larda Yangi yil paketi",
+      en: "New Year package in the mountains",
+    },
+    description: {
+      ru: "Две ночи с 31 декабря по 2 января: гала-ужин с ведущим и DJ, шоу с Дедом Морозом и Снегурочкой, вечеринка после полуночи и праздничный плов на открытом огне.",
+      uz: "31-dekabrdan 2-yanvargacha ikki kecha: boshlovchi va DJ bilan gala-kechki ovqat, Qor bobo va Qorqiz shousi, yarim tundan keyin bazm hamda ochiq olovda bayram palovi.",
+      en: "Two nights from December 31 to January 2: a gala dinner with a host and a DJ, a show with Ded Moroz and Snegurochka, a party after midnight and festive plov cooked over an open fire.",
+    },
+    packagePrices: [
+      { label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" }, amount: 14_000_000, guests: 2 },
+      { label: { ru: "Шале", uz: "Shale", en: "Chalet" }, amount: 28_000_000, guests: 4 },
+    ],
+    howItWorks: {
+      title: { ru: "Программа", uz: "Dastur", en: "The programme" },
+      lines: {
+        ru: [
+          "31.12 — заезд с 15:00; с 20:00 гала-ужин, ведущий, DJ, шоу с Дедом Морозом и Снегурочкой, вечеринка после полуночи",
+          "1.01 — поздний завтрак, зимние развлечения, в 14:00 праздничный плов на открытом огне",
+          "2.01 — завтрак и выезд до 12:00",
+        ],
+        uz: [
+          "31.12 — 15:00 dan joylashish; 20:00 dan gala-kechki ovqat, boshlovchi, DJ, Qor bobo va Qorqiz shousi, yarim tundan keyin bazm",
+          "1.01 — kechroq nonushta, qishki o'yin-kulgilar, soat 14:00 da ochiq olovda bayram palovi",
+          "2.01 — nonushta va 12:00 gacha chiqish",
+        ],
+        en: [
+          "Dec 31 — check-in from 15:00; from 20:00 a gala dinner, a host, a DJ, a show with Ded Moroz and Snegurochka, a party after midnight",
+          "Jan 1 — a late breakfast, winter fun, festive plov over an open fire at 14:00",
+          "Jan 2 — breakfast and check-out by 12:00",
+        ],
+      },
+    },
+    terms: {
+      ru: [
+        "Цена — за весь пакет: 2 ночи, программа и завтраки 1 и 2 января",
+        "Глэмпинг — на 2 гостей, шале — на 4 гостей",
+        `Дополнительный гость за весь пакет: дети 5–11 лет — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно`,
+        "Обычные посуточные доплаты и скидки на пакет не действуют",
+        "Не суммируется с другими акциями и специальными предложениями",
+      ],
+      uz: [
+        "Narx — butun paket uchun: 2 kecha, dastur va 1- hamda 2-yanvar nonushtalari",
+        "Glemping — 2 mehmon uchun, shale — 4 mehmon uchun",
+        `Butun paket uchun qo'shimcha mehmon: 5–11 yoshli bolalar — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} so'm, 12 yoshdan — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} so'm, ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} yoshgacha — bepul`,
+        "Odatdagi kunlik qo'shimcha to'lovlar va chegirmalar paketga amal qilmaydi",
+        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+      ],
+      en: [
+        "The price is for the whole package: 2 nights, the programme and breakfasts on January 1 and 2",
+        "Glamping for 2 guests, chalet for 4 guests",
+        `Extra guest for the whole package: children 5–11 — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} UZS, 12 and over — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} UZS, under ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} — free`,
+        "The usual per-night surcharges and discounts do not apply to the package",
+        "Does not combine with other offers or special deals",
+      ],
+    },
+  },
+  {
+    // Тот же зимний прайс (01.12.2026), раздел «Скидки». В Exely такие тарифы
+    // заведены с 13.10.2026. Срока в прайсе нет — карточка без until.
+    slug: "early-booking",
+    // Бейдж начинается с цифры стикера (так проверяет тест): на карточке
+    // «−15%» срезается — она крупно на стикере, — и остаётся название.
+    badge: { ru: "−15% · Раннее бронирование", uz: "−15% · Erta bron", en: "−15% · Early booking" },
+    sticker: { label: "−15%", tone: "gold", icon: "calendar" },
+    title: {
+      ru: "Раннее бронирование — до −15%",
+      uz: "Erta bron — 15% gacha chegirma",
+      en: "Early booking — up to 15% off",
+    },
+    description: {
+      ru: "Планируете поездку заранее — платите меньше: −10% при брони за 15–30 дней до заезда и −15%, если бронируете больше чем за 30 дней.",
+      uz: "Safarni oldindan rejalashtirsangiz — kamroq to'laysiz: kirishdan 15–30 kun oldin bron qilsangiz −10%, 30 kundan ko'proq oldin bron qilsangiz −15%.",
+      en: "Plan ahead and pay less: 10% off when you book 15–30 days before arrival, and 15% off when you book more than 30 days ahead.",
+    },
+    tiers: [
+      { when: { ru: "за 15–30 дней до заезда", uz: "kirishdan 15–30 kun oldin", en: "15–30 days before arrival" }, value: "−10%" },
+      { when: { ru: "больше чем за 30 дней", uz: "30 kundan ko'proq oldin", en: "more than 30 days ahead" }, value: "−15%" },
+    ],
+    terms: {
+      ru: [
+        "−10% — при бронировании за 15–30 дней до заезда",
+        "−15% — при бронировании больше чем за 30 дней до заезда",
+        "Не действует на праздничные пакеты, заезд в субботу, государственные праздники и праздничные выходные Узбекистана",
+        "Не суммируется с другими акциями и специальными предложениями",
+      ],
+      uz: [
+        "−10% — kirishdan 15–30 kun oldin bron qilinganda",
+        "−15% — kirishdan 30 kundan ko'proq oldin bron qilinganda",
+        "Bayram paketlariga, shanba kuni kirishga, davlat bayramlari va O'zbekistondagi bayram dam olish kunlariga amal qilmaydi",
+        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+      ],
+      en: [
+        "10% off when you book 15–30 days before arrival",
+        "15% off when you book more than 30 days before arrival",
+        "Not valid for holiday packages, Saturday arrivals, public holidays or Uzbekistan's holiday weekends",
+        "Does not combine with other offers or special deals",
+      ],
+    },
+  },
   {
     slug: "2plus1",
     // «Будни» — слово оператора. С 24.09 по 30.09.2026 здесь стояло «Вс–Чт»:
