@@ -140,6 +140,7 @@ html[data-season="winter"] {
   --coupon-stub: #eef5fc;
   --coupon-edge: #a9c8e6;
   --exely-edge: #c3d5e8;     /* рамка формы поиска Exely */
+  --mountain: #0f1d33;       /* тёмные блоки и подвал — ночная синева, не серо-зелёный */
   --bday-tail: #eef3fb;      /* розовый купон уходит в лёд, не в крем */
 }
 
@@ -2274,6 +2275,57 @@ html[data-header="hidden"] .rest-side {
 .ny-sheen { animation: ny-sheen 5.5s ease-in-out infinite; }
 .ny-twinkle { animation: ny-twinkle var(--t, 2.4s) ease-in-out var(--d, 0s) infinite; }
 
+/* ── НОВОГОДНЕЕ НЕБО: северное сияние и луна (NewYearScene) ───────────
+   Сияние — три мягких пятна, медленно смещается трансформацией (её считает
+   видеокарта). Луна неподвижна: большой ореол на движущемся слое браузер
+   рисует полосами. На телефоне луна выглядывает из-за шара справа, на
+   компьютере висит между заголовком и шаром. */
+.ny-aurora {
+  position: absolute;
+  inset: -12% -25% auto;
+  z-index: 0;
+  height: 62%;
+  pointer-events: none;
+  opacity: 0.7;
+  background:
+    radial-gradient(55% 38% at 28% 42%, rgba(72, 226, 196, 0.17), transparent 70%),
+    radial-gradient(48% 34% at 62% 30%, rgba(116, 132, 255, 0.17), transparent 70%),
+    radial-gradient(38% 28% at 86% 46%, rgba(196, 116, 255, 0.11), transparent 70%);
+  animation: ny-aurora 20s ease-in-out infinite alternate;
+}
+@keyframes ny-aurora {
+  from { transform: translateX(-5%) skewX(-6deg); }
+  to { transform: translateX(5%) skewX(5deg); }
+}
+.ny-moon {
+  position: absolute;
+  top: 37%;
+  right: -26px;
+  z-index: 0;
+  width: clamp(88px, 9vw, 134px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 34% 30%, #fffdf4 0%, #f5eed8 40%, #e0d5b6 74%, #c9bd9c 100%);
+  box-shadow: 0 0 36px 6px rgba(255, 244, 214, 0.3), 0 0 130px 46px rgba(150, 182, 255, 0.13);
+}
+/* Кратеры — пятна чуть темнее диска. */
+.ny-moon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* «Моря» — размытые пятна, а не круги с краем: круги читались мультиком. */
+  background:
+    radial-gradient(circle at 62% 36%, rgba(160, 148, 118, 0.2), transparent 16%),
+    radial-gradient(circle at 42% 62%, rgba(160, 148, 118, 0.17), transparent 20%),
+    radial-gradient(circle at 70% 68%, rgba(160, 148, 118, 0.13), transparent 11%),
+    radial-gradient(circle at 30% 42%, rgba(160, 148, 118, 0.1), transparent 10%);
+}
+@media (min-width: 1024px) {
+  .ny-moon { top: 15%; right: auto; left: 45%; }
+}
+
 /* Тексты экрана: заголовок курсивом, как на всём сайте, но крупнее. */
 .ny-title {
   font-family: var(--font-serif), "Times New Roman", serif;
@@ -2288,5 +2340,124 @@ html[data-header="hidden"] .rest-side {
 @media (prefers-reduced-motion: reduce) {
   .ny-spin,
   .ny-sheen,
-  .ny-twinkle { animation: none !important; }
+  .ny-twinkle,
+  .ny-aurora { animation: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ФОТО-ГИРЛЯНДА — «Курорт в кадре» на зимнем экране
+   (components/new-year/PhotoGarland.tsx). Полароиды висят на проводе:
+   у каждого места свой провисший отрезок (SVG-фон) и лампочка на стыке.
+   Карточка качается вокруг прищепки; при «уменьшить движение» — висит.
+   ══════════════════════════════════════════════════════════════════ */
+.ny-pg {
+  display: flex;
+  margin: 2rem 0 0;
+  padding: 0 max(1rem, calc((100vw - 80rem) / 2 + 2rem)) 1.5rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ny-pg::-webkit-scrollbar { display: none; }
+.ny-pg-slot {
+  --c: #ffd27a;
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(210px, 64vw, 290px);
+  padding: 34px 0 0;
+  scroll-snap-align: center;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M0 4Q50 40 100 4' fill='none' stroke='rgba(238,243,250,0.38)' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top / 100% 40px no-repeat;
+}
+.ny-pg-slot:nth-child(4n + 2) { --c: #ff8f7a; }
+.ny-pg-slot:nth-child(4n + 3) { --c: #fff3cf; }
+.ny-pg-slot:nth-child(4n + 4) { --c: #8fd0ff; }
+/* Лампочка на стыке отрезков провода. */
+.ny-pg-slot::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: -5px;
+  z-index: 2;
+  width: 10px;
+  height: 12px;
+  border-radius: 45% 45% 50% 50%;
+  background: var(--c);
+  box-shadow: 0 0 12px 2px var(--c);
+  animation: ny-pg-bulb 3s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.7s);
+}
+@keyframes ny-pg-bulb {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.ny-pg-card {
+  --r: -2.5deg;
+  position: relative;
+  width: calc(100% - 30px);
+  margin: 0 auto;
+  padding: 10px 10px 12px;
+  border-radius: 3px;
+  background: #f7f3ea;
+  box-shadow: 0 26px 44px -22px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.4) inset;
+  transform-origin: 50% -18px;
+  transform: rotate(var(--r));
+  animation: ny-pg-swing 6.5s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.1s);
+}
+.ny-pg-slot:nth-child(even) .ny-pg-card { --r: 2deg; }
+.ny-pg-slot:nth-child(3n) .ny-pg-card { --r: -1deg; }
+/* Деревянная прищепка. */
+.ny-pg-card::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 10px;
+  height: 26px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b98a55, #d9b07a 45%, #a7773f);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.ny-pg-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #13233b;
+}
+.ny-pg-card figcaption {
+  margin-top: 9px;
+  font-family: var(--font-serif), "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: #2a1a05;
+  text-align: center;
+}
+.ny-pg-card:hover { animation-play-state: paused; }
+@keyframes ny-pg-swing {
+  0%, 100% { transform: rotate(calc(var(--r) - 1.5deg)); }
+  50% { transform: rotate(calc(var(--r) + 1.5deg)); }
+}
+/* Компьютер: два провода по четыре кадра, без прокрутки. */
+@media (min-width: 1024px) {
+  .ny-pg {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 2.5rem;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 2rem;
+    overflow: visible;
+  }
+  .ny-pg-slot { width: 25%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-pg-card,
+  .ny-pg-slot::before { animation: none; }
 }

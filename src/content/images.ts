@@ -922,8 +922,9 @@ export const resortImages = {
     },
   },
   tubingDuskResort: {
-    src: "/images/resort/tubing-vecher/dusk-resort-night.jpg",
-    localSrc: "/images/resort/tubing-vecher/dusk-resort-night.jpg",
+    // v2 (01.12.2026): ретушью убран провод ЛЭП через небо.
+    src: "/images/resort/tubing-vecher/dusk-resort-night-v2.jpg",
+    localSrc: "/images/resort/tubing-vecher/dusk-resort-night-v2.jpg",
     position: "center",
     alt: {
       ru: "Территория курорта ночью, вид с горки",
@@ -933,9 +934,11 @@ export const resortImages = {
   },
   /* Квадратная обрезка вечернего кадра с горки (09.09.2026) — внутрь снежного
      шара на новогоднем экране /novyi-god. Логотип-вотермарк остался за кадром. */
+  // v2 (01.12.2026): с неба ретушью убран провод ЛЭП, тянувшийся через весь
+  // шар. Сам кадр тот же — вечерний курорт.
   newYearGlobe: {
-    src: "/images/resort/new-year/globe-resort-dusk.jpg",
-    localSrc: "/images/resort/new-year/globe-resort-dusk.jpg",
+    src: "/images/resort/new-year/globe-resort-dusk-v2.jpg",
+    localSrc: "/images/resort/new-year/globe-resort-dusk-v2.jpg",
     position: "center",
     alt: {
       ru: "Курорт вечером: огни в долине под хребтом",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NewYearScene } from "@/components/new-year/NewYearScene";
 import { StayCards, type StayCard } from "@/components/new-year/StayCards";
+import { PhotoGarland } from "@/components/new-year/PhotoGarland";
 import { WishSky } from "@/components/new-year/WishSky";
 import { WinterOffers } from "@/components/new-year/WinterOffers";
 import { NEW_YEAR_PATH, newYearCopy, newYearSeo } from "@/content/new-year";
@@ -15,7 +16,8 @@ import { text } from "@/lib/localize";
 /**
  * Новогодний экран (владелец, 27.11.2026): вход — кнопкой «Новый год» в шапке.
  * Снежный шар, гирлянда, отсчёт до полуночи по Ташкенту, где встретить
- * праздник, действующие акции и салют по нажатию. Цены праздничных ночей
+ * праздник, фото-гирлянда «Курорт в кадре», действующие акции и салют по
+ * нажатию. Цены праздничных ночей
  * не пишем — их считает Exely; суммы есть только в расчёте акций (из тарифа,
  * те же, что на главной), и подпись блока говорит, что это не цена ночи 31-го.
  */
@@ -77,6 +79,11 @@ export default async function NewYearPage({ params }: PageProps) {
         lead={text(newYearCopy.staysLead, locale)}
         more={text(newYearCopy.more, locale)}
         cards={cards}
+      />
+      <PhotoGarland
+        title={text(newYearCopy.photosTitle, locale)}
+        lead={text(newYearCopy.photosLead, locale)}
+        photos={newYearCopy.photos.map((p) => ({ src: p.src, caption: text(p.caption, locale), alt: text(p.alt, locale) }))}
       />
       <WinterOffers
         locale={locale}

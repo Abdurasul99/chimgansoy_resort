@@ -296,8 +296,16 @@ export function SnowGlobe({ src, alt, shakeLabel, hintDesk, hintTouch, autoShake
           }}
           className="isolate cursor-grab select-none active:cursor-grabbing"
         >
-          <motion.div animate={wobble} style={{ originY: 0.9 }}>
-            <div className="relative isolate aspect-square overflow-hidden rounded-full shadow-[0_0_0_2px_rgba(255,255,255,0.22),0_0_0_10px_rgba(255,255,255,0.04),0_40px_80px_-30px_rgba(0,0,0,0.9),0_0_120px_-20px_rgba(242,166,90,0.45)]">
+          <motion.div animate={wobble} style={{ originY: 0.9 }} className="relative">
+            {/* Тёплое свечение вокруг шара — градиентом, а не размытой тенью:
+                тень в 120 px на слое с трансформацией браузер резал на
+                прямоугольные полосы, и вокруг шара был виден светлый квадрат. */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-[18%] -z-10 rounded-full"
+              style={{ background: "radial-gradient(closest-side, rgba(242,166,90,0.32), rgba(242,166,90,0.12) 55%, transparent 100%)" }}
+            />
+            <div className="relative isolate aspect-square overflow-hidden rounded-full shadow-[0_0_0_2px_rgba(255,255,255,0.22),0_0_0_10px_rgba(255,255,255,0.04),0_30px_60px_-30px_rgba(0,0,0,0.9)]">
               {/* eslint-disable-next-line @next/next/no-img-element -- квадратный кадр 1000 px, оптимизатору нечего ужимать */}
               <img src={src} alt="" width={1000} height={1000} className="absolute inset-0 h-full w-full scale-[1.06] object-cover" draggable={false} />
               <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />

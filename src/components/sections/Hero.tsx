@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/Icon";
 import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
 import { promotions } from "@/content/promotions";
-import { discountMath, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
+import { activePromotions, discountMath, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
 import { restaurantCopy } from "@/content/restaurant";
 import { RestIcon } from "@/components/restaurant/RestIcon";
 
@@ -106,6 +106,31 @@ export function Hero({ locale, pricing }: HeroProps) {
   // ни одна дата под неё не подходит, и первый экран рекламировал бы то, что
   // форма ниже выбрать не даст.
   const showPromo = promoBookable();
+  /**
+   * Когда «2+1» нет (снята 01.12.2026), место карточки занимает ведущая из
+   * действующих акций — новогодний пакет, после 31.12 раннее бронирование.
+   * Подпись собирается из чисел акции, а не вписана текстом.
+   */
+  const winterLead = showPromo
+    ? null
+    : activePromotions().find((p) => p.slug === "new-year-package" || p.slug === "early-booking") ?? null;
+  const winterLeadCard = winterLead
+    ? winterLead.packagePrices
+      ? {
+          badge: "31.12",
+          title: winterLead.title[locale],
+          hint: {
+            ru: `2 ночи с программой · от ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} сум с гостя`,
+            uz: `Dasturli 2 kecha · har bir mehmonga ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} so'mdan`,
+            en: `2 nights with a programme · from ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} UZS per guest`,
+          }[locale],
+        }
+      : {
+          badge: winterLead.sticker?.label ?? "",
+          title: winterLead.title[locale],
+          hint: (winterLead.tiers ?? []).map((t) => `${t.value} ${t.when[locale]}`).join(" · "),
+        }
+    : null;
   /**
    * Акция на шале — второй карточкой под «2+1» (оператор, 30.09.2026: «−20% на
    * Chalet весь октябрь», в октябре идут обе; 30.10 продлена на ноябрь). Гаснет
@@ -308,6 +333,31 @@ export function Hero({ locale, pricing }: HeroProps) {
                 →
               </span>
             </a>
+            )}
+            {winterLeadCard && (
+              <a
+                data-hero-promo
+                href="#offers"
+                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--ink)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.78rem] font-black leading-none tabular-nums sm:h-12 sm:w-12 sm:text-[0.86rem]">
+                  {winterLeadCard.badge}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.95rem] font-extrabold leading-tight sm:text-[1.1rem]">
+                    {winterLeadCard.title}
+                  </span>
+                  <span className="mt-0.5 block text-[0.72rem] font-semibold leading-snug opacity-75 sm:text-[0.82rem]">
+                    {winterLeadCard.hint}
+                  </span>
+                </span>
+                <span
+                  aria-hidden
+                  className="shrink-0 text-2xl font-bold transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </a>
             )}
             {chalet && (
               <a

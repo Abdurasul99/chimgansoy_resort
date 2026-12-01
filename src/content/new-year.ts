@@ -196,6 +196,62 @@ export const newYearCopy = {
     "The New Year package for December 31 – January 2 and every winter offer. Terms and dates are on each card.",
   ),
 
+  /**
+   * «Курорт в кадре» — фото-гирлянда (владелец, 01.12.2026: «вот новые фотки,
+   * добавь на новогодний фон»). Съёмка 29.09.2026, кадры —
+   * public/images/resort/2026-09/ (квадраты, насыщенность чуть снижена:
+   * исходники обработаны «в кислоту»). Без даты в подписи: экран не обещает
+   * снега, а кадры честно дневные.
+   */
+  photosTitle: L("Курорт в кадре", "Kurort suratlarda", "The resort in pictures"),
+  photosLead: L(
+    "Свежая съёмка: домики A-frame, шале и хребет Чимгана над ними.",
+    "Yangi suratlar: A-frame uychalar, shalelar va ular ustidagi Chimyon tizmasi.",
+    "A fresh shoot: the A-frame cabins, the chalets and the Chimgan ridge above them.",
+  ),
+  photos: [
+    {
+      src: "/images/resort/2026-09/aframes-under-ridge.jpg",
+      caption: L("A-frame под хребтом", "Tizma ostidagi A-frame", "A-frames below the ridge"),
+      alt: L("Домики A-frame на зелёной территории под заснеженным хребтом Чимгана", "Chimyonning qorli tizmasi ostidagi yashil hududda A-frame uychalar", "A-frame cabins on the green grounds below the snow-capped Chimgan ridge"),
+    },
+    {
+      src: "/images/resort/2026-09/chalet-pine-path.jpg",
+      caption: L("Шале у сосны", "Qarag'ay yonidagi shale", "A chalet by the pine"),
+      alt: L("Деревянное шале с террасой и молодой сосной у дорожки", "Terrasali yog'och shale va yo'lak yonidagi yosh qarag'ay", "A wooden chalet with a terrace and a young pine by the path"),
+    },
+    {
+      src: "/images/resort/2026-09/aframe-peak-close.jpg",
+      caption: L("Глэмпинг A-frame", "A-frame glemping", "A-frame glamping"),
+      alt: L("Домик A-frame вблизи, за ним снежная вершина", "Yaqindan A-frame uycha, ortida qorli cho'qqi", "An A-frame cabin up close with a snowy peak behind it"),
+    },
+    {
+      src: "/images/resort/2026-09/chalet-sun.jpg",
+      caption: L("Солнце над шале", "Shale ustida quyosh", "Sun over the chalets"),
+      alt: L("Шале вдоль дорожки, над ними солнце и облака", "Yo'lak bo'ylab shalelar, ustida quyosh va bulutlar", "Chalets along the path under the sun and clouds"),
+    },
+    {
+      src: "/images/resort/2026-09/aframe-trio-peaks.jpg",
+      caption: L("Три домика и вершины", "Uch uycha va cho'qqilar", "Three cabins and the peaks"),
+      alt: L("Три домика A-frame на газоне, за ними горы", "Maysazordagi uchta A-frame uycha, ortida tog'lar", "Three A-frame cabins on the lawn with mountains behind"),
+    },
+    {
+      src: "/images/resort/2026-09/chalet-row-corner.jpg",
+      caption: L("Улица шале", "Shalelar ko'chasi", "The chalet lane"),
+      alt: L("Ряд деревянных шале на углу улицы курорта", "Kurort ko'chasi burchagidagi yog'och shalelar qatori", "A row of wooden chalets on a corner of the resort lane"),
+    },
+    {
+      src: "/images/resort/2026-09/ridge-aframe-edge.jpg",
+      caption: L("Вид на Чимган", "Chimyonga manzara", "View of Chimgan"),
+      alt: L("Вид с территории на хребет Чимгана, справа домик A-frame", "Hududdan Chimyon tizmasiga manzara, o'ngda A-frame uycha", "The Chimgan ridge seen from the grounds, an A-frame cabin on the right"),
+    },
+    {
+      src: "/images/resort/2026-09/aframe-row-lawn.jpg",
+      caption: L("Ряд A-frame", "A-frame qatori", "A row of A-frames"),
+      alt: L("Ряд домиков A-frame за газоном и горы на горизонте", "Maysazor ortidagi A-frame uychalar qatori va ufqdagi tog'lar", "A row of A-frame cabins beyond the lawn, mountains on the horizon"),
+    },
+  ],
+
   wishTitle: L("Загадайте желание", "Istak tilang", "Make a wish"),
   wishText: L(
     "Нажмите на небо над горами — и запустите свой салют.",

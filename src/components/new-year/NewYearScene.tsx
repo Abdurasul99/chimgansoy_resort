@@ -172,6 +172,11 @@ export function NewYearScene({
           <SkyCanvas className="absolute inset-0 h-full w-full" />
         </motion.div>
 
+        {/* Северное сияние и луна (01.12.2026, «зимнюю тему — вау»): небо было
+            ровной синевой. Оба — CSS, globals.css («НОВОГОДНЕЕ НЕБО»). */}
+        <div aria-hidden="true" className="ny-aurora" />
+        <div aria-hidden="true" className="ny-moon" />
+
         {/* Высота от ширины тоже: слой обрезается сверху (xMidYMax slice), и на
             широком экране вершина Чимгана иначе уходит за край. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[max(40vh,26vw)] max-h-[440px] min-h-[220px]">

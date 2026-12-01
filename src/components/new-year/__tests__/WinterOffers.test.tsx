@@ -24,10 +24,10 @@ describe("акции на зимнем экране", () => {
     at("2026-11-27");
     const winter = render(<WinterOffers locale="ru" title="Действующие акции" lead="…" />);
     const home = render(<OffersSection locale="ru" />);
+    // «2+1» снята (срок 30.11, последний заезд 24.11) — 27.11 её уже нет.
     expect(titles(winter.container)).toEqual([
       "Новогодний пакет в горах",
       "Раннее бронирование — до −15%",
-      "«2+1» — третья ночь в подарок",
       "−20% на Chalet весь ноябрь",
       "Скидка 15% на День Рождения",
     ]);
@@ -51,10 +51,9 @@ describe("акции на зимнем экране", () => {
     const engine = screen.getAllByRole("link", { name: "Onlayn bron qilish" }).map((a) => a.getAttribute("href"));
     expect(oneClick).toContain("/uz/nomera/cottage?utm_source=site&utm_medium=winter&utm_content=chalet-october#zayavka");
     expect(engine).toContain("/uz/bron?room-type=5075761&utm_source=site&utm_medium=winter&utm_content=chalet-october");
-    expect(oneClick).toContain("/uz/nomera?utm_source=site&utm_medium=winter&utm_content=2plus1");
     expect(oneClick).toContain("/uz/nomera?utm_source=site&utm_medium=winter&utm_content=new-year-package");
-    expect(oneClick).toHaveLength(5);
-    expect(engine).toHaveLength(5);
+    expect(oneClick).toHaveLength(4);
+    expect(engine).toHaveLength(4);
   });
 
   it("01.12: скидка на Chalet ушла сама — и здесь, и на главной", () => {
@@ -63,7 +62,6 @@ describe("акции на зимнем экране", () => {
     expect(titles(winter.container)).toEqual([
       "Новогодний пакет в горах",
       "Раннее бронирование — до −15%",
-      "«2+1» — третья ночь в подарок",
       "Скидка 15% на День Рождения",
     ]);
   });

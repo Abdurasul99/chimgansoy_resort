@@ -21,10 +21,50 @@ const MID =
 // Снег по склонам вершины, рваный снизу. Точки лежат на линиях MID.
 const CAP = "M671 160 L720 118 L769 150 L752 147 L740 156 L728 146 L716 160 L703 149 L690 158 L680 152 Z";
 
+/**
+ * Снежные шапки на вершинах хребта (01.12.2026, «сделай зимнюю тему вау»):
+ * раньше снег лежал только на главной вершине, и горы читались осенними.
+ * Шапка строится из самого контура: вершина, точки на склонах на глубине
+ * `depth` и рваная кромка между ними. Только вершины выше соседей на
+ * `minRise` — мелкие зубцы без снега, как в жизни.
+ */
+function snowCaps(path: string, depth: number, minRise: number, skip: number[] = []): string[] {
+  const pts = [...path.matchAll(/L?(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)]
+    .map((m) => [Number(m[1]), Number(m[2])] as [number, number])
+    .filter(([, y]) => y < 400);
+  const caps: string[] = [];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i];
+    const [lx, ly] = pts[i - 1];
+    const [rx, ry] = pts[i + 1];
+    if (skip.includes(px) || py >= ly || py >= ry || Math.min(ly, ry) - py < minRise) continue;
+    const at = (x: number, y: number) => {
+      const t = Math.min(1, depth / (y - py));
+      return [px + (x - px) * t, py + (y - py) * t] as const;
+    };
+    const [ax, ay] = at(lx, ly);
+    const [bx, by] = at(rx, ry);
+    // Рваная нижняя кромка: три зубца между точками на склонах.
+    const jag = [0.25, 0.5, 0.75].map((k, j) => {
+      const x = ax + (bx - ax) * k;
+      const y = ay + (by - ay) * k - (j % 2 === 0 ? depth * 0.35 : -depth * 0.1);
+      return `${x.toFixed(1)} ${y.toFixed(1)}`;
+    });
+    caps.push(`M${px} ${py} L${bx.toFixed(1)} ${by.toFixed(1)} L${jag[2]} L${jag[1]} L${jag[0]} L${ax.toFixed(1)} ${ay.toFixed(1)} Z`);
+  }
+  return caps;
+}
+
+const FAR_CAPS = snowCaps(FAR, 16, 30);
+// Главная вершина (720) уже со своей шапкой CAP — её пропускаем.
+const MID_CAPS = snowCaps(MID, 12, 26, [720]);
+
 /** Только гребень MID — под лунную кромку (без нижних углов). */
 const MID_RIDGE = MID.replace(/ L1440 400 L0 400 Z$/, "");
 
 const NEAR = "M0 334 Q180 292 360 318 T720 304 T1080 324 T1440 298 L1440 400 L0 400 Z";
+/** Только гребень ближнего склона — под линию инея. */
+const NEAR_RIDGE = NEAR.replace(/ L1440 400 L0 400 Z$/, "");
 
 /**
  * Высота гребня ближнего склона в точке x — те же четыре кривые, что в NEAR
@@ -63,7 +103,17 @@ export function MountainLayer({ layer, className = "" }: { layer: MountainLayerN
   if (layer === "far") {
     return (
       <svg {...common}>
-        <path d={FAR} fill="#1a2b47" />
+        <defs>
+          <linearGradient id={`${id}-far`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2a3f63" />
+            <stop offset="0.6" stopColor="#1a2b47" />
+          </linearGradient>
+        </defs>
+        <path d={FAR} fill={`url(#${id}-far)`} />
+        {/* Дальний снег — тусклее: воздух между нами и хребтом. */}
+        {FAR_CAPS.map((d) => (
+          <path key={d} d={d} fill="#cfdcf0" opacity={0.42} />
+        ))}
       </svg>
     );
   }
@@ -80,8 +130,11 @@ export function MountainLayer({ layer, className = "" }: { layer: MountainLayerN
         {/* Темнее неба и дальнего хребта, иначе склон сливается с небом и
             снежная шапка висит в воздухе. Кромка — лунный свет по гребню. */}
         <path d={MID} fill={`url(#${id}-mid)`} />
-        <path d={MID_RIDGE} fill="none" stroke="#9fb6d9" strokeOpacity={0.28} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
-        <path d={CAP} fill="#e6eefb" opacity={0.85} />
+        <path d={MID_RIDGE} fill="none" stroke="#9fb6d9" strokeOpacity={0.32} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+        {MID_CAPS.map((d) => (
+          <path key={d} d={d} fill="#dfe8f7" opacity={0.7} />
+        ))}
+        <path d={CAP} fill="#eef4fd" opacity={0.92} />
       </svg>
     );
   }
@@ -94,7 +147,17 @@ export function MountainLayer({ layer, className = "" }: { layer: MountainLayerN
           <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <path d={NEAR} fill="#0a1322" />
+      {/* Ближний склон — заснеженный, в лунном свете: светлее у гребня,
+          книзу уходит в цвет следующего блока страницы, без шва. */}
+      <defs>
+        <linearGradient id={`${id}-snow`} x1="0" y1="0.72" x2="0" y2="1">
+          <stop offset="0" stopColor="#2c4469" />
+          <stop offset="0.45" stopColor="#16243d" />
+          <stop offset="1" stopColor="#0b1424" />
+        </linearGradient>
+      </defs>
+      <path d={NEAR} fill={`url(#${id}-snow)`} />
+      <path d={NEAR_RIDGE} fill="none" stroke="#dbe7f8" strokeOpacity={0.42} strokeWidth={1.3} vectorEffect="non-scaling-stroke" />
       {LIGHTS.map(([x, y], i) => (
         <g key={`${x}-${y}`}>
           <circle
