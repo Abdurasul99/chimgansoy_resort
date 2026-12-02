@@ -351,9 +351,11 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
               style={{ display: "block", width: "100px", height: "auto" }}
             />
           </div>
+          {/* -mr-2 — как у кнопки «☰» в шапке: шапка прозрачная и лежит поверх
+              меню, её крестик и этот должны совпасть, иначе видны два (02.12.2026). */}
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
             onClick={() => setIsOpen(false)}
             aria-label={dict.close}
           >
