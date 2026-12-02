@@ -64,3 +64,6 @@ next-env.d.ts
 
 # Scratch Next.js projects agents build to probe routing behaviour.
 /.*-probe/
+
+# Личные настройки Claude Code на этом компьютере (хук синхронизации закрытой копии) — не публиковать
+.claude/settings.local.json
