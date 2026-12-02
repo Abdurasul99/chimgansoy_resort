@@ -95,7 +95,11 @@ function sectionise(paras, { preambleTitle }) {
       const appendix = p.match(/^ПРИЛОЖЕНИЕ\s*№\s*(\d+)/);
       if (appendix) {
         prefix = `Приложение № ${appendix[1]}. `;
-        current = { title: p, items: [] };
+        // «ПРИЛОЖЕНИЕ № 2. ПРАВИЛА ПРЕБЫВАНИЯ В ЗИМНИЙ ПЕРИОД» идёт сразу перед
+        // «1. ОБЩИЕ ПОЛОЖЕНИЯ», своих абзацев у него нет. Без флага заголовок
+        // с названием приложения пропадал со страницы (ред. № 3, 03.12.2026).
+        const named = p.replace(/^ПРИЛОЖЕНИЕ\s*№\s*\d+\.?\s*/, "").length > 0;
+        current = { title: p, items: [], keep: named };
         continue;
       }
       current = { title: p, items: [] };
@@ -103,7 +107,7 @@ function sectionise(paras, { preambleTitle }) {
     }
     const m = p.match(HEADING);
     if (m && p.length < 120) {
-      if (current.items.length) sections.push(current);
+      if (current.items.length || current.keep) sections.push(current);
       current = { title: `${prefix}${m[1]}. ${m[2].trim()}`, items: [] };
       continue;
     }
@@ -130,8 +134,8 @@ const ind = (n) => " ".repeat(n);
 function emitPage({ slug, title, description, sections, edition }) {
   if (edition && sections.length) sections[0] = { ...sections[0], items: [edition, ...sections[0].items] };
   const body = sections
-    .map(
-      (s) =>
+    .map((s) =>
+      !s.items.length ? `${ind(6)}{ title: L("${esc(s.title)}"), items: LL([]) },` :
         `${ind(6)}{ title: L("${esc(s.title)}"), items: LL([\n` +
         s.items.map((i) => `${ind(8)}"${esc(i)}",`).join("\n") +
         `\n${ind(6)}]) },`,
