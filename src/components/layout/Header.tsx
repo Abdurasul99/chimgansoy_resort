@@ -37,7 +37,14 @@ type HeaderProps = {
  */
 // Бассейн закрыт (pool-closure.ts) и убран из меню — подсвечивать нечего.
 // Топчаны закрыты (topchan-closure.ts) — их страница без формы, якорь вёл бы в пустоту.
-const DAY_PRODUCT_PATHS = (topchanClosure.closed ? ["/tubing"] : ["/topchan", "/tubing"]) as readonly ("/topchan" | "/tubing")[];
+/** Подписи для экранного диктора — на языке страницы (до 02.12.2026 везде по-английски). */
+const A11Y = {
+  ru: { main: "Главное меню", lang: "Выбор языка", mobile: "Меню" },
+  uz: { main: "Asosiy menyu", lang: "Tilni tanlash", mobile: "Menyu" },
+  en: { main: "Main navigation", lang: "Language", mobile: "Menu" },
+} as const;
+
+const DAY_PRODUCT_PATHS =(topchanClosure.closed ? ["/tubing"] : ["/topchan", "/tubing"]) as readonly ("/topchan" | "/tubing")[];
 
 /**
  * Страницы услуг, которые продаются формой дневного продукта. С них кнопка
@@ -214,7 +221,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
           {/* Desktop nav */}
           <nav
             className="hidden items-center gap-8 lg:flex"
-            aria-label="Main navigation"
+            aria-label={A11Y[locale].main}
           >
             {nav.map((item) => {
               const href = localizePath(locale, item.href);
@@ -250,7 +257,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                 is the one decorative item here; the language switcher and the
                 booking button both have to stay. */}
             {/* Language switcher */}
-            <div className="flex items-center gap-1" aria-label="Language switcher">
+            <div className="flex items-center gap-1" aria-label={A11Y[locale].lang}>
               {languageOptions.map((item, i) => (
                 <span key={item} className="flex items-center gap-1">
                   {i > 0 && (
@@ -365,7 +372,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
           </button>
         </div>
 
-        <nav className="flex flex-1 flex-col justify-center px-6" aria-label="Mobile navigation">
+        <nav className="flex flex-1 flex-col justify-center px-6" aria-label={A11Y[locale].mobile}>
           <ul className="space-y-1">
             {nav.map((item, i) => {
               const href = localizePath(locale, item.href);

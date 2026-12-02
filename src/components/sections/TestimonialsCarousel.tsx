@@ -112,7 +112,7 @@ export function TestimonialsCarousel({ locale }: Props) {
               <button
                 onClick={goPrev}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] text-[var(--muted)] transition-all hover:border-[var(--sun)] hover:text-[var(--sun)]"
-                aria-label="Previous"
+                aria-label={locale === "uz" ? "Oldingi sharh" : locale === "en" ? "Previous review" : "Предыдущий отзыв"}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -124,7 +124,7 @@ export function TestimonialsCarousel({ locale }: Props) {
                   <button
                     key={i}
                     onClick={() => go(i)}
-                    aria-label={`Go to review ${i + 1}`}
+                    aria-label={locale === "uz" ? `${i + 1}-sharh` : locale === "en" ? `Review ${i + 1}` : `Отзыв ${i + 1}`}
                     className={`h-1.5 rounded-full transition-all duration-400 ${
                       i === active ? "w-8 bg-[var(--sun)]" : "w-1.5 bg-[var(--line-strong)] hover:bg-[var(--muted)]"
                     }`}
@@ -135,7 +135,7 @@ export function TestimonialsCarousel({ locale }: Props) {
               <button
                 onClick={goNext}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line-strong)] text-[var(--muted)] transition-all hover:border-[var(--sun)] hover:text-[var(--sun)]"
-                aria-label="Next"
+                aria-label={locale === "uz" ? "Keyingi sharh" : locale === "en" ? "Next review" : "Следующий отзыв"}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />

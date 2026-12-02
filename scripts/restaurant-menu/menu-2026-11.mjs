@@ -137,7 +137,7 @@ export const MENU = [
   {
     title: ["Рыба", "Baliq", "Fish"],
     dishes: [
-      ["Сазан от шеф-повара на мангале", "Oshpazdan manqalda sazan", "Chef's carp from the grill", 230_000],
+      ["Сазан от шеф-повара на мангале", "Oshpazdan mangalda sazan", "Chef's carp from the grill", 230_000],
       ["Сазан без хвоста и головы", "Boshi va dumisiz sazan", "Carp, head and tail removed", 200_000],
       ["Сазан целиком", "Butun sazan", "Whole carp", 190_000],
       ["Шейка сазана", "Sazanning bo'yin qismi", "Carp neck cut", 370_000],

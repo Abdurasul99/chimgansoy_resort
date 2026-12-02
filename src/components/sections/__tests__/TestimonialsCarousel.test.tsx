@@ -27,10 +27,10 @@ describe("TestimonialsCarousel", () => {
   it("renders prev/next nav + N pagination dots when there are multiple testimonials", () => {
     if (testimonials.length <= 1) return; // guard for empty/single dev state
     render(<TestimonialsCarousel locale="ru" />);
-    expect(screen.getByLabelText("Previous")).toBeInTheDocument();
-    expect(screen.getByLabelText("Next")).toBeInTheDocument();
-    // The dot buttons have aria-label "Go to review N"
-    const dots = screen.getAllByLabelText(/Go to review/);
+    expect(screen.getByLabelText("Предыдущий отзыв")).toBeInTheDocument();
+    expect(screen.getByLabelText("Следующий отзыв")).toBeInTheDocument();
+    // The dot buttons have aria-label «Отзыв N»
+    const dots = screen.getAllByLabelText(/^Отзыв [0-9]+$/);
     expect(dots).toHaveLength(testimonials.length);
   });
 
@@ -38,7 +38,7 @@ describe("TestimonialsCarousel", () => {
     if (testimonials.length < 2) return;
     render(<TestimonialsCarousel locale="ru" />);
 
-    fireEvent.click(screen.getByLabelText("Next"));
+    fireEvent.click(screen.getByLabelText("Следующий отзыв"));
     act(() => vi.advanceTimersByTime(500));
     expect(screen.getByText(testimonials[1].name)).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe("TestimonialsCarousel", () => {
     if (testimonials.length < 2) return;
     render(<TestimonialsCarousel locale="ru" />);
 
-    fireEvent.click(screen.getByLabelText("Previous"));
+    fireEvent.click(screen.getByLabelText("Предыдущий отзыв"));
     act(() => vi.advanceTimersByTime(500));
     expect(screen.getByText(testimonials.at(-1)!.name)).toBeInTheDocument();
   });
@@ -56,7 +56,7 @@ describe("TestimonialsCarousel", () => {
     if (testimonials.length < 3) return;
     render(<TestimonialsCarousel locale="ru" />);
 
-    const dots = screen.getAllByLabelText(/Go to review/);
+    const dots = screen.getAllByLabelText(/^Отзыв [0-9]+$/);
     fireEvent.click(dots[2]); // 3rd review
     act(() => vi.advanceTimersByTime(500));
     expect(screen.getByText(testimonials[2].name)).toBeInTheDocument();

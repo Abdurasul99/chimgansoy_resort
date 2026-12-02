@@ -119,7 +119,7 @@ describe("Header", () => {
     expect(container.querySelectorAll("[data-new-year-link]")).toHaveLength(0);
     expect(container.querySelector('a[href$="/novyi-god"]')).toBeNull();
     expect(screen.queryByText("Qish")).toBeNull();
-    expect(container.querySelector('nav[aria-label="Main navigation"]')!.className).toContain("gap-8");
+    expect(container.querySelector('nav[aria-label="Asosiy menyu"]')!.className).toContain("gap-8");
     now.mockRestore();
   });
 });

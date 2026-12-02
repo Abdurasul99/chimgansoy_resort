@@ -334,7 +334,7 @@ export default async function HomePage({ params }: PageProps) {
       {/* ── Editorial showcase ────────────────────────── */}
       {/* Один слайд. Второй — «Шале с кухней-залом — для семьи и компании» —
           владелец снял 30.09.2026; запись осталась в home-showcase.ts. */}
-      <section className="overflow-hidden bg-[#070d18]" aria-label="Showcase">
+      <section className="overflow-hidden bg-[#070d18]" aria-label={locale === "uz" ? "Kurort lavhalari" : locale === "en" ? "Resort highlights" : "Курорт в кадрах"}>
         {homeShowcase.slice(0, 1).map((item, index) => {
           const image = resortImages[item.image];
           const isEven = index % 2 === 0;

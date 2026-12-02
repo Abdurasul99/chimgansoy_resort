@@ -126,7 +126,7 @@ const rows = (): [readonly (keyof typeof resortImages)[], readonly (keyof typeof
 export function PhotoMarquee({ locale }: { locale: Locale }) {
   const [rowA, rowB] = rows();
   return (
-    <section className="overflow-hidden py-4 sm:py-6" aria-label="Photo strip">
+    <section className="overflow-hidden py-4 sm:py-6" aria-label={locale === "uz" ? "Kurort suratlari" : locale === "en" ? "Resort photos" : "Фото курорта"}>
       <Strip keys={rowA} locale={locale} />
       <div className="h-3 sm:h-4" />
       <Strip keys={rowB} reverse locale={locale} />

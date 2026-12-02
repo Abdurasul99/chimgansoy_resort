@@ -205,7 +205,7 @@ describe("CurrencyWidget", () => {
       // Initial: base=USD, target=UZS
       await waitFor(() => screen.getByText("Live"));
 
-      const swapBtn = screen.getByLabelText("Swap currencies");
+      const swapBtn = screen.getByLabelText("Поменять валюты местами");
       await user.click(swapBtn);
 
       // After swap: base=UZS, target=USD
@@ -288,7 +288,7 @@ describe("CurrencyWidget", () => {
       // Rate placeholders (animate-pulse) should be rendered
       await waitFor(() => {
         // dropdown is still usable
-        expect(screen.getByLabelText("Swap currencies")).toBeInTheDocument();
+        expect(screen.getByLabelText("Поменять валюты местами")).toBeInTheDocument();
       });
     });
   });

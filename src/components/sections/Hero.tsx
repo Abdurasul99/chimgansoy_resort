@@ -180,7 +180,7 @@ export function Hero({ locale, pricing }: HeroProps) {
       // the screen. Safe with min-h (not h): when the stack is taller than the
       // viewport the section grows instead of centring and clipping the top.
       className="relative isolate flex min-h-[100svh] items-center overflow-hidden -mt-[4.5rem] bg-[#0f1928]"
-      aria-label="Hero"
+      aria-label={locale === "uz" ? "Bosh ekran" : locale === "en" ? "Welcome" : "Главный экран"}
       // Marks this section for the scroll engine: it publishes --hero-shift /
       // --hero-fade / --hero-media here as the hero leaves the viewport.
       data-hero-fx
