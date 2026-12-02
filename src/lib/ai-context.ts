@@ -12,6 +12,17 @@ export const REFUND_LINK_LABEL = {
   uz: "bekor qilish va qaytarish qoidalari",
   en: "cancellation and refund rules",
 } as const;
+
+/**
+ * Подписи остальных ссылок — тоже на языке страницы. Пока они были только
+ * по-русски, на /uz консьерж отвечал по-узбекски, а ссылку подписывал
+ * наполовину: «online‑bронирование» (живая проверка 02.12.2026).
+ */
+const LINK_TEXT = {
+  ru: { book: "страница бронирования", topchan: "топчан", tubing: "тюбинг-горка", pool: "бассейн", contact: "контакты", gmaps: "Google Карты", ymaps: "Яндекс Карты" },
+  uz: { book: "onlayn bron qilish", topchan: "topchan", tubing: "tyubing tepaligi", pool: "basseyn", contact: "aloqa", gmaps: "Google xaritalar", ymaps: "Yandex xaritalar" },
+  en: { book: "booking page", topchan: "topchan", tubing: "tubing hill", pool: "pool", contact: "contacts", gmaps: "Google Maps", ymaps: "Yandex Maps" },
+} as const;
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
@@ -33,6 +44,7 @@ export function buildSystemPrompt(
 
   const today = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10); // Asia/Tashkent
   const phoneHref = `tel:${contacts.phone.replaceAll(" ", "")}`;
+  const L = LINK_TEXT[locale];
 
   return `Ты — консьерж горного курорта «CHIMGAN DARBAZA» (chimgandarbaza.uz). Помогаешь гостям: рассказываешь про проживание (глэмпинг A-frame и шале), про отдых на день без ночёвки (сейчас работает: ${openDayServices()}), услуги на территории, как добраться, а также про бронирование, отмену и возврат.
 
@@ -40,14 +52,14 @@ export function buildSystemPrompt(
 
 ${venueCore(live)}
 
-ССЫЛКИ (вставляй их СТРОГО в формате Markdown [текст](URL); других ссылок не выдумывай):
-- Онлайн-бронирование: [страница бронирования](/${locale}/bron)
-${topchanClosure.closed ? "" : `- Заявка на топчан: [топчан](/${locale}/topchan)\n`}- Заявка на тюбинг: [тюбинг-горка](/${locale}/tubing)
-${poolClosure.closed ? "" : `- Заявка на бассейн: [бассейн](/${locale}/nomera/pool)\n`}- Правила отмены и возврата: [${REFUND_LINK_LABEL[locale]}](/${locale}/legal/payment-refund)
-- Контакты и форма заявки: [контакты](/${locale}/contact)
+ССЫЛКИ (вставляй их СТРОГО в формате Markdown [текст](URL); других ссылок не выдумывай; подписи даны на языке страницы — если отвечаешь на другом языке, переведи подпись целиком, не смешивая языки):
+- Онлайн-бронирование: [${L.book}](/${locale}/bron)
+${topchanClosure.closed ? "" : `- Заявка на топчан: [${L.topchan}](/${locale}/topchan)\n`}- Заявка на тюбинг: [${L.tubing}](/${locale}/tubing)
+${poolClosure.closed ? "" : `- Заявка на бассейн: [${L.pool}](/${locale}/nomera/pool)\n`}- Правила отмены и возврата: [${REFUND_LINK_LABEL[locale]}](/${locale}/legal/payment-refund)
+- Контакты и форма заявки: [${L.contact}](/${locale}/contact)
 - Позвонить: [${contacts.phone}](${phoneHref})
 - Мессенджеры: [WhatsApp](${contacts.whatsapp}) · [Telegram](${contacts.telegram}) · [Instagram](${contacts.instagram})
-- Как добраться: [Google Карты](${contacts.googleMapsUrl}) · [Яндекс Карты](${contacts.yandexMapsUrl})
+- Как добраться: [${L.gmaps}](${contacts.googleMapsUrl}) · [${L.ymaps}](${contacts.yandexMapsUrl})
 
 ПРАВИЛА ОТВЕТА:
 - Отвечай по существу и конкретно, опираясь на факты выше. Цены ДНЕВНОГО отдыха (${openDayServices()}, въезд${topchanClosure.closed ? "" : ", аренда мангала и казана"}) фиксированные — называй их прямо, инструмент для них не вызывай.
