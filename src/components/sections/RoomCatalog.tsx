@@ -101,7 +101,7 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
           return (
             <article
               key={room.slug}
-              className="editorial-card group relative overflow-hidden rounded-3xl bg-[var(--ink)] shadow-[var(--shadow-card)]"
+              className="editorial-card group relative overflow-hidden rounded-3xl bg-[var(--mountain)] shadow-[var(--shadow-card)]"
             >
               {/* Вся съёмка домика — лентой, листается свайпом влево-вправо
                   (оператор, 30.09.2026: «чтобы через свайп лево-право галерея

@@ -882,8 +882,8 @@ export const resortImages = {
     },
   },
   tubingDuskSlope: {
-    src: "/images/resort/tubing-vecher/dusk-slope-glow.jpg",
-    localSrc: "/images/resort/tubing-vecher/dusk-slope-glow.jpg",
+    src: "/images/resort/tubing-vecher/dusk-slope-glow-v2.jpg",
+    localSrc: "/images/resort/tubing-vecher/dusk-slope-glow-v2.jpg",
     position: "center",
     alt: {
       ru: "Склон и подсветка трассы на закате",
@@ -922,9 +922,9 @@ export const resortImages = {
     },
   },
   tubingDuskResort: {
-    // v2 (01.12.2026): ретушью убран провод ЛЭП через небо.
-    src: "/images/resort/tubing-vecher/dusk-resort-night-v2.jpg",
-    localSrc: "/images/resort/tubing-vecher/dusk-resort-night-v2.jpg",
+    // v3 (02.12.2026): ретушью убраны провод ЛЭП через небо и логотип-водяной знак.
+    src: "/images/resort/tubing-vecher/dusk-resort-night-v3.jpg",
+    localSrc: "/images/resort/tubing-vecher/dusk-resort-night-v3.jpg",
     position: "center",
     alt: {
       ru: "Территория курорта ночью, вид с горки",

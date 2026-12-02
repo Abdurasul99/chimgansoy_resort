@@ -413,7 +413,7 @@ export function StayRequestForm({
             <button
               type="button"
               onClick={() => setCheckout(promo.extendTo)}
-              className="btn-press mt-2.5 rounded-lg bg-[var(--ink)] px-3.5 py-2 text-xs font-bold text-white"
+              className="btn-press mt-2.5 rounded-lg bg-[var(--mountain)] px-3.5 py-2 text-xs font-bold text-white ring-1 ring-white/15"
             >
               {t.promoOfferCta}
             </button>

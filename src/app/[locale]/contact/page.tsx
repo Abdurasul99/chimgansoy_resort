@@ -29,7 +29,7 @@ export default async function ContactPage({ params }: PageProps) {
     <>
       {/* ── Cinematic hero ────────────────────────────── */}
       <section
-        className="relative isolate flex min-h-[55vh] items-end overflow-hidden bg-[var(--ink)] -mt-[4.5rem]"
+        className="relative isolate flex min-h-[55vh] items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem]"
         aria-label={dict.pages.contact.title}
       >
         <div

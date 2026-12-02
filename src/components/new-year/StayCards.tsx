@@ -2,6 +2,7 @@
 
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 
 export type StayCard = {
   href: string;
@@ -83,16 +84,10 @@ export function StayCards({ title, lead, more, cards }: { title: string; lead: s
   return (
     <section aria-labelledby="ny-stays-title" className="relative bg-[#0b1424] text-[#eef3fa]">
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pt-20">
-        <motion.h2
-          id="ny-stays-title"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="ny-reveal m-0 font-serif text-[clamp(2.2rem,6vw,3.4rem)] font-bold italic leading-none"
-        >
-          {title}
-        </motion.h2>
+        <h2 id="ny-stays-title" className="m-0 font-serif text-[clamp(2.2rem,6vw,3.4rem)] font-bold italic leading-none">
+          <SplitReveal text={title} />
+        </h2>
+        <span aria-hidden="true" className="night-flourish motion-reveal" />
         <p className="mb-0 mt-4 max-w-xl text-[1rem] leading-relaxed text-[#a6b6cb]">{lead}</p>
         <ul className="m-0 mt-8 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3 sm:gap-5">
           {cards.map((card, i) => (

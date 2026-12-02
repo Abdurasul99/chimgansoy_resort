@@ -97,7 +97,7 @@ export function BookingEngineSlot({ copy }: { copy: SlotCopy }) {
           {alternatives.length > 0 && (
             <div className="flex flex-wrap items-center justify-center gap-3">
               {alternatives.map((a) => (
-                <a key={a.href} href={a.href} className={`${failBtn} bg-[var(--ink)] text-white hover:bg-[var(--ink)]/85`}>
+                <a key={a.href} href={a.href} className={`${failBtn} bg-[var(--mountain)] text-white ring-1 ring-white/15 hover:bg-[var(--mountain)]/85`}>
                   {a.label} <span aria-hidden>→</span>
                 </a>
               ))}

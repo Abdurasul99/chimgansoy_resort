@@ -53,11 +53,13 @@ describe("зимняя палитра", () => {
     expect(season()).toBeNull();
   });
 
-  it("партнёрский раздел не перекрашивается", () => {
+  it("партнёрский раздел не перекрашивается: ни зимы, ни ночной палитры", () => {
     for (const path of ["/ru/partners", "/partners/o/abc123", "/ru/adminpartners"]) {
       visit(path);
+      document.documentElement.classList.add("site-night");
       winterPalette(WINTER_DEFAULT_FROM, WINTER_DEFAULT_UNTIL, at("2026-12-15T12:00:00+05:00"));
       expect(season(), path).toBeNull();
+      expect(document.documentElement.classList.contains("site-night"), path).toBe(false);
     }
   });
 

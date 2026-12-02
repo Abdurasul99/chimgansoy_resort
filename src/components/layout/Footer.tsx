@@ -69,7 +69,9 @@ export async function Footer({ locale }: FooterProps) {
   };
 
   return (
-    <footer className="relative overflow-hidden bg-[var(--mountain)]">
+    // «Ночь в горах» (02.12.2026): подвал — глубже фона страницы, над ним
+    // хребет с инеем по гребню и северное сияние.
+    <footer className="relative overflow-hidden bg-[#070d18]">
       {/* Aurora band — animated aurora glow at the top in winter */}
       <div className="aurora-band pointer-events-none absolute left-0 right-0 top-0 h-32" aria-hidden="true" />
 
@@ -81,7 +83,7 @@ export async function Footer({ locale }: FooterProps) {
           xmlns="http://www.w3.org/2000/svg"
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
-          style={{ opacity: 0.12, color: "rgba(255,255,255,0.9)" }}
+          style={{ opacity: 0.16, color: "rgba(214,228,248,0.95)" }}
         >
           <path
             d="M0 120 L0 80 L80 40 L160 70 L240 20 L320 60 L400 10 L480 50 L560 5 L640 45 L720 0 L800 40 L880 15 L960 55 L1040 8 L1120 48 L1200 22 L1280 62 L1360 30 L1440 70 L1440 120 Z"
@@ -186,7 +188,7 @@ export async function Footer({ locale }: FooterProps) {
               className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[var(--sun)]/30 bg-[var(--sun)]/10 px-5 py-4 transition-colors hover:border-[var(--sun)]/60 hover:bg-[var(--sun)]/15"
             >
               <span className="min-w-0">
-                <span className="block text-sm font-bold text-[var(--paper)]">
+                <span className="block text-sm font-bold text-white">
                   {text(SERVICES_LABEL, locale)}
                 </span>
                 <span className="mt-0.5 block text-xs text-white/70">

@@ -59,7 +59,7 @@ export default async function AboutPage({ params }: PageProps) {
     <>
       {/* ── Cinematic hero ────────────────────────────── */}
       <section
-        className="relative isolate flex min-h-[70vh] items-end overflow-hidden bg-[var(--ink)] -mt-[4.5rem]"
+        className="relative isolate flex min-h-[70vh] items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem]"
         aria-label={dict.pages.about.title}
       >
         <div

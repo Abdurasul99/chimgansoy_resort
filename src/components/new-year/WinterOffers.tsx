@@ -18,6 +18,7 @@ import { promoLinks } from "@/lib/promo-links";
 import { money } from "@/lib/tariff";
 import { PromoSticker, StickerConfetti } from "@/components/sections/PromoSticker";
 import { Snowflake } from "./Snowflake";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 
 /**
  * Акции на зимнем экране (владелец, 27.11.2026: «перенеси все акции туда
@@ -39,8 +40,9 @@ export function WinterOffers({ locale, title, lead }: { locale: Locale; title: s
     <section aria-labelledby="ny-offers-title" id="aksii" className="relative bg-[#0b1424] text-[#eef3fa]">
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-2 sm:px-6 lg:px-8">
         <h2 id="ny-offers-title" className="m-0 font-serif text-[clamp(2.2rem,6vw,3.4rem)] font-bold italic leading-none">
-          {title}
+          <SplitReveal text={title} />
         </h2>
+        <span aria-hidden="true" className="night-flourish motion-reveal" />
         <p className="mb-0 mt-4 max-w-xl text-[1rem] leading-relaxed text-[#a6b6cb]">{lead}</p>
         <div className="mt-8 grid gap-5">
           {active.map((p) => (
@@ -52,14 +54,19 @@ export function WinterOffers({ locale, title, lead }: { locale: Locale; title: s
   );
 }
 
-function WinterCoupon({ promo, locale }: { promo: Promotion; locale: Locale }) {
+/**
+ * Карточка акции «Ночи в горах». С 02.12.2026 одна и та же на зимнем экране
+ * и в блоке акций главной (OffersSection) — сайт стал ночным целиком.
+ * `medium` — метка источника в заявке: winter (зимний экран) или offers.
+ */
+export function WinterCoupon({ promo, locale, medium = "winter" }: { promo: Promotion; locale: Locale; medium?: "winter" | "offers" }) {
   const rows = promo.slug === "2plus1" ? promoBreakdown() : [];
   const discount = promo.discount ? discountMath(promo.discount) : null;
   const terms = list(promo.terms, locale);
   const sticker = promo.sticker;
   const rose = sticker?.tone === "rose";
   const badge = badgeWithoutSticker(text(promo.badge, locale), sticker?.label);
-  const links = promoLinks(promo, locale, "winter");
+  const links = promoLinks(promo, locale, medium);
   const cols = TWO_PLUS_ONE_COLS[locale];
 
   return (

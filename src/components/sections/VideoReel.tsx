@@ -132,7 +132,7 @@ export function VideoReel({ locale, clips }: { locale: Locale; clips: VideoClip[
   useEffect(() => () => io.current?.disconnect(), []);
 
   return (
-    <section className="overflow-hidden bg-[var(--ink)] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <section className="overflow-hidden bg-[#070d18] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--sun)]">{t.eyebrow}</p>

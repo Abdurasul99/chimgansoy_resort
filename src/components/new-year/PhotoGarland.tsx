@@ -1,4 +1,5 @@
 import { responsiveImg } from "@/lib/images";
+import { SplitReveal } from "@/components/motion/SplitReveal";
 
 export type GarlandPhoto = { src: string; alt: string; caption: string };
 
@@ -20,8 +21,9 @@ export function PhotoGarland({ title, lead, photos }: { title: string; lead: str
     <section aria-labelledby="ny-photos-title" className="relative bg-[#0b1424] pb-16 text-[#eef3fa] lg:pb-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="ny-photos-title" className="m-0 font-serif text-[clamp(2.2rem,6vw,3.4rem)] font-bold italic leading-none">
-          {title}
+          <SplitReveal text={title} />
         </h2>
+        <span aria-hidden="true" className="night-flourish motion-reveal" />
         <p className="mb-0 mt-4 max-w-xl text-[1rem] leading-relaxed text-[#a6b6cb]">{lead}</p>
       </div>
       <ul className="ny-pg" aria-label={title}>

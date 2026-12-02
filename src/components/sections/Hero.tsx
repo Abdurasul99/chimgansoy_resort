@@ -12,6 +12,9 @@ import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
 import { promotions } from "@/content/promotions";
 import { activePromotions, discountMath, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
+import { SplitReveal } from "@/components/motion/SplitReveal";
+import { SnowRidge } from "@/components/motion/SnowRidge";
+import { NightSparkles } from "@/components/motion/NightSparkles";
 import { restaurantCopy } from "@/content/restaurant";
 import { RestIcon } from "@/components/restaurant/RestIcon";
 
@@ -187,7 +190,12 @@ export function Hero({ locale, pricing }: HeroProps) {
 
       {/* Cinematic scrim — stronger through the title band so the white
           headline stays legible on any slide (bright sky included) */}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(10,17,28,0.42)_0%,rgba(10,17,28,0.22)_20%,rgba(10,17,28,0.42)_48%,rgba(10,17,28,0.68)_72%,rgba(10,17,28,0.92)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,12,23,0.55)_0%,rgba(10,20,40,0.24)_22%,rgba(10,17,28,0.42)_48%,rgba(10,17,28,0.7)_72%,rgba(11,20,36,0.96)_100%)]" />
+      {/* Северное сияние над кадром и заснеженный край внизу — переход в ночь
+          страницы («Ночь в горах», 02.12.2026). */}
+      <div aria-hidden="true" className="ny-aurora" />
+      <NightSparkles />
+      <SnowRidge />
 
       {/* pb-36 on phones. The concierge launcher is fixed at bottom-[4.5rem]
           (72px) and stands ~56px tall, so it occupies the last ~128px of the
@@ -219,13 +227,17 @@ export function Hero({ locale, pricing }: HeroProps) {
               single-column fallback did not. */}
           <div className="hero-title-col min-w-0">
             {/* Heading — split display: last word in italic gold, oversized */}
+            {/* Буквы поднимаются по одной (framer-motion, «Ночь в горах»):
+                сначала первое слово, за ним золотое второе. */}
             <h1
-              className="hero-title motion-rise font-serif font-bold text-white"
-              style={{ animationDelay: "80ms", textShadow: "0 2px 30px rgba(0,0,0,0.35)" }}
+              className="hero-title font-serif font-bold text-white"
+              style={{ textShadow: "0 2px 30px rgba(0,0,0,0.35)" }}
             >
-              {dict.home.title.split(" ").slice(0, -1).join(" ")}
+              <SplitReveal text={dict.home.title.split(" ").slice(0, -1).join(" ")} by="char" immediate delay={0.15} />
               <br />
-              <em className="text-[var(--sun)]">{dict.home.title.split(" ").at(-1)}</em>
+              <em className="hero-gold text-[var(--sun)]">
+                <SplitReveal text={dict.home.title.split(" ").at(-1) ?? ""} by="char" immediate delay={0.5} />
+              </em>
             </h1>
 
             {/* What you actually book here, in three words each. The hero used
@@ -313,7 +325,7 @@ export function Hero({ locale, pricing }: HeroProps) {
             <a
               data-hero-promo
               href="#offers"
-              className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--ink)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+              className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.82rem] font-black leading-none sm:h-12 sm:w-12 sm:text-[0.92rem]">
                 −33%
@@ -338,7 +350,7 @@ export function Hero({ locale, pricing }: HeroProps) {
               <a
                 data-hero-promo
                 href="#offers"
-                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--ink)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.78rem] font-black leading-none tabular-nums sm:h-12 sm:w-12 sm:text-[0.86rem]">
                   {winterLeadCard.badge}
@@ -363,7 +375,7 @@ export function Hero({ locale, pricing }: HeroProps) {
               <a
                 data-hero-promo
                 href="#offers"
-                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--ink)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.82rem] font-black leading-none sm:h-12 sm:w-12 sm:text-[0.92rem]">
                   −{chalet.d.percent}%

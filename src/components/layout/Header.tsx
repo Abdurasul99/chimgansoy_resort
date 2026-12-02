@@ -147,8 +147,11 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
   // шапка там не белая, а тёмное стекло — белая полоса над тёмной страницей
   // резала бы её пополам. Буквы и логотип на ней светлые, как над фото.
   // Новогодний экран — ночное небо, шапка над ним такая же, как над рестораном.
-  const darkPage = /\/restaurant$/.test(pathname) || pathname.endsWith(NEW_YEAR_PATH);
-  const isHeroPage = pathname.split("/").length <= 2 || darkPage;
+  // С 02.12.2026 весь сайт — «Ночь в горах» (тёмный): шапка везде тёмное
+  // стекло со светлым логотипом. Ресторан — со своим ореховым стеклом.
+  const restaurantPage = /\/restaurant$/.test(pathname);
+  const darkPage = true;
+  const isHeroPage = pathname.split("/").length <= 2 || restaurantPage || pathname.endsWith(NEW_YEAR_PATH);
   const isHeaderOnHero = isHeroPage && !scrolled;
   const onDark = isHeaderOnHero || darkPage;
   // The burger lives in the bar, so the bar has to stay put while the drawer is
@@ -169,7 +172,7 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
   return (
     <>
       <header
-        className={`sticky top-0 z-50 ${isHeaderOnHero ? "bg-transparent" : darkPage ? "glass-nav-dark" : "glass-nav"}`}
+        className={`sticky top-0 z-50 ${isHeaderOnHero ? "bg-transparent" : restaurantPage ? "glass-nav-dark" : "glass-nav-night"}`}
         style={{
           // `translate` rather than a transform utility, so the slide is a cheap
           // composited move that can't be clobbered by Tailwind transforms.
@@ -360,6 +363,9 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
             </svg>
           </button>
         </div>
+        {/* Гирлянда вдоль нижнего края шапки — только в зимний сезон (CSS по
+            data-season, «Ночь в горах»). На зимнем экране своя, у ресторана свой стиль. */}
+        {!restaurantPage && !pathname.endsWith(NEW_YEAR_PATH) ? <span aria-hidden="true" className="header-garland" /> : null}
       </header>
 
       {/* Full-screen mobile overlay */}

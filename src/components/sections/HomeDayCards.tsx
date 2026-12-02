@@ -253,7 +253,7 @@ function DayCard({
   bookLabel: string;
 }) {
   return (
-    <article className="editorial-card group relative flex flex-col overflow-hidden rounded-3xl bg-[var(--ink)] shadow-[var(--shadow-card)]">
+    <article className="editorial-card group relative flex flex-col overflow-hidden rounded-3xl bg-[var(--mountain)] shadow-[var(--shadow-card)]">
       <div className="relative h-[56vw] max-h-[340px] min-h-[220px] overflow-hidden sm:min-h-[280px]">
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"

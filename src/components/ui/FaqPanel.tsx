@@ -238,7 +238,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
               transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.9 }}
             >
               {/* Header */}
-              <div className="flex items-start justify-between gap-3 border-b border-[color:var(--line)] bg-[var(--ink)] px-5 py-4 text-[var(--paper)]">
+              <div className="flex items-start justify-between gap-3 border-b border-[color:var(--line)] bg-[#13233b] px-5 py-4 text-[#eef3fa]">
                 <div className="flex items-center gap-3">
                   <motion.span
                     initial={{ scale: 0, rotate: -20 }}
@@ -252,7 +252,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
                   </motion.span>
                   <div>
                     <p className="font-serif text-lg font-semibold leading-tight">{TITLES[locale]}</p>
-                    <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--paper)]/55">
+                    <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#eef3fa]/55">
                       {SUBTITLES[locale]}
                     </p>
                   </div>
@@ -261,7 +261,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={CLOSE_LABEL[locale]}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--paper)]/70 transition-colors hover:bg-[var(--paper)]/10 hover:text-[var(--paper)]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#eef3fa]/70 transition-colors hover:bg-[var(--paper)]/10 hover:text-[var(--paper)]"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

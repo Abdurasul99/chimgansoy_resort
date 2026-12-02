@@ -33,7 +33,11 @@ export const WINTER_PREVIEW_PARAM = "zima";
 export function winterPalette(from: string, until: string, now?: number) {
   try {
     const d = document.documentElement;
-    if (/(^|\/)(partners|adminpartners)(\/|$)/.test(location.pathname)) return;
+    // Партнёрский раздел — светлый, как был: снимаем и ночную палитру.
+    if (/(^|\/)(partners|adminpartners)(\/|$)/.test(location.pathname)) {
+      d.classList.remove("site-night");
+      return;
+    }
     let preview: string | null = null;
     try {
       const q = new URLSearchParams(location.search).get("zima");

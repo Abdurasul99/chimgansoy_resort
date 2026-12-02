@@ -10,6 +10,7 @@ import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { FaqPanel } from "@/components/ui/FaqPanel";
 import { AnalyticsEvents } from "@/components/ui/AnalyticsEvents";
 import { LogoIntro } from "@/components/ui/LogoIntro";
+import { SeasonSnow } from "@/components/motion/SeasonSnow";
 import { YandexMetrica } from "@/components/ui/YandexMetrica";
 import { HideOnBron } from "@/components/ui/HideOnBron";
 import { HideOnPartners, PartnersHeader } from "@/components/layout/PartnersChrome";
@@ -156,7 +157,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   return (
     <html
       lang={locale}
-      className={`${sans.variable} ${serif.variable}`}
+      // site-night — палитра «Ночь в горах» (globals.css); на партнёрских
+      // страницах её снимает скрипт из src/lib/winter-palette.ts.
+      className={`${sans.variable} ${serif.variable} site-night`}
       // The pre-hydration intro-gate script sets data-intro on <html> before
       // React hydrates. Without this, React 19 sees an attribute mismatch on
       // <html> and re-renders the whole tree on the client — which swaps out the
@@ -232,6 +235,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         {/* Reading-progress rail — pure CSS off --scroll-progress, so it costs
             one composited scaleX per frame and works with or without Lenis. */}
         <div className="scroll-progress" aria-hidden="true" />
+        {/* Снег по всему сайту в зимний сезон («Ночь в горах», 02.12.2026). */}
+        <SeasonSnow />
         {/* Tick rail on the right edge — same --scroll-progress, no extra JS.
             Hidden on /bron so nothing floats over the Exely booking cart. */}
         <HideOnBron>

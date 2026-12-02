@@ -229,7 +229,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
           and an 80vh hero pushed the form a full screen below the fold, so a
           guest opening the page saw a photo and nothing to act on. */}
       <section
-        className={`relative isolate flex items-end overflow-hidden bg-[var(--ink)] -mt-[4.5rem] ${
+        className={`relative isolate flex items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem] ${
           isPool
             ? "min-h-[52vh] sm:min-h-[54vh] lg:min-h-[56vh]"
             : "min-h-[65vh] sm:min-h-[75vh] lg:min-h-[80vh]"
