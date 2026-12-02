@@ -37,7 +37,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["привет", "здравствуйте", "добрый", "hi", "hello", "hey", "salom", "assalomu", "ассалому"],
     answer: {
       ru: "Здравствуйте! 👋 Я подскажу про номера, цены, активности, бронирование или контакты. Просто спросите или выберите вопрос ниже 👇",
-      uz: "Salom! 👋 Uychalar, narxlar, faol dam olish, bron yoki aloqalar bo'yicha yordam beraman. So'rang yoki quyidan tanlang 👇",
+      uz: "Assalomu alaykum! 👋 Uychalar, narxlar, faol dam olish, bron yoki aloqa ma'lumotlari bo'yicha yordam beraman. Shunchaki so'rang yoki quyidagi savollardan birini tanlang 👇",
       en: "Hello! 👋 Ask me anything about rooms, prices, activities, bookings, or contacts — or pick a question below 👇",
     },
   },
@@ -48,7 +48,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["шале", "коттедж", "коттеджи", "дом", "домик", "shale", "shalet", "chalet", "kottej", "uy", "uycha", "cottage", "house", "cabin"],
     answer: {
       ru: "🏡 Шале: стандарт 4 гостя, максимум 6 (пятое и шестое места за доплату). Две отдельные спальни (двуспальная кровать 180×200 и две односпальные) со своими санузлами, кухня-зал с диваном и терраса. Площадь домика — 41 м². Есть кондиционер, тёплый пол, Wi-Fi, телевизор, холодильник и полный кухонный набор. Подойдёт для семьи или компании друзей.",
-      uz: "🏡 Shale: standart 4 mehmon, maksimum 6 (beshinchi va oltinchi joylar qo'shimcha to'lov bilan). Ikkita alohida yotoqxona (ikki kishilik karavot 180×200 va ikkita bir kishilik) o'z hammomi bilan, divanli oshxona-zal va terrasa. Uycha maydoni — 41 m². Konditsioner, issiq pol, Wi-Fi, televizor, sovutgich va to'liq oshxona to'plami bor. Oila yoki do'stlar uchun ajoyib.",
+      uz: "🏡 Shale: standart 4 mehmon, maksimum 6 (beshinchi va oltinchi o'rinlar qo'shimcha to'lov bilan). Ikkita alohida yotoqxona (ikki kishilik karavot 180×200 va ikkita bir kishilik), har biri o'z hammomi bilan, divanli oshxona-zal va terrasa. Uycha maydoni — 41 m². Konditsioner, issiq pol, Wi-Fi, televizor, sovutgich va to'liq oshxona to'plami bor. Oila yoki do'stlar davrasi uchun mos.",
       en: "🏡 The chalet: the rate covers 4 guests, up to 6 in total (the fifth and sixth places are charged). Two separate bedrooms (a double bed 180×200 and two singles) each with its own bathroom, a kitchen-lounge with a sofa, and a terrace. 41 m² in all. It has air conditioning, a heated floor, Wi-Fi, TV, fridge, and a full kitchen set. Great for families or groups of friends.",
     },
   },
@@ -59,7 +59,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["глэмпинг", "глемпинг", "a-frame", "aframe", "афрейм", "палатка", "shator", "tent", "glamping"],
     answer: {
       ru: "⛺ A-frame глэмпинг: стандарт 2 гостя, максимум 3 (третье место за доплату), 32 м², своя терраса. Двуспальная кровать 180×200, собственный санузел с душем, кондиционер и Wi-Fi. Идеально для пары или маленькой семьи.",
-      uz: "⛺ A-frame glemping: standart 2 mehmon, maksimum 3 (uchinchi joy qo'shimcha to'lov bilan), 32 m², xususiy terrasa. Ikki kishilik karavot 180×200, dushli xususiy hammom, konditsioner va Wi-Fi. Juftlik yoki kichik oila uchun ideal.",
+      uz: "⛺ A-frame glemping: standart 2 mehmon, maksimum 3 (uchinchi o'rin qo'shimcha to'lov bilan), 32 m², xususiy terrasa. Ikki kishilik karavot 180×200, dushli xususiy hammom, konditsioner va Wi-Fi. Juftlik yoki kichik oila uchun ideal.",
       en: "⛺ A-frame glamping: the rate covers 2 guests, up to 3 in total (the third place is charged), 32 m² with a private terrace. A double bed 180×200, a private ensuite shower room, air conditioning, and Wi-Fi. Perfect for couples or small families.",
     },
   },
@@ -95,7 +95,7 @@ export const knowledge: KnowledgeEntry[] = [
       // другой час, но подписанные документы и текущий контракт на сайте остаются
       // на 15:00.
       ru: "🕑 Заезд — с 15:00, выезд — до 12:00. Ресепшн работает круглосуточно, так что приехать можно и поздно вечером. Ранний заезд и поздний выезд предоставляются за доплату и зависят от загрузки — согласуйте с администратором. При заселении понадобятся паспорта всех проживающих. Дополнительно взимается обязательный туристский сбор.",
-      uz: "🕑 Kirish — 15:00 dan, chiqish — 12:00 gacha. Qabulxona 24 soat ishlaydi, shuning uchun kechqurun kech ham kelish mumkin. Erta kirish va kech chiqish qo'shimcha to'lov evaziga beriladi va bandlikka bog'liq — administrator bilan kelishing. Joylashish paytida barcha yashovchilarning pasporti kerak bo'ladi. Qo'shimcha ravishda majburiy turistik yig'im olinadi.",
+      uz: "🕑 Kirish — 15:00 dan, chiqish — 12:00 gacha. Qabulxona 24 soat ishlaydi, shuning uchun kechqurun kech ham kelish mumkin. Erta kirish va kech chiqish qo'shimcha to'lov evaziga beriladi va bandlikka bog'liq — administrator bilan kelishib oling. Joylashish paytida barcha yashovchilarning pasporti kerak bo'ladi. Qo'shimcha ravishda majburiy turistik yig'im olinadi.",
       en: "🕑 Check-in from 15:00, check-out by 12:00. Reception is staffed around the clock, so a late-evening arrival is fine. Early check-in and late check-out are charged and depend on occupancy — arrange them with the administrator. Passports of every guest are required at check-in. A mandatory tourist levy is charged on top.",
     },
   },
@@ -130,7 +130,7 @@ export const knowledge: KnowledgeEntry[] = [
       // This used to answer "we don't have a pool" — while the pool was a
       // bookable Exely room type, had its own page, and sat in the footer nav.
       ru: "🏊 Открытый бассейн с видом на горы, работает в летний сезон. Без ночёвки — дневной билет: взрослые и дети 15+ 100 000 сум в будни (Пн–Чт) и 200 000 в выходные (Пт–Вс); дети 5–15 — 50 000 и 100 000; до 5 лет бесплатно. Полотенце 30 000, бунгало Standard до 4 чел. — 300 000 сум (таких 8), бунгало Family до 10 чел. — 500 000 сум (таких 4); билеты отдельно. Работает 10:00–22:00. Заявка оставляется формой на странице бассейна. А гостям глэмпинга и шале бассейн уже включён в стоимость проживания, отдельно бронировать не нужно.",
-      uz: "🏊 Tog' manzarali ochiq basseyn, yozgi mavsumda ishlaydi. Tunamasdan — kunlik chipta: kattalar va 15+ ish kunlari (Du–Pa) 100 000, dam olish kunlari (Ju–Ya) 200 000 so'm; 5–15 yosh — 50 000 va 100 000; 5 yoshgacha bepul. Sochiq 30 000, Standard bungalo 4 kishigacha — 300 000 so'm (8 ta bor), Family bungalo 10 kishigacha — 500 000 so'm (4 ta bor); chiptalar alohida. Ish vaqti: 10:00–22:00. Ariza basseyn sahifasidagi shakl orqali qoldiriladi. Glemping va shale mehmonlari uchun esa basseyn yashash narxiga allaqachon kiritilgan, alohida bron qilish shart emas.",
+      uz: "🏊 Tog' manzarali ochiq basseyn, yozgi mavsumda ishlaydi. Tunamasdan — kunlik chipta: kattalar va 15 yoshdan boshlab bolalar ish kunlari (Du–Pa) 100 000, dam olish kunlari (Ju–Ya) 200 000 so'm; 5–15 yoshli bolalar — 50 000 va 100 000; 5 yoshgacha bepul. Sochiq 30 000, Standard bungalo 4 kishigacha — 300 000 so'm (8 ta bor), Family bungalo 10 kishigacha — 500 000 so'm (4 ta bor); chiptalar alohida. Ish vaqti: 10:00–22:00. Ariza basseyn sahifasidagi shakl orqali qoldiriladi. Glemping va shale mehmonlari uchun esa basseyn yashash narxiga allaqachon kiritilgan, alohida bron qilish shart emas.",
       en: "🏊 An outdoor pool with mountain views, open in the summer season. Without a stay it is a day pass: adults and ages 15+ pay 100 000 UZS Mon–Thu and 200 000 Fri–Sun; ages 5–15 pay 50 000 and 100 000; under-fives free. Towel 30 000; a Standard bungalow for up to 4 is 300 000 UZS (8 of them) and a Family bungalow for up to 10 is 500 000 UZS (4 of them); tickets separate. Open 10:00–22:00. Requests go through the form on the pool page. For glamping and chalet guests the pool is already included in the room rate, with no separate booking needed.",
     },
   },
@@ -141,7 +141,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["ресторан", "еда", "питание", "кухня", "завтрак", "обед", "ужин", "restoran", "ovqat", "nonushta", "tushlik", "kechki", "restaurant", "food", "breakfast", "lunch", "dinner", "menu"],
     answer: {
       ru: "🍽️ На территории работает ресторан с уютной верандой и видом на горы. Подаются европейские и узбекские блюда. Завтрак — ежедневно с 08:00 до 11:00, для гостей глэмпинга и шале он включён в стоимость проживания. Обед и ужин — по основному меню. Возможны банкеты для групп.",
-      uz: "🍽️ Hududda tog'larga qaragan ayvonli qulay restoran ishlaydi. Yevropa va o'zbek taomlari beriladi. Nonushta — har kuni 08:00 dan 11:00 gacha, glemping va shale mehmonlari uchun u yashash narxiga kiritilgan. Tushlik va kechki ovqat — asosiy menyu bo'yicha. Guruhlar uchun banketlar mumkin.",
+      uz: "🍽️ Hududda tog'larga qaragan ayvonli qulay restoran ishlaydi. Yevropa va o'zbek taomlari beriladi. Nonushta — har kuni 08:00 dan 11:00 gacha, glemping va shale mehmonlari uchun u yashash narxiga kiritilgan. Tushlik va kechki ovqat — asosiy menyu bo'yicha. Guruhlar uchun banket o'tkazish mumkin.",
       en: "🍽️ There's a restaurant on site with a cozy veranda and mountain views, serving European and Uzbek cuisine. Breakfast is served daily from 08:00 to 11:00 and is included in the rate for glamping and chalet guests. Lunch and dinner are from the main menu. Banquets available for groups.",
     },
   },
@@ -152,7 +152,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["дети", "ребен", "детск", "семей", "семья", "bola", "bolalar", "oila", "kids", "child", "children", "family", "playground"],
     answer: {
       ru: "👨‍👩‍👧 Для семей с детьми удобнее всего шале: две отдельные спальни и кухня-зал, до 5 гостей. На территории детская площадка, безопасные прогулочные зоны, бассейн (включён в проживание) и готовое меню от кухни. Для большой компании можно взять несколько домиков — администратор поможет собрать бронь.",
-      uz: "👨‍👩‍👧 Bolali oilalar uchun shale eng qulay: ikkita alohida yotoqxona va oshxona-zal, 5 mehmongacha. Hududda bolalar maydonchasi, xavfsiz sayr zonalari, basseyn (yashash narxiga kiritilgan) va oshxonadan tayyor menyu. Katta guruh uchun bir nechta uycha olish mumkin — administrator bronni rasmiylashtirishga yordam beradi.",
+      uz: "👨‍👩‍👧 Bolali oilalar uchun shale eng qulay: ikkita alohida yotoqxona va oshxona-zal, 5 mehmongacha. Hududda bolalar maydonchasi, xavfsiz sayr zonalari, basseyn (yashash narxiga kiritilgan) va oshxonadan tayyor menyu bor. Katta guruh uchun bir nechta uycha olish mumkin — administrator bronni rasmiylashtirishga yordam beradi.",
       en: "👨‍👩‍👧 For families the chalet works best: two separate bedrooms and a kitchen-lounge, up to 5 guests. The grounds have a kids playground, safe walking areas, the pool (included in the stay), and a ready-made kitchen menu. For a bigger group you can take several cabins — the administrator will help put the booking together.",
     },
   },
@@ -196,7 +196,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["мероприят", "банкет", "праздник", "корпоратив", "свадьб", "tadbir", "bayram", "to'y", "korporativ", "event", "banquet", "party", "wedding", "corporate"],
     answer: {
       ru: "🎉 Небольшие семейные и корпоративные форматы возможны: несколько домиков под группу, кухня с предзаказом меню, гриль-зона и активности — комбинируем под программу. Свяжитесь с администратором, обсудим детали.",
-      uz: "🎉 Kichik oilaviy va korporativ tadbirlar o'tkazish mumkin: guruh uchun bir nechta uycha, menyuni oldindan buyurtma qilish bilan oshxona, gril zonasi va faol dam olish — hammasini dasturingizga moslashtiramiz. Administrator bilan bog'lanib, tafsilotlarni muhokama qiling.",
+      uz: "🎉 Kichik oilaviy va korporativ tadbirlar o'tkazish mumkin: guruh uchun bir nechta uycha, oshxonada oldindan buyurtma qilinadigan menyu, gril zonasi va faol dam olish — hammasini dasturingizga moslashtiramiz. Administrator bilan bog'laning — tafsilotlarni muhokama qilamiz.",
       en: "🎉 Small family and corporate formats work: several cabins for the group, the kitchen with a pre-ordered menu, the grill area, and activities — combined to fit your program. Contact the administrator to discuss details.",
     },
   },
@@ -207,7 +207,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["днем", "дневной", "на день", "без ночевки", "без проживания", "kunduzi", "kunlik", "yashamasdan", "day visit", "without stay", "without overnight", "just visit"],
     answer: {
       ru: "☀️ Дневной отдых с арендой топчана мы больше не проводим — комплекс работает как курорт с проживанием: глэмпинг A-frame и шале. Без ночёвки можно только бассейн на день (летний сезон, без лимита гостей): будни 100 000 сум, выходные 200 000 сум с человека. Заявка — формой на странице бассейна. Всё остальное на территории — для гостей, которые остановились у нас.",
-      uz: "☀️ Topchan ijarasi bilan kunlik dam olishni endi o'tkazmaymiz — majmua yashash bilan kurort sifatida ishlaydi: A-frame glemping va shale. Tunamasdan faqat basseyn — bir kunga (yozgi mavsum, mehmonlar soni cheklanmagan): ish kunlari kishi boshiga 100 000 so'm, dam olish kunlari 200 000 so'm. Ariza — basseyn sahifasidagi shakl orqali. Hududdagi qolgan hamma narsa — bizda tunab qolgan mehmonlar uchun.",
+      uz: "☀️ Topchan ijarasi bilan kunlik dam olish endi yo'q — majmua mehmonlar tunab qoladigan kurort sifatida ishlaydi: A-frame glemping va shale. Tunamasdan faqat basseyn — bir kunga (yozgi mavsum, mehmonlar soni cheklanmagan): ish kunlari kishi boshiga 100 000 so'm, dam olish kunlari 200 000 so'm. Ariza — basseyn sahifasidagi shakl orqali. Hududdagi qolgan hamma narsa — bizda tunab qolgan mehmonlar uchun.",
       en: "☀️ We no longer run day visits with topchan rental — the property operates as a resort with overnight stays: A-frame glamping and chalets. The only thing bookable without staying over is the pool for a day (summer season, any group size): 100 000 UZS per person on weekdays, 200 000 UZS at weekends. Everything else on the grounds is for guests staying with us.",
     },
   },
@@ -218,7 +218,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["парковка", "машина", "стоянка", "avtoturargoh", "mashina", "parking", "car"],
     answer: {
       ru: "🅿️ На территории есть бесплатная парковка для гостей — у коттеджей и общая на въезде. Также доступны места для зарядки электромобилей.",
-      uz: "🅿️ Hududda mehmonlar uchun bepul avtoturargoh bor — uychalar yonida va kirishda umumiy. Elektromobillarni zaryadlash joylari ham mavjud.",
+      uz: "🅿️ Hududda mehmonlar uchun bepul avtoturargoh bor — uychalar yonida, shuningdek kirish joyida umumiy turargoh. Elektromobillarni zaryadlash joylari ham mavjud.",
       en: "🅿️ Free guest parking is available — by the cottages and a shared lot at the entrance. EV charging spots are also available.",
     },
   },
@@ -240,7 +240,7 @@ export const knowledge: KnowledgeEntry[] = [
     keywords: ["контакт", "телефон", "номер", "позвонить", "связаться", "telefon", "raqam", "aloqa", "contact", "phone", "call", "number"],
     answer: {
       ru: `📞 Свяжитесь с нами:\n• Телефон: ${contacts.phone}\n• WhatsApp: ${contacts.whatsapp}\n• Telegram: ${contacts.telegram}\n• Instagram: ${contacts.instagram}\n• Email: ${contacts.email}\n\nРаботаем ежедневно ${contacts.schedule.ru}.`,
-      uz: `📞 Biz bilan bog'laning:\n• Telefon: ${contacts.phone}\n• WhatsApp: ${contacts.whatsapp}\n• Telegram: ${contacts.telegram}\n• Instagram: ${contacts.instagram}\n• Email: ${contacts.email}\n\nHar kuni ishlaymiz, ${contacts.schedule.uz}.`,
+      uz: `📞 Biz bilan bog'laning:\n• Telefon: ${contacts.phone}\n• WhatsApp: ${contacts.whatsapp}\n• Telegram: ${contacts.telegram}\n• Instagram: ${contacts.instagram}\n• Email: ${contacts.email}\n\nHar kuni ishlaymiz. ${contacts.schedule.uz}.`,
       en: `📞 Get in touch:\n• Phone: ${contacts.phone}\n• WhatsApp: ${contacts.whatsapp}\n• Telegram: ${contacts.telegram}\n• Instagram: ${contacts.instagram}\n• Email: ${contacts.email}\n\nOpen daily, ${contacts.schedule.en}.`,
     },
   },

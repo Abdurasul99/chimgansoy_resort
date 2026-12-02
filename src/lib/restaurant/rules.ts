@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: RestaurantSettings = {
   name: { ru: "Сазанчик", uz: "Sazanchik", en: "Sazanchik" },
   tagline: {
     ru: "Ресторан в CHIMGAN DARBAZA",
-    uz: "CHIMGAN DARBAZAdagi restoran",
+    uz: "CHIMGAN DARBAZA kurortidagi restoran",
     en: "The restaurant at CHIMGAN DARBAZA",
   },
   about: {

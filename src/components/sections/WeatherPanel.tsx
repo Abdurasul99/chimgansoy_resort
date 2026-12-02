@@ -86,7 +86,7 @@ const T:{[l:string]:{[k:string]:string}} = {
     badge:"KURORT ATMOSFERASI",location:"Chimgan Darbaza, O'zbekiston",
     sunrise:"Quyosh chiqishi",sunset:"Quyosh botishi",aqi:"AQI",
     feelsLike:"Seziladi",todayFor:"Bugun eng yaxshisi",
-    humidity:"Namlik",wind:"Shamol",pressure:"Bosim",uv:"UV Indeksi",
+    humidity:"Namlik",wind:"Shamol",pressure:"Bosim",uv:"UV indeksi",
     moonLabel:"Oy fazasi",altitude:"Kurort balandligi",
     forecast:"Haftalik prognoz",today:"Bugun",
     bestBadge:"★ Eng yaxshi kun",

@@ -87,7 +87,7 @@ const COPY = {
     guests: { ru: "Гостям домиков — спуск бесплатно", uz: "Uycha mehmonlariga bir marta uchish bepul", en: "Cabin guests ride once free" } as L,
     facts: {
       ru: ["Трасса 160 м", "Автоматический подъём", "Подсветка вечером", "Ватрушка выдаётся на месте", "Детям — с 5 лет и от 110 см"],
-      uz: ["160 m trassa", "Avtomatik ko'targich", "Kechqurun yoritiladi", "Tyubing joyida beriladi", "Bolalar — 5 yoshdan va 110 sm dan"],
+      uz: ["160 m trassa", "Avtomatik ko'targich", "Kechqurun yoritiladi", "Tyubing joyida beriladi", "Bolalar — 5 yoshdan va bo'yi 110 sm dan"],
       en: ["160 m track", "Powered lift", "Lit in the evening", "Tube provided on site", "Children from age 5 and 110 cm"],
     } as LL,
     book: { ru: "Купить билет", uz: "Chipta sotib olish", en: "Buy a ticket" } as L,

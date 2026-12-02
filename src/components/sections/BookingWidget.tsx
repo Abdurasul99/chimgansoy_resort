@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { getFirstSearchParam, type SearchParams } from "@/lib/search-params";
 import { Icon } from "@/components/ui/Icon";
-import { DatePicker } from "@/components/ui/DatePicker";
+import { DateRangeFields } from "@/components/ui/DateRangeFields";
 import { GuestSelect } from "@/components/ui/GuestSelect";
 
 type BookingWidgetProps = {
@@ -33,8 +33,7 @@ export function BookingWidget({ locale, variant = "compact", searchParams }: Boo
           method="get"
           className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:grid-rows-2 sm:grid-flow-col"
         >
-          <DatePicker name="checkin" label={dict.checkIn} defaultValue={checkin} locale={locale} minToday />
-          <DatePicker name="checkout" label={dict.checkOut} defaultValue={checkout} locale={locale} minToday />
+          <DateRangeFields locale={locale} checkinLabel={dict.checkIn} checkoutLabel={dict.checkOut} defaultCheckin={checkin} defaultCheckout={checkout} />
           <GuestSelect name="guests" label={dict.guests} defaultValue={selectedGuests} locale={locale} />
           <button
             type="submit"
@@ -74,8 +73,7 @@ export function BookingWidget({ locale, variant = "compact", searchParams }: Boo
               isFull ? "lg:grid-cols-[1fr_1fr_0.9fr_0.8fr_0.9fr]" : "lg:grid-cols-[1fr_1fr_0.9fr_0.9fr]"
             }`}
           >
-            <DatePicker name="checkin" label={dict.checkIn} defaultValue={checkin} locale={locale} minToday />
-            <DatePicker name="checkout" label={dict.checkOut} defaultValue={checkout} locale={locale} minToday />
+            <DateRangeFields locale={locale} checkinLabel={dict.checkIn} checkoutLabel={dict.checkOut} defaultCheckin={checkin} defaultCheckout={checkout} />
             <GuestSelect name="guests" label={dict.guests} defaultValue={selectedGuests} locale={locale} />
 
             {isFull ? (

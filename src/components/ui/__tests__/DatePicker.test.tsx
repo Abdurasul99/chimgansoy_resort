@@ -114,6 +114,37 @@ describe("DatePicker", () => {
     expect(screen.getByText("Du")).toBeInTheDocument();
   });
 
+  it("minDate: дни до неё закрыты, «Сегодня» не предлагается, открывается её месяц", async () => {
+    // Календарь выезда: заезд 9 января — выезд не раньше 10-го. Без minDate
+    // гость ставил выезд раньше заезда и узнавал об ошибке от сервера.
+    const user = userEvent.setup();
+    render(<DatePicker name="checkout" label="X" locale="uz" minToday minDate="2099-01-10" />);
+    await user.click(screen.getByText("Sana tanlash"));
+    expect(screen.getByText(/Yanvar/)).toBeInTheDocument();
+    expect(document.querySelector('[data-date="2099-01-09"]')).toBeDisabled();
+    expect(document.querySelector('[data-date="2099-01-10"]')).not.toBeDisabled();
+    expect(screen.queryByText("Bugun")).not.toBeInTheDocument();
+    // кнопки листания — по-узбекски, а не «Next month»
+    expect(screen.getByRole("button", { name: "Keyingi oy" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Oldingi oy" })).toBeInTheDocument();
+  });
+
+  it("цена под числом на /uz — с латинской k, не с кириллической «к»", async () => {
+    const user = userEvent.setup();
+    render(
+      <DatePicker
+        name="checkin"
+        label="X"
+        locale="uz"
+        defaultValue="2099-03-10"
+        days={{ "2099-03-12": { price: 1_700_000, free: true } }}
+      />,
+    );
+    await user.click(screen.getByText(/10 mar 2099/));
+    const cell = document.querySelector('[data-date="2099-03-12"]')!;
+    expect(cell.textContent).toBe("121700k");
+  });
+
   it("renders EN labels when locale=en", () => {
     render(
       <DatePicker

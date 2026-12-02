@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { checkoutDays, checkoutStillValid, nextDayISO } from "@/lib/date-range";
 import { submitStayRequest, type StayRequestState } from "@/app/actions/stay-request";
 import { CountInput } from "@/components/ui/CountInput";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -91,7 +92,7 @@ const COPY: Record<Locale, Record<string, string>> = {
     checking: "Bo'sh uychalarni tekshiryapmiz…",
     free: "Tanlangan sanalarga bo'sh",
     busy: "Bu sanalarga hammasi band — boshqa sanalarni tanlang",
-    priceFrom: "dan",
+    // «от» по-узбекски — окончание: «1 700 000 so'mdan» (см. priceFromText).
     sum: "so'm",
     promoOffer: "Uchinchi kechani qo'shing — «2+1» aksiyasi bo'yicha u bepul",
     promoOfferCta: "Bir kechaga uzaytirish",
@@ -133,6 +134,17 @@ const COPY: Record<Locale, Record<string, string>> = {
     promoTooLate: "The 2+1 offer runs until {until}: the last arrival for it is {last}",
   },
 };
+
+/**
+ * «от 1 700 000 сум» / «1 700 000 so'mdan» / «from 1,700,000 UZS».
+ * По-узбекски «от» — окончание после валюты, а не слово перед числом: прежняя
+ * сборка давала «dan 1 700 000 so'm» (02.12.2026).
+ */
+function priceFromText(price: number, locale: Locale): string {
+  const n = price.toLocaleString("ru-RU").replaceAll(",", " ");
+  const t = COPY[locale];
+  return locale === "uz" ? `${n} ${t.sum}dan` : `${t.priceFrom} ${n} ${t.sum}`;
+}
 
 const field =
   "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/30";
@@ -239,6 +251,17 @@ export function StayRequestForm({
     };
   }, [room, month]);
 
+  /**
+   * Календарь выезда: открыт со дня после заезда, а занятость в нём — по
+   * ночам между заездом и выездом. Выехать в день, когда заезжает следующий
+   * гость, можно; перепрыгнуть через чужую бронь — нельзя.
+   */
+  const outDays = useMemo(() => checkoutDays(checkin, calendar), [checkin, calendar]);
+  const onCheckin = (v: string) => {
+    setCheckin(v);
+    if (!checkoutStillValid(v, checkout, calendar)) setCheckout("");
+  };
+
   /** Занято — единственное состояние, при котором отправка блокируется. */
   const busy = avail?.status === "busy";
 
@@ -293,7 +316,7 @@ export function StayRequestForm({
             minToday
             days={calendar}
             onMonthChange={setMonth}
-            onChange={setCheckin}
+            onChange={onCheckin}
           />
         </label>
         <label className="block">
@@ -305,7 +328,8 @@ export function StayRequestForm({
             label={t.checkout}
             locale={locale}
             minToday
-            days={calendar}
+            minDate={checkin ? nextDayISO(checkin) : undefined}
+            days={outDays}
             onMonthChange={setMonth}
             onChange={setCheckout}
             // Кнопка «Продлить на ночь» ставит выезд сама — без этого в заявку
@@ -379,7 +403,7 @@ export function StayRequestForm({
       {!checking && avail?.status === "free" && (
         <p className="mt-5 rounded-xl bg-[var(--green,#3f7d52)]/12 px-4 py-2.5 text-sm font-bold text-[var(--green,#3f7d52)]">
           {t.free}
-          {avail.price ? ` · ${t.priceFrom} ${avail.price.toLocaleString("ru-RU").replaceAll(",", " ")} ${t.sum}` : ""}
+          {avail.price ? ` · ${priceFromText(avail.price, locale)}` : ""}
         </p>
       )}
       {/*

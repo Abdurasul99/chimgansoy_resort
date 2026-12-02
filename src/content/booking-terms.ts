@@ -78,7 +78,7 @@ export const bookingTermsCopy = {
     read: "Yuborishdan oldin quyidagilar bilan tanishing:",
     readBooking: "Bron qilishdan oldin quyidagilar bilan tanishing:",
     offer: "ommaviy oferta",
-    and: "va",
+    and: "hamda",
     refund: "bekor qilish va qaytarish qoidalari",
     agree: "Ariza yuborish orqali siz ushbu shartlarni o'qiganingizni va roziligingizni tasdiqlaysiz.",
     agreeBooking: "Bronni rasmiylashtirish orqali siz ushbu shartlarni o'qiganingizni va roziligingizni tasdiqlaysiz.",

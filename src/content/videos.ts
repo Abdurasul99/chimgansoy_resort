@@ -53,7 +53,7 @@ export const tubingVideos: VideoClip[] = [
     title: { ru: "Спуск от первого лица", uz: "Birinchi shaxs ko'zi bilan", en: "The run, first person" },
     caption: {
       ru: "Вся трасса сверху донизу — так это выглядит с ватрушки",
-      uz: "Trassa boshidan oxirigacha — tyubingdan qanday ko'rinadi",
+      uz: "Butun trassa tepadan pastgacha — tyubingdan shunday ko'rinadi",
       en: "The whole track top to bottom, seen from the tube",
     },
   },
@@ -189,7 +189,7 @@ export const glampingVideos: VideoClip[] = [
     title: { ru: "Глэмпинг внутри", uz: "Glemping ichkarisi", en: "Inside the A-frame" },
     caption: {
       ru: "Домик A-frame целиком: кровать, санузел и терраса",
-      uz: "A-frame uycha to'liq: karavot, hammom va terrasa",
+      uz: "A-frame uycha to'liqligicha: karavot, hammom va terrasa",
       en: "The whole A-frame: the bed, the bathroom and the terrace",
     },
   },

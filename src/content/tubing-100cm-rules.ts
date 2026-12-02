@@ -85,7 +85,7 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
         "Yakka uchish: bitta tyubingda FAQAT BIR KISHI uchishi mumkin. Katta odamning bola bilan birga uchishi taqiqlanadi.",
         "To'g'ri o'tirish: faqat o'tirgan holda uchish mumkin. Markaziy chuqurchaga chuqur o'tiring, orqaga suyaning va yon tutqichlarni ikki qo'l bilan mahkam ushlang. Oyoqlar biroz ko'tarilgan bo'lishi va trassaga tegmasligi kerak.",
         "Vazn cheklovi: kameraning yorilishi yoki boshqaruv yo'qolishining oldini olish uchun uchayotgan kishining vazni 95 kg dan oshmasligi kerak.",
-        "Taqiqlangan holatlar: tik turib, tiz cho'kib, to'rt oyoqlab, qorinda yotib, orqa yoki bosh bilan oldinga uchish taqiqlanadi. Harakat vaqtida oyoq yoki qo'l bilan tormozlash taqiqlanadi.",
+        "Taqiqlangan holatlar: tik turib, tiz cho'kib, to'rt oyoqlab, qorinda yotib, orqa o'girib yoki boshni oldinga qilib uchish taqiqlanadi. Harakat vaqtida oyoq yoki qo'l bilan tormozlash taqiqlanadi.",
       ],
       en: [
         "Solo descent: only ONE PERSON may ride a tube. An adult riding together with a child is not allowed.",
@@ -140,7 +140,7 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
         "Tyubing to'liq to'xtagach, darhol turib, tyubing bilan birga to'xtash hududini tark etish kerak. Uchish trassasi bo'ylab yuqoriga qaytish taqiqlanadi.",
         "Tyubinglarni bog'lash yoki ulash, parallel uchishda qo'l ushlash va bir-birini itarish taqiqlanadi.",
         "Ko'zoynak taqib uchish taqiqlanadi.",
-        "O'tkir yoki katta buyumlar va hayvonlar bilan uchish taqiqlanadi. Alkogol, giyohvand yoki zaharli moddalar ta'siridagi hamda faol jismoniy yuklamaga tibbiy qarshi ko'rsatmasi bor shaxslar uchishga qo'yilmaydi.",
+        "O'tkir yoki katta buyumlar va hayvonlar bilan uchish taqiqlanadi. Alkogol, giyohvand yoki zaharli moddalar ta'siridagi shaxslar, shuningdek faol jismoniy yuklamaga tibbiy qarshi ko'rsatmasi bor shaxslar uchishga qo'yilmaydi.",
       ],
       en: [
         "Start only after the operator gives permission and the track and run-out area are completely clear of previous riders.",
@@ -169,7 +169,7 @@ export const tubing100cmOfferSection: TubingSafetySection = {
       ...flattenRules("ru"),
     ],
     uz: [
-      "18.08.2026 dagi 3-sonli tahrir. Diametr, yuklama, o'tirish holati, bolalarni qo'yish va birga uchish bo'yicha tafovut bo'lsa, ushbu bo'lim ustuvor hisoblanadi.",
+      "18.08.2026 dagi 3-sonli tahrir. Diametr, yuklama, o'tirish holati, bolalarni uchishga qo'yish va birga uchish bo'yicha tafovut bo'lsa, ushbu bo'lim ustuvor hisoblanadi.",
       ...flattenRules("uz"),
     ],
     en: [

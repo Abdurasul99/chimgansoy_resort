@@ -168,7 +168,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Кухня-зал шале: угловой диван, обеденный стол и деревянный свод",
-      uz: "Shale oshxona-zali: burchak divan, ovqat stoli va yog'och gumbaz",
+      uz: "Shale oshxona-zali: burchak divan, ovqat stoli va qiya yog'och shift",
       en: "Chalet kitchen-lounge: corner sofa, dining table and timber vault",
     },
   },
@@ -208,7 +208,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Санузел шале со стеклянной душевой — свой у каждой спальни",
-      uz: "Shishali dushli shale hammomi — har bir yotoqxonada alohida",
+      uz: "Shisha dush kabinali shale hammomi — har bir yotoqxonada alohida",
       en: "Chalet bathroom with a glass shower — one per bedroom",
     },
   },
@@ -273,7 +273,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Двуспальная кровать под деревянным сводом A-frame",
-      uz: "A-frame yog'och gumbazi ostidagi ikki kishilik karavot",
+      uz: "A-frame uychaning qiya yog'och shifti ostidagi ikki kishilik karavot",
       en: "Double bed under the wooden A-frame vault",
     },
   },
@@ -557,7 +557,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Пологий вход в воду с поручнем и мозаикой",
-      uz: "Ushlagich va mozaikali qulay suvga tushish joyi",
+      uz: "Ushlagich va mozaikali, suvga qiya tushish joyi",
       en: "The shallow entry with its handrail and mosaic",
     },
   },
@@ -676,7 +676,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Плов на узбекском лягане с помидорами и зеленью",
-      uz: "O'zbek lyaganida palov, pomidor va ko'kat bilan",
+      uz: "O'zbek laganida palov, pomidor va ko'kat bilan",
       en: "Plov on a traditional Uzbek lyagan with tomatoes and herbs",
     },
   },
@@ -708,7 +708,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Кухня-зал шале: сводчатый потолок с балками, диван и обеденный стол",
-      uz: "Shale oshxona-zali: balkali gumbazsimon shift, divan va ovqatlanish stoli",
+      uz: "Shale oshxona-zali: balkali qiya shift, divan va ovqatlanish stoli",
       en: "The chalet kitchen-lounge: a beamed vaulted ceiling, sofa and dining table",
     },
   },

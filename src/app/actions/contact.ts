@@ -24,7 +24,7 @@ const MESSAGES = {
     nameRequired: "Ismingizni kiriting",
     phoneRequired: "Telefon raqamingizni kiriting",
     phoneInvalid: "Telefon raqamini tekshiring",
-    dateInvalid: "Ketish sanasi kelish sanasidan keyin bo'lishi kerak",
+    dateInvalid: "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak",
     messageRequired: "Savolingizni yozing — aks holda administrator qo'ng'iroq qilib qaytadan so'rashiga to'g'ri keladi",
     deliveryFailed:
       "Arizani yuborib bo'lmadi. Iltimos, bizga qo'ng'iroq qiling: +998 70 176 00 11",

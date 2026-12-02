@@ -124,7 +124,7 @@ export const services: Service[] = [
     },
     description: {
       ru: "Пикник-зона находится у тюбинг-горки — это одно и то же место. Территория открыта для гостей на всё время проживания: прогулочные дорожки между домиками, открытые площадки с панорамой на Чимган, детская площадка и места для встреч на воздухе. Парковка — рядом с домиком, зона мангала — в нескольких шагах.",
-      uz: "Piknik zonasi tyubing tepaligi yonida — bu bir joy. Hudud yashash davomida mehmonlar uchun ochiq: uychalar orasidagi sayr yo'lakchalari, Chimyon panoramasi bilan ochiq maydonlar, bolalar maydonchasi va ochiq havoda uchrashuv joylari. Avtoturargoh — uycha yonida, mangal zonasi — bir necha qadamda.",
+      uz: "Piknik zonasi tyubing tepaligi yonida — bu ayni bir joy. Hudud yashash davomida mehmonlar uchun ochiq: uychalar orasidagi sayr yo'lakchalari, Chimyon panoramasi bilan ochiq maydonlar, bolalar maydonchasi va ochiq havoda uchrashuv joylari. Avtoturargoh — uycha yonida, mangal zonasi — bir necha qadamda.",
       en: "The picnic area is by the tubing hill — they are the same place. The grounds are open to guests for the whole stay: walking paths between the cabins, open lawns with a view of the Chimgan range, a kids playground, and spots to gather outdoors. Parking sits by your cabin, the BBQ area a few steps away.",
     },
     highlights: {
@@ -197,7 +197,7 @@ export const services: Service[] = [
     title: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" },
     shortDescription: {
       ru: "Всесезонная трасса 160 метров с автоматическим подъёмом — работает круглый год, не только по снегу.",
-      uz: "Avtomatik ko'targichli 160 metrlik har faslda ishlaydigan trassa — faqat qorda emas, yil davomida ishlaydi.",
+      uz: "Avtomatik ko'targichli 160 metrlik, barcha fasllarga mo'ljallangan trassa — faqat qorda emas, yil davomida ishlaydi.",
       en: "A 160-metre all-season track with a powered lift — open year-round, not just on snow.",
     },
     description: {
@@ -210,7 +210,7 @@ export const services: Service[] = [
       uz: ["Yil davomida ishlaydi", "160 m trassa, avtomatik ko'targich", "2 yoki 4 marta uchish paketlari", "Butun hafta bir xil narx"],
       en: ["Open all year", "160 m track with a powered lift", "Packages of 2 or 4 rides", "One price all week"],
     },
-    bestFor: { ru: "Компании и дети от 7 лет", uz: "Do'stlar va 7 yoshdan bolalar", en: "Groups and children from 7" },
+    bestFor: { ru: "Компании и дети от 7 лет", uz: "Do'stlar va 7 yoshdan boshlab bolalar", en: "Groups and children from 7" },
   },
 ];
 

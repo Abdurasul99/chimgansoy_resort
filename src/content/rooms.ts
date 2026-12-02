@@ -138,7 +138,7 @@ export const rooms: Room[] = [
     },
     features: {
       ru: ["Стандартно 2 гостя, максимум 3 — третье место за доплату", "1 спальная комната, 32 м²", "Собственный санузел 3,6 м²", "Собственная терраса", "Заезд с 15:00, выезд до 12:00"],
-      uz: ["Standart 2 mehmon, maksimum 3 — uchinchi joy qo'shimcha to'lov evaziga", "1 yotoq xonasi, 32 m²", "Xususiy hammom 3,6 m²", "Xususiy terrasa", "Kirish 15:00 dan, chiqish 12:00 gacha"],
+      uz: ["Standart 2 mehmon, maksimum 3 — uchinchi joy qo'shimcha to'lov evaziga", "1 yotoqxona, 32 m²", "Xususiy hammom 3,6 m²", "Xususiy terrasa", "Kirish 15:00 dan, chiqish 12:00 gacha"],
       en: ["2 guests as standard, 3 maximum — the third place is charged", "1 bedroom, 32 m²", "Private bathroom 3.6 m²", "Private terrace", "Check-in from 15:00, check-out by 12:00"],
     },
     // Тюбинг: один бесплатный спуск на КАЖДОГО проживающего (оператор, голосом
@@ -163,7 +163,7 @@ export const rooms: Room[] = [
       {
         label: {
           ru: "Тюбинг: спуск каждому гостю",
-          uz: "Tyubing: har bir mehmonga bir uchish",
+          uz: "Tyubing: har bir mehmonga bir marta uchish",
           en: "Tubing: a ride for every guest",
         },
         highlight: true,
@@ -263,7 +263,7 @@ export const rooms: Room[] = [
       {
         label: {
           ru: "Тюбинг: спуск каждому гостю",
-          uz: "Tyubing: har bir mehmonga bir uchish",
+          uz: "Tyubing: har bir mehmonga bir marta uchish",
           en: "Tubing: a ride for every guest",
         },
         highlight: true,
@@ -297,7 +297,7 @@ export const rooms: Room[] = [
     title: { ru: "Бассейн", uz: "Basseyn", en: "Pool" },
     eyebrow: {
       ru: "Летний отдых у воды",
-      uz: "Suv bo'yida yozgi dam",
+      uz: "Suv bo'yida yozgi hordiq",
       en: "Summer by the water",
     },
     shortDescription: {
@@ -311,7 +311,7 @@ export const rooms: Room[] = [
       // the weekend rate, so the page was quoting a price the form would not
       // honour.
       ru: "Гостям глэмпинга и шале бассейн включён в стоимость проживания — отдельно бронировать не нужно. Приехать только на бассейн, без ночёвки, тоже можно, гостей без ограничения. Тариф с человека зависит от дня недели, дети 5–15 лет вдвое дешевле, до 5 лет бесплатно — суммы в форме заявки ниже. Оставьте заявку ниже — администратор перезвонит и подтвердит время. Рядом кухня и зона мангала.",
-      uz: "Glemping va shale mehmonlari uchun basseyn yashash narxiga kiritilgan — alohida bron qilish shart emas. Faqat basseynga, tunamasdan kelish ham mumkin, mehmonlar soni cheklanmagan. Kishi boshiga tarif hafta kuniga bog'liq, 5–15 yoshli bolalar ikki barobar arzon, 5 yoshgacha bepul — summalar quyidagi ariza shaklida. Quyida ariza qoldiring — administrator qo'ng'iroq qilib, vaqtni tasdiqlaydi. Yaqinida oshxona va mangal zonasi.",
+      uz: "Glemping va shale mehmonlari uchun basseyn yashash narxiga kiritilgan — alohida bron qilish shart emas. Faqat basseynga, tunamasdan kelish ham mumkin, mehmonlar soni cheklanmagan. Kishi boshiga tarif hafta kuniga bog'liq, 5–15 yoshli bolalar ikki baravar arzon, 5 yoshgacha bepul — summalar quyidagi ariza shaklida. Quyida ariza qoldiring — administrator qo'ng'iroq qilib, vaqtni tasdiqlaydi. Yaqinida oshxona va mangal zonasi.",
       en: "For glamping and chalet guests the pool is included in the room rate — no separate booking needed. Coming just for the pool, without an overnight stay, also works, with no cap on group size. The per-person rate depends on the day of the week, children 5–15 are half price and under-fives are free — the figures are in the request form below. Send a request below and our administrator will call back to confirm the time. The kitchen and BBQ area are nearby.",
     },
     // Fixed tariff now — the engine no longer prices this one.
@@ -324,7 +324,7 @@ export const rooms: Room[] = [
     size: { ru: "Открытый бассейн 680 м²", uz: "680 m² ochiq basseyn", en: "680 m² outdoor pool" },
     amenities: {
       ru: ["Открытый бассейн 680 м²", "Детский бассейн", "Пул-бар с посадочными местами", "Бунгало Standard и Family у воды", "Панорама гор"],
-      uz: ["680 m² ochiq basseyn", "Bolalar basseyni", "O'tirish joylari bilan bar", "Suv bo'yida Standard va Family bungalolar", "Tog' panoramasi"],
+      uz: ["680 m² ochiq basseyn", "Bolalar basseyni", "O'tirish joylari bo'lgan bar", "Suv bo'yida Standard va Family bungalolar", "Tog' panoramasi"],
       en: ["680 m² outdoor pool", "Children's pool", "Pool bar with seating", "Standard and Family bungalows by the water", "Mountain panorama"],
     },
     features: {

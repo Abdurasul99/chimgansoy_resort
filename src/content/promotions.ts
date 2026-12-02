@@ -127,7 +127,7 @@ export const promotions: Promotion[] = [
     },
     description: {
       ru: "Две ночи с 31 декабря по 2 января: гала-ужин с ведущим и DJ, шоу с Дедом Морозом и Снегурочкой, вечеринка после полуночи и праздничный плов на открытом огне.",
-      uz: "31-dekabrdan 2-yanvargacha ikki kecha: boshlovchi va DJ bilan gala-kechki ovqat, Qor bobo va Qorqiz shousi, yarim tundan keyin bazm hamda ochiq olovda bayram palovi.",
+      uz: "31-dekabrdan 2-yanvargacha ikki kecha: boshlovchi va DJ bilan gala-ziyofat, Qorbobo va Qorqiz shousi, yarim tundan keyin bazm hamda ochiq olovda bayram palovi.",
       en: "Two nights from December 31 to January 2: a gala dinner with a host and a DJ, a show with Ded Moroz and Snegurochka, a party after midnight and festive plov cooked over an open fire.",
     },
     packagePrices: [
@@ -143,7 +143,7 @@ export const promotions: Promotion[] = [
           "2.01 — завтрак и выезд до 12:00",
         ],
         uz: [
-          "31.12 — 15:00 dan joylashish; 20:00 dan gala-kechki ovqat, boshlovchi, DJ, Qor bobo va Qorqiz shousi, yarim tundan keyin bazm",
+          "31.12 — 15:00 dan kirish; 20:00 dan gala-ziyofat, boshlovchi, DJ, Qorbobo va Qorqiz shousi, yarim tundan keyin bazm",
           "1.01 — kechroq nonushta, qishki o'yin-kulgilar, soat 14:00 da ochiq olovda bayram palovi",
           "2.01 — nonushta va 12:00 gacha chiqish",
         ],

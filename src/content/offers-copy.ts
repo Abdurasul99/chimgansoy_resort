@@ -93,7 +93,7 @@ export const PACKAGE_COLS = {
   uz: {
     how: "Butun paket narxi",
     total: "2 kecha",
-    per: "Har bir mehmon",
+    per: "Mehmon boshiga",
     guests: (n: number) => `${n} mehmonga`,
     note: "Narxlar so'mda. Yashash, dastur va nonushtalar narxga kiradi.",
   },

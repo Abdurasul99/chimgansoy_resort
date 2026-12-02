@@ -146,7 +146,7 @@ export async function Footer({ locale }: FooterProps) {
           <div className="space-y-6">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
-                {locale === "ru" ? "Контакты" : locale === "uz" ? "Kontaktlar" : "Contact"}
+                {locale === "ru" ? "Контакты" : locale === "uz" ? "Aloqa" : "Contact"}
               </p>
               <div className="mt-4 space-y-2 text-sm text-[var(--muted)]">
                 <p>{text(contacts.address, locale)}</p>

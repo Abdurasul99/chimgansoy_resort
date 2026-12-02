@@ -35,7 +35,7 @@ export const pageSeo = {
     },
     description: {
       ru: "Глэмпинг на природе или просторное шале для компании — выберите формат и забронируйте ночь в горах Чимгана.",
-      uz: "Tabiat qo'ynidagi glemping yoki keng shale — formatni tanlang va Chimyon tog'larida tunni bron qiling.",
+      uz: "Tabiat qo'ynidagi glemping yoki do'stlar davrasi uchun keng shale — formatni tanlang va Chimyon tog'larida tunni bron qiling.",
       en: "Glamping in nature or a spacious chalet for your group — pick a format and book a night in the Chimgan mountains.",
     },
   },
@@ -47,7 +47,7 @@ export const pageSeo = {
     },
     description: {
       ru: "Кухня и ресторан, мангал и казан, зоны отдыха, детская площадка и горные маршруты рядом с курортом.",
-      uz: "Oshxona va restoran, mangal va qozon, dam olish zonalari, bolalar maydoni va kurort yaqinidagi tog' marshrutlari.",
+      uz: "Oshxona va restoran, mangal va qozon, dam olish zonalari, bolalar maydonchasi va kurort yaqinidagi tog' marshrutlari.",
       en: "Kitchen and restaurant, BBQ and kazan, lounge areas, a kids playground, and mountain trails next to the resort.",
     },
   },

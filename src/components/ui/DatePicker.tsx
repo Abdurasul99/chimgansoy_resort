@@ -19,6 +19,15 @@ type DatePickerProps = {
    */
   maxDate?: string;
   /**
+   * Первая дата, которую можно выбрать (ISO, включительно).
+   *
+   * Для выезда — день после заезда. Без этого календарь выезда давал выбрать
+   * день раньше заезда или сам день заезда, и гость узнавал об ошибке только
+   * от сервера, заполнив всю форму (02.12.2026). Если ничего не выбрано,
+   * календарь открывается на месяце этой даты, а не на сегодняшнем.
+   */
+  minDate?: string;
+  /**
    * Fires with the ISO date whenever the selection changes ("" when cleared).
    *
    * The value lives in a React-controlled hidden input, and React does not
@@ -58,7 +67,7 @@ const monthNames: Record<Locale, string[]> = {
 
 const monthShort: Record<Locale, string[]> = {
   ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
-  uz: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"],
+  uz: ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"],
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 };
 
@@ -76,6 +85,10 @@ const placeholders: Record<Locale, string> = {
 
 const clearLabels: Record<Locale, string> = { ru: "Сбросить", uz: "Tozalash", en: "Clear" };
 const todayLabels: Record<Locale, string> = { ru: "Сегодня", uz: "Bugun", en: "Today" };
+const prevLabels: Record<Locale, string> = { ru: "Предыдущий месяц", uz: "Oldingi oy", en: "Previous month" };
+const nextLabels: Record<Locale, string> = { ru: "Следующий месяц", uz: "Keyingi oy", en: "Next month" };
+/** «1700к» — тысячи под числом. На /uz и /en кириллическая «к» была чужой буквой. */
+const thousands: Record<Locale, string> = { ru: "к", uz: "k", en: "k" };
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -97,7 +110,7 @@ function displayValue(iso: string, locale: Locale): string {
   return `${p.d} ${monthShort[locale][p.m]} ${p.y}`;
 }
 
-export function DatePicker({ name, label, defaultValue = "", locale, minToday = false, maxDate, onChange, days, onMonthChange, value: external }: DatePickerProps) {
+export function DatePicker({ name, label, defaultValue = "", locale, minToday = false, maxDate, minDate, onChange, days, onMonthChange, value: external }: DatePickerProps) {
   const [value, setValue] = useState(external ?? defaultValue);
   const [open, setOpen] = useState(false);
   // Родитель поменял дату сам — подстраиваемся прямо в рендере (так советует
@@ -162,7 +175,13 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
   // Measure synchronously on open so the portal appears correctly placed in the
   // same render (no flicker, no setState-in-effect).
   const toggleOpen = () => {
-    if (!open) place();
+    if (!open) {
+      place();
+      // Выезд без даты открывается на месяце заезда: заезд 3 января, а
+      // календарь показывает декабрь — лишний шаг и повод ошибиться.
+      const first = !value && minDate ? fromISO(minDate) : null;
+      if (first && (first.y > view.y || (first.y === view.y && first.m > view.m))) setView({ y: first.y, m: first.m });
+    }
     setOpen((o) => !o);
   };
 
@@ -214,8 +233,11 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
   function clear() {
     commit("");
   }
+  // «Сегодня» — только когда сегодня вообще можно выбрать: в календаре выезда
+  // кнопка ставила бы выезд раньше заезда.
+  const todayAllowed = Boolean(today) && !(minDate && today < minDate) && !(maxDate && today > maxDate) && !(days?.[today] && !days[today].free);
   function goToday() {
-    if (!today) return;
+    if (!today || !todayAllowed) return;
     const t = fromISO(today)!;
     setView({ y: t.y, m: t.m });
     commit(today);
@@ -282,7 +304,7 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
               type="button"
               onClick={navPrev}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
-              aria-label="Previous month"
+              aria-label={prevLabels[locale]}
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -295,7 +317,7 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
               type="button"
               onClick={navNext}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)]"
-              aria-label="Next month"
+              aria-label={nextLabels[locale]}
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -325,7 +347,7 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
               const info = days?.[cell.iso];
               // Занятый день выбрать нельзя — в этом весь смысл затеи.
               const isBusy = info ? !info.free : false;
-              const isDisabled = (minToday && today && cell.iso < today) || (maxDate && cell.iso > maxDate) || isBusy;
+              const isDisabled = (minToday && today && cell.iso < today) || (minDate && cell.iso < minDate) || (maxDate && cell.iso > maxDate) || isBusy;
               return (
                 <button
                   key={`${cell.iso}-${idx}`}
@@ -355,7 +377,8 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
                         isSelected ? "text-white/80" : "text-[var(--accent-ink)]"
                       }`}
                     >
-                      {Math.round(info.price / 1000)}к
+                      {Math.round(info.price / 1000)}
+                      {thousands[locale]}
                     </span>
                   )}
                   {days && isBusy && (
@@ -375,13 +398,15 @@ export function DatePicker({ name, label, defaultValue = "", locale, minToday = 
             >
               {clearLabels[locale]}
             </button>
-            <button
-              type="button"
-              onClick={goToday}
-              className="text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:text-[var(--accent)]"
-            >
-              {todayLabels[locale]}
-            </button>
+            {todayAllowed ? (
+              <button
+                type="button"
+                onClick={goToday}
+                className="text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:text-[var(--accent)]"
+              >
+                {todayLabels[locale]}
+              </button>
+            ) : null}
           </div>
         </div>,
         document.body,

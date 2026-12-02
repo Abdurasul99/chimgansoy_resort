@@ -38,7 +38,7 @@ const MESSAGES = {
     phoneRequired: "Telefon raqamingizni kiriting",
     phoneInvalid: "Telefon raqamini tekshiring",
     required: (label: string) => `«${label}» maydonini to'ldiring`,
-    range: (label: string, min: number, max: number) => `«${label}»: ${min} dan ${max} gacha`,
+    range: (label: string, min: number, max: number) => `«${label}»: ${min} dan ${max} gacha bo'lishi kerak`,
     datePast: "Bu sana o'tib ketgan — boshqasini tanlang",
     unknown: "Bu xizmat endi mavjud emas",
     failed: `Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: ${contacts.phone}`,

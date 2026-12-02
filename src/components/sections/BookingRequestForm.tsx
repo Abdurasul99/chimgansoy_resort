@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DatePicker } from "@/components/ui/DatePicker";
+import { DateRangeFields } from "@/components/ui/DateRangeFields";
 import { GuestSelect } from "@/components/ui/GuestSelect";
 import { rooms, EXELY_ROOM_TYPE } from "@/content/rooms";
 import { localizePath } from "@/i18n/routing";
@@ -113,8 +113,7 @@ export function BookingRequestForm({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <DatePicker name="checkin" label={labels.checkIn} defaultValue={defaultCheckin} locale={locale} minToday />
-          <DatePicker name="checkout" label={labels.checkOut} defaultValue={defaultCheckout} locale={locale} minToday />
+          <DateRangeFields locale={locale} checkinLabel={labels.checkIn} checkoutLabel={labels.checkOut} defaultCheckin={defaultCheckin} defaultCheckout={defaultCheckout} />
         </div>
 
         <GuestSelect name="guests" label={labels.guests} defaultValue={defaultGuests || "2"} locale={locale} />

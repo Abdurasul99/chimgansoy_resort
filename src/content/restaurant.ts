@@ -147,7 +147,7 @@ export const restaurantCopy: Record<Locale, RestaurantCopy> = {
       prev: "Orqaga",
       next: "Keyingisi",
       signature: "Bizning oshxonadan",
-      prices: (percent) => `Narxlar so'mda. Xizmat haqi — hisobga ${percent}%.`,
+      prices: (percent) => `Narxlar so'mda. Xizmat haqi hisobga ${percent}% qo'shiladi.`,
       extension: "Uychadan",
       extensionHint: "restoranning ichki raqami",
       delivery: "Yetkazib berish va olib ketish",

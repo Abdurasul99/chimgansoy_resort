@@ -13,7 +13,7 @@ import { DishSheet } from "./DishSheet";
 import { MountainLine } from "./MountainLine";
 import { RestIcon } from "./RestIcon";
 
-const OTHER: Record<Locale, string> = { ru: "Ещё", uz: "Yana", en: "More" };
+const OTHER: Record<Locale, string> = { ru: "Ещё", uz: "Boshqa taomlar", en: "More" };
 
 /** Строка меню: одно блюдо или несколько порций одного блюда («0,5 / 1 порция»). */
 type Row = { key: string; title: string; dishes: Dish[] };
@@ -284,7 +284,11 @@ function MenuRow({
       )}
       {/* Точки и цена — одним куском: длинное название на телефоне переносит
           их на следующую строку вместе, и цена остаётся у правого края. */}
-      <span className="flex min-w-[7rem] flex-1 items-baseline gap-2">
+      {/* flex-auto, а не flex-1: при flex-1 строка считала кусок шириной 7rem и
+          оставляла его на строке, хотя «35 000 / 55 000» шире — цена вылезала
+          за край телефона (390 px, 02.12.2026). Теперь кусок мерится по цене и
+          целиком уходит на новую строку, если не помещается. */}
+      <span className="flex min-w-[7rem] flex-auto items-baseline gap-2">
         <span aria-hidden className="sz-leader" />
         <span className={`shrink-0 whitespace-nowrap text-[15px] font-semibold tabular-nums ${off ? "text-[var(--sz-stone)]" : "text-[var(--sz-lamp)]"}`}>
           {prices}

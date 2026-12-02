@@ -63,8 +63,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // open" used to sit here — both describe a venue you leave before dinner.
 // Unit count comes from venueFacts(): 10 A-frames + 10 chalets.
 const stats = [
-  { value: "1700", label: { ru: "м над уровнем моря", uz: "m balandlikda", en: "m above sea level" } },
-  { value: "20", label: { ru: "домиков на территории", uz: "hududdagi uychalar", en: "cabins on the grounds" } },
+  { value: "1700", label: { ru: "м над уровнем моря", uz: "m dengiz sathidan balandlikda", en: "m above sea level" } },
+  { value: "20", label: { ru: "домиков на территории", uz: "uycha hududda", en: "cabins on the grounds" } },
   // 9, not 6 — corrected by the operator 2026-08-02 along with the pool area.
   { value: "9", label: { ru: "гектаров территории", uz: "gektar hudud", en: "hectares of grounds" } },
   { value: "45", label: { ru: "мин от Ташкента", uz: "daqiqa Toshkentdan", en: "min from Tashkent" } },
@@ -87,7 +87,7 @@ const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
 const fmt = (n: number) => n.toLocaleString("ru-RU").replaceAll(",", " ");
 const poolPriceLine: Record<string, string> = {
   ru: `Пн–Чт ${fmt(poolPricing.adult.weekday)} · Пт–Вс ${fmt(poolPricing.adult.weekend)} сум со взрослого · дети 5–15 вдвое дешевле`,
-  uz: `Du–Pa ${fmt(poolPricing.adult.weekday)} · Ju–Ya ${fmt(poolPricing.adult.weekend)} so'm kattalar uchun · 5–15 yosh ikki barobar arzon`,
+  uz: `Du–Pa ${fmt(poolPricing.adult.weekday)} · Ju–Ya ${fmt(poolPricing.adult.weekend)} so'm kattalar uchun · 5–15 yoshli bolalarga ikki baravar arzon`,
   en: `Mon–Thu ${fmt(poolPricing.adult.weekday)} · Fri–Sun ${fmt(poolPricing.adult.weekend)} UZS per adult · ages 5–15 half price`,
 };
 

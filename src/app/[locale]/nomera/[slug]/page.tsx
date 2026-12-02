@@ -194,7 +194,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
           "При заселении нужны паспорта всех проживающих.",
         ],
         uz: [
-          `Standart sig'im — ${occ.base} mehmon, maksimum ${occ.max}. Standartdan ortiq joylar — qo'shimcha to'lov evaziga.`,
+          `Standart sig'im — ${occ.base} mehmon, maksimum ${occ.max}. Standartdan ortiq o'rinlar — qo'shimcha to'lov evaziga.`,
           `Kirish ${stayRules.checkIn} dan, chiqish ${stayRules.checkOut} gacha. ${lateCheckOutNote.uz} Erta kirish — bandlikka qarab va qo'shimcha to'lov evaziga.`,
           ...(poolClosure.closed ? [] : [`Basseyn: kirishdan oldin, joylashishni kutib turganda — tasdiqlangan bron bilan bepul; chiqishdan keyin — bir kun uchun ${group(livePricing.pool.afterCheckOut)} so'm. Administratorni oldindan ogohlantiring.`]),
           `Bir kechaga qo'shimcha o'rin — ${adultFromAge} yosh va undan katta mehmon uchun ${group(livePricing.extraGuest.adult)} so'm, ${childFrom}–${childTo} yoshdagi bola uchun ${group(livePricing.extraGuest.child)} so'm. 0–${freeThroughAge} yoshdagi bolalar — bepul.`,
@@ -356,7 +356,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
               {/* Description */}
               <div className="motion-reveal">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">
-                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Xona haqida" : "About the room"}
+                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Uycha haqida" : "About the room"}
                 </p>
                 <p className="mt-4 text-lg leading-8 text-[var(--muted)]">{text(room.description, locale)}</p>
               </div>

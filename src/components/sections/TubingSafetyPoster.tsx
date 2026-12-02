@@ -37,7 +37,7 @@ const COPY: Record<
     body: "Ariza yuborishdan oldin diametri 100 sm bo'lgan tyubinglar qoidalari bilan tanishing: bir kishi uchadi, vazn 95 kg gacha.",
     alt: "Diametri 100 sm bo'lgan tyubinglardan foydalanish qoidalari yozilgan plakat",
     open: "Plakatni to'liq ochish",
-    caption: "Plakat yangi oynada to'liq hajmda ochiladi — u yerda hammasi o'qiladi.",
+    caption: "Plakat yangi oynada asl o'lchamida ochiladi — u yerda uni to'liq o'qish mumkin.",
   },
   en: {
     eyebrow: "Safety",

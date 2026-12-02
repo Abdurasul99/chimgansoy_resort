@@ -69,7 +69,7 @@ const ALL_FOOTER = [
   // pass are not places to sleep, and filing them there is what made the
   // catalogue read as a day-use price list the last time round.
   {
-    title: { ru: "Отдых на день", uz: "Bir kunlik dam", en: "Day visit" },
+    title: { ru: "Отдых на день", uz: "Bir kunlik dam olish", en: "Day visit" },
     links: [
       { href: "/topchan", label: { ru: "Топчан", uz: "Topchan", en: "Topchan" } },
       { href: "/nomera/pool", label: { ru: "Бассейн", uz: "Basseyn", en: "Pool" } },

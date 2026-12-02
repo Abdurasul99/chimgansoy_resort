@@ -17,7 +17,7 @@ const COPY: Record<Locale, { eyebrow: string; title: string; lead: string; sound
   },
   uz: {
     eyebrow: "Kurortdan video",
-    title: "Jonli ko'rinishi",
+    title: "Hayotda qanday ko'rinadi",
     lead: "Hududda suratga olingan. Istalgan videoni bosing — ovoz bilan to'liq ekranda ochiladi.",
     sound: "Ovozni yoqish",
     muted: "Ovozni o'chirish",

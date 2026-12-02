@@ -53,7 +53,7 @@ export const homeShowcase: HomeShowcaseItem[] = [
     },
     copy: {
       ru: "41 м²: две спальни, туалет и душ в каждой, кухня-зал с диваном, тёплый пол и терраса. До 6 гостей.",
-      uz: "41 m²: ikkita yotoqxona, har birida hojatxona va dush, divanli oshxona-zal, issiq pol va terrasa. Standart 4 mehmon, maksimum 6.",
+      uz: "41 m²: ikkita yotoqxona, har birida hojatxona va dush, divanli oshxona-zal, issiq pol va terrasa. 6 mehmongacha.",
       en: "41 m²: two bedrooms, each with its own toilet and shower, a kitchen-lounge with a sofa, heated floors and a terrace. Up to 6 guests.",
     },
   },

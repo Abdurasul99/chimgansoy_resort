@@ -22,7 +22,7 @@ export const attractions: Attraction[] = [
   },
   {
     title: { ru: "Канатные дороги", uz: "Kanat yo'llari", en: "Cable cars" },
-    distance: { ru: "короткая поездка", uz: "qisqa yo'l", en: "short drive" },
+    distance: { ru: "короткая поездка", uz: "qisqa safar", en: "short drive" },
     image: "cableCars",
     description: {
       ru: "Подходят для семейных прогулок и панорамных кадров в течение дня.",

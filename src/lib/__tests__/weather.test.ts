@@ -160,7 +160,7 @@ describe("activity", () => {
   });
   it("code≤2 + temp≥16 → hike", () => {
     expect(activity(2, 20, "en")).toBe("mountain hikes");
-    expect(activity(1, 16, "uz")).toBe("tog' yo'llarida sayr");
+    expect(activity(1, 16, "uz")).toBe("tog' so'qmoqlarida sayr");
   });
   it("code≤2 + temp<16 → bbq", () => {
     expect(activity(1, 10, "en")).toBe("outdoor barbecue");
