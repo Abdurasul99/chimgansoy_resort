@@ -12,10 +12,9 @@ import { usePathname } from "next/navigation";
  */
 export function SeasonSnow() {
   const ref = useRef<HTMLCanvasElement>(null);
-  // На зимнем экране свой снег (небо и шар), на партнёрских страницах — не
-  // наш стиль: там холст прячется, но не размонтируется.
+  // Партнёрские страницы — не наш стиль: там холст прячется, но не размонтируется.
   const pathname = usePathname() ?? "";
-  const off = /\/novyi-god$|(^|\/)(partners|adminpartners)(\/|$)/.test(pathname);
+  const off = /(^|\/)(partners|adminpartners)(\/|$)/.test(pathname);
 
   useEffect(() => {
     const c = ref.current;

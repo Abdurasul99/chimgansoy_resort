@@ -51,7 +51,11 @@ const nextConfig: NextConfig = {
       destination: "/:locale/adminpartners",
       permanent: false,
     };
-    return [...restaurant, ...partners, partnersAdmin];
+    // Зимний экран /novyi-god (27.11–02.12.2026) снят по просьбе владельца:
+    // после редизайна «Ночь в горах» он ничем не отличался от сайта. Старые
+    // ссылки ведут на главную.
+    const winterScreen = { source: "/:locale(ru|uz|en)/novyi-god", destination: "/:locale", permanent: false };
+    return [...restaurant, ...partners, partnersAdmin, winterScreen];
   },
 
   // Long-lived browser cache for hashed static assets — they're content-addressed
@@ -73,14 +77,8 @@ const nextConfig: NextConfig = {
         key: "Permissions-Policy",
         // Lock down browser features we don't use. Camera/microphone/geolocation
         // are explicitly denied; opens up only what the site actually needs.
-        //
-        // accelerometer/gyroscope — (self), не (): снежный шар на /novyi-god
-        // встряхивают самим телефоном (devicemotion требует оба). Политика
-        // действует на документ, а на праздничный экран приходят из шапки без
-        // перезагрузки — поэтому разрешение на весь сайт, но только своему
-        // источнику: встроенные чужие окна датчиков не получают.
         value:
-          "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(self), accelerometer=(self)",
+          "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()",
       },
       { key: "X-DNS-Prefetch-Control", value: "on" },
     ];

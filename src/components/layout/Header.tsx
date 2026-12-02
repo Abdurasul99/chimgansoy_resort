@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect, useSyncExternalStore } from "react";
+import { useState, useEffect } from "react";
 import { contacts } from "@/content/contacts";
-import { NEW_YEAR_PATH, newYearButtonOn } from "@/content/new-year";
-import { NewYearLink } from "@/components/new-year/NewYearLink";
 import { mainNavigation } from "@/content/navigation";
 import type { NavigationItem } from "@/content/types";
 import { dictionaries } from "@/content/translations";
@@ -24,14 +22,7 @@ type HeaderProps = {
    * ресторане не знает.
    */
   restaurant?: NavigationItem | null;
-  /**
-   * Кнопка «Новый год» (экран /novyi-god). Решает сервер по дате; после
-   * гидратации браузер сверяет дату сам — страница могла собраться раньше.
-   */
-  newYear?: boolean;
 };
-
-const noSubscribe = () => () => {};
 
 /**
  * Day products are sold by request form on their own page, not through the
@@ -72,12 +63,8 @@ const HEADER_CTA: Record<string, string> = {
   en: "Book in one click",
 };
 
-export function Header({ locale, restaurant = null, newYear = false }: HeaderProps) {
+export function Header({ locale, restaurant = null }: HeaderProps) {
   const pathname = usePathname();
-  // Сервер отдаёт решение на момент сборки страницы; браузер прячет кнопку,
-  // если праздники уже прошли. useSyncExternalStore — без расхождения разметки
-  // при гидратации: сначала серверное значение, потом своё.
-  const showNewYear = useSyncExternalStore(noSubscribe, () => newYear && newYearButtonOn(), () => newYear);
   // Ресторан встаёт после «Услуг»: это тоже то, за чем приезжают на территорию.
   const nav = restaurant
     ? mainNavigation.flatMap((item) => (item.href === "/services" ? [item, restaurant] : [item]))
@@ -151,7 +138,7 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
   // стекло со светлым логотипом. Ресторан — со своим ореховым стеклом.
   const restaurantPage = /\/restaurant$/.test(pathname);
   const darkPage = true;
-  const isHeroPage = pathname.split("/").length <= 2 || restaurantPage || pathname.endsWith(NEW_YEAR_PATH);
+  const isHeroPage = pathname.split("/").length <= 2 || restaurantPage;
   const isHeaderOnHero = isHeroPage && !scrolled;
   const onDark = isHeaderOnHero || darkPage;
   // The burger lives in the bar, so the bar has to stay put while the drawer is
@@ -225,11 +212,8 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
           </Link>
 
           {/* Desktop nav */}
-          {/* С кнопкой «Новый год» промежутки уже: шапка ограничена 1280 px, и
-              с рестораном в меню даже круглая иконка переносила пункты на две
-              строки (замер на живом сайте, 27.11.2026). */}
           <nav
-            className={`hidden items-center lg:flex ${showNewYear ? "gap-4 xl:gap-5" : "gap-8"}`}
+            className="hidden items-center gap-8 lg:flex"
             aria-label="Main navigation"
           >
             {nav.map((item) => {
@@ -265,16 +249,6 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
                 «Забронировать» is the longest of the three labels. The toggle
                 is the one decorative item here; the language switcher and the
                 booking button both have to stay. */}
-            {/* Новый год (27.11.2026) — на месте бывшего переключателя сезона.
-                Надпись «Новый год» — от 1360 px, уже — круглая иконка: надпись
-                (~120 px) в шапку 1280 px с рестораном в меню не помещается. */}
-            {showNewYear && (
-              <>
-                <NewYearLink locale={locale} variant="pill" className="hidden min-[1360px]:inline-flex" />
-                <NewYearLink locale={locale} variant="icon" className="inline-flex min-[1360px]:hidden" />
-              </>
-            )}
-
             {/* Language switcher */}
             <div className="flex items-center gap-1" aria-label="Language switcher">
               {languageOptions.map((item, i) => (
@@ -330,13 +304,6 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
             <span className="hidden sm:inline">{cta.label}</span>
           </a>
 
-          {/* Новый год на телефоне — круглая иконка между бронью и «☰». На
-              экране уже 360 px она выталкивала бы «☰» за край (см. правила
-              мобильной шапки), там вход — первой строкой в меню. */}
-          {showNewYear && (
-            <NewYearLink locale={locale} variant="icon" className="hidden min-[360px]:inline-flex lg:hidden" />
-          )}
-
           {/* Mobile burger */}
           <button
             type="button"
@@ -364,8 +331,8 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
           </button>
         </div>
         {/* Гирлянда вдоль нижнего края шапки — только в зимний сезон (CSS по
-            data-season, «Ночь в горах»). На зимнем экране своя, у ресторана свой стиль. */}
-        {!restaurantPage && !pathname.endsWith(NEW_YEAR_PATH) ? <span aria-hidden="true" className="header-garland" /> : null}
+            data-season, «Ночь в горах»). У ресторана свой стиль. */}
+        {!restaurantPage ? <span aria-hidden="true" className="header-garland" /> : null}
       </header>
 
       {/* Full-screen mobile overlay */}
@@ -423,9 +390,6 @@ export function Header({ locale, restaurant = null, newYear = false }: HeaderPro
         </nav>
 
         <div className="px-6 pb-10 space-y-4">
-          {showNewYear && (
-            <NewYearLink locale={locale} variant="drawer" onNavigate={() => setIsOpen(false)} />
-          )}
           <a
             href={bookHref}
             className="btn-press flex items-center justify-center rounded-full bg-[var(--sun)] py-4 text-base font-bold text-[var(--on-accent)] transition-all duration-300 hover:bg-[var(--sun-dark)]"

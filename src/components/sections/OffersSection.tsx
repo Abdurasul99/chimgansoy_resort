@@ -27,7 +27,7 @@ export function OffersSection({ locale }: Props) {
         <SectionHeader eyebrow={dict.home.offersEyebrow} title={dict.home.offersTitle} italic />
         <div className="mt-10 grid gap-5">
           {active.map((p) => (
-            <WinterCoupon key={p.slug} promo={p} locale={locale} medium="offers" />
+            <WinterCoupon key={p.slug} promo={p} locale={locale} />
           ))}
         </div>
       </div>

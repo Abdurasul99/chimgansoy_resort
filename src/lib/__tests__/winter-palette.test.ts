@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { winterPalette, winterPaletteScript } from "../winter-palette";
-import { WINTER_DEFAULT_FROM, WINTER_DEFAULT_UNTIL } from "@/content/new-year";
+import { WINTER_DEFAULT_FROM, WINTER_DEFAULT_UNTIL } from "@/content/season";
 
 const at = (iso: string) => new Date(iso).getTime();
 const season = () => document.documentElement.getAttribute("data-season");
@@ -63,7 +63,7 @@ describe("зимняя палитра", () => {
     }
   });
 
-  it("строка для <head> самодостаточна и берёт даты из new-year.ts", () => {
+  it("строка для <head> самодостаточна и берёт даты из season.ts", () => {
     expect(winterPaletteScript).toContain(JSON.stringify(WINTER_DEFAULT_FROM));
     expect(winterPaletteScript).toContain(JSON.stringify(WINTER_DEFAULT_UNTIL));
     visit("/en/about");

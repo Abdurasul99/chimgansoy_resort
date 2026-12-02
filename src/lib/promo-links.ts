@@ -4,14 +4,13 @@ import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 
 /**
- * Куда ведут две кнопки акции — одинаково в блоке акций на главной и на
- * зимнем экране.
+ * Куда ведут две кнопки акции в блоке акций на главной.
  *
  * Метка акции (slug) уходит в utm_content — в заявке видно, что сработало.
- * utm_medium — где стояла карточка: «offers» — главная, «winter» — зимний
- * экран; источник в заявке так и покажет «site · winter».
+ * utm_medium — где стояла карточка: «offers» — главная («winter» был у
+ * зимнего экрана, снятого 02.12.2026; в старых заявках он остаётся).
  */
-export function promoLinks(promo: Promotion, locale: Locale, medium: "offers" | "winter") {
+export function promoLinks(promo: Promotion, locale: Locale, medium: "offers") {
   const utm = `utm_source=site&utm_medium=${medium}&utm_content=${promo.slug}`;
   // «В один клик»: акция на один домик — к форме на его странице (якорь
   // zayavka), на любой домик — в каталог. Метка остаётся в адресе страницы с

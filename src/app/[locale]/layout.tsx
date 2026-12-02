@@ -16,7 +16,6 @@ import { HideOnBron } from "@/components/ui/HideOnBron";
 import { HideOnPartners, PartnersHeader } from "@/components/layout/PartnersChrome";
 import { restaurantListed } from "@/lib/restaurant/live";
 import { restaurantCopy } from "@/content/restaurant";
-import { newYearButtonOn } from "@/content/new-year";
 import { lazyBackgroundsScript } from "@/lib/lazy-backgrounds";
 import { winterPaletteScript } from "@/lib/winter-palette";
 import { dictionaries } from "@/content/translations";
@@ -262,7 +261,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
                 ? { href: "/restaurant", label: { ru: restaurantCopy.ru.navLabel, uz: restaurantCopy.uz.navLabel, en: restaurantCopy.en.navLabel } }
                 : null
             }
-            newYear={newYearButtonOn()}
           />
         </HideOnPartners>
         <PartnersHeader />

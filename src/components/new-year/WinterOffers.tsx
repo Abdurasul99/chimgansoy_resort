@@ -21,52 +21,19 @@ import { Snowflake } from "./Snowflake";
 import { SplitReveal } from "@/components/motion/SplitReveal";
 
 /**
- * Акции на зимнем экране (владелец, 27.11.2026: «перенеси все акции туда
- * тоже, в зимнюю тему»).
- *
- * Не копия текста, а те же записи из content/promotions.ts по тем же
- * правилам, что блок акций на главной: activePromotions (сроки по Ташкенту),
- * расчёт выгоды из тарифа, две кнопки с меткой акции (utm_medium=winter —
- * в заявке видно, что гость пришёл с зимнего экрана). Сняли или поменяли
- * акцию — меняется в обоих местах.
- *
- * Своя разметка, а не тема для OffersSection: экран ночной, и купон здесь —
- * матовое стекло с золотом и инеем; блок на главной остаётся каким был.
+ * Карточка акции «Ночи в горах» для блока акций главной (OffersSection).
+ * Была ещё на зимнем экране /novyi-god (27.11–02.12.2026, снят). Не копия
+ * текста, а записи из content/promotions.ts: сроки по Ташкенту, выгода из
+ * тарифа, две кнопки с меткой акции (utm_medium=offers).
  */
-export function WinterOffers({ locale, title, lead }: { locale: Locale; title: string; lead: string }) {
-  const active = activePromotions();
-  if (!active.length) return null;
-  return (
-    <section aria-labelledby="ny-offers-title" id="aksii" className="relative bg-[#0b1424] text-[#eef3fa]">
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-2 sm:px-6 lg:px-8">
-        <h2 id="ny-offers-title" className="m-0 font-serif text-[clamp(2.2rem,6vw,3.4rem)] font-bold italic leading-none">
-          <SplitReveal text={title} />
-        </h2>
-        <span aria-hidden="true" className="night-flourish motion-reveal" />
-        <p className="mb-0 mt-4 max-w-xl text-[1rem] leading-relaxed text-[#a6b6cb]">{lead}</p>
-        <div className="mt-8 grid gap-5">
-          {active.map((p) => (
-            <WinterCoupon key={p.slug} promo={p} locale={locale} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/**
- * Карточка акции «Ночи в горах». С 02.12.2026 одна и та же на зимнем экране
- * и в блоке акций главной (OffersSection) — сайт стал ночным целиком.
- * `medium` — метка источника в заявке: winter (зимний экран) или offers.
- */
-export function WinterCoupon({ promo, locale, medium = "winter" }: { promo: Promotion; locale: Locale; medium?: "winter" | "offers" }) {
+export function WinterCoupon({ promo, locale }: { promo: Promotion; locale: Locale }) {
   const rows = promo.slug === "2plus1" ? promoBreakdown() : [];
   const discount = promo.discount ? discountMath(promo.discount) : null;
   const terms = list(promo.terms, locale);
   const sticker = promo.sticker;
   const rose = sticker?.tone === "rose";
   const badge = badgeWithoutSticker(text(promo.badge, locale), sticker?.label);
-  const links = promoLinks(promo, locale, medium);
+  const links = promoLinks(promo, locale, "offers");
   const cols = TWO_PLUS_ONE_COLS[locale];
 
   return (

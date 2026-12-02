@@ -1,9 +1,9 @@
 import type { Locale } from "@/i18n/config";
 
 /**
- * Подписи карточек акций — общие для блока акций на главной
- * (components/sections/OffersSection.tsx) и зимнего экрана
- * (components/new-year/WinterOffers.tsx). Сами акции — content/promotions.ts.
+ * Подписи карточек акций блока на главной (components/sections/OffersSection.tsx,
+ * карточка — WinterCoupon в components/new-year/WinterOffers.tsx). Сами
+ * акции — content/promotions.ts.
  */
 
 export const TERMS_LABEL: Record<Locale, string> = { ru: "Условия акции", uz: "Aksiya shartlari", en: "Offer terms" };
