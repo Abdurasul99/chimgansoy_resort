@@ -99,6 +99,47 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
     return () => io.disconnect();
   }, []);
 
+  /**
+   * Та же уступка — у кнопок отправки форм. На телефоне звезда лежала на
+   * правом краю «Ariza yuborish» в заявке на домик (02.12.2026): гость тянется
+   * отправить заявку и попадает в консьержа. Пока кнопка отправки любой формы
+   * в нижней части экрана, звезда прячется; прокрутил дальше — вернулась.
+   * Формы появляются и после загрузки (переходы по сайту, успех заявки
+   * заменяет форму), поэтому список кнопок пересобирается при изменениях DOM.
+   */
+  const [overSubmit, setOverSubmit] = useState(false);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const seen = new Map<Element, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target, e.isIntersecting);
+        setOverSubmit([...seen].some(([el, on]) => on && el.isConnected));
+      },
+      // Только нижняя треть экрана — там, где стоит звезда.
+      { rootMargin: "-66% 0px 0px 0px" },
+    );
+    const scan = () => {
+      for (const el of seen.keys()) if (!el.isConnected) { io.unobserve(el); seen.delete(el); }
+      document.querySelectorAll('form button[type="submit"]').forEach((b) => {
+        if (!seen.has(b)) { seen.set(b, false); io.observe(b); }
+      });
+      setOverSubmit([...seen].some(([el, on]) => on && el.isConnected));
+    };
+    scan();
+    let pending = 0;
+    const mo = new MutationObserver(() => {
+      if (pending) return;
+      pending = window.requestAnimationFrame(() => { pending = 0; scan(); });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io.disconnect();
+      if (pending) window.cancelAnimationFrame(pending);
+    };
+  }, []);
+
   // Held back until the arrival has resolved one way or the other.
   const hideLauncher = mode === "pending" || (mode === "star" && !landed);
 
@@ -279,7 +320,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
       {/* Launcher cluster (hint + button) */}
       <div
         className={`fixed bottom-[4.5rem] right-4 z-40 flex items-center gap-2.5 transition-opacity duration-300 sm:bottom-6 sm:right-6 sm:!opacity-100 ${
-          overHero && !open ? "pointer-events-none opacity-0 sm:pointer-events-auto" : "opacity-100"
+          (overHero || overSubmit) && !open ? "pointer-events-none opacity-0 sm:pointer-events-auto" : "opacity-100"
         }`}
       >
         <AnimatePresence>
