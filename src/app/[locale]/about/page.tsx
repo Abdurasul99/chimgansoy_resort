@@ -30,7 +30,7 @@ const values = [
     title: { ru: "Двадцать отдельных домиков", uz: "Yigirma alohida uycha", en: "Twenty standalone cabins" },
     copy: {
       ru: `Десять A-frame для двоих и десять шале с двумя спальнями и кухней-залом для четверых; в A-frame можно добавить третье место, в шале — пятое и шестое, за доплату. Каждый домик стоит отдельно — со своей террасой, санузлом и видом на хребет.${poolClosure.closed ? "" : " Бассейн включён в проживание."}`,
-      uz: `Ikki kishilik o'nta A-frame va to'rt kishilik, ikki yotoqxona hamda oshxona-zalli o'nta shale; qo'shimcha to'lov evaziga A-framega uchinchi, shalega esa beshinchi va oltinchi o'rin qo'shish mumkin. Har bir uycha alohida turadi — o'z terrasasi, hammomi va tog' tizmasi manzarasi bilan.${poolClosure.closed ? "" : " Basseyn yashash narxiga kiritilgan."}`,
+      uz: `Ikki kishilik 10 ta A-frame va to'rt kishilik, ikki yotoqxona hamda oshxona-zalli 10 ta shale; qo'shimcha to'lov evaziga A-framega uchinchi, shalega esa beshinchi va oltinchi o'rin qo'shish mumkin. Har bir uycha alohida turadi — o'z terrasasi, hammomi va tog' tizmasi manzarasi bilan.${poolClosure.closed ? "" : " Basseyn yashash narxiga kiritilgan."}`,
       en: `Ten A-frames for two and ten chalets with two bedrooms and a kitchen-lounge for four; a third place in an A-frame, and a fifth and sixth in a chalet, can be added for a surcharge. Each cabin stands on its own — its own terrace, bathroom, and view of the ridge.${poolClosure.closed ? "" : " The pool is included in the stay."}`,
     },
   },

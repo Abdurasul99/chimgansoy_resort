@@ -523,15 +523,22 @@ export const lateCheckOutNote: LocalizedString = {
  * A ladder, not a blanket rule. Stated here as data so the room pages, the FAQ
  * and both AI briefings quote one set of numbers.
  *
+ * С ред. № 3 оферты (03.12.2026) средняя ступень — не «50 % предоплаты», а
+ * не более 50 % стоимости ОДНОЙ ночи (первой, по тарифу, без сбора и доплат);
+ * если предоплата меньше этой суммы, удерживается вся, доплаты нет (п. 6.6).
+ * Ночь Сб→Вс, праздничные ночи и праздничные предложения — вне лестницы:
+ * невозвратны при любом сроке (п. 6.4, четвёртый абзац).
+ *
  * Day-use services (бассейн, топчан, тюбинг) are NOT on this ladder: they are
- * non-refundable and non-transferable outright — оферта п. 6.5. The only
- * exceptions to either rule are force majeure/weather (п. 6.12–6.13) and the
- * resort's own fault (п. 6.11).
+ * never moved to another date; a cancellation or a no-show refunds what is left
+ * after the resort's actual costs (п. 6.5–6.6), while a late arrival, unused
+ * time or leaving early refunds nothing. The exceptions to either rule are
+ * force majeure/weather (п. 6.12–6.13) and the resort's own fault (п. 6.11).
  */
 export const accommodationCancellation = {
   /** Не позднее этого срока до заезда — возврат 100 %. */
   fullRefundDays: 5,
-  /** От 5 суток до этого срока — удерживается 50 %. */
+  /** От 5 суток до этого срока — удерживается не более этой доли стоимости ОДНОЙ ночи. */
   halfRefundHours: 48,
   halfRefundShare: 0.5,
   /** Позже — удерживается всё. */

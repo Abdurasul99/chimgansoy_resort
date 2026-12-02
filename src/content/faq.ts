@@ -10,11 +10,12 @@ import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
  * Что держит домик и что вернут при отмене — теми же фразами, что в блоке
  * «Важно перед бронированием». До 23.10.2026 здесь стояло «Предоплата
  * невозвратная» — на сайте и в разметке для Google, — хотя подписанная Политика
- * возврата возвращает всё за 5 суток до заезда и половину до 48 часов.
+ * возврата возвращает всё за 5 суток до заезда, а до 48 часов удерживает не
+ * более половины стоимости одной ночи (оферта ред. № 3, п. 6.4).
  */
 const stayRefund = (locale: keyof typeof bookingTermsCopy) => {
   const t = bookingTermsCopy[locale];
-  return [t.lines[2], ...t.refundLines.slice(0, 4)].join(" ");
+  return [t.lines[2], ...t.refundLines.slice(0, 5)].join(" ");
 };
 
 export type FaqItem = {
@@ -100,9 +101,9 @@ export function faqItems(live: LivePricing = resolvePricing()): FaqItem[] {
           en: "What is included in the stay?",
         },
         answer: {
-          ru: `Завтрак ${P.breakfast} — гостям и глэмпинга, и шале. Каждому проживающему — ${P.rides} бесплатный спуск на тюбинг-горке (при работающей горке), парковка у домика и Wi-Fi. Обед и ужин — в ресторане по меню.`,
-          uz: `Nonushta ${P.breakfast} — glemping va shale mehmonlariga. Har bir yashovchiga tyubing tepaligida ${P.rides} marta bepul tushish (tepalik ishlayotgan bo'lsa), uycha yonida avtoturargoh va Wi-Fi. Tushlik va kechki ovqat — restoranda menyu bo'yicha.`,
-          en: `Breakfast ${P.breakfast} for glamping and chalet guests alike. Every staying guest gets ${P.rides} free ride on the tubing hill (when the hill is running), parking by the cabin and Wi-Fi. Lunch and dinner are from the restaurant menu.`,
+          ru: `Завтрак ${P.breakfast} — гостям и глэмпинга, и шале. Каждому проживающему — ${P.rides} бесплатный спуск на тюбинг-горке в каждые сутки проживания (при работающей горке), парковка у домика и Wi-Fi. Обед и ужин — в ресторане по меню.`,
+          uz: `Nonushta ${P.breakfast} — glemping va shale mehmonlariga. Har bir yashovchiga tyubing tepaligida har kuni ${P.rides} marta bepul uchish (tepalik ishlayotgan bo'lsa), uycha yonida avtoturargoh va Wi-Fi. Tushlik va kechki ovqat — restoranda menyu bo'yicha.`,
+          en: `Breakfast ${P.breakfast} for glamping and chalet guests alike. Every staying guest gets ${P.rides} free ride on the tubing hill for each day of the stay (when the hill is running), parking by the cabin and Wi-Fi. Lunch and dinner are from the restaurant menu.`,
         },
       }
     : {
@@ -167,9 +168,9 @@ export function faqItems(live: LivePricing = resolvePricing()): FaqItem[] {
       // Шале — 4 гостя по тарифу, до 6 с доплатой: «рассчитано на 6» читалось
       // как «шестеро без доплаты».
       answer: {
-        ru: `Да. Шале — 4 гостя по тарифу, до 6 с доплатой: две отдельные спальни и кухня-зал — удобно с детьми или с друзьями. На 9 гектарах — детская площадка, прогулочные зоны, ${topchanClosed ? "" : "пикник-зона с топчанами, "}тюбинг-горка (детям — с 5 лет и от 110 см) и ресторан${poolClosed ? "" : ", бассейн с детской чашей"}. Для компании можно взять несколько домиков — напишите администратору, поможем собрать бронь. Питомцев, к сожалению, на территорию не допускаем.`,
-        uz: `Ha. Shale — tarif bo'yicha 4 mehmon, qo'shimcha to'lov bilan 6 tagacha: ikkita alohida yotoqxona va oshxona-zal — bolalar yoki do'stlar bilan qulay. 9 gektar hududda bolalar maydonchasi, sayr zonalari, ${topchanClosed ? "" : "topchanli piknik zonasi, "}tyubing tepaligi (bolalar — 5 yoshdan va 110 sm dan) va restoran${poolClosed ? "" : ", bolalar basseyni bilan basseyn"} bor. Katta guruh uchun bir nechta uycha olish mumkin — administratorga yozing, bronni rasmiylashtirishga yordam beramiz. Afsuski, uy hayvonlarini hududga kirita olmaymiz.`,
-        en: `Yes. The chalet takes 4 guests on the rate and up to 6 with a surcharge: two separate bedrooms plus a kitchen-lounge — comfortable with kids or with friends. The nine hectares include a kids playground, walking areas, ${topchanClosed ? "" : "a picnic area with topchans, "}the tubing hill (children from age 5 and 110 cm) and the restaurant${poolClosed ? "" : ", plus a pool with a children's pool"}. For a larger group you can take several cabins — message the administrator and we'll put the booking together. Pets, unfortunately, are not allowed on the grounds.`,
+        ru: `Да. Шале — 4 гостя по тарифу, до 6 с доплатой: две отдельные спальни и кухня-зал — удобно с детьми или с друзьями. На 9 гектарах — детская площадка, прогулочные зоны, ${topchanClosed ? "" : "пикник-зона с топчанами, "}тюбинг-горка (детям — с 5 лет и от 110 см, в паре со взрослым) и ресторан${poolClosed ? "" : ", бассейн с детской чашей"}. Для компании можно взять несколько домиков — напишите администратору, поможем собрать бронь. Питомцев, к сожалению, на территорию не допускаем.`,
+        uz: `Ha. Shale — tarif bo'yicha 4 mehmon, qo'shimcha to'lov bilan 6 tagacha: ikkita alohida yotoqxona va oshxona-zal — bolalar yoki do'stlar bilan qulay. 9 gektar hududda bolalar maydonchasi, sayr zonalari, ${topchanClosed ? "" : "topchanli piknik zonasi, "}tyubing tepaligi (bolalar — 5 yoshdan va 110 sm dan, katta yoshli bilan juft bo'lib) va restoran${poolClosed ? "" : ", bolalar basseyni bilan basseyn"} bor. Katta guruh uchun bir nechta uycha olish mumkin — administratorga yozing, bronni rasmiylashtirishga yordam beramiz. Afsuski, uy hayvonlarini hududga kirita olmaymiz.`,
+        en: `Yes. The chalet takes 4 guests on the rate and up to 6 with a surcharge: two separate bedrooms plus a kitchen-lounge — comfortable with kids or with friends. The nine hectares include a kids playground, walking areas, ${topchanClosed ? "" : "a picnic area with topchans, "}the tubing hill (children from age 5 and 110 cm, paired with an adult) and the restaurant${poolClosed ? "" : ", plus a pool with a children's pool"}. For a larger group you can take several cabins — message the administrator and we'll put the booking together. Pets, unfortunately, are not allowed on the grounds.`,
       },
     },
     {

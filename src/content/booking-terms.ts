@@ -12,8 +12,8 @@ import { accommodationCancellation, stayRules } from "./pricing";
  * До 23.10.2026 в блоке не было ни срока оплаты, ни самих правил отмены — только
  * ссылка на них. Гость на странице бронирования не узнавал, что у него час на
  * оплату и что отмена за 5 суток возвращает всё. Числа — из pricing.ts, тех же
- * констант, что стоят за юридическими страницами: Политика возврата, раздел 2,
- * и распоряжение оператора о часе на оплату от 17.08.2026.
+ * констант, что стоят за юридическими страницами: Публичная оферта ред. № 3
+ * от 03.12.2026, пп. 3.6 (час на оплату), 6.4 (лестница отмены) и 6.7 (неявка).
  *
  * request — под формой заявки: заявка бронью не является вовсе.
  * booking — на странице бронирования: движок бронь оформляет, но держится она
@@ -41,10 +41,13 @@ export const bookingTermsCopy = {
     refundTitle: "Отмена и возврат",
     refundLines: [
       `Отмена не позднее чем за ${days} суток до заезда (отсчёт от ${checkIn} дня заезда) — предоплата возвращается полностью.`,
-      `Менее чем за ${days} суток, но не позднее чем за ${hours} часов — удерживается ${pct} %, остальное возвращается.`,
+      `Менее чем за ${days} суток, но не позднее чем за ${hours} часов — удерживается не более ${pct} % стоимости одной ночи, остальное возвращается. Если предоплата меньше этой суммы, удерживается вся предоплата, доплачивать не нужно.`,
       `Менее чем за ${hours} часов до заезда или неявка — предоплата не возвращается.`,
       // Владелец, 12.11.2026 — дословно его формулировка.
       "Внимание: предоплата за бронирование с субботы на воскресенье является невозвратной без исключений (независимо от сроков отмены).",
+      // Оферта ред. № 3, п. 6.4, четвёртый абзац — та же норма для праздников.
+      "Так же невозвратны и не переносятся ночи, приходящиеся на официальные праздничные дни, и бронь по праздничным предложениям.",
+      `Неявка: если вы не заехали и не связались с администрацией до 18:00 дня заезда, бронь аннулируется. При брони на 2 ночи и более, если вы до 18:00 предупредили о позднем заезде и администратор это подтвердил, домик ждёт вас до 12:00 следующего дня.`,
       "Отмена и перенос дат — только письменно: в Telegram, WhatsApp или через форму на сайте. По телефону не принимаются.",
     ],
     read: "Перед отправкой ознакомьтесь с",
@@ -70,9 +73,11 @@ export const bookingTermsCopy = {
     refundTitle: "Bekor qilish va qaytarish",
     refundLines: [
       `Kirishdan kamida ${days} kun oldin bekor qilinsa (kirish kuni soat ${checkIn} dan hisoblanadi) — oldindan to'lov to'liq qaytariladi.`,
-      `${days} kundan kam, lekin kamida ${hours} soat oldin — ${pct} % ushlab qolinadi, qolgani qaytariladi.`,
+      `${days} kundan kam, lekin kamida ${hours} soat oldin — bir kecha narxining ko'pi bilan ${pct} foizi ushlab qolinadi, qolgani qaytariladi. Oldindan to'lov bu summadan kam bo'lsa, butun oldindan to'lov ushlab qolinadi, qo'shimcha to'lash shart emas.`,
       `Kirishga ${hours} soatdan kam qolganda yoki kelinmaganda — oldindan to'lov qaytarilmaydi.`,
       "Diqqat: shanbadan yakshanbaga o'tar kechaga qilingan bron uchun oldindan to'lov hech qanday istisnosiz qaytarilmaydi (bekor qilish muddatidan qat'i nazar).",
+      "Rasmiy bayram kunlariga to'g'ri keladigan kechalar va bayram takliflari bo'yicha bron ham xuddi shunday qaytarilmaydi va ko'chirilmaydi.",
+      "Kelmaslik: kirish kuni soat 18:00 gacha kelmasangiz va ma'muriyat bilan bog'lanmasangiz, bron bekor qilinadi. 2 va undan ko'p kechalik bronda 18:00 gacha kech kelishingizni aytsangiz va administrator buni tasdiqlasa, uycha sizni ertasi kuni soat 12:00 gacha kutadi.",
       "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram, WhatsApp yoki saytdagi forma orqali. Telefon orqali qabul qilinmaydi.",
     ],
     read: "Yuborishdan oldin quyidagilar bilan tanishing:",
@@ -98,9 +103,11 @@ export const bookingTermsCopy = {
     refundTitle: "Cancellation and refunds",
     refundLines: [
       `Cancel at least ${days} days before arrival (counted from ${checkIn} on the arrival day) — the prepayment is refunded in full.`,
-      `Less than ${days} days but at least ${hours} hours before — ${pct}% is withheld, the rest is refunded.`,
+      `Less than ${days} days but at least ${hours} hours before — up to ${pct}% of one night's price is withheld, the rest is refunded. If the prepayment is less than that, all of it is withheld and nothing more is due.`,
       `Less than ${hours} hours before arrival, or a no-show — the prepayment is not refunded.`,
       "Please note: the prepayment for a Saturday-to-Sunday night is non-refundable without exception, regardless of when you cancel.",
+      "The same applies to nights falling on official public holidays and to holiday offers: non-refundable and not transferable.",
+      "No-show: if you have not checked in or contacted the front desk by 18:00 on the arrival day, the booking is cancelled. For bookings of 2 nights or more, if you warned us of a late arrival before 18:00 and the front desk confirmed it, the cabin is held until 12:00 the next day.",
       "Cancellations and date changes are accepted in writing only — Telegram, WhatsApp or the form on the site. Not by phone.",
     ],
     read: "Before sending, please read the",

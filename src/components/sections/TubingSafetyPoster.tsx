@@ -8,10 +8,11 @@ const POSTER_PATHS: Record<Locale, string> = {
 };
 
 /**
- * Плакат от 19.08.2026 — редакция без совместного спуска: раздела про детей и
- * катание с родителем на нём больше нет вовсе, только «на одном тюбинге
- * разрешается кататься только одному человеку». Возрастной порог (от 4 лет,
- * самостоятельная посадка) на плакате не напечатан и живёт в правилах горки.
+ * Плакат от 19.08.2026: «на одном тюбинге разрешается кататься только одному
+ * человеку». Это правило осталось и в оферте ред. № 3 (03.12.2026), но она
+ * добавила главное, чего на плакате нет: спуск ТОЛЬКО ПАРАМИ, каждый на своём
+ * тюбинге, пару сцепляет оператор. Поэтому подпись над плакатом говорит про
+ * пары прямо — пока оператор не напечатает новый плакат.
  *
  * Оригинал 6299×14173 и 9 МБ; здесь 1400 px по ширине — на экране плакат всё
  * равно открывается меньше, а девять мегабайт на телефоне это половина минуты
@@ -26,7 +27,7 @@ const COPY: Record<
   ru: {
     eyebrow: "Безопасность",
     title: "Правила пользования тюбингами",
-    body: "Перед отправкой заявки ознакомьтесь с правилами для тюбингов диаметром 100 см: катается один человек, вес до 95 кг.",
+    body: "Перед отправкой заявки ознакомьтесь с правилами для тюбингов диаметром 100 см: спуск только парами, на каждом тюбинге один человек до 95 кг, дети — с 5 лет и от 110 см, в паре со взрослым.",
     alt: "Плакат с правилами пользования тюбингами диаметром 100 см",
     open: "Открыть плакат целиком",
     caption: "Плакат откроется в полном размере в новой вкладке — там он читается целиком.",
@@ -34,7 +35,7 @@ const COPY: Record<
   uz: {
     eyebrow: "Xavfsizlik",
     title: "Tyubingdan foydalanish qoidalari",
-    body: "Ariza yuborishdan oldin diametri 100 sm bo'lgan tyubinglar qoidalari bilan tanishing: bir kishi uchadi, vazn 95 kg gacha.",
+    body: "Ariza yuborishdan oldin diametri 100 sm bo'lgan tyubinglar qoidalari bilan tanishing: faqat juft bo'lib uchiladi, har bir tyubingda vazni 95 kg gacha bo'lgan bir kishi, bolalar — 5 yoshdan va 110 sm dan, katta yoshli bilan juft bo'lib.",
     alt: "Diametri 100 sm bo'lgan tyubinglardan foydalanish qoidalari yozilgan plakat",
     open: "Plakatni to'liq ochish",
     caption: "Plakat yangi oynada asl o'lchamida ochiladi — u yerda uni to'liq o'qish mumkin.",
@@ -42,7 +43,7 @@ const COPY: Record<
   en: {
     eyebrow: "Safety",
     title: "Tubing rules",
-    body: "Before sending your request, read the rules for 100 cm tubes: one rider per tube, up to 95 kg.",
+    body: "Before sending your request, read the rules for 100 cm tubes: rides are in pairs only, one person per tube up to 95 kg, children from age 5 and 110 cm paired with an adult.",
     alt: "Poster with rules for using 100 cm tubing equipment",
     open: "Open the full poster",
     caption: "The poster opens at full size in a new tab, where every line is readable.",

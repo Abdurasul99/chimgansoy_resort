@@ -170,9 +170,11 @@ describe("stay rules — occupancy", () => {
   });
 });
 
-describe("refund rules — Публичная оферта и Политика возврата, ред. № 1 от 05.08.2026", () => {
-  const refund = legalPolicies.find((p) => p.slug === "payment-refund");
-  const offer = legalPolicies.find((p) => p.slug === "public-offer");
+describe("refund rules — Публичная оферта ред. № 3 и Политика возврата, приведённая к ней", () => {
+  // Политика возврата (ред. № 1 от 05.08.2026) показывается с поправками по
+  // оферте ред. № 3 — проверяем то, что читает гость, а не исходный .docx.
+  const refund = policies.find((p) => p.slug === "payment-refund");
+  const offer = policies.find((p) => p.slug === "public-offer");
   const refundText = JSON.stringify(refund);
   const offerText = JSON.stringify(offer);
 
@@ -187,19 +189,36 @@ describe("refund rules — Публичная оферта и Политика �
     // The site spent a day telling guests the prepayment was non-refundable.
     // The signed policy gives all of it back five days out. Being stricter than
     // your own contract is the expensive direction to be wrong in.
+    // Ред. № 3: средняя ступень — не половина предоплаты, а не более 50 %
+    // стоимости ОДНОЙ ночи. Обе страницы обязаны говорить одно и то же.
     for (const doc of [offerText, refundText]) {
       expect(doc).toContain("не позднее чем за 5 суток");
-      expect(doc).toContain("удерживается 50 % предоплаты");
+      expect(doc).toContain("не более 50 % стоимости одной ночи (одних суток) проживания");
+      expect(doc).not.toContain("удерживается 50 % предоплаты");
       expect(doc).toContain("менее чем за 48 часов");
+      // Ночь Сб→Вс и праздники — вне лестницы.
+      expect(doc).toMatch(/ночи с субботы на воскресенье/);
     }
     expect(accommodationCancellation.fullRefundDays).toBe(5);
     expect(accommodationCancellation.halfRefundHours).toBe(48);
   });
 
-  it("makes day-use non-refundable AND non-transferable", () => {
-    expect(refundText).toContain("является невозвратной");
-    // The three ways a guest loses the money by their own doing — all three
-    // spelled out, or the rule collapses into an argument about definitions.
+  it("holds a no-show until 18:00 on the arrival day, not 07:00 the next morning", () => {
+    for (const doc of [offerText, refundText]) {
+      expect(doc).toContain("до 18:00 дня заезда");
+      expect(doc).not.toContain("до 07:00 по местному времени дня, следующего");
+    }
+  });
+
+  it("never moves day-use, but refunds a cancellation less the resort's costs", () => {
+    // Ред. № 3, п. 6.5: при отмене и неявке удерживаются фактические расходы
+    // (п. 6.6), остаток возвращается. «Является невозвратной» ушло из обеих.
+    for (const doc of [offerText, refundText]) {
+      expect(doc).toMatch(/фактически понесённые Исполнителем расходы/);
+      expect(doc).toMatch(/остаток оплаты возвращается Заказчику/);
+    }
+    expect(refundText).not.toContain("Оплата услуг дневного отдыха является невозвратной");
+    // The ways a guest loses the money by their own doing — still spelled out.
     expect(refundText).toMatch(/неиспользовании оплаченной услуги/);
     expect(refundText).toMatch(/опоздании Заказчика/);
     expect(refundText).toMatch(/досрочном прекращении пользования услугой/);
@@ -299,7 +318,9 @@ describe("stay rules — what the AI is briefed on", () => {
       // only "невозвратная", which is the opposite of the contract.
       expect(text).toMatch(/5 (СУТОК|суток)/);
       expect(text).toMatch(/48 (ЧАСОВ|часов)/);
-      expect(text).toMatch(/удерживается 50\s?%/i);
+      // Ред. № 3: не более половины стоимости ОДНОЙ ночи, не «50 % предоплаты».
+      expect(text).toMatch(/не более 50\s?%\s?стоимости одной ночи/i);
+      expect(text).toMatch(/18:00/);
       // Day-use is the thing that IS non-refundable — kept distinct.
       expect(text).toMatch(/НЕПЕРЕНОСИМ/i);
       expect(text).toMatch(/(не автоматическое право|НЕ автоматическое право|только по согласованию)/i);
@@ -340,21 +361,33 @@ describe("брифинги следуют правкам оператора, а 
 
 describe("документы — поправки оператора поверх подписанного текста", () => {
   const offer = policies.find((p) => p.slug === "public-offer");
+  const refund = policies.find((p) => p.slug === "payment-refund");
   const offerText = JSON.stringify(offer);
+  const refundText = JSON.stringify(refund);
 
   it("срок предоплаты — час, и он не остался сутками ни в одном пункте", () => {
-    // Оператор сократил срок 17.08.2026. Пока юрист не выпустил новую редакцию,
-    // страница обязана показывать срок, по которому работает ресепшен: гость,
-    // прочитавший «сутки», не заплатит через час и потеряет бронь.
-    expect(offerText).toContain(`в течение ${stayRules.prepayWithin.ru} (одного) часа`);
-    expect(offerText).not.toContain("24 (двадцати четырёх) часов");
-    expect(offerText).toContain("автоматически аннулируется");
+    // Час на оплату вошёл в саму оферту ред. № 3 (п. 3.6). Политика возврата
+    // ещё от 05.08.2026 — её пункт 1.2 показывается с поправкой.
+    expect(stayRules.prepayWithin.ru).toBe("1 часа");
+    for (const doc of [offerText, refundText]) {
+      expect(doc).toContain("в течение 1 (одного) часа");
+      expect(doc).not.toContain("24 (двадцати четырёх) часов");
+      expect(doc).toContain("автоматически аннулируется");
+    }
+  });
+
+  it("оферта ред. № 3 показывает номер и дату размещения", () => {
+    // П. 14.5: у каждой редакции номер и дата. В самом .docx даты нет —
+    // генератор ставит строку о размещении первой.
+    expect(offer!.sections[0].items.ru[0]).toMatch(/^Редакция № 3\. Размещена на Сайте и вступила в силу 03\.12\.2026/);
   });
 
   it("изменённый пункт помечен, а не подменён молча", () => {
-    // Молчаливая правка договора — это подлог. Под каждым исправленным пунктом
-    // стоит примечание: что изменено, кем и когда.
-    expect(offerText).toContain("Срок предоплаты изменён распоряжением оператора от 17.08.2026");
+    // Молчаливая правка документа — это подлог. Под каждым исправленным пунктом
+    // стоит примечание: что изменено, по какому документу и когда.
+    expect(refundText).toContain("Приведено в соответствие с Публичной офертой, редакция № 3 от 03.12.2026");
+    // Саму оферту ред. № 3 никто не правит поверх: в ней пометок нет.
+    expect(offerText).not.toContain("Примечание к пункту:");
   });
 
   it("исходные формулировки ещё существуют — иначе поправку пора удалить", () => {
@@ -397,14 +430,19 @@ describe("правила бассейна — отдельная страниц�
   });
 });
 
-describe("бассейн вокруг проживания — распоряжение оператора от 17.08.2026", () => {
+describe("бассейн вокруг проживания — распоряжение оператора от 17.08.2026, в оферте с ред. № 3", () => {
   const offer = JSON.stringify(policies.find((p) => p.slug === "public-offer"));
   const poolPage = JSON.stringify(policies.find((p) => p.slug === "pool-rules"));
 
-  it("условия приписаны к оферте и помечены как распоряжение, а не как её текст", () => {
-    expect(offer).toContain("Дополнительные условия посещения бассейна (распоряжение оператора от 17.08.2026)");
-    expect(offer).toContain("До заезда:");
-    expect(offer).toContain("После выезда:");
+  it("условия — пункт 5.15 самой оферты, а не приписка поверх", () => {
+    expect(offer).toContain("5.15. Дополнительные условия посещения бассейна гостями с подтверждённой бронью");
+    expect(offer).toContain("до заезда:");
+    expect(offer).toContain("после выезда:");
+    // Отдельный раздел «распоряжение оператора» больше не приписывается —
+    // иначе одно и то же условие стояло бы в оферте дважды.
+    expect(offer).not.toContain("(распоряжение оператора от 17.08.2026)");
+    // Страница правил бассейна получает 5.15 вместе с разделом 5.
+    expect(poolPage).toContain("5.15. Дополнительные условия посещения бассейна");
   });
 
   it("в договоре нет ни суммы, ни часов — только отсылка к сайту", () => {
@@ -427,7 +465,7 @@ describe("бассейн вокруг проживания — распоряж�
     // устанавливает Исполнитель и публикует на Сайте.
     expect(poolPage).toContain(poolPricing.hours);
     expect(poolPage).toContain(poolPricing.hoursForStayingGuests);
-    expect(offer).toContain("Время работы бассейна устанавливается Исполнителем");
+    expect(offer).toContain("Сезон работы и время работы бассейна устанавливаются Исполнителем");
   });
 
   it("до заезда — бесплатно, но только с подтверждённой бронью", () => {
@@ -490,19 +528,19 @@ describe("тюбинг — голосовое распоряжение опер�
   });
 });
 
-describe("тюбинг — совместный спуск запрещён (оператор, 18.08.2026)", () => {
+describe("тюбинг — спуск парами, на тюбинге один человек (оферта ред. № 3, 03.12.2026)", () => {
   const tubingDoc = JSON.stringify(policies.find((p) => p.slug === "tubing-rules"));
   const offer = JSON.stringify(policies.find((p) => p.slug === "public-offer"));
 
-  it("оба документа говорят, что катается один человек", () => {
-    // Правило живёт в двух подписанных текстах сразу — в оферте (раздел 6) и в
-    // отдельных правилах горки. Поправка обязана накрыть оба, иначе гость
-    // найдёт разрешение там, где мы забыли его убрать.
+  it("оба документа говорят: парами, каждый на своём тюбинге", () => {
+    // Правило живёт в двух текстах сразу — в оферте (приложение № 1, раздел 6)
+    // и в отдельных правилах горки. Поправка обязана накрыть оба, иначе гость
+    // найдёт одиночный спуск там, где мы забыли его убрать.
     for (const doc of [tubingDoc, offer]) {
-      expect(doc).toMatch(/разрешён спуск только одного человека|ТОЛЬКО ОДНОМУ ЧЕЛОВЕКУ/);
-      expect(doc).toContain("Совместный спуск взрослого с ребёнком");
-      expect(doc).toContain("Совместный спуск взрослого с ребёнком запрещён распоряжением оператора от 18.08.2026");
+      expect(doc).toMatch(/На (каждом|одном) тюбинге спускается только один человек/);
+      expect(doc).toContain("исключительно парами");
     }
+    expect(tubingDoc).toContain("Приведено в соответствие с Публичной офертой, редакция № 3 от 03.12.2026 (приложение № 1, раздел 6)");
   });
 
   it("нигде не осталось порядка совместной посадки и суммарного веса пары", () => {
@@ -520,8 +558,10 @@ describe("тюбинг — совместный спуск запрещён (о�
     expect(tubingDoc).toContain("110 см");
   });
 
-  it("ИИ знает и про запрет, и про порог — иначе пообещает «поедете вместе»", () => {
+  it("ИИ знает про пары, запрет и порог — иначе пообещает «поедете вместе» или одиночный спуск", () => {
     for (const text of [venueFacts(), venueCore()]) {
+      expect(text).toMatch(/ТОЛЬКО ПАРАМИ/);
+      expect(text).toMatch(/одиночный спуск не проводится/i);
       expect(text).toMatch(/совместный спуск.{0,40}запрещ/i);
       expect(text).toMatch(/младше 5 лет/i);
       expect(text).toMatch(/110 см/);
@@ -537,9 +577,21 @@ describe("возраст ребёнка при заселении (операт�
     // legalPolicies уже отдаёт текст с применёнными поправками — это то, что
     // читает гость на странице, а не то, что осталось в исходном .docx.
     // Поправки применяет policies.ts — legalPolicies отдаёт исходный текст.
+    // Ред. № 3 закрыла это в самом тексте: до 5 лет бесплатно, 5–11 по
+    // детскому тарифу, с 12 — по взрослому (п. 5.1.7).
     const body = JSON.stringify(policies.find((p) => p.slug === "public-offer"));
-    expect(body).toContain("от 5 до 12 лет определяется согласно утверждённому Прейскуранту");
+    expect(body).toContain("дети от 5 до 11 лет включительно");
+    expect(body).toContain("гости от 12 лет и старше размещаются по взрослому тарифу");
     expect(body).not.toContain("от 4 до 12 лет");
+  });
+
+  it("доплаты, названные в оферте ред. № 3, совпадают с прайсом сайта", () => {
+    // П. 5.1.7 называет суммы «на дату введения редакции». Разойдись они с
+    // pricing.ts — гость увидел бы две цены за одно место (п. 2.8).
+    const body = JSON.stringify(policies.find((p) => p.slug === "public-offer"));
+    expect(body).toContain(
+      `${money(extraGuestPricing.child)} сум за ребёнка от 5 до 11 лет и ${money(extraGuestPricing.adult)} сум за гостя от 12 лет`,
+    );
   });
 
   it("прайс сайта говорит то же самое", () => {

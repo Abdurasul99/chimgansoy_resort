@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDayProduct } from "./day-products";
 import { policies } from "./policies";
-import { tubing100cmOfferSection, tubing100cmPolicySections } from "@/content/tubing-100cm-rules";
+import { tubing100cmPolicySections } from "@/content/tubing-100cm-rules";
 
 describe("правила тюбинговой горки", () => {
   const rules = policies.find((policy) => policy.slug === "tubing-rules");
@@ -39,10 +39,15 @@ describe("правила тюбинговой горки", () => {
     expect(text).toContain("Диаметр тюбинга: 100 см.");
     expect(text).toContain("Максимальная нагрузка: строго до 95 кг");
     expect(text).toContain("рост от 110 см");
-    // Совместный спуск запрещён распоряжением от 18.08.2026: катается один
-    // человек, поэтому суммарного веса пары больше не существует как понятия.
+    // Ред. № 3 оферты (03.12.2026): спуск только парами, каждый на своём
+    // тюбинге. Суммарного веса двоих на одном тюбинге не существует как понятия.
     expect(text).not.toContain("Суммарный вес взрослого и ребёнка");
-    expect(text).toMatch(/ТОЛЬКО ОДНОМУ ЧЕЛОВЕКУ|Совместный спуск ЗАПРЕЩЁН/);
+    expect(text).toContain("Спуск осуществляется исключительно парами");
+    expect(text).toContain("Одиночный спуск не проводится");
+    // Старый запрет «сцеплять тюбинги» противоречил бы парам: теперь
+    // запрещено сцеплять самим — пару сцепляет оператор.
+    expect(text).not.toContain("тормозить руками или ногами; сцеплять или связывать тюбинги;");
+    expect(text).toContain("пару сцепляет и расцепляет только оператор");
   });
 
   it("не оставляет старые разрешения, противоречащие новым правилам", () => {
@@ -66,19 +71,37 @@ describe("правила тюбинговой горки", () => {
 
     expect(uz).toContain("Tyubing diametri: 100 sm");
     expect(uz).toContain("95 kg");
+    expect(uz).toContain("Faqat juft bo'lib uchiladi");
     expect(en).toContain("Tube diameter: 100 cm");
     expect(en).toContain("95 kg");
+    expect(en).toContain("Rides are in pairs only");
   });
 });
 
-describe("публичная оферта — приложение о тюбинговой горке", () => {
+describe("публичная оферта ред. № 3 — приложение о тюбинговой горке", () => {
   const offer = policies.find((policy) => policy.slug === "public-offer");
   const text = offer?.sections.flatMap((section) => section.items.ru).join("\n") ?? "";
 
   it("совпадает с техническими ограничениями тюбинга 100 см", () => {
     expect(text).toContain("Диаметр тюбинга составляет 100 см");
     expect(text).toContain("строго до 95 кг");
-    expect(text).toContain("при росте от 110 см");
+    expect(text).toContain("возраст от 5 лет, рост от 110 см");
+    expect(text).toContain("Спуск осуществляется исключительно парами");
+  });
+
+  it("правила горки на сайте говорят то же, что оферта", () => {
+    // Сайт и оферта обязаны совпадать (п. 2.8). Сводка на трёх языках и
+    // юридическая страница горки опираются на ред. № 3, а не на август.
+    const summary = tubing100cmPolicySections.flatMap((s) => s.items.ru).join("\n");
+    for (const rule of [
+      "исключительно парами",
+      "Одиночный спуск не проводится",
+      "Дети младше 5 лет",
+      "рост от 110 см",
+      "Пара из двух детей не допускается",
+    ]) {
+      expect(summary, rule).toContain(rule);
+    }
   });
 
   it("не содержит отменённых разрешений", () => {
@@ -116,7 +139,9 @@ describe("плакат от 24.08.2026", () => {
     expect(section!.items.en).toContain("Riding with glasses is prohibited.");
   });
 
-  it("запрет доехал до приложения оферты — гость читает его там", () => {
-    expect(tubing100cmOfferSection.items.ru).toContain("Кататься в очках запрещено.");
+  it("запрет есть и в самой оферте ред. № 3 — гость читает его там", () => {
+    const offer = policies.find((policy) => policy.slug === "public-offer");
+    const text = offer?.sections.flatMap((section) => section.items.ru).join("\n") ?? "";
+    expect(text).toContain("кататься в очках");
   });
 });

@@ -163,7 +163,7 @@ export const rooms: Room[] = [
       {
         label: {
           ru: "Тюбинг: спуск каждому гостю",
-          uz: "Tyubing: har bir mehmonga bir marta uchish",
+          uz: "Tyubing: bir marta uchish",
           en: "Tubing: a ride for every guest",
         },
         highlight: true,
@@ -263,7 +263,7 @@ export const rooms: Room[] = [
       {
         label: {
           ru: "Тюбинг: спуск каждому гостю",
-          uz: "Tyubing: har bir mehmonga bir marta uchish",
+          uz: "Tyubing: bir marta uchish",
           en: "Tubing: a ride for every guest",
         },
         highlight: true,
