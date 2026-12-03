@@ -1,4 +1,4 @@
-import { venueFacts } from "@/lib/venue-facts";
+import { promoBrief, venueFacts } from "@/lib/venue-facts";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 
 /**
@@ -26,7 +26,7 @@ import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
  * the public, so its request rate is nowhere near the ceiling.
  */
 
-export const TOPICS = ["pool", "menu", "directions", "policy", "extras", "rooms"] as const;
+export const TOPICS = ["pool", "menu", "directions", "policy", "extras", "rooms", "promo"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export const TOPIC_LABEL: Record<Topic, string> = {
@@ -36,6 +36,7 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   policy: "отмена, перенос, предоплата, депозит, животные",
   extras: "аренда мангала и казана, дрова, уголь, парковка",
   rooms: "подробный состав шале и глэмпинга, что включено, действующие акции и их сроки",
+  promo: "действующие акции коротко: цены, сроки, условия",
 };
 
 /** Pulls one titled block out of the full briefing by its heading. */
@@ -91,6 +92,9 @@ export function venueTopic(topic: Topic, live: LivePricing = resolvePricing()): 
       return [grab("ДОП. УСЛУГИ"), grab("ОТДЫХ НА ДЕНЬ")].filter(Boolean).join("\n\n");
     case "rooms":
       return grab("ПРОЖИВАНИЕ С НОЧЁВКОЙ");
+    case "promo":
+      // Коротко, чтобы влезть в квоту Groq вместе с подсказкой (см. promoBrief).
+      return promoBrief();
     default:
       return "";
   }

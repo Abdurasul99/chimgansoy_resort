@@ -113,8 +113,80 @@ export function isHardQuestion(text: string): boolean {
  */
 const FAQ_BUDGET = 900;
 
+/**
+ * Ответ, обрезанный на лимите токенов (finish_reason: "length"), — до последней
+ * законченной строки или фразы.
+ *
+ * gpt-oss тратит бюджет и на рассуждение, и иногда текст обрывается на полуслове:
+ * 03.12.2026 гость получил бы ответ про тюбинг с одиноким «П» в конце. Обрывок
+ * хуже, чем на строку короче.
+ */
+export function dropCutTail(text: string): string {
+  const t = text.trimEnd();
+  const nl = t.lastIndexOf("\n");
+  if (nl > 0) return t.slice(0, nl).trimEnd();
+  const m = /^[\s\S]*[.!?»)](?=\s|$)/.exec(t);
+  return m ? m[0] : t;
+}
+
+/**
+ * Расчётам — 1600, а не 2000. Подсказка с инструментами — ~6 100 токенов
+ * (замер 03.12.2026, in=6119), и 6 100 + 2 000 больше минутной квоты Groq
+ * (8 000): каждый расчёт получал 413 и уходил на повтор с бюджетом 600, то
+ * есть короче обычного ответа. 1 600 влезает с запасом и на узбекскую
+ * подсказку (~6 330).
+ */
+const HARD_BUDGET = 1600;
+
 export function answerBudget(kind: AiKind): number {
-  return kind === "hard" ? 2000 : FAQ_BUDGET;
+  return kind === "hard" ? HARD_BUDGET : FAQ_BUDGET;
+}
+
+/** Минутная квота Groq на ключ и модель — она же потолок одного запроса (413). */
+export const GROQ_TPM = 8000;
+
+/**
+ * Сколько знаков справки (lookup_facts) ещё влезает во второй проход.
+ *
+ * Второй проход = вход первого (его prompt_tokens Groq сообщает сам) + вызов
+ * инструмента + результат + напоминание о языке + бюджет ответа. Всё это —
+ * не больше GROQ_TPM, иначе 413. 2,9 знака на токен — с запасом: кириллица в
+ * o200k выходит ~3,05.
+ */
+export function factsRoom(promptTokens: number, budget: number): number {
+  const tokens = GROQ_TPM - budget - promptTokens - 250;
+  return Math.max(0, Math.floor(tokens * 2.9));
+}
+
+/**
+ * Справка, урезанная до room знаков по границе строки, с пометкой для модели.
+ * Меньше 300 знаков не даём вовсе: обрывок без сути хуже, чем «уточните у
+ * администратора».
+ */
+export function clipFacts(text: string, room: number): string {
+  if (text.length <= room) return text;
+  const note = "\n…(справка сокращена; чего здесь нет — не выдумывай, дай телефон администратора)";
+  const keep = room - note.length;
+  if (keep < 300) return "";
+  const head = text.slice(0, keep);
+  const nl = head.lastIndexOf("\n");
+  return (nl > 0 ? head.slice(0, nl) : head) + note;
+}
+
+/**
+ * HTML из ответа — в то, что умеет панель чата: перенос строки и ссылку
+ * Markdown. 03.12.2026 узбекский ответ пришёл с <br> и <a href>, и гость увидел
+ * бы теги буквами. Прочие теги просто снимаются.
+ */
+export function htmlToChat(text: string): string {
+  if (!/<\/?(?:br|a|p|b|strong|i|em|span|div|ul|ol|li)\b[^>]*>/i.test(text)) return text;
+  return text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<a\s[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)")
+    .replace(/<\/?(?:p|b|strong|i|em|span|div|ul|ol|li)\b[^>]*>/gi, "")
+    .replace(/[ \t]*\n[ \t]*/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /**
@@ -252,17 +324,27 @@ function critical(label: string, status: number, body: string) {
  * будет вовсе. Выбрасывается история: именно она растёт от разговора к
  * разговору и именно она обычно и переполняет запрос. Бюджет ответа тоже
  * прижимается: 413 считает и его тоже.
+ *
+ * То, что идёт ПОСЛЕ последней реплики гостя — вызов инструмента и его
+ * результат, — остаётся. Без них второй проход отвечал бы без данных Exely и
+ * справки, а Groq на запрос, где tool_choice есть, а следа вызова нет, отдавал
+ * 400 — 03.12.2026 «Какие акции?» так и падал целиком.
  */
-function shrinkBody(body: Record<string, unknown>): Record<string, unknown> | null {
+export function shrinkBody(body: Record<string, unknown>): Record<string, unknown> | null {
   const msgs = body.messages;
   if (!Array.isArray(msgs) || msgs.length <= 2) return null; // резать уже нечего
 
   const system = msgs.filter((m) => (m as { role?: string }).role === "system").slice(0, 1);
-  const lastUser = [...msgs].reverse().find((m) => (m as { role?: string }).role === "user");
-  if (!lastUser) return null;
+  let last = -1;
+  msgs.forEach((m, i) => {
+    if ((m as { role?: string }).role === "user") last = i;
+  });
+  if (last < 0) return null;
+  // Хвост целиком: и результаты инструментов, и напоминание о языке после них.
+  const tail = msgs.slice(last + 1);
 
   const budget = typeof body.max_tokens === "number" ? Math.min(body.max_tokens, 600) : 600;
-  return { ...body, messages: [...system, lastUser], max_tokens: budget };
+  return { ...body, messages: [...system, msgs[last], ...tail], max_tokens: budget };
 }
 
 /**

@@ -4,6 +4,12 @@ import {
   answerBudget,
   askAi,
   classify,
+  clipFacts,
+  dropCutTail,
+  factsRoom,
+  GROQ_TPM as QUOTA,
+  htmlToChat,
+  shrinkBody,
   isHardQuestion,
   resetXaiPause,
   retryAfterMs,
@@ -107,12 +113,12 @@ describe("порядок провайдеров", () => {
 });
 
 describe("бюджет ответа", () => {
-  it("обычный FAQ — 900 токенов, расчёт — 2000", () => {
+  it("обычный FAQ — 900 токенов, расчёт — 1600", () => {
     // Было 400, и на длинных вопросах модель тратила весь потолок на
     // рассуждение, возвращая пустой текст: гость видел «Не получилось
     // ответить» при полностью исправном провайдере.
     expect(answerBudget("faq")).toBe(900);
-    expect(answerBudget("hard")).toBe(2000);
+    expect(answerBudget("hard")).toBe(1600);
   });
 });
 
@@ -430,6 +436,11 @@ describe("бюджет ответа", () => {
     expect(БРИФИНГ + answerBudget("faq")).toBeLessThan(КВОТА);
   });
 
+  it("расчёт тоже влезает: подсказка с инструментами — ~6 100, узбекская ~6 330", () => {
+    // С 2000 каждый расчёт получал 413 и шёл на повтор с бюджетом 600.
+    expect(6_330 + answerBudget("hard")).toBeLessThan(QUOTA);
+  });
+
   it("расчёту по-прежнему дают больше — смета длиннее ответа", () => {
     expect(answerBudget("hard")).toBeGreaterThan(answerBudget("faq"));
   });
@@ -443,5 +454,78 @@ describe("платный запас включается там, где бесп
 
   it("повтору дают больше места, чем первой попытке", () => {
     expect(answerBudget("hard")).toBeGreaterThan(answerBudget("faq"));
+  });
+});
+
+describe("dropCutTail — ответ, оборванный на лимите", () => {
+  it("отрезает недописанную последнюю строку", () => {
+    expect(dropCutTail("Тюбинг — только в паре.\n• Вес — не более 95 кг.\n\n[тюбинг](/ru/tubing)\nП")).toBe(
+      "Тюбинг — только в паре.\n• Вес — не более 95 кг.\n\n[тюбинг](/ru/tubing)",
+    );
+  });
+
+  it("в одной строке — до последней законченной фразы", () => {
+    expect(dropCutTail("Заезд с 15:00. Выезд до 12:00. Поздний вые")).toBe("Заезд с 15:00. Выезд до 12:00.");
+  });
+
+  it("нечего резать — отдаёт как есть", () => {
+    expect(dropCutTail("Без точки и переноса")).toBe("Без точки и переноса");
+  });
+});
+
+describe("413 — урезанный повтор не теряет результат инструмента", () => {
+  it("история уходит, вызов инструмента, его данные и напоминание о языке остаются", () => {
+    // 03.12.2026 «Какие акции?»: второй проход с справкой получил 413, повтор
+    // выбросил всё, кроме подсказки и вопроса, и Groq ответил 400.
+    const call = { role: "assistant", content: "", tool_calls: [{ id: "1", type: "function", function: { name: "lookup_facts", arguments: "{}" } }] };
+    const tool = { role: "tool", tool_call_id: "1", content: "{\"facts\":\"АКЦИИ\"}" };
+    const lang = { role: "system", content: "ЯЗЫК: РУССКИЙ" };
+    const out = shrinkBody({
+      messages: [
+        { role: "system", content: "правила" },
+        { role: "user", content: "первый" },
+        { role: "assistant", content: "ответ" },
+        { role: "user", content: "Какие акции?" },
+        call,
+        tool,
+        lang,
+      ],
+      max_tokens: 900,
+    });
+    expect(out?.messages).toEqual([{ role: "system", content: "правила" }, { role: "user", content: "Какие акции?" }, call, tool, lang]);
+    expect(out?.max_tokens).toBe(600);
+  });
+});
+
+describe("справка во втором проходе — по размеру остатка квоты", () => {
+  it("остаток считается от входа первого прохода и бюджета ответа", () => {
+    // Замер 03.12.2026: in=6119, бюджет 900 — на справку ~730 токенов.
+    expect(factsRoom(6119, 900)).toBe(Math.floor((QUOTA - 900 - 6119 - 250) * 2.9));
+    expect(factsRoom(7900, 900)).toBe(0);
+  });
+
+  it("длинная справка режется по строке и с пометкой, короткая — как есть", () => {
+    const text = Array.from({ length: 40 }, (_, i) => `- строка ${i}: ${"х".repeat(60)}`).join("\n");
+    const cut = clipFacts(text, 1000);
+    expect(cut.length).toBeLessThanOrEqual(1000);
+    expect(cut).toMatch(/справка сокращена/);
+    expect(cut.split("\n").slice(0, -1).every((l) => text.includes(l))).toBe(true);
+    expect(clipFacts("коротко", 1000)).toBe("коротко");
+    // Обрывок без сути не даём.
+    expect(clipFacts(text, 200)).toBe("");
+  });
+});
+
+describe("htmlToChat — теги в то, что умеет панель", () => {
+  it("<br> — перенос, <a href> — ссылка Markdown", () => {
+    // Живой узбекский ответ 03.12.2026.
+    expect(htmlToChat('Yo‘q. <br> <br> <a href="/uz/tubing">Tyubing arizasi</a> orqali.')).toBe(
+      "Yo‘q.\n\n[Tyubing arizasi](/uz/tubing) orqali.",
+    );
+  });
+
+  it("ответ без HTML не трогает, включая ссылки Markdown", () => {
+    const md = "Заезд с 15:00.\n[Бронирование](/ru/bron)";
+    expect(htmlToChat(md)).toBe(md);
   });
 });

@@ -3,8 +3,8 @@ import { buildSystemPrompt, languageDirective } from "@/lib/ai-context";
 import { getPricing } from "@/lib/pricing-live";
 import { checkAvailability } from "@/lib/exely";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
-import { venueTopic, type Topic } from "@/lib/venue-topics";
-import { aiTargets, answerBudget, askAi, isHardQuestion, type AiKind, type AiOutcome, type AiTarget } from "@/lib/ai-provider";
+import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
+import { aiTargets, answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, type AiKind, type AiOutcome, type AiTarget } from "@/lib/ai-provider";
 
 /**
  * Live weather for the concierge, shaped for a model rather than a chat card.
@@ -38,7 +38,7 @@ type GroqMsg = {
   tool_call_id?: string;
 };
 type GroqUsage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
-type GroqResponse = { choices?: Array<{ message?: GroqMsg }>; usage?: GroqUsage };
+type GroqResponse = { choices?: Array<{ message?: GroqMsg; finish_reason?: string }>; usage?: GroqUsage };
 
 /**
  * Prompt and completion tokens, separately, in the log.
@@ -83,13 +83,13 @@ const TOOLS = [
     function: {
       name: "lookup_facts",
       description:
-        "Подробности о курорте, которых нет в кратком брифинге: полный тариф бассейна с бунгало и полотенцами (pool), меню ресторана и правила своей еды (menu), дорога, координаты и ссылки на карты (directions), условия отмены, переноса, предоплаты, депозита и животных (policy), аренда мангала/казана, дрова, уголь, парковка (extras), подробный состав шале и глэмпинга и действующие акции со сроками (rooms). Вызывай ВМЕСТО того, чтобы отвечать «уточните у администратора».",
+        "Подробности о курорте, которых нет в кратком брифинге: полный тариф бассейна с бунгало и полотенцами (pool), меню ресторана и правила своей еды (menu), дорога, координаты и ссылки на карты (directions), условия отмены, переноса, предоплаты, депозита и животных (policy), аренда мангала/казана, дрова, уголь, парковка (extras), подробный состав шале и глэмпинга (rooms), действующие акции — цены, сроки, условия (promo). Вызывай ВМЕСТО того, чтобы отвечать «уточните у администратора».",
       parameters: {
         type: "object",
         properties: {
           topic: {
             type: "string",
-            enum: ["pool", "menu", "directions", "policy", "extras", "rooms"],
+            enum: [...TOPICS],
             description: "Тема, по которой нужны подробности",
           },
         },
@@ -281,6 +281,16 @@ export async function POST(req: NextRequest) {
     if (msg?.tool_calls?.length) {
       msg.tool_calls.forEach((tc) => tc.function?.name && toolsUsed.add(tc.function.name));
       messages.push(msg);
+      /**
+       * Сколько справки влезет во второй проход (знаков). Вход первого прохода
+       * Groq сообщает сам; без него — оценка по длине. 03.12.2026 справки
+       * rooms/policy/extras (1 600–3 000 токенов) не влезали НИКОГДА: 413, и
+       * вопрос «Какие акции?» падал целиком.
+       */
+      let room = factsRoom(
+        data.usage?.prompt_tokens ?? Math.ceil((JSON.stringify(messages).length + JSON.stringify(TOOLS).length) / 2.9),
+        answerBudget(kind),
+      );
       for (const tc of msg.tool_calls) {
         let args: { checkin?: string; checkout?: string; adults?: number; topic?: string } = {};
         try {
@@ -295,9 +305,18 @@ export async function POST(req: NextRequest) {
             : name === "get_weather"
               ? await weatherForConcierge()
               : name === "lookup_facts"
-                ? { ok: true, topic: args.topic, facts: venueTopic((args.topic as Topic) ?? "policy") }
+                ? {
+                    ok: true,
+                    topic: args.topic,
+                    facts: clipFacts(
+                      venueTopic(TOPICS.includes(args.topic as Topic) ? (args.topic as Topic) : "policy"),
+                      room - 120, // обёртка JSON и экранирование переносов
+                    ),
+                  }
                 : { ok: false, error: "unknown_tool" };
-        messages.push({ role: "tool", tool_call_id: tc.id, content: JSON.stringify(result) });
+        const content = JSON.stringify(result);
+        room -= content.length;
+        messages.push({ role: "tool", tool_call_id: tc.id, content });
       }
       // Restate the language, because the tool results just displaced the copy
       // added before the first pass — and it is THIS pass that writes the text
@@ -328,7 +347,18 @@ export async function POST(req: NextRequest) {
       msg = data.choices?.[0]?.message;
     }
 
-    let reply = stripDisclaimer(msg?.content?.trim() ?? "", toolsUsed);
+    let reply = htmlToChat(stripDisclaimer(msg?.content?.trim() ?? "", toolsUsed));
+
+    /**
+     * Обрезанный на лимите ответ — тот же исчерпанный бюджет, что и пустой:
+     * идём на повтор ниже. Обрывок держим про запас — если повтор не удастся,
+     * гость получит его без недописанного хвоста, а не «Не получилось ответить».
+     */
+    let cut = "";
+    if (reply && data.choices?.[0]?.finish_reason === "length") {
+      cut = dropCutTail(reply);
+      reply = "";
+    }
 
     /**
      * Пустой ответ — не отказ, а исчерпанный бюджет: пробуем следующего.
@@ -344,7 +374,7 @@ export async function POST(req: NextRequest) {
      * это действительно отказ.
      */
     if (!reply) {
-      console.warn(`[chat] ${target.label} вернул пустой ответ — уходим на платный запас`);
+      console.warn(`[chat] ${target.label} ${cut ? "оборвал ответ на лимите" : "вернул пустой ответ"} — уходим на платный запас`);
       /**
        * Повтор идёт как "hard", а это не про сложность вопроса.
        *
@@ -372,10 +402,11 @@ export async function POST(req: NextRequest) {
       if (retry.ok && retry.res.ok) {
         const again = (await retry.res.json()) as GroqResponse;
         logUsage("retry", retry.target.model, again.usage);
-        reply = stripDisclaimer(again.choices?.[0]?.message?.content?.trim() ?? "", toolsUsed);
+        reply = htmlToChat(stripDisclaimer(again.choices?.[0]?.message?.content?.trim() ?? "", toolsUsed));
       }
     }
 
+    if (!reply) reply = cut;
     if (!reply) return Response.json({ error: "ai_failed" }, { status: 502 });
 
     return Response.json({ reply });

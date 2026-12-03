@@ -44,6 +44,9 @@ describe("concierge — the promise it must never make", () => {
     // а их удерживают. Запись развёрнута, узбекская формулировка — с сайта.
     const prompt = buildSystemPrompt("uz");
     expect(prompt).not.toMatch(/48 часов → 50%/);
+    // Живая проверка 03.12.2026: «ночь с субботы на воскресенье, отменим за
+    // 10 дней» → консьерж пересказал лестницу и пообещал полный возврат.
+    expect(prompt).toMatch(/ИСКЛЮЧЕНИЕ ГЛАВНЕЕ ЛЕСТНИЦЫ: гость назвал бронь с субботы на воскресенье/);
     // 03.12.2026 по-узбекски: «qolgan 50 % qaytariladi» — при трёх ночах
     // возвращается куда больше половины.
     expect(prompt).toContain("вся прочая предоплата, а не «остальные 50%»");
@@ -57,6 +60,8 @@ describe("concierge — the promise it must never make", () => {
     // qaytariladi» и «hafta oxiri» вместо ночи с субботы на воскресенье.
     expect(prompt).toContain("«50 % qaytariladi» — ошибка");
     expect(prompt).toContain("shanbadan yakshanbaga o'tar kecha");
+    // «Bronni qanday bekor qilaman?» — лестница была, а КАК отменить — нет.
+    expect(prompt).toContain("faqat yozma ravishda: Telegram @chimgandarbaza");
   });
 
   it("не обещает свободный топчан или место у бассейна по приезде", () => {
