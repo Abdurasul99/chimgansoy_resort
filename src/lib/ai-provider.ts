@@ -80,6 +80,31 @@ export type AiTarget = {
 };
 
 /**
+ * Сколько gpt-oss рассуждает перед ответом — параметр Groq reasoning_effort
+ * (low / medium / high, есть только у моделей gpt-oss).
+ *
+ * 04.12.2026: без параметра gpt-oss-20b над подсказкой в 6 000 токенов тратил
+ * весь бюджет (900) на рассуждение и возвращал пустоту без вызова инструмента.
+ * Повтор забирал минутную квоту второй модели (8 000 на модель, а один запрос —
+ * 6 200–6 600), и второму проходу с данными инструмента не оставалось ничего:
+ * «Какие акции?» — 502, узбекский ответ про отмену обрывался на первом пункте.
+ * Простым вопросам — low: правила и справка уже даны, долго думать не над чем.
+ * Расчётам — medium: там арифметика.
+ */
+export type Effort = "low" | "medium";
+
+export function reasoningEffort(kind: AiKind): Effort {
+  return kind === "hard" ? "medium" : "low";
+}
+
+/** Тело запроса адресату: reasoning_effort — только gpt-oss у Groq, остальным он чужой. */
+export function requestBody(target: AiTarget, body: Record<string, unknown>): Record<string, unknown> {
+  const { reasoning_effort: effort, ...rest } = body;
+  const oss = target.url === GROQ_URL && /gpt-oss/.test(target.model);
+  return { ...rest, model: target.model, ...(oss && effort ? { reasoning_effort: effort } : {}) };
+}
+
+/**
  * Похоже ли на расчёт, ради которого стоит будить размышляющую модель.
  *
  * Грубо и намеренно: цена ошибки несимметрична. Отправить простой вопрос в
@@ -422,7 +447,7 @@ function post(target: AiTarget, body: Record<string, unknown>, timeoutMs: number
   return fetch(target.url, {
     method: "POST",
     headers: { Authorization: `Bearer ${target.key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...body, model: target.model }),
+    body: JSON.stringify(requestBody(target, body)),
     signal: AbortSignal.timeout(timeoutMs),
   });
 }

@@ -11,6 +11,8 @@ import {
   htmlToChat,
   shrinkBody,
   isHardQuestion,
+  reasoningEffort,
+  requestBody,
   resetXaiPause,
   retryAfterMs,
   xaiPausedUntil,
@@ -527,5 +529,43 @@ describe("htmlToChat — теги в то, что умеет панель", () =
   it("ответ без HTML не трогает, включая ссылки Markdown", () => {
     const md = "Заезд с 15:00.\n[Бронирование](/ru/bron)";
     expect(htmlToChat(md)).toBe(md);
+  });
+});
+
+describe("reasoning_effort — сколько gpt-oss думает перед ответом", () => {
+  it("простой вопрос — low, расчёт — medium", () => {
+    // 04.12.2026: на умолчании (medium) 20b тратил все 900 на рассуждение и
+    // возвращал пустоту — «Какие акции?» падал 502.
+    expect(reasoningEffort("faq")).toBe("low");
+    expect(reasoningEffort("hard")).toBe("medium");
+  });
+
+  it("уходит только в gpt-oss у Groq; xAI и шлюзу — нет", async () => {
+    const sent: Record<string, unknown>[] = [];
+    let i = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        sent.push(JSON.parse(String(init.body)));
+        // Обе модели Groq — 503, чтобы цепочка дошла до xAI.
+        return i++ < 2 ? new Response("{}", { status: 503 }) : new Response("{}", { status: 200 });
+      }),
+    );
+    const out = await askAi("faq", { messages: [], max_tokens: 900, reasoning_effort: "low" });
+    expect(out.ok).toBe(true);
+    expect(sent.map((b) => [b.model, b.reasoning_effort])).toEqual([
+      ["openai/gpt-oss-20b", "low"],
+      ["openai/gpt-oss-120b", "low"],
+      ["grok-4.1-fast-non-reasoning", undefined],
+    ]);
+  });
+
+  it("без параметра тело не меняется, кроме модели", () => {
+    const groq = { label: "groq", url: "https://api.groq.com/openai/v1/chat/completions", key: "k", model: "openai/gpt-oss-20b" };
+    expect(requestBody(groq, { messages: [] })).toEqual({ messages: [], model: "openai/gpt-oss-20b" });
+    // Не gpt-oss у Groq (оператор сменил модель переменной) — параметр не шлём.
+    expect(requestBody({ ...groq, model: "llama-3.3-70b-versatile" }, { reasoning_effort: "low" })).toEqual({
+      model: "llama-3.3-70b-versatile",
+    });
   });
 });

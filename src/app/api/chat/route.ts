@@ -4,7 +4,7 @@ import { getPricing } from "@/lib/pricing-live";
 import { checkAvailability } from "@/lib/exely";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
-import { aiTargets, answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, type AiKind, type AiOutcome, type AiTarget } from "@/lib/ai-provider";
+import { aiTargets, answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, reasoningEffort, type AiKind, type AiOutcome, type AiTarget, type Effort } from "@/lib/ai-provider";
 
 /**
  * Live weather for the concierge, shaped for a model rather than a chat card.
@@ -127,11 +127,14 @@ async function callModel(
   kind: AiKind,
   messages: GroqMsg[],
   withTools: boolean,
+  effort: Effort = reasoningEffort(kind),
 ): Promise<AiOutcome> {
   const body: Record<string, unknown> = {
     messages,
     temperature: 0.15,
     max_tokens: answerBudget(kind),
+    // Только для gpt-oss у Groq — остальным адресатам askAi его не передаёт.
+    reasoning_effort: effort,
   };
   /**
    * Инструменты объявляются ВСЕГДА, даже во втором проходе, где вызывать их
@@ -283,13 +286,18 @@ export async function POST(req: NextRequest) {
      * бюджет больше). Прежний повтор шёл ниже без инструментов
      * (tool_choice: "none"), и Groq отвечал 400, когда модель всё равно
      * тянулась к lookup_facts — 03.12.2026 так падал «Какие сейчас акции?».
+     *
+     * Рассуждение и здесь короткое (low): 04.12.2026 повтор на medium потратил
+     * все 1 600 на узбекский ответ про отмену и оборвался на первом пункте.
      */
     let passKind: AiKind = kind;
+    let passEffort: Effort = reasoningEffort(kind);
     if (!msg?.tool_calls?.length && !msg?.content?.trim() && kind !== "hard") {
-      const again = await callWithFallback("hard", messages, true);
+      const again = await callWithFallback("hard", messages, true, "low");
       if (again.ok) {
         ({ res, target } = again);
         passKind = "hard";
+        passEffort = "low";
         data = (await res.json()) as GroqResponse;
         logUsage("pass1-retry", target.model, data.usage);
         msg = data.choices?.[0]?.message;
@@ -349,7 +357,7 @@ export async function POST(req: NextRequest) {
       // 429: ответ, которого гость уже ждёт, дороже верности одному аккаунту.
       // Второй проход — превратить результат инструмента в текст. Перебор
       // провайдеров внутри askAi, поэтому здесь один вызов.
-      const second = await callModel(passKind, messages, false);
+      const second = await callModel(passKind, messages, false, passEffort);
       if (!second.ok) {
         console.error(`[chat] второй проход не удался: ${second.error} ${second.status ?? ""}`);
         return Response.json({ error: second.error }, { status: 502 });
@@ -417,6 +425,7 @@ export async function POST(req: NextRequest) {
           },
         ],
         false,
+        "low",
       );
       if (retry.ok && retry.res.ok) {
         const again = (await retry.res.json()) as GroqResponse;
