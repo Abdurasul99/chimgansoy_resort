@@ -95,7 +95,9 @@ describe("правка цены доходит до каждой витрины"
 
   it("краткий брифинг ИИ", () => {
     const text = venueCore(patched);
-    expect(text).toContain(money(424_242));
+    // Закрытый бассейн краткий брифинг не продаёт — цена остаётся в полном
+    // (lookup_facts), см. тест ниже.
+    if (!poolClosure.closed) expect(text).toContain(money(424_242));
     expect(text).toContain(money(989_898));
   });
 

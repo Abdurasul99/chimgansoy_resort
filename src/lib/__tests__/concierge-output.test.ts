@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSystemPrompt } from "@/lib/ai-context";
+import { poolClosure } from "@/content/pool-closure";
+import { topchanClosure } from "@/content/topchan-closure";
 import type { AvailOption } from "@/lib/exely";
 
 /**
@@ -43,6 +45,9 @@ describe("concierge — the promise it must never make", () => {
     const prompt = buildSystemPrompt("uz");
     expect(prompt).not.toMatch(/48 часов → 50%/);
     expect(prompt).toMatch(/удерживается не более 50% ПЕРВОЙ НОЧИ, остальное возвращается/);
+    // Узбекская лестница — только узбекской странице: ключ Groq даёт 8000
+    // токенов в минуту, лишние 150 на ru/en — это 413 и повтор.
+    expect(buildSystemPrompt("ru")).not.toContain("birinchi kechaning tarif bo'yicha narxidan");
     expect(prompt).toContain("ushlab qolinadi");
     expect(prompt).toContain("birinchi kechaning tarif bo'yicha narxidan");
   });
@@ -53,9 +58,31 @@ describe("concierge — the promise it must never make", () => {
     // есть», потому что так звучит услужливее, и гость приезжает в выходной
     // на полный курорт.
     const prompt = buildSystemPrompt("ru");
+    // Оба закрыты до сезона — консьерж о них знает только то, что они закрыты.
+    if (poolClosure.closed && topchanClosure.closed) {
+      expect(prompt).toContain("БАССЕЙН ЗАКРЫТ ДО ЛЕТНЕГО СЕЗОНА");
+      expect(prompt).toContain("ТОПЧАНЫ И ПИКНИК-ЗОНА ЗАКРЫТЫ ДО НОВОГО СЕЗОНА");
+      return;
+    }
     expect(prompt).toMatch(/НАЛИЧИЕ МЕСТ/);
     expect(prompt).toMatch(/приезжайте, места есть/i);
     expect(prompt).toMatch(/НЕ ГАРАНТИРОВАН/);
+  });
+});
+
+describe("concierge — размер подсказки", () => {
+  it("укладывается в минутную квоту Groq", () => {
+    // Ключ Groq даёт 8 000 токенов в минуту на всё сразу: эта подсказка,
+    // описание инструментов, история, результат инструмента и бюджет ответа
+    // (900). 03.12.2026 подсказка доросла до 20 500 знаков (~6 700 токенов
+    // o200k), и узбекский консьерж отвечал «Javob berib bo'lmadi»: 413, повтор
+    // без истории, затем 429. 18 000 знаков — около 5 900 токенов.
+    // Не влезает — ужимать правила или уносить подробности в lookup_facts,
+    // а не поднимать порог. Летом, когда откроют бассейн и топчан, их строки
+    // вернутся в подсказку (venueCore) — этот тест скажет, хватает ли места.
+    for (const locale of ["ru", "uz", "en"] as const) {
+      expect(buildSystemPrompt(locale).length, locale).toBeLessThan(18_000);
+    }
   });
 });
 

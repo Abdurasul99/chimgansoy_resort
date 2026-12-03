@@ -319,10 +319,10 @@ describe("stay rules — what the AI is briefed on", () => {
       expect(text).toMatch(/5 (СУТОК|суток)/);
       expect(text).toMatch(/48 (ЧАСОВ|часов)/);
       // Ред. № 3: не более половины стоимости ОДНОЙ ночи, не «50 % предоплаты».
-      expect(text).toMatch(/не более 50\s?%\s?стоимости одной ночи/i);
+      expect(text).toMatch(/не более 50\s?%\s?стоимости (одной|первой) ночи/i);
       // 03.12.2026 консьерж на «отменю за 3 дня» ответил «вернём полностью».
       // Брифинг раскладывает сроки по дням: 3–4 дня — это МЕНЬШЕ 5 суток.
-      expect(text).toMatch(/за 3 дня.{0,60}МЕНЬШЕ 5 суток, полный возврат НЕ положен/);
+      expect(text).toMatch(/за 3–4 дня — это МЕНЬШЕ 5 суток, полный возврат НЕ положен/);
       expect(text).toMatch(/18:00/);
       // Day-use is the thing that IS non-refundable — kept distinct.
       expect(text).toMatch(/НЕПЕРЕНОСИМ/i);
@@ -346,7 +346,8 @@ describe("брифинги следуют правкам оператора, а 
     // the old figure contradicts the page it sits on, which is worse than
     // saying nothing.
     const patched = resolvePricing({ "pool.adult.weekday": 137_000 });
-    expect(venueCore(patched)).toContain(money(137_000));
+    // Закрытый до сезона бассейн краткий брифинг консьержа не называет.
+    if (!poolClosure.closed) expect(venueCore(patched)).toContain(money(137_000));
     expect(venueFacts(patched)).toContain(money(137_000));
   });
 
@@ -479,7 +480,8 @@ describe("бассейн вокруг проживания — распоряж�
   });
 
   it("оба брифинга ИИ знают про обе стороны условия", () => {
-    for (const text of [venueFacts(), venueCore()]) {
+    // Пока бассейн закрыт, условие есть только в полном брифинге (lookup_facts).
+    for (const text of poolClosure.closed ? [venueFacts()] : [venueFacts(), venueCore()]) {
       expect(text).toMatch(/до заезда/i);
       expect(text).toMatch(/после выезда/i);
       expect(text).toContain(money(poolPricing.afterCheckOut));
