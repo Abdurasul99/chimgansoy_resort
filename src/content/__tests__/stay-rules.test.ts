@@ -320,6 +320,9 @@ describe("stay rules — what the AI is briefed on", () => {
       expect(text).toMatch(/48 (ЧАСОВ|часов)/);
       // Ред. № 3: не более половины стоимости ОДНОЙ ночи, не «50 % предоплаты».
       expect(text).toMatch(/не более 50\s?%\s?стоимости одной ночи/i);
+      // 03.12.2026 консьерж на «отменю за 3 дня» ответил «вернём полностью».
+      // Брифинг раскладывает сроки по дням: 3–4 дня — это МЕНЬШЕ 5 суток.
+      expect(text).toMatch(/за 3 дня.{0,60}МЕНЬШЕ 5 суток, полный возврат НЕ положен/);
       expect(text).toMatch(/18:00/);
       // Day-use is the thing that IS non-refundable — kept distinct.
       expect(text).toMatch(/НЕПЕРЕНОСИМ/i);
