@@ -277,6 +277,25 @@ export async function POST(req: NextRequest) {
     logUsage("pass1", target.model, data.usage);
     let msg = data.choices?.[0]?.message;
 
+    /**
+     * Первый проход пуст — рассуждение съело бюджет, а инструмент так и не
+     * вызван. Повторяем ЕГО ЖЕ, с инструментами, по расчётной цепочке (120b,
+     * бюджет больше). Прежний повтор шёл ниже без инструментов
+     * (tool_choice: "none"), и Groq отвечал 400, когда модель всё равно
+     * тянулась к lookup_facts — 03.12.2026 так падал «Какие сейчас акции?».
+     */
+    let passKind: AiKind = kind;
+    if (!msg?.tool_calls?.length && !msg?.content?.trim() && kind !== "hard") {
+      const again = await callWithFallback("hard", messages, true);
+      if (again.ok) {
+        ({ res, target } = again);
+        passKind = "hard";
+        data = (await res.json()) as GroqResponse;
+        logUsage("pass1-retry", target.model, data.usage);
+        msg = data.choices?.[0]?.message;
+      }
+    }
+
     const toolsUsed = new Set<string>();
     if (msg?.tool_calls?.length) {
       msg.tool_calls.forEach((tc) => tc.function?.name && toolsUsed.add(tc.function.name));
@@ -289,7 +308,7 @@ export async function POST(req: NextRequest) {
        */
       let room = factsRoom(
         data.usage?.prompt_tokens ?? Math.ceil((JSON.stringify(messages).length + JSON.stringify(TOOLS).length) / 2.9),
-        answerBudget(kind),
+        answerBudget(passKind),
       );
       for (const tc of msg.tool_calls) {
         let args: { checkin?: string; checkout?: string; adults?: number; topic?: string } = {};
@@ -330,7 +349,7 @@ export async function POST(req: NextRequest) {
       // 429: ответ, которого гость уже ждёт, дороже верности одному аккаунту.
       // Второй проход — превратить результат инструмента в текст. Перебор
       // провайдеров внутри askAi, поэтому здесь один вызов.
-      const second = await callModel(kind, messages, false);
+      const second = await callModel(passKind, messages, false);
       if (!second.ok) {
         console.error(`[chat] второй проход не удался: ${second.error} ${second.status ?? ""}`);
         return Response.json({ error: second.error }, { status: 502 });
