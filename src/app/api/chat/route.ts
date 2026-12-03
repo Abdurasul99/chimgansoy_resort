@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLanguage } from "@/lib/ai-context";
+import { refundHint } from "@/lib/refund-hint";
 import { getPricing } from "@/lib/pricing-live";
 import { checkAvailability } from "@/lib/exely";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -260,9 +261,13 @@ export async function POST(req: NextRequest) {
     role: "system",
     content: languageDirective(lastUser, locale),
   };
+  // Вопрос про отмену проживания — ступень лестницы считает код (refund-hint):
+  // на коротком рассуждении модель путала «6 дней ≥ 5 суток» (04.12.2026).
+  const refund = refundHint(lastUser);
   const messages: GroqMsg[] = [
     { role: "system", content: buildSystemPrompt(locale, await getPricing()) },
     ...history,
+    ...(refund ? [{ role: "system" as const, content: refund }] : []),
     langDirective,
   ];
 
