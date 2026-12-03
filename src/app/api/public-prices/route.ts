@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPricing } from "@/lib/pricing-live";
+import { getRoomPrices } from "@/lib/room-price";
 import { getRoom } from "@/lib/rooms-live";
 
 /**
@@ -24,7 +25,15 @@ export async function GET() {
   const live = await getPricing();
   // Цена проживания приходит из Exely, а не из прайса — но оператор может
   // задать «от» вручную в /admin/nomera, и тогда витрина показывает его число.
-  const [glamping, cottage] = await Promise.all([getRoom("glamping"), getRoom("cottage")]);
+  // Без ручной цены — тот же минимум Exely, что на карточках и страницах
+  // домиков сайта. До 03.12.2026 Exely здесь не спрашивали: ручной цены нет,
+  // визитка получала null и печатала свои запасные 1 500 000 / 3 000 000,
+  // хотя сайт уже продавал зиму от 1 700 000 / 3 400 000.
+  const [glamping, cottage, engine] = await Promise.all([
+    getRoom("glamping"),
+    getRoom("cottage"),
+    getRoomPrices().catch(() => ({}) as Record<string, number>),
+  ]);
 
   const cheapestRide = live.tubing.packages.reduce(
     (min, p) => (p.price < min ? p.price : min),
@@ -38,8 +47,8 @@ export async function GET() {
       stay: {
         // null — «цена при бронировании»: движок считает её по датам, и
         // подставлять сюда прошлогоднюю константу хуже, чем не показывать.
-        glampingFrom: glamping?.priceFrom ?? null,
-        chaletFrom: cottage?.priceFrom ?? null,
+        glampingFrom: glamping?.priceFrom ?? engine.glamping ?? null,
+        chaletFrom: cottage?.priceFrom ?? engine.cottage ?? null,
       },
       day: {
         poolAdultFrom: Math.min(live.pool.adult.weekday, live.pool.adult.weekend),

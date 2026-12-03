@@ -172,7 +172,7 @@ export const promotions: Promotion[] = [
       en: [
         "The price is for the whole package: 2 nights, the programme and breakfasts on January 1 and 2",
         "Glamping for 2 guests, chalet for 4 guests",
-        `Extra guest for the whole package: children 5–11 — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} UZS, 12 and over — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} UZS, under ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} — free`,
+        `Extra guest for the whole package: children 5–11 — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} UZS, 12 and over — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} UZS, aged ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} and under — free`,
         "The usual per-night surcharges and discounts do not apply to the package",
         "Does not combine with other offers or special deals",
       ],
