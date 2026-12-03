@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { buildSystemPrompt, languageDirective } from "@/lib/ai-context";
+import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLanguage } from "@/lib/ai-context";
 import { getPricing } from "@/lib/pricing-live";
 import { checkAvailability } from "@/lib/exely";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -437,7 +437,8 @@ export async function POST(req: NextRequest) {
     if (!reply) reply = cut;
     if (!reply) return Response.json({ error: "ai_failed" }, { status: 502 });
 
-    return Response.json({ reply });
+    // Оговорка на чужом языке (узбекский ответ с «I may be wrong…», 04.12.2026).
+    return Response.json({ reply: matchDisclaimerLanguage(reply, replyLanguage(lastUser, locale)) });
   } catch (err) {
     console.error("[chat] request threw:", err);
     return Response.json({ error: "ai_failed" }, { status: 502 });

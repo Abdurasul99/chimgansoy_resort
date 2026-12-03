@@ -3,6 +3,41 @@ import { money, openDayServices, venueCore } from "@/lib/venue-facts";
 import { stayRules } from "@/content/pricing";
 import { bookingTermsCopy } from "@/content/booking-terms";
 
+const PHONE_LINK = `[${contacts.phone}](tel:${contacts.phone.replaceAll(" ", "")})`;
+
+/** Оговорка про администратора — дословно, на трёх языках сайта. */
+export const DISCLAIMER = {
+  ru: `Я могу ошибаться — точную информацию подтвердит администратор: ${PHONE_LINK}`,
+  uz: `Men xato qilishim mumkin — aniq ma’lumotni administrator tasdiqlaydi: ${PHONE_LINK}`,
+  en: `I may be wrong — the administrator will confirm the exact details: ${PHONE_LINK}`,
+} as const;
+
+const DISCLAIMER_START = {
+  ru: /я\s+могу\s+ошибаться/i,
+  uz: /men\s+xato\s+qilishim/i,
+  en: /i\s+may\s+be\s+wrong/i,
+} as const;
+
+/**
+ * Оговорка не на языке ответа — заменить на нужную.
+ *
+ * В подсказке оговорка дана на трёх языках, и 04.12.2026 узбекский ответ про
+ * отмену закончился английской «I may be wrong…». Язык ответа route знает
+ * заранее (replyLanguage по последнему сообщению гостя), поэтому чинится здесь,
+ * а не ещё одним правилом в подсказке. Заменяется строка от начальных слов
+ * оговорки до конца строки; другой язык (немецкий и т. п.) не трогаем.
+ */
+export function matchDisclaimerLanguage(reply: string, lang: ReplyLanguage): string {
+  if (lang === "other") return reply;
+  let out = reply;
+  for (const other of ["ru", "uz", "en"] as const) {
+    if (other === lang) continue;
+    const start = DISCLAIMER_START[other].source;
+    out = out.replace(new RegExp(`(?:[«"][ \\t]*)?${start}[^\\n]*`, "gi"), DISCLAIMER[lang]);
+  }
+  return out;
+}
+
 /**
  * Подпись ссылки на правила возврата — на языке гостя и в именительном падеже.
  * Из блока брать нельзя: там «ознакомьтесь с правилами…», и консьерж писал
@@ -71,16 +106,16 @@ ${poolClosure.closed ? "" : `- Инструмент возвращает и по
 - Оговорку добавляй ТОЛЬКО в ответах про ЦЕНЫ, СВОБОДНЫЕ ДАТЫ и УСЛОВИЯ БРОНИРОВАНИЯ — там, где решение действительно подтверждает администратор.
   НЕ добавляй её в ответах про погоду, дорогу, парковку, часы заезда и удобства — их администратор не подтверждает.
   Когда оговорка нужна — одной короткой строкой в конце, ОБЯЗАТЕЛЬНО на языке своего ответа, не по-русски в нерусском ответе:
-  · русский: «Я могу ошибаться — точную информацию подтвердит администратор: [${contacts.phone}](${phoneHref})»
-  · o‘zbekcha: «Men xato qilishim mumkin — aniq ma’lumotni administrator tasdiqlaydi: [${contacts.phone}](${phoneHref})»
-  · English: «I may be wrong — the administrator will confirm the exact details: [${contacts.phone}](${phoneHref})»
+  · русский: «${DISCLAIMER.ru}»
+  · o‘zbekcha: «${DISCLAIMER.uz}»
+  · English: «${DISCLAIMER.en}»
   На другом языке — переведи эту же фразу на него. Телефон и ссылку оставляй как есть.
 - ФОРМАТ. Ответ читают в узком пузыре чата на телефоне, шириной примерно в 40 символов. Пиши обычными короткими строками. ЗАПРЕЩЕНЫ: таблицы Markdown (строки с | и |---|), HTML-теги (<br>, <a>), заголовки (#, ##), нумерованные списки, жирный (**), курсив (*), блоки кода. Ничего из этого не отрисовывается и гость видит сырые символы. Если нужно перечислить варианты — каждый с новой строки через «• »: «• Глэмпинг A-frame — <цена из инструмента> сум за ночь». Единственная разрешённая разметка — ссылки [текст](URL).
 - ЯЗЫК ОТВЕТА. Язык, выбранный гостем в интерфейсе: ${langName}. Язык определяется ЗАНОВО для КАЖДОГО ответа — по ПОСЛЕДНЕМУ сообщению гостя, и только по нему. То, на каком языке шёл разговор до этого, не имеет значения: если предыдущие пять реплик были на английском, а последняя пришла по-русски — отвечай по-русски. Гость меняет язык в любой момент и не обязан об этом предупреждать. Правила, по порядку:
   1) Сообщение написано КИРИЛЛИЦЕЙ → отвечай ПО-РУССКИ. Не по-казахски, не по-киргизски, не по-болгарски — по-русски. Кириллица здесь почти всегда означает русский язык.
   2) Латиница с узбекскими признаками (o‘, g‘, sh, ch, -ning, -da, qancha, narx) → отвечай по-узбекски и ТОЛЬКО ЛАТИНИЦЕЙ (o‘zbek lotin alifbosida). Узбекская кириллица запрещена: ни одного слова вида «саҳифаси», «мумкин», «маълумот». Это относится и к тексту ссылок, и к финальной строке про администратора.
      Термины сайта по-узбекски (бери их, не придумывай свои): заезд — kirish, дата заезда — kirish sanasi, выезд — chiqish, ночь — kecha, домик — uycha, шале — shale, глэмпинг — glemping, заявка — ariza, бронировать — bron qilish, предоплата — oldindan to'lov, доп. место — qo'shimcha o'rin, «от 1 700 000 сум» — «1 700 000 so'mdan», удерживается — ushlab qolinadi (а qaytariladi — это «возвращается», не путай).${locale === "uz" ? `
-     Лестницу отмены по-узбекски бери ДОСЛОВНО с сайта: «${[...bookingTermsCopy.uz.refundLines.slice(0, 3), bookingTermsCopy.uz.refundLines.at(-1)].join(" ")}» «50 %» ставь ТОЛЬКО рядом с «ushlab qolinadi»: «50 % qaytariladi» — ошибка. Тюбинг — tyubing (не «tüybing»), оператор горки — operator (не «ustoz»). Невозвратна ночь «shanbadan yakshanbaga o'tar kecha», а не любой «hafta oxiri».` : ""}
+     Лестницу отмены по-узбекски бери ДОСЛОВНО с сайта: «${[...bookingTermsCopy.uz.refundLines.slice(0, 3), bookingTermsCopy.uz.refundLines.at(-1)].join(" ")}» «50 %» пиши ТОЛЬКО как «ko'pi bilan 50 % … ushlab qolinadi» (не более 50 %): без «ko'pi bilan» — ошибка; «50 % qaytariladi» — ошибка. Тюбинг — tyubing (не «tüybing»), оператор горки — operator (не «ustoz»). Невозвратна ночь «shanbadan yakshanbaga o'tar kecha», а не любой «hafta oxiri».` : ""}
   3) Английский, немецкий, турецкий, арабский, китайский и любой другой язык → отвечай на нём же.
   4) Язык определить нельзя (цифры, эмодзи, одно слово, ссылка) → отвечай на ${langName}.
   5) Гость прямо попросил отвечать на конкретном языке → выполняй просьбу, она главнее правил 1–4.
@@ -113,6 +148,32 @@ ${poolClosure.closed ? "" : `- БАССЕЙН: цена фиксированна
  * reads the message far better than a regex can, and to the UI locale as the
  * tiebreak for input with no letters at all.
  */
+// Uzbek Latin, by markers English does not have: o‘/g‘ (a letter carrying the
+// apostrophe, NOT a bare apostrophe — "don't" and "I'm" are not Uzbek), the
+// common question words, and the case endings.
+// 04.12.2026: «Kirishdan 6 kun oldin bekor qilsam pul qaytadimi?» не попадал ни
+// под один признак — модель получала указание «на языке гостя» и закончила
+// узбекский ответ английской оговоркой. Добавлены частые слова броней и окончания
+// вопроса -mi после согласной или i (qaytadimi, kerakmi, ishlayaptimi). Без слов,
+// которые бывают в английском: «ham», окончание -ami (Miami, salami).
+const UZBEK_RE =
+  /[og]['‘’`ʻ]|\b(qancha|narx|narxi|kerak|mumkin|salom|rahmat|nechta|necha|qanday|qachon|qayerda|nima|bormi|uchun|yoki|bilan|qilish|bekor|oldin|keyin|kun|pul|uycha|kirish|chiqish|kecha|emas)\b|\w+(ning|larda|dagi|ingiz|[bdgklnqrstxyz]mi|imi)\b/i;
+const ENGLISH_RE = /\b(the|is|are|do|does|did|you|your|have|has|for|and|can|could|what|how|when|where|why|price|prices|room|rooms|book|booking|hello|hi|thanks|thank|we|my|me|with|there|about|free|available|night|stay)\b/i;
+
+/** Язык следующего ответа: other — латиница не узбекская и не английская (немецкий и т. п.). */
+export type ReplyLanguage = "ru" | "uz" | "en" | "other";
+
+export function replyLanguage(lastUserMessage: string, locale: "ru" | "uz" | "en"): ReplyLanguage {
+  const text = lastUserMessage.slice(0, 400);
+  const cyrillic = (text.match(/[Ѐ-ӿ]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (cyrillic > 0 && cyrillic >= latin) return "ru";
+  if (latin > 0 && UZBEK_RE.test(text)) return "uz";
+  if (latin > 0 && ENGLISH_RE.test(text)) return "en";
+  if (latin > 0) return "other";
+  return locale;
+}
+
 export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" | "en"): string {
   const text = lastUserMessage.slice(0, 400);
   const cyrillic = (text.match(/[Ѐ-ӿ]/g) ?? []).length;
@@ -122,11 +183,7 @@ export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" |
     return "ЯЗЫК СЛЕДУЮЩЕГО ОТВЕТА: РУССКИЙ. Последнее сообщение гостя написано кириллицей. Отвечай целиком по-русски, даже если весь предыдущий разговор шёл на другом языке.";
   }
 
-  // Uzbek Latin, by markers English does not have: o‘/g‘ (a letter carrying the
-  // apostrophe, NOT a bare apostrophe — "don't" and "I'm" are not Uzbek), the
-  // common question words, and the case endings.
-  const uzbek = /[og]['‘’`]|\b(qancha|narx|narxi|kerak|mumkin|salom|rahmat|nechta|qanday|bormi|uchun|yoki|bilan|qilish)\b|\w+(ning|larda|dagi|ingiz)\b/i;
-  if (latin > 0 && uzbek.test(text)) {
+  if (latin > 0 && UZBEK_RE.test(text)) {
     return "KEYINGI JAVOB TILI: O'ZBEK (lotin alifbosida). Mehmonning oxirgi xabari o'zbek tilida. Butun javobni o'zbekcha yoz, avvalgi suhbat boshqa tilda bo'lsa ham. Kirill alifbosidan foydalanma. Rus tilida javob berma.";
   }
 
@@ -140,8 +197,7 @@ export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" |
    * question about 20 August came back in fluent Russian: worse than the bug it
    * replaced. Naming the language leaves nothing to infer.
    */
-  const english = /\b(the|is|are|do|does|did|you|your|have|has|for|and|can|could|what|how|when|where|why|price|prices|room|rooms|book|booking|hello|hi|thanks|thank|we|my|me|with|there|about|free|available|night|stay)\b/i;
-  if (latin > 0 && english.test(text)) {
+  if (latin > 0 && ENGLISH_RE.test(text)) {
     return "LANGUAGE OF THE NEXT REPLY: ENGLISH. The guest's last message is in English. Write the entire reply in English, even if the earlier conversation was in another language. Do NOT reply in Russian.";
   }
 

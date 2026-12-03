@@ -63,6 +63,9 @@ describe("concierge — the promise it must never make", () => {
     // Тот же день, бронь на три ночи: «birinchi kechaning narxining 50 %
     // qaytariladi» и «hafta oxiri» вместо ночи с субботы на воскресенье.
     expect(prompt).toContain("«50 % qaytariladi» — ошибка");
+    // 04.12.2026 на коротком рассуждении: «50 % ushlab qolinadi» без «ko'pi bilan» —
+    // гость читает, что удержат ровно половину, а правило — «не более».
+    expect(prompt).toContain("без «ko'pi bilan» — ошибка");
     expect(prompt).toContain("shanbadan yakshanbaga o'tar kecha");
     // «Bronni qanday bekor qilaman?» — лестница была, а КАК отменить — нет.
     expect(prompt).toContain("faqat yozma ravishda: Telegram @chimgandarbaza");

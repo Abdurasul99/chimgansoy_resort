@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { DISCLAIMER, languageDirective, matchDisclaimerLanguage, replyLanguage } from "@/lib/ai-context";
+
+/**
+ * Оговорка «Я могу ошибаться…» — на языке ответа.
+ *
+ * Живая проверка 04.12.2026: узбекский ответ про отмену закончился английской
+ * «I may be wrong — the administrator will confirm…». В подсказке оговорка дана
+ * на трёх языках, и модель взяла не ту.
+ */
+describe("оговорка — на языке ответа", () => {
+  it("английская оговорка в узбекском ответе заменяется узбекской", () => {
+    const reply = `Ha, oldindan to'lov to'liq qaytariladi.\n${DISCLAIMER.en}`;
+    expect(matchDisclaimerLanguage(reply, "uz")).toBe(`Ha, oldindan to'lov to'liq qaytariladi.\n${DISCLAIMER.uz}`);
+  });
+
+  it("русская в английском, в кавычках и без ссылки — тоже", () => {
+    const reply = "Check-in is at 15:00.\n«Я могу ошибаться — точную информацию подтвердит администратор»";
+    expect(matchDisclaimerLanguage(reply, "en")).toBe(`Check-in is at 15:00.\n${DISCLAIMER.en}`);
+  });
+
+  it("верная оговорка и ответ без оговорки не меняются", () => {
+    const ru = `Заезд с 15:00.\n${DISCLAIMER.ru}`;
+    expect(matchDisclaimerLanguage(ru, "ru")).toBe(ru);
+    expect(matchDisclaimerLanguage("Заезд с 15:00.", "ru")).toBe("Заезд с 15:00.");
+  });
+
+  it("на немецком и прочих не трогаем — перевода у нас нет", () => {
+    const de = `Check-in ab 15 Uhr.\n${DISCLAIMER.en}`;
+    expect(matchDisclaimerLanguage(de, "other")).toBe(de);
+  });
+
+  it("язык ответа определяется так же, как в указании модели", () => {
+    const cases: Array<[string, "ru" | "uz" | "en", string]> = [
+      ["Kirishdan 6 kun oldin bekor qilsam pul qaytadimi?", "ru", "uz"],
+      ["Отменяю за сутки до заезда, что вернут?", "uz", "ru"],
+      ["Is the pool open?", "ru", "en"],
+      ["Hallo, gibt es Zimmer frei?", "ru", "other"],
+      ["20.12", "uz", "uz"],
+      // Узбекские вопросы без o‘/g‘ — по словам и окончанию -mi.
+      ["Basseyn ishlayaptimi?", "ru", "uz"],
+      ["Shale kerakmi yoki glemping?", "en", "uz"],
+      ["Bronni qanday bekor qilaman?", "ru", "uz"],
+      // Английский не должен стать узбекским из-за похожих окончаний.
+      ["We are flying from Miami, do you have a room?", "uz", "en"],
+      ["Do you serve ham at breakfast?", "uz", "en"],
+      ["Coming from Jordan by sedan, is parking free?", "uz", "en"],
+    ];
+    for (const [text, locale, lang] of cases) {
+      expect(replyLanguage(text, locale)).toBe(lang);
+    }
+    // Согласованность с указанием модели: узбекский — узбекское указание и т. д.
+    expect(languageDirective(cases[0][0], "ru")).toMatch(/O'ZBEK/);
+    expect(languageDirective(cases[2][0], "ru")).toMatch(/ENGLISH/);
+  });
+});
