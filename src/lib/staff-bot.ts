@@ -686,8 +686,9 @@ function needsNightNote(chatId: number): boolean {
 /**
  * Telegram Business: the bot answering in the hotel account's own DMs.
  *
- * A guest who taps "Telegram" on the site lands on t.me/+998701760011 — the
- * hotel's personal account, not this bot — and until now nothing answered
+ * A guest who taps "Telegram" on the site lands on the hotel's own account —
+ * t.me/chimgandarbaza since 03.12.2026 (before that the phone link
+ * t.me/+998701760011) — not this bot, and until now nothing answered
  * there. With Business mode connected, those messages arrive here as
  * `business_message` instead of `message`, and replies must carry the
  * connection id or Telegram doesn't know whose voice to use.

@@ -4,7 +4,10 @@ export const contacts = {
   phone: "+998 70 176 00 11",
   email: "info@chimgandarbaza.uz",
   whatsapp: "https://wa.me/998701760011",
-  telegram: "https://t.me/+998701760011",
+  // По имени, а не по номеру (владелец, 03.12.2026: отмены — «Telegram
+  // @chimgandarbaza»). Ссылка по номеру открывается, только если в аккаунте
+  // номер не скрыт настройками приватности.
+  telegram: "https://t.me/chimgandarbaza",
   instagram: "https://www.instagram.com/chimgandarbaza/",
   googleMapsUrl: "https://maps.google.com/maps?q=41.518880,69.990573&ll=41.518880,69.990573&z=16",
   // Точка уточнена оператором 25.08.2026: сдвинута на 57 м южнее прежней —

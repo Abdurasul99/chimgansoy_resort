@@ -110,7 +110,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     telephone: "+998701760011",
     sameAs: [
       "https://www.instagram.com/chimgandarbaza/",
-      "https://t.me/+998701760011",
+      "https://t.me/chimgandarbaza",
       "https://wa.me/998701760011",
     ],
     // These must be live URLs — the previous single entry pointed at

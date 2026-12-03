@@ -408,7 +408,8 @@ export const extraGuestPricing = {
  *    wrong once about the extra-guest rate.
  *
  *  • The prepayment was described as flatly non-refundable. The signed policy
- *    grants a FULL refund five days out and half of it up to 48 hours — see
+ *    grants a FULL refund five days out and keeps at most 50 % of the first
+ *    night up to 48 hours — see
  *    `accommodationCancellation`. The site was refusing refunds the contract
  *    gives, which is the worse direction of the two to be wrong in.
  */
