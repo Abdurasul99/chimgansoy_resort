@@ -53,6 +53,10 @@ describe("concierge — the promise it must never make", () => {
     expect(buildSystemPrompt("ru")).not.toContain("birinchi kechaning tarif bo'yicha narxidan");
     expect(prompt).toContain("ushlab qolinadi");
     expect(prompt).toContain("birinchi kechaning tarif bo'yicha narxidan");
+    // Тот же день, бронь на три ночи: «birinchi kechaning narxining 50 %
+    // qaytariladi» и «hafta oxiri» вместо ночи с субботы на воскресенье.
+    expect(prompt).toContain("«50 % qaytariladi» — ошибка");
+    expect(prompt).toContain("shanbadan yakshanbaga o'tar kecha");
   });
 
   it("не обещает свободный топчан или место у бассейна по приезде", () => {
