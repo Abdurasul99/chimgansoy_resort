@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISCLAIMER, languageDirective, matchDisclaimerLanguage, replyLanguage } from "@/lib/ai-context";
+import { DISCLAIMER, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
 
 /**
  * Оговорка «Я могу ошибаться…» — на языке ответа.
@@ -52,5 +52,25 @@ describe("оговорка — на языке ответа", () => {
     // Согласованность с указанием модели: узбекский — узбекское указание и т. д.
     expect(languageDirective(cases[0][0], "ru")).toMatch(/O'ZBEK/);
     expect(languageDirective(cases[2][0], "ru")).toMatch(/ENGLISH/);
+  });
+});
+
+describe("по-узбекски — «ko'pi bilan 50 %», как на сайте", () => {
+  it("дописывает «ko'pi bilan» перед процентом удержания", () => {
+    // Живые ответы 04.12.2026.
+    expect(uzWithholdingWording("birinchi kechaning tarifidan 50 % ushlab qolinadi, qolgan summa qaytariladi.")).toBe(
+      "birinchi kechaning tarifidan ko'pi bilan 50 % ushlab qolinadi, qolgan summa qaytariladi.",
+    );
+    expect(uzWithholdingWording("(turistik yig‘im bo‘sh) 50 % ushlab qolinadi")).toBe(
+      "(turistik yig‘im bo‘sh) ko'pi bilan 50 % ushlab qolinadi",
+    );
+  });
+
+  it("где «ko'pi bilan» уже есть или процент не про удержание — не трогает", () => {
+    const site = "ko'pi bilan 50 foizi ushlab qolinadi, qolgani qaytariladi";
+    expect(uzWithholdingWording(site)).toBe(site);
+    expect(uzWithholdingWording("ko‘pi bilan 50 % ushlab qolinadi")).toBe("ko‘pi bilan 50 % ushlab qolinadi");
+    const discount = "Erta bron: 15 % chegirma. Oldindan to'lov 100 % qaytariladi.";
+    expect(uzWithholdingWording(discount)).toBe(discount);
   });
 });

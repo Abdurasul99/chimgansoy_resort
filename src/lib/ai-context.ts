@@ -39,6 +39,20 @@ export function matchDisclaimerLanguage(reply: string, lang: ReplyLanguage): str
 }
 
 /**
+ * По-узбекски «50 % ushlab qolinadi» — без «ko'pi bilan» (не более), как на сайте.
+ *
+ * 04.12.2026 на коротком рассуждении модель трижды подряд теряла «ko'pi bilan»,
+ * хотя правило в подсказке требует его явно. Дописываем там, где процент стоит
+ * прямо перед «ushlab qol…», а «ko'pi bilan» перед ним нет.
+ */
+export function uzWithholdingWording(reply: string): string {
+  return reply.replace(
+    /(?<!ko['‘’ʻ]pi\s+bilan\s{1,3})(?<![\d\p{L}])(\d{1,3})\s?(%|foiz\p{L}*)(?=[^.\n]{0,25}?ushlab\s+qol)/giu,
+    "ko'pi bilan $1 $2",
+  );
+}
+
+/**
  * Подпись ссылки на правила возврата — на языке гостя и в именительном падеже.
  * Из блока брать нельзя: там «ознакомьтесь с правилами…», и консьерж писал
  * «см. правилами отмены и возврата».
