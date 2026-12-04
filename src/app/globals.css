@@ -160,7 +160,6 @@ html.site-night {
 
   --coupon-stub: rgba(255, 210, 122, 0.06);
   --coupon-edge: rgba(255, 210, 122, 0.4);
-  --exely-edge: rgba(238, 243, 250, 0.2);
   --bday-tail: #1b1832;
 }
 html.site-night ::selection { background: rgba(255, 210, 122, 0.35); color: #fff; }
@@ -2074,32 +2073,27 @@ footer {
 
 /* ── Exely Booking Engine — search form + booking engine ─ */
 /* Provided by Exely (hotel 514200). The head loader fills #be-search-form
-   and #be-booking-form; these styles size/skin the host containers. */
+   and #be-booking-form; these styles size/skin the host containers.
+   04.12.2026 — по новому пакету Exely (тёмная тема): форма поиска на ночном
+   фоне вместо белой. Сейчас форма поиска на сайте не выводится (загрузчик
+   работает только на /bron, где её по чек-листу Exely быть не должно). */
 #block-search,
 #block-search * {
   box-sizing: border-box;
 }
 #block-search {
-  max-width: 1280px;
+  max-width: 1218px;
   margin: 0 auto;
-  background: #ffffff;
-  border: 1px solid var(--exely-edge, #e3cba6);
-  border-radius: 10px;
+  background: #0b1323;
+  border: 1px solid #484e5a;
+  border-radius: 15px;
 }
 #block-search.block-search--main {
-  max-width: 560px;
+  max-width: 416px;
   margin: 0;
-  background: rgba(255, 255, 255, 0.85);
-  border: none;
 }
 .be-container {
   padding: 0 30px;
-}
-@media screen and (max-width: 768px) {
-  #block-search.block-search--main {
-    background: #ffffff;
-    border: 1px solid var(--exely-edge, #e3cba6);
-  }
 }
 /* Mobile: keep the Exely search form padding sane on small screens */
 @media screen and (max-width: 480px) {
@@ -2114,6 +2108,14 @@ footer {
 }
 #tl-booking-cart {
   z-index: 1 !important;
+}
+/* Модуль Exely живёт во фреймах, а сайт ночной (color-scheme: dark). Когда схема
+   фрейма не совпадает со схемой его документа, браузер подкладывает под фрейм
+   непрозрачный белый фон — под формой на /bron тянулась белая линия во всю
+   ширину (фрейм корзины высотой 1 px). Свой тёмный фон модуль рисует сам. */
+#be-booking-form iframe,
+#tl-booking-cart iframe {
+  color-scheme: light;
 }
 
 /* ══════════════════════════════════════════════════════════════════
