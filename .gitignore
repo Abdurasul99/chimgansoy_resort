@@ -57,6 +57,8 @@ next-env.d.ts
 /Hotel.worktrees/
 /Hotel_photo/
 /Инструкия Сайта Chimgan Darbaza/
+# Память Claude и хук закрытой копии — только для chimdandarbaza (см. README внутри)
+/Перенос Claude/
 
 # Ad-hoc verification scripts written by agents at the repo root so that
 # playwright resolves from node_modules. Never part of the app.
