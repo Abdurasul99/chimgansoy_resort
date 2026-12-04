@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BookingTermsNotice } from "../BookingTermsNotice";
 import { bookingTermsCopy } from "@/content/booking-terms";
@@ -37,7 +37,70 @@ describe("блок условий брони", () => {
       for (const line of bookingTermsCopy[locale].refundLines) expect(text).toContain(line);
       expect(container.querySelector(`a[href="/${locale}/legal/payment-refund"]`)).not.toBeNull();
     });
+
+    // 04.12.2026, Роман: на виду — плашка с общими значениями, всё остальное — в окне.
+    it(`${locale}: плашка — три ступени с числами из констант, полный текст — в окне`, () => {
+      const t = bookingTermsCopy[locale];
+      const { container } = render(<BookingTermsNotice locale={locale} variant="booking" />);
+      const plate = container.querySelector("[data-refund-summary]");
+      expect(plate).not.toBeNull();
+      expect(plate!.closest("dialog")).toBeNull();
+      expect(plate!.querySelectorAll("ol > li")).toHaveLength(3);
+      const plateText = plate!.textContent ?? "";
+      expect(plateText).toContain(String(accommodationCancellation.fullRefundDays));
+      expect(plateText).toContain(String(accommodationCancellation.halfRefundHours));
+      expect(plateText).toContain(String(accommodationCancellation.halfRefundShare * 100));
+      expect(plateText).toContain(t.refundExceptions);
+      expect(plateText).toContain(t.refundWritten);
+      // Длинные пункты на виду больше не стоят — только в окне.
+      const dialog = container.querySelector("dialog");
+      expect(dialog).not.toBeNull();
+      for (const line of t.refundLines) {
+        expect(plateText).not.toContain(line);
+        expect(dialog!.textContent).toContain(line);
+      }
+      expect(dialog!.querySelector(`a[href="/${locale}/legal/payment-refund"]`)).not.toBeNull();
+    });
   }
+
+  it("сводка на плашке не расходится с полным текстом", () => {
+    const { ru, uz, en } = bookingTermsCopy;
+    // Ночь с субботы на воскресенье — исключение, которое владелец просил не прятать.
+    expect(ru.refundExceptions).toMatch(/субботы на воскресенье/);
+    expect(uz.refundExceptions).toMatch(/shanbadan yakshanbaga/);
+    expect(en.refundExceptions).toMatch(/Saturday-to-Sunday/);
+    expect(ru.refundExceptions).toMatch(/праздничн/);
+    // По-узбекски удержание — только «ko'pi bilan», как в полном тексте.
+    expect(uz.refundSteps[1].what).toMatch(/ko'pi bilan \d+ foizi ushlab qolinadi/);
+    expect(ru.refundSteps[1].what).toMatch(/не более \d+ %/);
+    expect(en.refundSteps[1].what).toMatch(/Up to \d+%/);
+    // Письменно — те же каналы, что в полном тексте.
+    for (const t of [ru, uz, en]) {
+      expect(t.refundWritten).toMatch(/Telegram/);
+      expect(t.refundWritten).toMatch(/WhatsApp/);
+      expect(t.refundLines.at(-1)).toMatch(/Telegram @chimgandarbaza/);
+    }
+  });
+
+  it("кнопка и нажатие на плашку открывают окно, «Понятно» закрывает", () => {
+    const { container, getByRole } = render(<BookingTermsNotice locale="ru" variant="booking" />);
+    const dialog = container.querySelector("dialog")!;
+    expect(dialog.open).toBe(false);
+
+    const more = getByRole("button", { name: bookingTermsCopy.ru.refundMore });
+    expect(more.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(more.getAttribute("aria-controls")).toBe(dialog.id);
+    act(() => fireEvent.click(more));
+    expect(dialog.open).toBe(true);
+
+    act(() => fireEvent.click(getByRole("button", { name: bookingTermsCopy.ru.refundDone, hidden: true })));
+    expect(dialog.open).toBe(false);
+
+    act(() => fireEvent.click(container.querySelector("[data-refund-summary] li")!));
+    expect(dialog.open).toBe(true);
+    act(() => fireEvent.click(getByRole("button", { name: bookingTermsCopy.ru.refundClose, hidden: true })));
+    expect(dialog.open).toBe(false);
+  });
 
   it("на странице бронирования не говорит про «заявку»: там оформляют бронь", () => {
     const { container } = render(<BookingTermsNotice locale="ru" variant="booking" />);

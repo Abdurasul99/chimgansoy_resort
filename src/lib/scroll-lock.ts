@@ -30,7 +30,16 @@ export function unlock(): void {
   lockCount -= 1;
   if (lockCount === 0) {
     document.body.style.cssText = savedCssText;
+    // Мгновенно, мимо `html { scroll-behavior: smooth }` из globals.css. Без
+    // этого там, где Lenis выключен (/bron, телефоны), браузер анимировал возврат:
+    // окно закрывалось, страница улетала наверх (scrollY 0) и за ~0,7 с ехала
+    // обратно — замер 04.12.2026 на окне условий отмены. Этим же путём
+    // закрываются меню, галерея и карточка блюда.
+    const root = document.documentElement;
+    const behavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
     window.scrollTo(0, savedScrollY);
+    root.style.scrollBehavior = behavior;
     // The document height was collapsed while pinned; re-measure before handing
     // control back, then snap (not animate) to where the user actually was.
     const lenis = window.__lenis;

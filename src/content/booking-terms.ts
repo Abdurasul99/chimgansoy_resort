@@ -19,6 +19,13 @@ import { accommodationCancellation, stayRules } from "./pricing";
  * request — под формой заявки: заявка бронью не является вовсе.
  * booking — на странице бронирования: движок бронь оформляет, но держится она
  * всё равно на оплате. Писать там «это не бронирование» было бы неправдой.
+ *
+ * 04.12.2026, Роман (CMO/CEO): «зона отмены и возврата — пздц много текста;
+ * сделать плашку с общими значениями, а при тыке — всплывающее окно, где прям
+ * всё указано». С тех пор на странице видна плашка (refundSteps +
+ * refundExceptions + refundWritten), а refundLines целиком — в окне
+ * «Все условия отмены». refundLines не сокращать: их дословно пересказывают
+ * ИИ-консьерж (venue-facts.ts) и FAQ, и они сверены с офертой.
  */
 const days = accommodationCancellation.fullRefundDays;
 const hours = accommodationCancellation.halfRefundHours;
@@ -51,6 +58,19 @@ export const bookingTermsCopy = {
       `Неявка: если вы не заехали и не связались с администрацией до 18:00 дня заезда, бронь аннулируется. При брони на 2 ночи и более, если вы до 18:00 предупредили о позднем заезде и администратор это подтвердил, домик ждёт вас до 12:00 следующего дня.`,
       "Отмена и перенос дат — только письменно: в Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 или через форму на сайте. По телефону не принимаются. Остаток предоплаты возвращается тем же способом, которым вы платили.",
     ],
+    // Плашка: три ступени по сроку до заезда — сводка первых трёх refundLines.
+    refundSteps: [
+      { when: `За ${days} суток до заезда и раньше`, what: "Предоплата возвращается полностью" },
+      { when: `От ${days} суток до ${hours} часов`, what: `Удерживается не более ${pct} % стоимости первой ночи` },
+      { when: `Менее ${hours} часов или неявка`, what: "Предоплата не возвращается" },
+    ],
+    refundExceptions:
+      "Без возврата при любом сроке: бронь с субботы на воскресенье, праздничные дни и праздничные предложения.",
+    refundWritten: "Отменить или перенести даты можно только письменно — в Telegram, WhatsApp или через форму на сайте.",
+    refundMore: "Все условия отмены",
+    refundDone: "Понятно",
+    refundClose: "Закрыть",
+    refundFullText: "Полный текст правил отмены и возврата",
     read: "Перед отправкой ознакомьтесь с",
     readBooking: "Перед бронированием ознакомьтесь с",
     offer: "публичной офертой",
@@ -81,6 +101,18 @@ export const bookingTermsCopy = {
       "Kelmaslik: kirish kuni soat 18:00 gacha kelmasangiz va ma'muriyat bilan bog'lanmasangiz, bron bekor qilinadi. 2 va undan ko'p kechalik bronda 18:00 gacha kech kelishingizni aytsangiz va administrator buni tasdiqlasa, uycha sizni ertasi kuni soat 12:00 gacha kutadi.",
       "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 yoki saytdagi forma orqali. Telefon orqali qabul qilinmaydi. Oldindan to'lov qoldig'i siz qanday to'lagan bo'lsangiz, shu usulda qaytariladi.",
     ],
+    refundSteps: [
+      { when: `Kirishdan kamida ${days} kun oldin`, what: "Oldindan to'lov to'liq qaytariladi" },
+      { when: `${days} kundan kam, lekin kamida ${hours} soat oldin`, what: `Birinchi kecha narxining ko'pi bilan ${pct} foizi ushlab qolinadi` },
+      { when: `Kirishga ${hours} soatdan kam qolganda yoki kelinmaganda`, what: "Oldindan to'lov qaytarilmaydi" },
+    ],
+    refundExceptions:
+      "Muddatidan qat'i nazar qaytarilmaydi: shanbadan yakshanbaga o'tar kechaga bron, rasmiy bayram kunlari va bayram takliflari.",
+    refundWritten: "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram, WhatsApp yoki saytdagi forma orqali.",
+    refundMore: "Bekor qilishning barcha shartlari",
+    refundDone: "Tushunarli",
+    refundClose: "Yopish",
+    refundFullText: "Bekor qilish va qaytarish qoidalarining to'liq matni",
     read: "Yuborishdan oldin quyidagilar bilan tanishing:",
     readBooking: "Bron qilishdan oldin quyidagilar bilan tanishing:",
     offer: "ommaviy oferta",
@@ -111,6 +143,18 @@ export const bookingTermsCopy = {
       "No-show: if you have not checked in or contacted the front desk by 18:00 on the arrival day, the booking is cancelled. For bookings of 2 nights or more, if you warned us of a late arrival before 18:00 and the front desk confirmed it, the cabin is held until 12:00 the next day.",
       "Cancellations and date changes are accepted in writing only — Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 or the form on the site. Not by phone. The rest of the prepayment is refunded the same way you paid.",
     ],
+    refundSteps: [
+      { when: `At least ${days} days before arrival`, what: "The prepayment is refunded in full" },
+      { when: `Less than ${days} days, at least ${hours} hours`, what: `Up to ${pct}% of the first night's rate is withheld` },
+      { when: `Less than ${hours} hours, or a no-show`, what: "The prepayment is not refunded" },
+    ],
+    refundExceptions:
+      "Non-refundable whenever you cancel: a Saturday-to-Sunday night, official public holidays and holiday offers.",
+    refundWritten: "Cancellations and date changes are accepted in writing only: Telegram, WhatsApp or the form on the site.",
+    refundMore: "All cancellation terms",
+    refundDone: "Got it",
+    refundClose: "Close",
+    refundFullText: "Full cancellation and refund policy",
     read: "Before sending, please read the",
     readBooking: "Before booking, please read the",
     offer: "public offer",
