@@ -9,27 +9,34 @@ import { accommodationCancellation, stayRules } from "./pricing";
  * знал и на «правила возврата» отвечал своим пересказом, а гость на соседнем
  * экране читал другое. Теперь правка здесь доходит до обоих.
  *
- * До 23.10.2026 в блоке не было ни срока оплаты, ни самих правил отмены — только
- * ссылка на них. Гость на странице бронирования не узнавал, что у него час на
- * оплату и что отмена за 5 суток возвращает всё. Числа — из pricing.ts, тех же
- * констант, что стоят за юридическими страницами: Публичная оферта ред. № 3
- * от 02.12.2026 (на сайте с 03.12.2026), пп. 3.6 (час на оплату), 6.4 (лестница
- * отмены), 6.6 (что считается «стоимостью ночи»), 6.7 (неявка) и 6.16 (возврат).
+ * Числа — из pricing.ts, тех же констант, что стоят за юридическими
+ * страницами: Публичная оферта ред. № 4 от 05.12.2026, пп. 3.5–3.9
+ * (предоплата 50 % за проживание, срок от 1 до 24 часов, домик всё это время
+ * удерживается, остаток — при заселении), 6.2 (сообщения круглосуточно, срок —
+ * от отправки), 6.4 (лестница отмены, раннее бронирование, праздники),
+ * 6.7 (неявка), 6.14–6.16 (заявление на возврат — лично в офисе).
  *
  * request — под формой заявки: заявка бронью не является вовсе.
- * booking — на странице бронирования: движок бронь оформляет, но держится она
- * всё равно на оплате. Писать там «это не бронирование» было бы неправдой.
+ * booking — на странице бронирования: движок бронь оформляет, но действительна
+ * она всё равно только после оплаты. Писать там «это не бронирование» было бы
+ * неправдой.
  *
- * 04.12.2026, Роман (CMO/CEO): «зона отмены и возврата — пздц много текста;
+ * 04.12.2026, Роман (CMO/CEO): «зона отмены и возврата — много текста;
  * сделать плашку с общими значениями, а при тыке — всплывающее окно, где прям
  * всё указано». С тех пор на странице видна плашка (refundSteps +
  * refundExceptions + refundWritten), а refundLines целиком — в окне
  * «Все условия отмены». refundLines не сокращать: их дословно пересказывают
  * ИИ-консьерж (venue-facts.ts) и FAQ, и они сверены с офертой.
+ *
+ * Ред. № 4 убрала ступень «5 суток – 48 часов» и особый порядок для ночи
+ * Сб→Вс (п. 6.4 прямо называет её общим правилом), а раннее бронирование —
+ * бронь, оформленную за 15+ дней до заезда, — сделала невозвратной. Поэтому
+ * плашка — не «три срока до заезда», а три случая: обычная бронь за 5 суток,
+ * раннее бронирование и всё, что позже 5 суток.
  */
 const days = accommodationCancellation.fullRefundDays;
-const hours = accommodationCancellation.halfRefundHours;
-const pct = Math.round(accommodationCancellation.halfRefundShare * 100);
+const early = accommodationCancellation.earlyBookingDays;
+const pct = Math.round(stayRules.prepayShare * 100);
 const checkIn = stayRules.checkIn;
 const prepay = stayRules.prepayWithin;
 
@@ -38,35 +45,35 @@ export const bookingTermsCopy = {
     title: "Важно перед отправкой заявки",
     bookingTitle: "Важно перед бронированием",
     first: "Заявка через сайт — не бронирование и не подтверждение размещения.",
-    firstBooking: "Бронирование через сайт закрепляет за вами домик только после оплаты.",
+    firstBooking: "Бронирование через сайт действительно только после поступления предоплаты.",
     contact: "После заявки с вами свяжется наш сотрудник: уточнит детали и согласует способ оплаты.",
     contactBooking: "После бронирования с вами свяжется наш сотрудник: уточнит детали и согласует способ оплаты.",
     lines: [
-      `Предоплата — 100 % стоимости в течение ${prepay.ru} с момента оформления брони. Если оплата не поступила в срок, бронь аннулируется автоматически.`,
+      `Предоплата за проживание — ${pct} % стоимости, вносится в срок ${prepay.ru} с момента оформления брони: точный срок сообщат в подтверждении, по платёжной ссылке — не больше 24 часов. Если оплата не поступила в срок, бронь аннулируется автоматически.`,
       "Бронь считается подтверждённой только после оплаты и подтверждения от сотрудника.",
-      "До оплаты выбранный домик остаётся доступным для других гостей.",
+      "Пока идёт срок на оплату, домик удерживается за вами. Остаток стоимости проживания оплачивается при заселении.",
     ],
     refundTitle: "Отмена и возврат",
     refundLines: [
-      `Отмена не позднее чем за ${days} суток до заезда (отсчёт от ${checkIn} дня заезда) — предоплата возвращается полностью.`,
-      `Менее чем за ${days} суток, но не позднее чем за ${hours} часов — удерживается не более ${pct} % стоимости первой ночи по тарифу (без туристского сбора и доплат за доп. места), остальное возвращается. Если предоплата меньше этой суммы, удерживается вся предоплата, доплачивать не нужно.`,
-      `Менее чем за ${hours} часов до заезда или неявка — предоплата не возвращается.`,
-      // Владелец, 12.11.2026 — дословно его формулировка.
-      "Внимание: предоплата за бронирование с субботы на воскресенье является невозвратной без исключений (независимо от сроков отмены).",
-      // Оферта ред. № 3, п. 6.4, четвёртый абзац — та же норма для праздников.
-      "Так же невозвратны и не переносятся ночи, приходящиеся на официальные праздничные дни, и бронь по праздничным предложениям. Бронь по иным пакетам не переносится, а отмена и неявка по ней — по общим правилам выше.",
+      `Отмена не позднее чем за ${days} суток до заезда (отсчёт от ${checkIn} дня заезда) — предоплата возвращается полностью либо, по вашему выбору, переносится на другие даты. Правило одно для всех дней недели, включая ночи с пятницы на субботу и с субботы на воскресенье.`,
+      `Менее чем за ${days} суток до заезда или неявка — предоплата (${pct} % стоимости проживания) не возвращается. Перенос не гарантируется: возможен по согласованию, если есть свободные домики, по тарифу новых дат с доплатой при необходимости; предоплату тогда могут сохранить внутренним ваучером.`,
+      `Раннее бронирование — бронь, оформленная за ${early} и более дней до заезда: предоплата не возвращается при любом сроке отмены и при неявке. Можно только перенести даты, на более позднюю или более раннюю, если написать не позднее чем за ${days} суток до заезда. При переносе на более ранний период скидка за раннее бронирование отменяется, разница доплачивается по действующему тарифу.`,
+      // Оферта ред. № 4, п. 6.4, четвёртый абзац.
+      "Ночи, приходящиеся на официальные праздничные дни, и бронь по праздничным предложениям: предоплата не возвращается при любом сроке отмены и при неявке, перенос не производится, если условия предложения прямо не говорят иное. Бронь по иным пакетам не переносится, а отмена и неявка по ней — по общим правилам выше.",
       `Неявка: если вы не заехали и не связались с администрацией до 18:00 дня заезда, бронь аннулируется. При брони на 2 ночи и более, если вы до 18:00 предупредили о позднем заезде и администратор это подтвердил, домик ждёт вас до 12:00 следующего дня.`,
-      "Отмена и перенос дат — только письменно: в Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 или через форму на сайте. По телефону не принимаются. Остаток предоплаты возвращается тем же способом, которым вы платили.",
+      "Отмена и перенос дат — только письменно: в Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 или через форму на сайте; по телефону не принимаются. Сообщения принимаются круглосуточно, срок считается от момента отправки — сохраните подтверждение. Рассматривают их в будни с 09:00 до 17:00.",
+      "Заявление на возврат подаётся лично в офисе в Ташкенте: улица Моштабиб, 7, пн–пт с 09:00 до 17:00; из других городов и стран порядок дистанционной подачи сообщат по запросу. Заявление рассматривают до 15 календарных дней, деньги возвращаются тем же способом, которым вы платили, в течение 15 банковских дней.",
     ],
-    // Плашка: три ступени по сроку до заезда — сводка первых трёх refundLines.
+    // Плашка: три случая — сводка первых трёх refundLines.
     refundSteps: [
-      { when: `За ${days} суток до заезда и раньше`, what: "Предоплата возвращается полностью" },
-      { when: `От ${days} суток до ${hours} часов`, what: `Удерживается не более ${pct} % стоимости первой ночи` },
-      { when: `Менее ${hours} часов или неявка`, what: "Предоплата не возвращается" },
+      { when: `Бронь оформлена менее чем за ${early} дней до заезда, отмена — за ${days} суток и раньше`, what: "Предоплата возвращается полностью" },
+      { when: `Раннее бронирование — оформлено за ${early} дней до заезда и раньше`, what: `Не возвращается; даты можно перенести, если написать за ${days} суток` },
+      { when: `Менее ${days} суток до заезда или неявка`, what: "Предоплата не возвращается" },
     ],
     refundExceptions:
-      "Без возврата при любом сроке: бронь с субботы на воскресенье, праздничные дни и праздничные предложения.",
-    refundWritten: "Отменить или перенести даты можно только письменно — в Telegram, WhatsApp или через форму на сайте.",
+      "Без возврата и без переноса при любом сроке: ночи на официальные праздники и праздничные предложения.",
+    refundWritten:
+      "Отменить или перенести даты можно только письменно — в Telegram, WhatsApp или через форму на сайте. Заявление на возврат — лично в офисе в Ташкенте.",
     refundMore: "Все условия отмены",
     refundDone: "Понятно",
     refundClose: "Закрыть",
@@ -83,32 +90,33 @@ export const bookingTermsCopy = {
     title: "Ariza yuborishdan oldin muhim",
     bookingTitle: "Bron qilishdan oldin muhim",
     first: "Sayt orqali ariza — bu bron ham, joylashtirish tasdig'i ham emas.",
-    firstBooking: "Sayt orqali bron uychani sizga faqat to'lovdan keyin biriktiradi.",
+    firstBooking: "Sayt orqali bron faqat oldindan to'lov tushgandan keyin kuchga kiradi.",
     contact: "Arizadan so'ng xodimimiz siz bilan bog'lanadi: tafsilotlarni aniqlaydi va to'lov usulini kelishadi.",
     contactBooking: "Bron qilganingizdan so'ng xodimimiz siz bilan bog'lanadi: tafsilotlarni aniqlaydi va to'lov usulini kelishadi.",
     lines: [
-      `Oldindan to'lov — narxning 100 foizi, bron rasmiylashtirilgandan keyin ${prepay.uz} ichida. To'lov muddatida tushmasa, bron avtomatik bekor qilinadi.`,
+      `Yashash uchun oldindan to'lov — narxning ${pct} foizi, bron rasmiylashtirilgandan keyin ${prepay.uz} bo'lgan muddatda kiritiladi: aniq muddat tasdiqda aytiladi, to'lov havolasi orqali — 24 soatdan ko'p emas. To'lov muddatida tushmasa, bron avtomatik bekor qilinadi.`,
       "Bron faqat to'lovdan va xodim tasdig'idan keyin tasdiqlangan hisoblanadi.",
-      "To'lovgacha tanlangan uycha boshqa mehmonlar uchun ochiq qoladi.",
+      "To'lov muddati davomida uycha siz uchun saqlab turiladi. Yashash narxining qolgan qismi joylashish paytida to'lanadi.",
     ],
     refundTitle: "Bekor qilish va qaytarish",
     refundLines: [
-      `Kirishdan kamida ${days} kun oldin bekor qilinsa (kirish kuni soat ${checkIn} dan hisoblanadi) — oldindan to'lov to'liq qaytariladi.`,
-      `${days} kundan kam, lekin kamida ${hours} soat oldin — birinchi kechaning tarif bo'yicha narxidan (turistik yig'im va qo'shimcha o'rinlar uchun to'lovlarsiz) ko'pi bilan ${pct} foizi ushlab qolinadi, qolgani qaytariladi. Oldindan to'lov bu summadan kam bo'lsa, butun oldindan to'lov ushlab qolinadi, qo'shimcha to'lash shart emas.`,
-      `Kirishga ${hours} soatdan kam qolganda yoki kelinmaganda — oldindan to'lov qaytarilmaydi.`,
-      "Diqqat: shanbadan yakshanbaga o'tar kechaga qilingan bron uchun oldindan to'lov hech qanday istisnosiz qaytarilmaydi (bekor qilish muddatidan qat'i nazar).",
-      "Rasmiy bayram kunlariga to'g'ri keladigan kechalar va bayram takliflari bo'yicha bron ham xuddi shunday qaytarilmaydi va ko'chirilmaydi. Boshqa paketlar bo'yicha bron ko'chirilmaydi, bekor qilish va kelmaslik esa yuqoridagi umumiy qoidalar bo'yicha.",
+      `Kirishdan kamida ${days} kun oldin bekor qilinsa (kirish kuni soat ${checkIn} dan hisoblanadi) — oldindan to'lov to'liq qaytariladi yoki xohishingizga ko'ra boshqa sanalarga ko'chiriladi. Qoida haftaning barcha kunlari uchun bir xil, jumadan shanbaga va shanbadan yakshanbaga o'tar kechalar ham shunga kiradi.`,
+      `Kirishga ${days} kundan kam qolganda yoki kelinmaganda — oldindan to'lov (yashash narxining ${pct} foizi) qaytarilmaydi. Ko'chirish kafolatlanmaydi: bo'sh uycha bo'lsa, kelishuv bo'yicha, yangi sanalar tarifi bo'yicha va kerak bo'lsa qo'shimcha to'lov bilan mumkin; bunda oldindan to'lov ichki vaucher sifatida saqlanishi mumkin.`,
+      `Erta bron — kirishdan ${early} va undan ko'p kun oldin rasmiylashtirilgan bron: bekor qilish muddatidan qat'i nazar va kelinmaganda oldindan to'lov qaytarilmaydi. Faqat sanani kechroq yoki ertaroq sanaga ko'chirish mumkin — kirishdan kamida ${days} kun oldin yozsangiz. Ertaroq davrga ko'chirilganda erta bron chegirmasi bekor qilinadi va farq amaldagi tarif bo'yicha to'lanadi.`,
+      "Rasmiy bayram kunlariga to'g'ri keladigan kechalar va bayram takliflari bo'yicha bron: bekor qilish muddatidan qat'i nazar va kelinmaganda oldindan to'lov qaytarilmaydi, taklif shartlarida boshqacha aytilmagan bo'lsa, ko'chirilmaydi. Boshqa paketlar bo'yicha bron ko'chirilmaydi, bekor qilish va kelmaslik esa yuqoridagi umumiy qoidalar bo'yicha.",
       "Kelmaslik: kirish kuni soat 18:00 gacha kelmasangiz va ma'muriyat bilan bog'lanmasangiz, bron bekor qilinadi. 2 va undan ko'p kechalik bronda 18:00 gacha kech kelishingizni aytsangiz va administrator buni tasdiqlasa, uycha sizni ertasi kuni soat 12:00 gacha kutadi.",
-      "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 yoki saytdagi forma orqali. Telefon orqali qabul qilinmaydi. Oldindan to'lov qoldig'i siz qanday to'lagan bo'lsangiz, shu usulda qaytariladi.",
+      "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 yoki saytdagi forma orqali; telefon orqali qabul qilinmaydi. Xabarlar kecha-kunduz qabul qilinadi, muddat yuborilgan paytdan hisoblanadi — yuborilganini tasdiqlovchi dalilni saqlang. Ular ish kunlari 09:00 dan 17:00 gacha ko'rib chiqiladi.",
+      "Pulni qaytarish uchun ariza shaxsan Toshkentdagi ofisga topshiriladi: Moshtabib ko'chasi, 7, dushanba–juma 09:00 dan 17:00 gacha; boshqa shahar va mamlakatlardan masofadan topshirish tartibi so'rov bo'yicha aytiladi. Ariza 15 kalendar kungacha ko'rib chiqiladi, pul siz qanday to'lagan bo'lsangiz, shu usulda 15 bank kuni ichida qaytariladi.",
     ],
     refundSteps: [
-      { when: `Kirishdan kamida ${days} kun oldin`, what: "Oldindan to'lov to'liq qaytariladi" },
-      { when: `${days} kundan kam, lekin kamida ${hours} soat oldin`, what: `Birinchi kecha narxining ko'pi bilan ${pct} foizi ushlab qolinadi` },
-      { when: `Kirishga ${hours} soatdan kam qolganda yoki kelinmaganda`, what: "Oldindan to'lov qaytarilmaydi" },
+      { when: `Bron kirishdan ${early} kundan kam oldin qilingan, bekor qilish — kamida ${days} kun oldin`, what: "Oldindan to'lov to'liq qaytariladi" },
+      { when: `Erta bron — kirishdan ${early} va undan ko'p kun oldin qilingan`, what: `Qaytarilmaydi; kamida ${days} kun oldin yozsangiz, sanani ko'chirish mumkin` },
+      { when: `Kirishga ${days} kundan kam qolganda yoki kelinmaganda`, what: "Oldindan to'lov qaytarilmaydi" },
     ],
     refundExceptions:
-      "Muddatidan qat'i nazar qaytarilmaydi: shanbadan yakshanbaga o'tar kechaga bron, rasmiy bayram kunlari va bayram takliflari.",
-    refundWritten: "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram, WhatsApp yoki saytdagi forma orqali.",
+      "Muddatidan qat'i nazar qaytarilmaydi va ko'chirilmaydi: rasmiy bayram kunlaridagi kechalar va bayram takliflari.",
+    refundWritten:
+      "Bekor qilish va sanani ko'chirish — faqat yozma ravishda: Telegram, WhatsApp yoki saytdagi forma orqali. Pulni qaytarish uchun ariza — shaxsan Toshkentdagi ofisda.",
     refundMore: "Bekor qilishning barcha shartlari",
     refundDone: "Tushunarli",
     refundClose: "Yopish",
@@ -125,32 +133,33 @@ export const bookingTermsCopy = {
     title: "Before you send a request",
     bookingTitle: "Before you book",
     first: "A request through the site is not a booking and not a confirmation of your stay.",
-    firstBooking: "A booking through the site holds the cabin for you only once it is paid.",
+    firstBooking: "A booking through the site becomes valid only once the prepayment arrives.",
     contact: "Once it arrives, our staff will contact you to confirm the details and agree on payment.",
     contactBooking: "Once you book, our staff will contact you to confirm the details and agree on payment.",
     lines: [
-      `Prepayment is 100% of the cost, due within ${prepay.en} of making the booking. If it does not arrive in time, the booking is cancelled automatically.`,
+      `The prepayment for a stay is ${pct}% of its cost, due within ${prepay.en} of making the booking: the exact deadline is given in the confirmation, and by payment link it is never more than 24 hours. If it does not arrive in time, the booking is cancelled automatically.`,
       "A booking is confirmed only after payment and confirmation from our staff.",
-      "Until then the cabin you picked stays available to other guests.",
+      "While the payment window is open, the cabin is held for you. The rest of the stay is paid at check-in.",
     ],
     refundTitle: "Cancellation and refunds",
     refundLines: [
-      `Cancel at least ${days} days before arrival (counted from ${checkIn} on the arrival day) — the prepayment is refunded in full.`,
-      `Less than ${days} days but at least ${hours} hours before — up to ${pct}% of the first night's rate (excluding the tourist levy and extra-bed charges) is withheld, the rest is refunded. If the prepayment is less than that, all of it is withheld and nothing more is due.`,
-      `Less than ${hours} hours before arrival, or a no-show — the prepayment is not refunded.`,
-      "Please note: the prepayment for a Saturday-to-Sunday night is non-refundable without exception, regardless of when you cancel.",
-      "The same applies to nights falling on official public holidays and to holiday offers: non-refundable and not transferable. Other packages cannot be moved to new dates; their cancellations and no-shows follow the general rules above.",
+      `Cancel at least ${days} days before arrival (counted from ${checkIn} on the arrival day) — the prepayment is refunded in full or, if you prefer, moved to other dates. The rule is the same for every day of the week, Friday-to-Saturday and Saturday-to-Sunday nights included.`,
+      `Less than ${days} days before arrival, or a no-show — the prepayment (${pct}% of the stay) is not refunded. A date change is not guaranteed: it is possible by agreement if a cabin is free, at the new dates' rate with any difference paid; the prepayment may then be kept as an internal voucher.`,
+      `Early booking — a booking made ${early} or more days before arrival: the prepayment is not refunded whenever you cancel or if you do not show up. You can only move the dates, later or earlier, by writing to us at least ${days} days before arrival. Moving to an earlier period cancels the early-booking discount, and the difference is paid at the current rate.`,
+      "Nights falling on official public holidays and holiday offers: the prepayment is not refunded whenever you cancel or if you do not show up, and the dates cannot be moved unless the offer's own terms say otherwise. Other packages cannot be moved to new dates; their cancellations and no-shows follow the general rules above.",
       "No-show: if you have not checked in or contacted the front desk by 18:00 on the arrival day, the booking is cancelled. For bookings of 2 nights or more, if you warned us of a late arrival before 18:00 and the front desk confirmed it, the cabin is held until 12:00 the next day.",
-      "Cancellations and date changes are accepted in writing only — Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 or the form on the site. Not by phone. The rest of the prepayment is refunded the same way you paid.",
+      "Cancellations and date changes are accepted in writing only — Telegram @chimgandarbaza, WhatsApp +998 70 176 00 11 or the form on the site; not by phone. Messages are accepted around the clock and the deadline counts from when you send yours, so keep proof of sending. They are handled Mon–Fri, 09:00–17:00.",
+      "Refund applications are made in person at our office in Tashkent: 7 Moshtabib Street, Mon–Fri 09:00–17:00; guests from other cities and countries can ask how to apply remotely. An application is reviewed within 15 calendar days, and the money goes back the same way you paid within 15 banking days.",
     ],
     refundSteps: [
-      { when: `At least ${days} days before arrival`, what: "The prepayment is refunded in full" },
-      { when: `Less than ${days} days, at least ${hours} hours`, what: `Up to ${pct}% of the first night's rate is withheld` },
-      { when: `Less than ${hours} hours, or a no-show`, what: "The prepayment is not refunded" },
+      { when: `Booked less than ${early} days ahead, cancelled ${days}+ days before arrival`, what: "The prepayment is refunded in full" },
+      { when: `Early booking — made ${early}+ days before arrival`, what: `Not refunded; dates can be moved if you write ${days}+ days ahead` },
+      { when: `Less than ${days} days before arrival, or a no-show`, what: "The prepayment is not refunded" },
     ],
     refundExceptions:
-      "Non-refundable whenever you cancel: a Saturday-to-Sunday night, official public holidays and holiday offers.",
-    refundWritten: "Cancellations and date changes are accepted in writing only: Telegram, WhatsApp or the form on the site.",
+      "Non-refundable and not transferable whenever you cancel: nights on official public holidays and holiday offers.",
+    refundWritten:
+      "Cancellations and date changes are accepted in writing only: Telegram, WhatsApp or the form on the site. Refund applications are made in person at our office in Tashkent.",
     refundMore: "All cancellation terms",
     refundDone: "Got it",
     refundClose: "Close",

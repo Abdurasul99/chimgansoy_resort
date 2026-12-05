@@ -205,18 +205,23 @@ export const promotions: Promotion[] = [
         "−10% — при бронировании за 15–30 дней до заезда",
         "−15% — при бронировании больше чем за 30 дней до заезда",
         "Не действует на праздничные пакеты, заезд в субботу, государственные праздники и праздничные выходные Узбекистана",
+        // Оферта ред. № 4, п. 6.4, третий абзац; п. 6.10 — условия без возврата
+        // показываются до оплаты.
+        "Без возврата: предоплата не возвращается при отмене и неявке. Даты можно перенести, если написать не позднее чем за 5 суток до заезда",
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
         "−10% — kirishdan 15–30 kun oldin bron qilinganda",
         "−15% — kirishdan 30 kundan ko'proq oldin bron qilinganda",
         "Bayram paketlariga, shanba kuni kirishga, davlat bayramlari va O'zbekistondagi bayram dam olish kunlariga amal qilmaydi",
+        "Qaytarilmaydi: bekor qilinganda va kelinmaganda oldindan to'lov qaytarilmaydi. Kirishdan kamida 5 kun oldin yozsangiz, sanani ko'chirish mumkin",
         "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
       ],
       en: [
         "10% off when you book 15–30 days before arrival",
         "15% off when you book more than 30 days before arrival",
         "Not valid for holiday packages, Saturday arrivals, public holidays or Uzbekistan's holiday weekends",
+        "Non-refundable: the prepayment is not returned on cancellation or no-show. Dates can be moved if you write at least 5 days before arrival",
         "Does not combine with other offers or special deals",
       ],
     },

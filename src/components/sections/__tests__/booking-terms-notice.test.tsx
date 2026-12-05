@@ -21,12 +21,12 @@ const LOCALES = ["ru", "uz", "en"] as const;
  */
 describe("блок условий брони", () => {
   for (const locale of LOCALES) {
-    it(`${locale}: называет час на оплату и лестницу отмены из констант`, () => {
+    it(`${locale}: называет срок на оплату, долю предоплаты и правила отмены из констант`, () => {
       const all = [...bookingTermsCopy[locale].lines, ...bookingTermsCopy[locale].refundLines].join(" ");
       expect(all).toContain(stayRules.prepayWithin[locale]);
+      expect(all).toContain(String(stayRules.prepayShare * 100));
       expect(all).toContain(String(accommodationCancellation.fullRefundDays));
-      expect(all).toContain(String(accommodationCancellation.halfRefundHours));
-      expect(all).toContain(String(accommodationCancellation.halfRefundShare * 100));
+      expect(all).toContain(String(accommodationCancellation.earlyBookingDays));
       expect(all).toContain(stayRules.checkIn);
     });
 
@@ -39,7 +39,7 @@ describe("блок условий брони", () => {
     });
 
     // 04.12.2026, Роман: на виду — плашка с общими значениями, всё остальное — в окне.
-    it(`${locale}: плашка — три ступени с числами из констант, полный текст — в окне`, () => {
+    it(`${locale}: плашка — три случая с числами из констант, полный текст — в окне`, () => {
       const t = bookingTermsCopy[locale];
       const { container } = render(<BookingTermsNotice locale={locale} variant="booking" />);
       const plate = container.querySelector("[data-refund-summary]");
@@ -48,8 +48,7 @@ describe("блок условий брони", () => {
       expect(plate!.querySelectorAll("ol > li")).toHaveLength(3);
       const plateText = plate!.textContent ?? "";
       expect(plateText).toContain(String(accommodationCancellation.fullRefundDays));
-      expect(plateText).toContain(String(accommodationCancellation.halfRefundHours));
-      expect(plateText).toContain(String(accommodationCancellation.halfRefundShare * 100));
+      expect(plateText).toContain(String(accommodationCancellation.earlyBookingDays));
       expect(plateText).toContain(t.refundExceptions);
       expect(plateText).toContain(t.refundWritten);
       // Длинные пункты на виду больше не стоят — только в окне.
@@ -63,23 +62,40 @@ describe("блок условий брони", () => {
     });
   }
 
-  it("сводка на плашке не расходится с полным текстом", () => {
+  it("сводка на плашке не расходится с полным текстом (оферта ред. № 4)", () => {
     const { ru, uz, en } = bookingTermsCopy;
-    // Ночь с субботы на воскресенье — исключение, которое владелец просил не прятать.
-    expect(ru.refundExceptions).toMatch(/субботы на воскресенье/);
-    expect(uz.refundExceptions).toMatch(/shanbadan yakshanbaga/);
-    expect(en.refundExceptions).toMatch(/Saturday-to-Sunday/);
-    expect(ru.refundExceptions).toMatch(/праздничн/);
-    // По-узбекски удержание — только «ko'pi bilan», как в полном тексте.
-    expect(uz.refundSteps[1].what).toMatch(/ko'pi bilan \d+ foizi ushlab qolinadi/);
-    expect(ru.refundSteps[1].what).toMatch(/не более \d+ %/);
-    expect(en.refundSteps[1].what).toMatch(/Up to \d+%/);
-    // Письменно — те же каналы, что в полном тексте.
+    // Праздники — вне общих правил при любом сроке.
+    expect(ru.refundExceptions).toMatch(/праздни/);
+    expect(uz.refundExceptions).toMatch(/bayram/);
+    expect(en.refundExceptions).toMatch(/holiday/);
+    // Ночь Сб→Вс с ред. № 4 — общее правило: на плашке исключением её нет,
+    // а в полном тексте она названа прямо, чтобы гость не гадал.
+    expect(ru.refundExceptions).not.toMatch(/суббот/);
+    expect(uz.refundExceptions).not.toMatch(/shanba/);
+    expect(en.refundExceptions).not.toMatch(/Saturday/);
+    expect(ru.refundLines[0]).toMatch(/с субботы на воскресенье/);
+    expect(uz.refundLines[0]).toMatch(/shanbadan yakshanbaga/);
+    expect(en.refundLines[0]).toMatch(/Saturday-to-Sunday/);
+    // Ступени «48 часов» и частичного удержания больше нет.
+    for (const t of [ru, uz, en]) {
+      const all = JSON.stringify(t);
+      expect(all).not.toMatch(/48/);
+      expect(all).not.toMatch(/не более \d+ %|ko'pi bilan|Up to \d+%/);
+    }
+    // Раннее бронирование: без возврата, только перенос.
+    expect(ru.refundSteps[1].when).toMatch(/Раннее бронирование/);
+    expect(ru.refundSteps[1].what).toMatch(/Не возвращается.*перенести/);
+    expect(uz.refundSteps[1].what).toMatch(/Qaytarilmaydi.*ko'chirish mumkin/);
+    expect(en.refundSteps[1].what).toMatch(/Not refunded.*moved/);
+    // Письменно — те же каналы, что в полном тексте; возврат — лично в офисе.
     for (const t of [ru, uz, en]) {
       expect(t.refundWritten).toMatch(/Telegram/);
       expect(t.refundWritten).toMatch(/WhatsApp/);
-      expect(t.refundLines.at(-1)).toMatch(/Telegram @chimgandarbaza/);
+      expect(t.refundLines.at(-2)).toMatch(/Telegram @chimgandarbaza/);
     }
+    expect(ru.refundLines.at(-1)).toMatch(/лично в офисе в Ташкенте: улица Моштабиб, 7/);
+    expect(uz.refundLines.at(-1)).toMatch(/Moshtabib ko'chasi, 7/);
+    expect(en.refundLines.at(-1)).toMatch(/7 Moshtabib Street/);
   });
 
   it("кнопка и нажатие на плашку открывают окно, «Понятно» закрывает", () => {

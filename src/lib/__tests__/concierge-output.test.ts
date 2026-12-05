@@ -35,13 +35,15 @@ describe("concierge — the promise it must never make", () => {
     const prompt = buildSystemPrompt("ru");
     expect(prompt).toMatch(/инструмент бронирования НЕ является источником условий отмены/i);
     expect(prompt).toMatch(/free cancellation/i);
-    expect(prompt).toMatch(/предоплата невозвратная/i);
+    // Ред. № 4 убрала ступень «48 часов» — модель не должна её достраивать.
+    expect(prompt).toMatch(/Ступени «48 часов» и частичного удержания НЕТ/);
   });
 
-  it("лестница отмены — удержание от первой ночи, а не «50 % вернут»", () => {
+  it("правила отмены — «50 %» это вся предоплата, а не «50 % вернут»", () => {
     // Живая проверка 03.12.2026: по краткой записи «48 часов → 50%» консьерж
-    // по-узбекски написал, что 50 % первой ночи «qaytariladi» (возвращается),
-    // а их удерживают. Запись развёрнута, узбекская формулировка — с сайта.
+    // по-узбекски написал, что 50 % «qaytariladi» (возвращается). С ред. № 4
+    // (05.12.2026) частичного удержания нет: 50 % — это вся предоплата, и при
+    // поздней отмене она не возвращается. Узбекская формулировка — с сайта.
     const prompt = buildSystemPrompt("uz");
     expect(prompt).not.toMatch(/48 часов → 50%/);
     // 03.12.2026: фразу в кавычках «Домик закрепляется…» модель вставляла
@@ -50,25 +52,24 @@ describe("concierge — the promise it must never make", () => {
     expect(prompt).toMatch(/ПЕРВОЙ строкой \(на языке ответа, с заглавной буквы\)/);
     // Живая проверка 03.12.2026: «ночь с субботы на воскресенье, отменим за
     // 10 дней» → консьерж пересказал лестницу и пообещал полный возврат.
-    expect(prompt).toMatch(/ИСКЛЮЧЕНИЕ ГЛАВНЕЕ ЛЕСТНИЦЫ: гость назвал бронь с субботы на воскресенье/);
-    // 03.12.2026 по-узбекски: «qolgan 50 % qaytariladi» — при трёх ночах
-    // возвращается куда больше половины.
-    expect(prompt).toContain("вся прочая предоплата, а не «остальные 50%»");
-    expect(prompt).toMatch(/удерживается не более 50% ПЕРВОЙ НОЧИ, остальное возвращается/);
-    // Узбекская лестница — только узбекской странице: ключ Groq даёт 8000
-    // токенов в минуту, лишние 150 на ru/en — это 413 и повтор.
-    expect(buildSystemPrompt("ru")).not.toContain("birinchi kechaning tarif bo'yicha narxidan");
-    expect(prompt).toContain("ushlab qolinadi");
-    expect(prompt).toContain("birinchi kechaning tarif bo'yicha narxidan");
-    // Тот же день, бронь на три ночи: «birinchi kechaning narxining 50 %
-    // qaytariladi» и «hafta oxiri» вместо ночи с субботы на воскресенье.
+    // С ред. № 4 исключение — праздники и раннее бронирование, ночь Сб→Вс
+    // идёт по общим правилам.
+    expect(prompt).toMatch(/ИСКЛЮЧЕНИЕ ГЛАВНЕЕ ОБЩИХ ПРАВИЛ: гость назвал праздник или раннее бронирование/);
+    expect(prompt).not.toMatch(/гость назвал бронь с субботы на воскресенье/);
+    expect(prompt).not.toMatch(/ПЕРВОЙ НОЧИ|первой ночи/);
     expect(prompt).toContain("«50 % qaytariladi» — ошибка");
-    // 04.12.2026 на коротком рассуждении: «50 % ushlab qolinadi» без «ko'pi bilan» —
-    // гость читает, что удержат ровно половину, а правило — «не более».
-    expect(prompt).toContain("без «ko'pi bilan» — ошибка");
+    expect(prompt).toContain("«ko'pi bilan … ushlab qolinadi» — тоже");
     expect(prompt).toContain("shanbadan yakshanbaga o'tar kecha");
-    // «Bronni qanday bekor qilaman?» — лестница была, а КАК отменить — нет.
-    expect(prompt).toContain("faqat yozma ravishda: Telegram @chimgandarbaza");
+    // Узбекская сводка — только узбекской странице: ключ Groq даёт 8000
+    // токенов в минуту, лишние знаки на ru/en — это 413 и повтор.
+    const uzSteps = "Oldindan to'lov to'liq qaytariladi";
+    expect(prompt).toContain(uzSteps);
+    expect(prompt).toContain("Erta bron — kirishdan 15 va undan ko'p kun oldin qilingan");
+    expect(buildSystemPrompt("ru")).not.toContain(uzSteps);
+    expect(buildSystemPrompt("en")).not.toContain(uzSteps);
+    // «Bronni qanday bekor qilaman?» — правила были, а КАК отменить — нет.
+    expect(prompt).toContain("faqat yozma ravishda: Telegram, WhatsApp");
+    expect(prompt).toContain("shaxsan Toshkentdagi ofisda");
   });
 
   it("не обещает свободный топчан или место у бассейна по приезде", () => {

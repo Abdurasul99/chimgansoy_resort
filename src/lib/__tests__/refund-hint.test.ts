@@ -6,6 +6,9 @@ import { hoursBefore, refundHint, refundStep } from "@/lib/refund-hint";
  *
  * 04.12.2026 «Kirishdan 6 kun oldin bekor qilsam pul qaytadimi?» на коротком
  * рассуждении получил «50 % ushlab qolinadi» — а 6 дней это полный возврат.
+ * С оферты ред. № 4 (05.12.2026) итог по сроку: 15+ дней — раннее
+ * бронирование (без возврата), 5–15 дней — зависит от даты брони, меньше 5
+ * суток — без возврата.
  */
 describe("hoursBefore — срок из вопроса гостя", () => {
   const cases: Array<[string, number | null]> = [
@@ -19,6 +22,7 @@ describe("hoursBefore — срок из вопроса гостя", () => {
     ["Cancel a week before — full refund?", 168],
     ["bir hafta oldin bekor qilsam?", 168],
     ["Отменяю в день заезда", 0],
+    ["Если отменю за месяц до заезда, вернёте?", 720],
     ["Хотим отменить накануне", 24],
     // Срока нет — «день рождения» не срок.
     ["Можно ли вернуть деньги, если у меня день рождения?", null],
@@ -29,51 +33,73 @@ describe("hoursBefore — срок из вопроса гостя", () => {
   }
 });
 
-describe("refundStep — ступень по правилам", () => {
-  it("5 суток и больше — полностью, от 48 ч — частично, меньше — ничего", () => {
-    expect(refundStep(144)).toBe("full");
-    expect(refundStep(120)).toBe("full");
-    expect(refundStep(119)).toBe("partial");
-    expect(refundStep(48)).toBe("partial");
-    expect(refundStep(47)).toBe("none");
+describe("refundStep — итог по правилам оферты ред. № 4", () => {
+  it("15+ дней — раннее бронирование, от 5 суток — зависит от даты брони, меньше — ничего", () => {
+    expect(refundStep(720)).toBe("early");
+    expect(refundStep(360)).toBe("early");
+    expect(refundStep(359)).toBe("depends");
+    expect(refundStep(144)).toBe("depends");
+    expect(refundStep(120)).toBe("depends");
+    expect(refundStep(119)).toBe("none");
+    expect(refundStep(48)).toBe("none");
     expect(refundStep(0)).toBe("none");
   });
 });
 
 describe("refundHint — готовый вывод модели", () => {
-  it("6 дней — полный возврат, «50 %» итогом не называть", () => {
+  it("6 дней — полный возврат, только если бронь оформлена менее чем за 15 дней", () => {
     const hint = refundHint("Kirishdan 6 kun oldin bekor qilsam pul qaytadimi?")!;
     expect(hint).toMatch(/возвращается ПОЛНОСТЬЮ/);
-    expect(hint).toMatch(/Удержание 50 % здесь НЕ применяется/);
+    expect(hint).toMatch(/зависит от того, КОГДА оформлена бронь/);
+    expect(hint).toMatch(/раннее бронирование/);
   });
 
-  it("за сутки — ничего не возвращается", () => {
-    expect(refundHint("Отменяю за сутки до заезда, что вернут?")).toMatch(/меньше 48 часов: предоплата НЕ возвращается/);
+  it("за месяц — это раннее бронирование: без возврата, только перенос", () => {
+    const hint = refundHint("Если отменю за месяц до заезда, вернёте?")!;
+    expect(hint).toMatch(/РАННЕЕ БРОНИРОВАНИЕ/);
+    expect(hint).toMatch(/предоплата НЕ возвращается/);
+    expect(hint).toMatch(/ПЕРЕНЕСТИ даты/);
+    expect(hint).not.toMatch(/возвращается ПОЛНОСТЬЮ/);
   });
 
-  it("за 3 дня — удерживается не более 50 % первой ночи", () => {
-    expect(refundHint("If I cancel 3 days before, what do I get back?")).toMatch(
-      /удерживается не более 50 % стоимости ПЕРВОЙ ночи/,
-    );
+  it("за сутки и за 3 дня — предоплата не возвращается, частичного удержания нет", () => {
+    expect(refundHint("Отменяю за сутки до заезда, что вернут?")).toMatch(/меньше 5 суток: предоплата \(50 % стоимости проживания\) НЕ возвращается/);
+    const hint = refundHint("If I cancel 3 days before, what do I get back?")!;
+    expect(hint).toMatch(/НЕ возвращается — ни полностью, ни частично/);
+    expect(hint).not.toMatch(/48|ПЕРВОЙ ночи/);
   });
 
-  it("ночь с субботы на воскресенье — не возвращается при любом сроке, даже за 10 дней", () => {
-    const hint = refundHint("Мы забронировали ночь с субботы на воскресенье. Если отменим за 10 дней, деньги вернут?")!;
+  it("праздничная ночь — не возвращается при любом сроке, даже за 10 дней", () => {
+    const hint = refundHint("У нас бронь на новогоднюю ночь. Если отменим за 10 дней, деньги вернут?")!;
     expect(hint).toMatch(/НЕ возвращается при ЛЮБОМ сроке/);
     expect(hint).not.toMatch(/ПОЛНОСТЬЮ/);
   });
 
-  it("без срока — все три ступени и как отменить", () => {
+  it("ночь с субботы на воскресенье — общее правило, а не исключение", () => {
+    const hint = refundHint("Мы забронировали ночь с субботы на воскресенье. Если отменим за 10 дней, деньги вернут?")!;
+    expect(hint).not.toMatch(/НЕ возвращается при ЛЮБОМ сроке/);
+    expect(hint).toMatch(/зависит от того, КОГДА оформлена бронь/);
+    expect(hint).toMatch(/не называй её невозвратной/);
+  });
+
+  it("гость назвал раннее бронирование — без возврата, только перенос", () => {
+    const hint = refundHint("Я брал по акции раннее бронирование, можно отменить и вернуть деньги?")!;
+    expect(hint).toMatch(/предоплата НЕ возвращается/);
+    expect(hint).toMatch(/ПЕРЕНЕСТИ/);
+  });
+
+  it("без срока — все три случая, как отменить и куда подать заявление", () => {
     const hint = refundHint("Bronni qanday bekor qilaman?")!;
-    expect(hint).toMatch(/ВСЕ три ступени/);
-    expect(hint).toMatch(/полностью.*не более 50 %.*не возвращается/);
-    expect(hint).toMatch(/письменно — Telegram, WhatsApp или форма/);
+    expect(hint).toMatch(/ВСЕ три случая/);
+    expect(hint).toMatch(/полностью.*раннее бронирование.*не возвращается/);
+    expect(hint).toMatch(/письменно: Telegram, WhatsApp или форма/);
+    expect(hint).toMatch(/лично в офисе в Ташкенте/);
   });
 
   it("не про отмену и дневные услуги — ничего не добавляет", () => {
     expect(refundHint("Какие сейчас у вас акции?")).toBeNull();
     expect(refundHint("Во сколько заезд?")).toBeNull();
-    // У дневных услуг своё правило — фактические расходы.
+    // У дневных услуг своё правило — невозвратны и не переносятся.
     expect(refundHint("Можно отменить тюбинг за день?")).toBeNull();
   });
 });
