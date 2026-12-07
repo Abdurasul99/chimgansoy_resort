@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * AI concierge endpoint (Groq, OpenAI-compatible). Сам разбор вопроса — в
- * lib/concierge.ts: тем же кодом с 07.12.2026 отвечает и бот в личных
- * сообщениях @chimgandarbaza (lib/business-bot.ts). Здесь — только разбор
+ * lib/concierge.ts: тем же кодом с 07.12.2026 отвечает и ИИ-помощник в
+ * Telegram @ChimganDarbazaChatBot (lib/assistant-bot.ts). Здесь — только разбор
  * запроса и коды ответа. Best-effort: returns a clear error the client turns
  * into a "message us" fallback if the key/network fail.
  */

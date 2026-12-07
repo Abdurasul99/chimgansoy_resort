@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const handle = vi.fn(async () => undefined);
-vi.mock("@/lib/business-bot", () => ({
-  businessBotConfigured: () => !!process.env.TELEGRAM_BUSINESS_BOT_TOKEN,
-  handleBusinessUpdate: (...a: unknown[]) => handle(...(a as [])),
+const handle = vi.fn<(update: unknown) => Promise<void>>(async () => undefined);
+vi.mock("@/lib/assistant-bot", () => ({
+  assistantBotConfigured: () => !!process.env.TELEGRAM_ASSISTANT_BOT_TOKEN,
+  handleAssistantUpdate: (update: unknown) => handle(update),
 }));
 const pending: Array<() => Promise<void>> = [];
 vi.mock("next/server", async (orig) => ({
@@ -14,30 +14,30 @@ vi.mock("next/server", async (orig) => ({
 import { NextRequest } from "next/server";
 import { GET, POST } from "./route";
 
-const URL_ = "https://chimgandarbaza.uz/api/telegram/business";
+const URL_ = "https://chimgandarbaza.uz/api/telegram/assistant";
 const req = (headers: Record<string, string> = {}, body = '{"update_id":1}') =>
   new NextRequest(URL_, { method: "POST", headers, body });
 
 beforeEach(() => {
-  process.env.TELEGRAM_BUSINESS_BOT_TOKEN = "123:test";
-  process.env.TELEGRAM_BUSINESS_WEBHOOK_SECRET = "s3cret-value";
+  process.env.TELEGRAM_ASSISTANT_BOT_TOKEN = "123:test";
+  process.env.TELEGRAM_ASSISTANT_WEBHOOK_SECRET = "s3cret-value";
   handle.mockClear();
   pending.length = 0;
 });
 afterEach(() => {
-  delete process.env.TELEGRAM_BUSINESS_BOT_TOKEN;
-  delete process.env.TELEGRAM_BUSINESS_WEBHOOK_SECRET;
+  delete process.env.TELEGRAM_ASSISTANT_BOT_TOKEN;
+  delete process.env.TELEGRAM_ASSISTANT_WEBHOOK_SECRET;
 });
 
-describe("вебхук бизнес-бота", () => {
+describe("вебхук ИИ-помощника", () => {
   it("без секрета или с чужим — 403, обновление не обрабатывается", async () => {
     expect((await POST(req())).status).toBe(403);
     expect((await POST(req({ "x-telegram-bot-api-secret-token": "wrong" }))).status).toBe(403);
     expect(pending).toHaveLength(0);
   });
 
-  it("секрет на сервере не задан — 503, даже если кто-то угадал пустой", async () => {
-    delete process.env.TELEGRAM_BUSINESS_WEBHOOK_SECRET;
+  it("секрет на сервере не задан — 503, даже если кто-то прислал пустой", async () => {
+    delete process.env.TELEGRAM_ASSISTANT_WEBHOOK_SECRET;
     expect((await POST(req({ "x-telegram-bot-api-secret-token": "" }))).status).toBe(503);
   });
 
@@ -52,7 +52,7 @@ describe("вебхук бизнес-бота", () => {
 
   it("GET показывает, настроен ли бот, без секретов", async () => {
     const body = await (await GET()).json();
-    expect(body.service).toBe("chimgandarbaza business concierge");
+    expect(body.service).toBe("chimgandarbaza telegram assistant");
     expect(JSON.stringify(body)).not.toContain("s3cret");
   });
 });
