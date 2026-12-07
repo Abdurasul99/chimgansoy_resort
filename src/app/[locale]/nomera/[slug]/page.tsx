@@ -57,13 +57,13 @@ type PageProps = {
 /** Та же надпись, что в карточке сбоку: ведёт к форме ниже на странице. */
 const oneClickCta: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 
 const poolCta: Record<string, string> = {
   ru: "Забронировать бассейн",
-  uz: "Basseynni bron qilish",
+  uz: "Basseynni bron qiliş",
   en: "Book the pool",
 };
 
@@ -75,7 +75,7 @@ function poolPriceChip(live: LivePricing, locale: string): string {
   return (
     {
       ru: `от ${from} сум с человека`,
-      uz: `kishi boshiga ${from} so'mdan`,
+      uz: `kişi boşiga ${from} sömdan`,
       en: `from ${from} UZS per person`,
     }[locale] ?? `от ${from} сум`
   );
@@ -194,15 +194,15 @@ export default async function RoomDetailPage({ params }: PageProps) {
           "При заселении нужны паспорта всех проживающих.",
         ],
         uz: [
-          `Standart sig'im — ${occ.base} mehmon, maksimum ${occ.max}. Standartdan ortiq o'rinlar — qo'shimcha to'lov evaziga.`,
-          `Kirish ${stayRules.checkIn} dan, chiqish ${stayRules.checkOut} gacha. ${lateCheckOutNote.uz} Erta kirish — bandlikka qarab va qo'shimcha to'lov evaziga.`,
-          ...(poolClosure.closed ? [] : [`Basseyn: kirishdan oldin, joylashishni kutib turganda — tasdiqlangan bron bilan bepul; chiqishdan keyin — bir kun uchun ${group(livePricing.pool.afterCheckOut)} so'm. Administratorni oldindan ogohlantiring.`]),
-          `Bir kechaga qo'shimcha o'rin — ${adultFromAge} yosh va undan katta mehmon uchun ${group(livePricing.extraGuest.adult)} so'm, ${childFrom}–${childTo} yoshdagi bola uchun ${group(livePricing.extraGuest.child)} so'm. 0–${freeThroughAge} yoshdagi bolalar — bepul.`,
+          `Standart siğim — ${occ.base} mehmon, maksimum ${occ.max}. Standartdan ortiq örinlar — qöşimça tölov evaziga.`,
+          `Kiriş ${stayRules.checkIn} dan, çiqiş ${stayRules.checkOut} gaça. ${lateCheckOutNote.uz} Erta kiriş — bandlikka qarab va qöşimça tölov evaziga.`,
+          ...(poolClosure.closed ? [] : [`Basseyn: kirişdan oldin, joylaşişni kutib turganda — tasdiqlangan bron bilan bepul; çiqişdan keyin — bir kun uçun ${group(livePricing.pool.afterCheckOut)} söm. Administratorni oldindan ogohlantiring.`]),
+          `Bir keçaga qöşimça örin — ${adultFromAge} yoş va undan katta mehmon uçun ${group(livePricing.extraGuest.adult)} söm, ${childFrom}–${childTo} yoşdagi bola uçun ${group(livePricing.extraGuest.child)} söm. 0–${freeThroughAge} yoşdagi bolalar — bepul.`,
           ...(room.slug === "cottage"
-            ? [`Shalega mehmon tashrifi (tunab qolmasdan) — ${group(livePricing.extraGuest.guestVisitCottage)} so'm.`]
+            ? [`Şalega mehmon taşrifi (tunab qolmasdan) — ${group(livePricing.extraGuest.guestVisitCottage)} söm.`]
             : []),
-          `Turistik yig'imni faqat chet el fuqarolari va fuqaroligi bo'lmagan shaxslar to'laydi — amaldagi stavka bo'yicha bir kecha uchun har bir mehmondan ${group(livePricing.touristTax.nonResident)} so'm. Joylashish paytida, yashash narxidan alohida to'lanadi. O'zbekiston fuqarolari va rezidentlaridan yig'im olinmaydi.`,
-          "Joylashish paytida barcha yashovchilarning pasporti kerak bo'ladi.",
+          `Turistik yiğimni faqat çet el fuqarolari va fuqaroligi bölmagan şaxslar tölaydi — amaldagi stavka böyiça bir keça uçun har bir mehmondan ${group(livePricing.touristTax.nonResident)} söm. Joylaşiş paytida, yaşaş narxidan alohida tölanadi. Özbekiston fuqarolari va rezidentlaridan yiğim olinmaydi.`,
+          "Joylaşiş paytida barça yaşovçilarning pasporti kerak böladi.",
         ],
         en: [
           `The rate covers ${occ.base} guests; the cabin holds up to ${occ.max}. Places beyond the standard are charged.`,
@@ -356,7 +356,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
               {/* Description */}
               <div className="motion-reveal">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">
-                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Uycha haqida" : "About the room"}
+                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Uyça haqida" : "About the room"}
                 </p>
                 <p className="mt-4 text-lg leading-8 text-[var(--muted)]">{text(room.description, locale)}</p>
               </div>

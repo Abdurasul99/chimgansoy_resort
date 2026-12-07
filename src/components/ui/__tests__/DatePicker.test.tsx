@@ -119,7 +119,7 @@ describe("DatePicker", () => {
     // гость ставил выезд раньше заезда и узнавал об ошибке от сервера.
     const user = userEvent.setup();
     render(<DatePicker name="checkout" label="X" locale="uz" minToday minDate="2099-01-10" />);
-    await user.click(screen.getByText("Sana tanlash"));
+    await user.click(screen.getByText("Sana tanlaş"));
     expect(screen.getByText(/Yanvar/)).toBeInTheDocument();
     expect(document.querySelector('[data-date="2099-01-09"]')).toBeDisabled();
     expect(document.querySelector('[data-date="2099-01-10"]')).not.toBeDisabled();

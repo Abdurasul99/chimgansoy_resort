@@ -17,11 +17,11 @@ const COPY: Record<Locale, { eyebrow: string; title: string; lead: string; sound
   },
   uz: {
     eyebrow: "Kurortdan video",
-    title: "Hayotda qanday ko'rinadi",
-    lead: "Hududda suratga olingan. Istalgan videoni bosing — ovoz bilan to'liq ekranda ochiladi.",
-    sound: "Ovozni yoqish",
-    muted: "Ovozni o'chirish",
-    close: "Yopish",
+    title: "Hayotda qanday körinadi",
+    lead: "Hududda suratga olingan. Istalgan videoni bosing — ovoz bilan töliq ekranda oçiladi.",
+    sound: "Ovozni yoqiş",
+    muted: "Ovozni öçiriş",
+    close: "Yopiş",
   },
   en: {
     eyebrow: "Video from the resort",

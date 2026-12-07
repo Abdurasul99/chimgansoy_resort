@@ -26,13 +26,13 @@ const TOGGLE_LABEL: Record<Locale, string> = {
 
 const CLOSE_LABEL: Record<Locale, string> = {
   ru: "Закрыть",
-  uz: "Yopish",
+  uz: "Yopiş",
   en: "Close",
 };
 
 const HINT: Record<Locale, string> = {
   ru: "Спросите меня — цены и свободные даты 👋",
-  uz: "Mendan so'rang — narx va bo'sh sanalar 👋",
+  uz: "Mendan sörang — narx va böş sanalar 👋",
   en: "Ask me — prices & free dates 👋",
 };
 

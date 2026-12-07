@@ -39,7 +39,7 @@ function roomGalleryOf(room: (typeof rooms)[number]) {
 /** «Забронировать в один клик» — обещание короткой формы, а не движка. */
 const ONE_CLICK: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 

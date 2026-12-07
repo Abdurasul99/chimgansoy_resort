@@ -30,12 +30,12 @@ export const homeShowcase: HomeShowcaseItem[] = [
     image: "chaletPathTrees",
     title: {
       ru: "20 домиков на 9 гектарах в горах",
-      uz: "Tog'larda 9 gektarda 20 uycha",
+      uz: "Toğlarda 9 gektarda 20 uyça",
       en: "20 cabins on nine hectares in the mountains",
     },
     copy: {
       ru: `Десять глэмпингов A-frame и десять шале с двумя спальнями. На территории — ${pool ? "бассейн 680 м² с детским бассейном и пул-баром, " : ""}летний ресторан и всесезонная тюбинг-горка${picnic ? " с пикник-зоной" : ""}. Завтрак включён в проживание, тюбинг — по одному бесплатному спуску каждому гостю, при работающей горке.`,
-      uz: `10 ta A-frame glemping va ikki yotoqxonali 10 ta shale. Hududda — ${pool ? "bolalar basseyni va bar bilan 680 m² basseyn, " : ""}yozgi restoran va ${picnic ? "piknik zonali " : ""}yil bo'yi ishlaydigan tyubing tepaligi. Nonushta yashash narxiga kiritilgan, tyubing — tepalik ishlayotgan bo'lsa, bir marta bepul uchish.`,
+      uz: `10 ta A-frame glemping va ikki yotoqxonali 10 ta şale. Hududda — ${pool ? "bolalar basseyni va bar bilan 680 m² basseyn, " : ""}yozgi restoran va ${picnic ? "piknik zonali " : ""}yil böyi işlaydigan tyubing tepaligi. Nonuşta yaşaş narxiga kiritilgan, tyubing — tepalik işlayotgan bölsa, bir marta bepul uçiş.`,
       en: `Ten A-frame glamping cabins and ten two-bedroom chalets. On the grounds: ${pool ? "a 680 m² pool with a children's pool and a pool bar, " : ""}a summer restaurant and the all-season tubing hill${picnic ? " with its picnic area" : ""}. Breakfast comes with every stay, and tubing is included — one free ride per guest, whenever the hill is running.`,
     },
   },
@@ -48,12 +48,12 @@ export const homeShowcase: HomeShowcaseItem[] = [
     image: "chaletHallBeams",
     title: {
       ru: "Шале с кухней-залом — для семьи и компании",
-      uz: "Oshxona-zalli shale — oila va do'stlar uchun",
+      uz: "Oşxona-zalli şale — oila va döstlar uçun",
       en: "A chalet with a kitchen-lounge — for family and friends",
     },
     copy: {
       ru: "41 м²: две спальни, туалет и душ в каждой, кухня-зал с диваном, тёплый пол и терраса. До 6 гостей.",
-      uz: "41 m²: ikkita yotoqxona, har birida hojatxona va dush, divanli oshxona-zal, issiq pol va terrasa. 6 mehmongacha.",
+      uz: "41 m²: ikkita yotoqxona, har birida hojatxona va duş, divanli oşxona-zal, issiq pol va terrasa. 6 mehmongaça.",
       en: "41 m²: two bedrooms, each with its own toilet and shower, a kitchen-lounge with a sofa, heated floors and a terrace. Up to 6 guests.",
     },
   },
@@ -61,12 +61,12 @@ export const homeShowcase: HomeShowcaseItem[] = [
     image: "aframeTerraceView",
     title: {
       ru: "Горы Чимгана начинаются за террасой",
-      uz: "Chimyon tog'lari terrasa ortidan boshlanadi",
+      uz: "Çimyon toğlari terrasa ortidan boşlanadi",
       en: "The Chimgan range starts off your terrace",
     },
     copy: {
       ru: "Пешие маршруты, конные прогулки и канатные дороги — в нескольких минутах от домика. Администратор подскажет сезонные варианты.",
-      uz: "Piyoda marshrutlar, ot minish va kanat yo'llari — uychadan bir necha daqiqa masofada. Administrator mavsumiy variantlarni aytadi.",
+      uz: "Piyoda marşrutlar, ot miniş va kanat yöllari — uyçadan bir neça daqiqa masofada. Administrator mavsumiy variantlarni aytadi.",
       en: "Walking trails, horse rides, and cable cars — minutes from your cabin. The team can suggest what's best this season.",
     },
   },

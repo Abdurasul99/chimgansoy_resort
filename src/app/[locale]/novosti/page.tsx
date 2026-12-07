@@ -26,8 +26,8 @@ const COPY: Record<Locale, { title: string; lead: string; empty: string }> = {
   },
   uz: {
     title: "Yangiliklar",
-    lead: "Kurortda nima bo'layotgani: mavsumiy o'zgarishlar, yangi xizmatlar va e'lonlar.",
-    empty: "Hozircha yangilik yo'q. Keyinroq kiring — bu yerda kurort e'lonlari paydo bo'ladi.",
+    lead: "Kurortda nima bölayotgani: mavsumiy özgarişlar, yangi xizmatlar va e'lonlar.",
+    empty: "Hozirça yangilik yöq. Keyinroq kiring — bu yerda kurort e'lonlari paydo böladi.",
   },
   en: {
     title: "News",

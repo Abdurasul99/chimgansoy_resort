@@ -40,7 +40,7 @@ type HeaderProps = {
 /** Подписи для экранного диктора — на языке страницы (до 02.12.2026 везде по-английски). */
 const A11Y = {
   ru: { main: "Главное меню", lang: "Выбор языка", mobile: "Меню" },
-  uz: { main: "Asosiy menyu", lang: "Tilni tanlash", mobile: "Menyu" },
+  uz: { main: "Asosiy menyu", lang: "Tilni tanlaş", mobile: "Menyu" },
   en: { main: "Main navigation", lang: "Language", mobile: "Menu" },
 } as const;
 
@@ -66,7 +66,7 @@ const SERVICE_DAY_PRODUCT: Record<string, (typeof DAY_PRODUCT_PATHS)[number]> = 
  */
 const HEADER_CTA: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 

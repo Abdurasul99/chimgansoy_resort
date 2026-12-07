@@ -64,16 +64,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // Unit count comes from venueFacts(): 10 A-frames + 10 chalets.
 const stats = [
   { value: "1700", label: { ru: "м над уровнем моря", uz: "m dengiz sathidan balandlikda", en: "m above sea level" } },
-  { value: "20", label: { ru: "домиков на территории", uz: "uycha hududda", en: "cabins on the grounds" } },
+  { value: "20", label: { ru: "домиков на территории", uz: "uyça hududda", en: "cabins on the grounds" } },
   // 9, not 6 — corrected by the operator 2026-08-02 along with the pool area.
   { value: "9", label: { ru: "гектаров территории", uz: "gektar hudud", en: "hectares of grounds" } },
-  { value: "45", label: { ru: "мин от Ташкента", uz: "daqiqa Toshkentdan", en: "min from Tashkent" } },
+  { value: "45", label: { ru: "мин от Ташкента", uz: "daqiqa Toşkentdan", en: "min from Tashkent" } },
 ] as const;
 
 /** Everything a guest can book or visit, each on its own page. */
 const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
   { href: "/nomera/glamping", label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" } },
-  { href: "/nomera/cottage", label: { ru: "Шале", uz: "Shale", en: "Chalet" } },
+  { href: "/nomera/cottage", label: { ru: "Шале", uz: "Şale", en: "Chalet" } },
   { href: "/tubing", label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } },
   // The topchan keeps its own page and its own hero button; here the row names
   // the place rather than the product, which is what a guest scanning this
@@ -87,7 +87,7 @@ const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
 const fmt = (n: number) => n.toLocaleString("ru-RU").replaceAll(",", " ");
 const poolPriceLine: Record<string, string> = {
   ru: `Пн–Чт ${fmt(poolPricing.adult.weekday)} · Пт–Вс ${fmt(poolPricing.adult.weekend)} сум со взрослого · дети 5–15 вдвое дешевле`,
-  uz: `Du–Pa ${fmt(poolPricing.adult.weekday)} · Ju–Ya ${fmt(poolPricing.adult.weekend)} so'm kattalar uchun · 5–15 yoshli bolalarga ikki baravar arzon`,
+  uz: `Du–Pa ${fmt(poolPricing.adult.weekday)} · Ju–Ya ${fmt(poolPricing.adult.weekend)} söm kattalar uçun · 5–15 yoşli bolalarga ikki baravar arzon`,
   en: `Mon–Thu ${fmt(poolPricing.adult.weekday)} · Fri–Sun ${fmt(poolPricing.adult.weekend)} UZS per adult · ages 5–15 half price`,
 };
 
@@ -106,9 +106,9 @@ const poolBand = {
   },
   uz: {
     label: "Basseyn",
-    title: "Yashash narxiga kiritilgan",
-    copy: "Shale va glemping mehmonlari uchun basseyn narxga kiritilgan. Alohida ham bron qilish mumkin — kun bo'yi tarif, mehmonlar soni cheklanmagan.",
-    book: "Basseynni bron qilish",
+    title: "Yaşaş narxiga kiritilgan",
+    copy: "Şale va glemping mehmonlari uçun basseyn narxga kiritilgan. Alohida ham bron qiliş mumkin — kun böyi tarif, mehmonlar soni çeklanmagan.",
+    book: "Basseynni bron qiliş",
     cta: "Basseyn haqida",
   },
   en: {
@@ -188,7 +188,7 @@ export default async function HomePage({ params }: PageProps) {
                     locale === "ru"
                       ? `заезд ${stayRules.checkIn} · выезд ${stayRules.checkOut}`
                       : locale === "uz"
-                        ? `kirish ${stayRules.checkIn} · chiqish ${stayRules.checkOut}`
+                        ? `kiriş ${stayRules.checkIn} · çiqiş ${stayRules.checkOut}`
                         : `check-in ${stayRules.checkIn} · check-out ${stayRules.checkOut}`,
                   )}
                 </span>
@@ -461,20 +461,20 @@ export default async function HomePage({ params }: PageProps) {
               told, with the same photographs. The arc is the same; only the
               frames that were already spoken for had to move. */}
           {([
-            { image: "aframeBed", caption: locale === "uz" ? "Tog'larda\nuyg'onish" : locale === "en" ? "Waking up\nin the mountains" : "Просыпаться\nв горах" },
+            { image: "aframeBed", caption: locale === "uz" ? "Toğlarda\nuyğoniş" : locale === "en" ? "Waking up\nin the mountains" : "Просыпаться\nв горах" },
             // Подпись говорила «Завтрак в шале», а в кадре чайник, вода, чипсы
             // и холодильник — минибар, а не завтрак. Завтрак у нас и правда
             // включён, но показывать его этим снимком значит обещать не то:
             // гость ждёт накрытый стол, а получает набор снеков.
-            { image: "chaletKitchen", caption: locale === "uz" ? "Shaleda\ngazaklar" : locale === "en" ? "Snacks\nin the chalet" : "Снеки\nв шале" },
+            { image: "chaletKitchen", caption: locale === "uz" ? "Şaleda\ngazaklar" : locale === "en" ? "Snacks\nin the chalet" : "Снеки\nв шале" },
             // Топчаны закрыты до сезона (topchan-closure.ts) — кадр с ними не показываем.
             ...(topchanClosure.closed
               ? []
-              : [{ image: "galTopchanSwing", caption: locale === "uz" ? "Topchanda\nkun" : locale === "en" ? "A day\non the topchan" : "День\nна топчане" }] as const),
-            { image: "galMangalFire", caption: locale === "uz" ? "Mangal yonida\noqshom" : locale === "en" ? "An evening\nat the grill" : "Вечер\nу мангала" },
+              : [{ image: "galTopchanSwing", caption: locale === "uz" ? "Topçanda\nkun" : locale === "en" ? "A day\non the topchan" : "День\nна топчане" }] as const),
+            { image: "galMangalFire", caption: locale === "uz" ? "Mangal yonida\noqşom" : locale === "en" ? "An evening\nat the grill" : "Вечер\nу мангала" },
             // Was galKidsSwing — a stranger sitting on a swing looking at his
             // phone, which is not a picture of anything we sell.
-            { image: "chaletBedroomTwin", caption: locale === "uz" ? "Bolalar uchun\nalohida xona" : locale === "en" ? "A room of\ntheir own" : "Детям —\nсвоя комната" },
+            { image: "chaletBedroomTwin", caption: locale === "uz" ? "Bolalar uçun\nalohida xona" : locale === "en" ? "A room of\ntheir own" : "Детям —\nсвоя комната" },
           ] as const).map(({ image, caption }) => {
             const img = resortImages[image];
             return (

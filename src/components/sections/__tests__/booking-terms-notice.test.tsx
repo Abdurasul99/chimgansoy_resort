@@ -71,21 +71,21 @@ describe("блок условий брони", () => {
     // Ночь Сб→Вс с ред. № 4 — общее правило: на плашке исключением её нет,
     // а в полном тексте она названа прямо, чтобы гость не гадал.
     expect(ru.refundExceptions).not.toMatch(/суббот/);
-    expect(uz.refundExceptions).not.toMatch(/shanba/);
+    expect(uz.refundExceptions).not.toMatch(/(?:sh|ş)anba/);
     expect(en.refundExceptions).not.toMatch(/Saturday/);
     expect(ru.refundLines[0]).toMatch(/с субботы на воскресенье/);
-    expect(uz.refundLines[0]).toMatch(/shanbadan yakshanbaga/);
+    expect(uz.refundLines[0]).toMatch(/şanbadan yakşanbaga/);
     expect(en.refundLines[0]).toMatch(/Saturday-to-Sunday/);
     // Ступени «48 часов» и частичного удержания больше нет.
     for (const t of [ru, uz, en]) {
       const all = JSON.stringify(t);
       expect(all).not.toMatch(/48/);
-      expect(all).not.toMatch(/не более \d+ %|ko'pi bilan|Up to \d+%/);
+      expect(all).not.toMatch(/не более \d+ %|ko'pi bilan|köpi bilan|Up to \d+%/);
     }
     // Раннее бронирование: без возврата, только перенос.
     expect(ru.refundSteps[1].when).toMatch(/Раннее бронирование/);
     expect(ru.refundSteps[1].what).toMatch(/Не возвращается.*перенести/);
-    expect(uz.refundSteps[1].what).toMatch(/Qaytarilmaydi.*ko'chirish mumkin/);
+    expect(uz.refundSteps[1].what).toMatch(/Qaytarilmaydi.*köçiriş mumkin/);
     expect(en.refundSteps[1].what).toMatch(/Not refunded.*moved/);
     // Письменно — те же каналы, что в полном тексте; возврат — лично в офисе.
     for (const t of [ru, uz, en]) {
@@ -94,7 +94,7 @@ describe("блок условий брони", () => {
       expect(t.refundLines.at(-2)).toMatch(/Telegram @chimgandarbaza/);
     }
     expect(ru.refundLines.at(-1)).toMatch(/лично в офисе в Ташкенте: улица Моштабиб, 7/);
-    expect(uz.refundLines.at(-1)).toMatch(/Moshtabib ko'chasi, 7/);
+    expect(uz.refundLines.at(-1)).toMatch(/Moştabib köçasi, 7/);
     expect(en.refundLines.at(-1)).toMatch(/7 Moshtabib Street/);
   });
 
@@ -176,7 +176,7 @@ describe("FAQ не называет предоплату за проживани
   for (const locale of LOCALES) {
     it(locale, () => {
       const all = faqItems().map((i) => i.answer[locale]).join("\n");
-      expect(all).not.toMatch(/Предоплата невозвратная|Oldindan to'lov qaytarilmaydi\.|prepayment is non-refundable/);
+      expect(all).not.toMatch(/Предоплата невозвратная|Oldindan (?:to'|tö)lov qaytarilmaydi\.|prepayment is non-refundable/);
       for (const line of bookingTermsCopy[locale].refundLines.slice(0, 3)) expect(all).toContain(line);
     });
   }

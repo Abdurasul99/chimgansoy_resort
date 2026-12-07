@@ -742,7 +742,7 @@ describe("закрытый бассейн не обещают на главно�
     if (!poolClosure.closed) return;
     const home = JSON.stringify([dictionaries.ru.home, dictionaries.uz.home, dictionaries.en.home, homeShowcase]);
     expect(home).not.toContain("Бассейн включён в проживание");
-    expect(home).not.toContain("Basseyn yashash narxiga kiritilgan");
+    expect(home).not.toMatch(/Basseyn ya(?:sh|ş)a(?:sh|ş) narxiga kiritilgan/);
     expect(home).not.toContain("The pool comes with every stay");
   });
 
@@ -811,7 +811,7 @@ describe("прайс проживания по ночам — оператор, 
 describe("поздний выезд — Роман, 05.10.2026", () => {
   it("одна фраза на трёх языках: до 18:00, 50 % тарифа на день заезда", () => {
     expect(lateCheckOutNote.ru).toContain("до 18:00 — 50 % тарифа на день заезда");
-    expect(lateCheckOutNote.uz).toContain("18:00 gacha");
+    expect(lateCheckOutNote.uz).toContain("18:00 gaça");
     expect(lateCheckOutNote.en).toContain("until 18:00 costs 50% of the check-in day's rate");
   });
 

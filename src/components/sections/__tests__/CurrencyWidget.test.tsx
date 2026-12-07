@@ -299,7 +299,7 @@ describe("CurrencyWidget", () => {
       render(<CurrencyWidget locale="uz" />);
       expect(screen.getByText("Valyuta kursi")).toBeInTheDocument();
       await waitFor(() => {
-        expect(screen.getByText(/Manba: O.zR MB/)).toBeInTheDocument();
+        expect(screen.getByText(/Manba: ÖzR MB/)).toBeInTheDocument();
       });
     });
 

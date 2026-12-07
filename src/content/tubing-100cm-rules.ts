@@ -26,7 +26,7 @@ export const tubing100cmRulesVersion = {
 
 export const tubing100cmSummaryTitle: LocalizedString = {
   ru: "Важно перед заявкой",
-  uz: "Ariza yuborishdan oldin muhim",
+  uz: "Ariza yuborişdan oldin muhim",
   en: "Important before requesting",
 };
 
@@ -37,9 +37,9 @@ export const tubing100cmFormSummary: LocalizedList = {
     "Ребёнок — с 5 лет и ростом от 110 см, только в паре со взрослым сопровождающим и если сам надёжно сидит и держится за ручки. Двое детей парой не катаются.",
   ],
   uz: [
-    "Tyubing — 100 sm; har bir tyubingda vazni qat'iy 95 kg gacha bo'lgan bir kishi uchadi.",
-    "Faqat juft bo'lib uchiladi: ikki kishi alohida tyubinglarda, ularni operator bir-biriga ulaydi. Yolg'iz bo'lsangiz, operator roziligingiz bilan sizni boshqa katta yoshli mehmon bilan juftlashi mumkin; juft bo'lmasa, uchish keyinga qoldiriladi.",
-    "Bola — 5 yoshdan va bo'yi 110 sm dan, faqat katta yoshli kuzatuvchi bilan juft bo'lib va o'zi ishonchli o'tirib, tutqichlarni mahkam ushlay olsa. Ikki bola juft bo'lib uchmaydi.",
+    "Tyubing — 100 sm; har bir tyubingda vazni qat'iy 95 kg gaça bölgan bir kişi uçadi.",
+    "Faqat juft bölib uçiladi: ikki kişi alohida tyubinglarda, ularni operator bir-biriga ulaydi. Yolğiz bölsangiz, operator roziligingiz bilan sizni boşqa katta yoşli mehmon bilan juftlaşi mumkin; juft bölmasa, uçiş keyinga qoldiriladi.",
+    "Bola — 5 yoşdan va böyi 110 sm dan, faqat katta yoşli kuzatuvçi bilan juft bölib va özi işonçli ötirib, tutqiçlarni mahkam uşlay olsa. Ikki bola juft bölib uçmaydi.",
   ],
   en: [
     "Tube diameter 100 cm; one person per tube, strictly up to 95 kg each.",
@@ -52,7 +52,7 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
   {
     title: {
       ru: "Технические ограничения инвентаря",
-      uz: "Inventarning texnik cheklovlari",
+      uz: "Inventarning texnik çeklovlari",
       en: "Equipment limits",
     },
     items: {
@@ -62,7 +62,7 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
       ],
       uz: [
         "Tyubing diametri: 100 sm.",
-        "Maksimal yuklama: bitta tyubing uchun qat'iy 95 kg gacha. Har bir tyubingda bir kishi uchadi, shuning uchun 95 kg — uchayotgan odamning o'z vazni.",
+        "Maksimal yuklama: bitta tyubing uçun qat'iy 95 kg gaça. Har bir tyubingda bir kişi uçadi, şuning uçun 95 kg — uçayotgan odamning öz vazni.",
       ],
       en: [
         "Tube diameter: 100 cm.",
@@ -73,7 +73,7 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
   {
     title: {
       ru: "Спуск — только парами",
-      uz: "Uchish — faqat juft bo'lib",
+      uz: "Uçiş — faqat juft bölib",
       en: "Riding in pairs only",
     },
     items: {
@@ -86,12 +86,12 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
         "Запрещённые позы: запрещается спускаться стоя, на коленях, на четвереньках, на животе, лёжа, спиной или головой вперёд. Тормозить ногами или руками во время движения запрещено.",
       ],
       uz: [
-        "Faqat juft bo'lib uchiladi: juft — bu ikki kishi, har biri o'z alohida tyubingida. Juftning tyubinglari ulagich bilan bog'lanadi, uni operator o'rnatadi va yechadi.",
-        "Yakka uchish o'tkazilmaydi: yakka tyubing trassada kuchli chayqaladi va ag'darilish xavfi oshadi. Bitta tyubingda ikki kishining uchishi taqiqlanadi.",
-        "Agar sherigingiz bo'lmasa, operator ikkala tomonning roziligi bilan sizni boshqa katta yoshli tashrif buyuruvchi bilan juftlashi mumkin. U juftni ta'minlashga majbur emas: juft bo'lmasa, uchish u paydo bo'lguncha keyinga qoldiriladi.",
-        "Tyubinglarni o'zingiz bog'lash, ulash va ajratish taqiqlanadi; ikkitadan ortiq tyubingni ulash («poyezdcha») mumkin emas.",
-        "To'g'ri o'tirish: faqat harakat yo'nalishiga yuzlanib o'tirgan holda uchish mumkin. Markaziy chuqurchaga chuqur o'tiring, orqaga suyaning va yon tutqichlarni ikki qo'l bilan mahkam ushlang. Oyoqlar biroz ko'tarilgan bo'lishi va trassaga tegmasligi kerak.",
-        "Taqiqlangan holatlar: tik turib, tiz cho'kib, to'rt oyoqlab, qorinda yotib, orqa o'girib yoki boshni oldinga qilib uchish taqiqlanadi. Harakat vaqtida oyoq yoki qo'l bilan tormozlash taqiqlanadi.",
+        "Faqat juft bölib uçiladi: juft — bu ikki kişi, har biri öz alohida tyubingida. Juftning tyubinglari ulagiç bilan boğlanadi, uni operator örnatadi va yeçadi.",
+        "Yakka uçiş ötkazilmaydi: yakka tyubing trassada kuçli çayqaladi va ağdariliş xavfi oşadi. Bitta tyubingda ikki kişining uçişi taqiqlanadi.",
+        "Agar şerigingiz bölmasa, operator ikkala tomonning roziligi bilan sizni boşqa katta yoşli taşrif buyuruvçi bilan juftlaşi mumkin. U juftni ta'minlaşga majbur emas: juft bölmasa, uçiş u paydo bölgunça keyinga qoldiriladi.",
+        "Tyubinglarni özingiz boğlaş, ulaş va ajratiş taqiqlanadi; ikkitadan ortiq tyubingni ulaş («poyezdça») mumkin emas.",
+        "Töğri ötiriş: faqat harakat yönalişiga yuzlanib ötirgan holda uçiş mumkin. Markaziy çuqurçaga çuqur ötiring, orqaga suyaning va yon tutqiçlarni ikki qöl bilan mahkam uşlang. Oyoqlar biroz kötarilgan bölişi va trassaga tegmasligi kerak.",
+        "Taqiqlangan holatlar: tik turib, tiz çökib, tört oyoqlab, qorinda yotib, orqa ögirib yoki boşni oldinga qilib uçiş taqiqlanadi. Harakat vaqtida oyoq yoki qöl bilan tormozlaş taqiqlanadi.",
       ],
       en: [
         "Rides are in pairs only: a pair is two people, each on their own tube. The two tubes are linked by a coupling that the operator fits and removes.",
@@ -106,7 +106,7 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
   {
     title: {
       ru: "Правила для детей",
-      uz: "Bolalar uchun qoidalar",
+      uz: "Bolalar uçun qoidalar",
       en: "Rules for children",
     },
     items: {
@@ -117,10 +117,10 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
         "Дети младше 5 лет к спуску не допускаются.",
       ],
       uz: [
-        "Bolalar yolg'iz uchmaydi: bola faqat katta yoshli kuzatuvchi — ota-onasi, boshqa qonuniy vakili yoki ota-onasi nazoratni topshirgan kishi — bilan juft bo'lib uchadi, har biri o'z tyubingida. Ikki boladan iborat juftga ruxsat berilmaydi, operator bolani begona katta odam bilan juftlamaydi.",
-        "Bolaga talablar: 5 yoshdan, bo'yi 110 sm dan, 100 santimetrlik tyubing o'lchamiga to'liq mos kelishi. Bola o'zi chuqur o'tirishi, ishonchli joylashishi va tutqichlarni mahkam ushlashi kerak.",
-        "Agar bola tyubing ichida erkin siljisa, tutqichlarga yetmasa yoki ularni mahkam ushlay olmasa, uchish taqiqlanadi.",
-        "5 yoshgacha bo'lgan bolalar uchishga qo'yilmaydi.",
+        "Bolalar yolğiz uçmaydi: bola faqat katta yoşli kuzatuvçi — ota-onasi, boşqa qonuniy vakili yoki ota-onasi nazoratni topşirgan kişi — bilan juft bölib uçadi, har biri öz tyubingida. Ikki boladan iborat juftga ruxsat berilmaydi, operator bolani begona katta odam bilan juftlamaydi.",
+        "Bolaga talablar: 5 yoşdan, böyi 110 sm dan, 100 santimetrlik tyubing ölçamiga töliq mos kelişi. Bola özi çuqur ötirişi, işonçli joylaşişi va tutqiçlarni mahkam uşlaşi kerak.",
+        "Agar bola tyubing içida erkin siljisa, tutqiçlarga yetmasa yoki ularni mahkam uşlay olmasa, uçiş taqiqlanadi.",
+        "5 yoşgaça bölgan bolalar uçişga qöyilmaydi.",
       ],
       en: [
         "Children never ride alone: a child rides only as a pair with an accompanying adult — a parent, another legal guardian or someone the parents have put in charge — each on their own tube. Two children cannot form a pair, and the operator will not pair a child with an unrelated adult.",
@@ -149,13 +149,13 @@ export const tubing100cmPolicySections: TubingSafetySection[] = [
         "Зимой одевайтесь тепло и по погоде: нескользящая обувь, головной убор и перчатки; шарфы, капюшоны и шнурки не должны свисать — их может затянуть в ленту подъёма. При сильном снегопаде, метели, гололёде на подходах, плохой видимости, сильном ветре и угрозе схода снега спуски не проводятся.",
       ],
       uz: [
-        "Faqat operator ruxsatidan so'ng, trassa va to'xtash hududi avvalgi juftlardan to'liq bo'shaganida uchishni boshlash mumkin.",
-        "Tyubing to'liq to'xtagach, darhol turib, tyubing bilan birga to'xtash hududini tark etish kerak; ulagichni operator yechadi. Uchish trassasi bo'ylab yuqoriga qaytish taqiqlanadi.",
-        "Qo'l ushlashish, bir-birini yoki trassa chetlarini itarish taqiqlanadi.",
-        "Ko'zoynak taqib uchish taqiqlanadi.",
-        "O'tkir yoki katta buyumlar va hayvonlar bilan uchish taqiqlanadi. Alkogol, giyohvand yoki zaharli moddalar ta'siridagi shaxslar, shuningdek faol jismoniy yuklamaga tibbiy qarshi ko'rsatmasi bor shaxslar uchishga qo'yilmaydi.",
-        "Qishda (qor, muz, sovuq) trassa va to'xtash hududi qor yoki muz bilan qoplanishi mumkin — tezlik va sirpanish masofasi oshadi; operator juftlar sonini cheklashi, oraliqlarni o'zgartirishi, trassani qisqartirishi yoki uchishni to'xtatishi mumkin.",
-        "Qishda ob-havoga mos issiq kiyining: sirpanmaydigan oyoq kiyim, bosh kiyim va qo'lqop; sharf, kapyushon va bog'ichlar osilib turmasin — ularni ko'targich lentasi tortib ketishi mumkin. Kuchli qor yog'ishi, bo'ron, yo'lakda muz, yomon ko'rinish, kuchli shamol va qor ko'chishi xavfi bo'lganda uchish o'tkazilmaydi.",
+        "Faqat operator ruxsatidan söng, trassa va töxtaş hududi avvalgi juftlardan töliq böşaganida uçişni boşlaş mumkin.",
+        "Tyubing töliq töxtagaç, darhol turib, tyubing bilan birga töxtaş hududini tark etiş kerak; ulagiçni operator yeçadi. Uçiş trassasi böylab yuqoriga qaytiş taqiqlanadi.",
+        "Qöl uşlaşiş, bir-birini yoki trassa çetlarini itariş taqiqlanadi.",
+        "Közoynak taqib uçiş taqiqlanadi.",
+        "Ötkir yoki katta buyumlar va hayvonlar bilan uçiş taqiqlanadi. Alkogol, giyohvand yoki zaharli moddalar ta'siridagi şaxslar, şuningdek faol jismoniy yuklamaga tibbiy qarşi körsatmasi bor şaxslar uçişga qöyilmaydi.",
+        "Qişda (qor, muz, sovuq) trassa va töxtaş hududi qor yoki muz bilan qoplanişi mumkin — tezlik va sirpaniş masofasi oşadi; operator juftlar sonini çeklaşi, oraliqlarni özgartirişi, trassani qisqartirişi yoki uçişni töxtatişi mumkin.",
+        "Qişda ob-havoga mos issiq kiyining: sirpanmaydigan oyoq kiyim, boş kiyim va qölqop; şarf, kapyuşon va boğiçlar osilib turmasin — ularni kötargiç lentasi tortib ketişi mumkin. Kuçli qor yoğişi, böron, yölakda muz, yomon köriniş, kuçli şamol va qor köçişi xavfi bölganda uçiş ötkazilmaydi.",
       ],
       en: [
         "Start only after the operator gives permission and the track and run-out area are completely clear of the previous pair.",

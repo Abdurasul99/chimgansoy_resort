@@ -22,10 +22,10 @@ const COPY: Record<Locale, { eyebrow: string; title: string; subtitle: string; d
   },
   uz: {
     eyebrow: "Hududda",
-    title: "Kunni qanday o'tkazish mumkin",
-    subtitle: "Oshxona va restoran, mangal va qozon, dam olish zonalari va yaqindagi tog' marshrutlari — kirish va chiqish orasidagi kun shundan tashkil topadi.",
+    title: "Kunni qanday ötkaziş mumkin",
+    subtitle: "Oşxona va restoran, mangal va qozon, dam oliş zonalari va yaqindagi toğ marşrutlari — kiriş va çiqiş orasidagi kun şundan taşkil topadi.",
     details: "Batafsil",
-    viewAll: "Barcha xizmatlar",
+    viewAll: "Barça xizmatlar",
   },
   en: {
     eyebrow: "On the grounds",
@@ -37,9 +37,9 @@ const COPY: Record<Locale, { eyebrow: string; title: string; subtitle: string; d
 };
 
 const CATEGORY_LABEL: Record<string, LocalizedString> = {
-  relax: { ru: "Отдых", uz: "Dam olish", en: "Relax" },
+  relax: { ru: "Отдых", uz: "Dam oliş", en: "Relax" },
   food: { ru: "Еда", uz: "Taom", en: "Food" },
-  activity: { ru: "Активности", uz: "Faol dam olish", en: "Activity" },
+  activity: { ru: "Активности", uz: "Faol dam oliş", en: "Activity" },
 };
 
 /**

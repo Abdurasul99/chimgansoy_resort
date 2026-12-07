@@ -58,18 +58,18 @@ describe("concierge — the promise it must never make", () => {
     expect(prompt).not.toMatch(/гость назвал бронь с субботы на воскресенье/);
     expect(prompt).not.toMatch(/ПЕРВОЙ НОЧИ|первой ночи/);
     expect(prompt).toContain("«50 % qaytariladi» — ошибка");
-    expect(prompt).toContain("«ko'pi bilan … ushlab qolinadi» — тоже");
-    expect(prompt).toContain("shanbadan yakshanbaga o'tar kecha");
+    expect(prompt).toContain("«köpi bilan … uşlab qolinadi» — тоже");
+    expect(prompt).toContain("şanbadan yakşanbaga ötar keça");
     // Узбекская сводка — только узбекской странице: ключ Groq даёт 8000
     // токенов в минуту, лишние знаки на ru/en — это 413 и повтор.
-    const uzSteps = "Oldindan to'lov to'liq qaytariladi";
+    const uzSteps = "Oldindan tölov töliq qaytariladi";
     expect(prompt).toContain(uzSteps);
-    expect(prompt).toContain("Erta bron — kirishdan 15 va undan ko'p kun oldin qilingan");
+    expect(prompt).toContain("Erta bron — kirişdan 15 va undan köp kun oldin qilingan");
     expect(buildSystemPrompt("ru")).not.toContain(uzSteps);
     expect(buildSystemPrompt("en")).not.toContain(uzSteps);
     // «Bronni qanday bekor qilaman?» — правила были, а КАК отменить — нет.
-    expect(prompt).toContain("faqat yozma ravishda: Telegram, WhatsApp");
-    expect(prompt).toContain("shaxsan Toshkentdagi ofisda");
+    expect(prompt).toContain("faqat yozma ravişda: Telegram, WhatsApp");
+    expect(prompt).toContain("şaxsan Toşkentdagi ofisda");
   });
 
   it("не обещает свободный топчан или место у бассейна по приезде", () => {

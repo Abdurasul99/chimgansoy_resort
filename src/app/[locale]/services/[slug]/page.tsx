@@ -80,10 +80,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * Услуги без записи здесь (прогулки рядом) остаются при брони проживания.
  */
 const DAY_BOOKING: Record<string, { href: string; label: { ru: string; uz: string; en: string } }> = {
-  "picnic-zone": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topchan bron qilish", en: "Book a topchan" } },
+  "picnic-zone": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
   // Мангал и казан берут вместе с топчаном — заявка та же.
-  "outdoor-cooking": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topchan bron qilish", en: "Book a topchan" } },
-  tubing: { href: "/tubing#request", label: { ru: "Купить билет", uz: "Chipta sotib olish", en: "Buy a ticket" } },
+  "outdoor-cooking": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
+  tubing: { href: "/tubing#request", label: { ru: "Купить билет", uz: "Çipta sotib oliş", en: "Buy a ticket" } },
   // Ресторан на сайте — меню и фото (с 12.10.2026), брони стола нет.
   restaurant: { href: "/restaurant", label: { ru: "Меню и фото ресторана", uz: "Restoran menyusi va suratlari", en: "Restaurant menu and photos" } },
   // Бассейн закрыт — страница бассейна объясняет это вместо формы.

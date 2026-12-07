@@ -17,7 +17,7 @@ type Decision = "pending" | "skip" | "play";
 /** Подпись под логотипом в зимний сезон. */
 const TAGLINE: Record<Locale, string> = {
   ru: "Зима в горах Чимгана",
-  uz: "Chimyon tog'larida qish",
+  uz: "Çimyon toğlarida qiş",
   en: "Winter in the Chimgan mountains",
 };
 

@@ -22,11 +22,11 @@ const MESSAGES = {
   uz: {
     org: "Kompaniya nomini kiriting",
     name: "Ismingizni kiriting",
-    contact: "Telefon yoki ish pochtasini qoldiring",
-    phone: "Telefon raqamini tekshiring",
-    email: "Pochta manzilini tekshiring",
-    privacy: "Shaxsiy ma'lumotlarni qayta ishlashga rozilik kerak",
-    failed: "Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: +998 70 176 00 11",
+    contact: "Telefon yoki iş poçtasini qoldiring",
+    phone: "Telefon raqamini tekşiring",
+    email: "Poçta manzilini tekşiring",
+    privacy: "Şaxsiy ma'lumotlarni qayta işlaşga rozilik kerak",
+    failed: "Arizani yuborib bölmadi. Bizga qönğiroq qiling: +998 70 176 00 11",
   },
   en: {
     org: "Please enter your company",

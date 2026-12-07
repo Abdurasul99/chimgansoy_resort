@@ -20,20 +20,20 @@ export function moonPhase(date: Date): { icon: string; ru: string; uz: string; e
   const cycle = 29.53058867;
   const p = (((date.getTime() - ref.getTime()) / 86400000) % cycle + cycle) % cycle;
   if (p < 1.85)  return { icon: "🌑", ru: "Новолуние",          uz: "Yangi oy",            en: "New Moon",        stargazing: false };
-  if (p < 7.38)  return { icon: "🌒", ru: "Растущий серп",       uz: "O'sayotgan hilol",    en: "Waxing Crescent", stargazing: false };
-  if (p < 9.22)  return { icon: "🌓", ru: "Первая четверть",     uz: "Birinchi chorak",     en: "First Quarter",   stargazing: false };
-  if (p < 14.77) return { icon: "🌔", ru: "Растущая луна",       uz: "O'sayotgan oy",      en: "Waxing Gibbous",  stargazing: false };
-  if (p < 16.61) return { icon: "🌕", ru: "Полнолуние",          uz: "To'lin oy",           en: "Full Moon",       stargazing: true  };
+  if (p < 7.38)  return { icon: "🌒", ru: "Растущий серп",       uz: "Ösayotgan hilol",    en: "Waxing Crescent", stargazing: false };
+  if (p < 9.22)  return { icon: "🌓", ru: "Первая четверть",     uz: "Birinçi çorak",     en: "First Quarter",   stargazing: false };
+  if (p < 14.77) return { icon: "🌔", ru: "Растущая луна",       uz: "Ösayotgan oy",      en: "Waxing Gibbous",  stargazing: false };
+  if (p < 16.61) return { icon: "🌕", ru: "Полнолуние",          uz: "Tölin oy",           en: "Full Moon",       stargazing: true  };
   if (p < 22.15) return { icon: "🌖", ru: "Убывающая луна",      uz: "Kamayayotgan oy",    en: "Waning Gibbous",  stargazing: false };
-  if (p < 23.99) return { icon: "🌗", ru: "Последняя четверть",  uz: "Oxirgi chorak",       en: "Last Quarter",    stargazing: false };
+  if (p < 23.99) return { icon: "🌗", ru: "Последняя четверть",  uz: "Oxirgi çorak",       en: "Last Quarter",    stargazing: false };
   return           { icon: "🌘", ru: "Убывающий серп",           uz: "Kamayayotgan hilol", en: "Waning Crescent", stargazing: false };
 }
 
 /* AQI label */
 export function aqiLabel(v: number, l: string): { text: string; color: string } {
   if (v <= 20) return { text: l === "ru" ? "Отлично"  : l === "uz" ? "A'lo"     : "Excellent", color: "#22c55e" };
-  if (v <= 40) return { text: l === "ru" ? "Хорошо"   : l === "uz" ? "Yaxshi"   : "Good",      color: "#84cc16" };
-  if (v <= 60) return { text: l === "ru" ? "Умеренно" : l === "uz" ? "O'rtacha" : "Moderate",  color: "#eab308" };
+  if (v <= 40) return { text: l === "ru" ? "Хорошо"   : l === "uz" ? "Yaxşi"   : "Good",      color: "#84cc16" };
+  if (v <= 60) return { text: l === "ru" ? "Умеренно" : l === "uz" ? "Örtaça" : "Moderate",  color: "#eab308" };
   return         { text: l === "ru" ? "Плохо"     : l === "uz" ? "Yomon"    : "Poor",      color: "#f97316" };
 }
 
@@ -49,11 +49,11 @@ export function bestDayIdx(daily: DayW[]): number {
 /* Activity suggestion */
 export function activity(code: number, temp: number, l: string): string {
   const a: { [k: string]: { ru: string; uz: string; en: string } } = {
-    topchan:  { ru: "отдыха на топчане",            uz: "topchanda dam olish",        en: "topchan & kurpacha" },
-    hike:     { ru: "прогулок по горным тропам",    uz: "tog' so'qmoqlarida sayr",       en: "mountain hikes" },
-    indoor:   { ru: "ужина в ресторане",             uz: "restoranda kechki ovqat",    en: "restaurant dinner" },
-    glamping: { ru: "наблюдения звёзд с глэмпинга", uz: "glempingdan yulduzlarni kuzatish", en: "stargazing from glamping" },
-    bbq:      { ru: "барбекю на свежем воздухе",    uz: "ochiq havoda barbekyu",      en: "outdoor barbecue" },
+    topchan:  { ru: "отдыха на топчане",            uz: "topçanda dam oliş",        en: "topchan & kurpacha" },
+    hike:     { ru: "прогулок по горным тропам",    uz: "toğ söqmoqlarida sayr",       en: "mountain hikes" },
+    indoor:   { ru: "ужина в ресторане",             uz: "restoranda keçki ovqat",    en: "restaurant dinner" },
+    glamping: { ru: "наблюдения звёзд с глэмпинга", uz: "glempingdan yulduzlarni kuzatiş", en: "stargazing from glamping" },
+    bbq:      { ru: "барбекю на свежем воздухе",    uz: "oçiq havoda barbekyu",      en: "outdoor barbecue" },
   };
   const pick =
     code === 0 && temp >= 22 ? "topchan" :

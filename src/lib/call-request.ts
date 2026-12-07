@@ -41,7 +41,7 @@ export function cannotCallReply(text: string): string {
   const phone = contacts.phone;
   return {
     ru: `Я бот и звонить не могу. Если есть вопросы — позвоните по номеру ${phone}.`,
-    uz: `Men botman, qo'ng'iroq qila olmayman. Savollar bo'lsa — ${phone} raqamiga qo'ng'iroq qiling.`,
+    uz: `Men botman, qönğiroq qila olmayman. Savollar bölsa — ${phone} raqamiga qönğiroq qiling.`,
     en: `I'm a bot and can't make calls. If you have any questions, please call ${phone}.`,
   }[langOf(text)];
 }

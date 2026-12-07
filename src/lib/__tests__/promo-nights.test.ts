@@ -164,7 +164,7 @@ describe("расчёт «2+1» — как его объясняет операт
     const promo = promotions.find((p) => p.slug === "2plus1")!;
     const per = String(promoCheapestPerPerson()).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     expect(promo.terms.ru.join(" ")).toContain(`от ${per} сум с человека за ночь`);
-    expect(promo.terms.uz.join(" ")).toContain(`kechasiga ${per} so'mdan`);
+    expect(promo.terms.uz.join(" ")).toContain(`keçasiga ${per} sömdan`);
     expect(promo.terms.en.join(" ")).toContain(`from ${per} UZS per person per night`);
     expect(promo.terms.ru.join(" ")).toContain("Завтраки включены");
     expect(JSON.stringify(promo.terms)).not.toContain("сверх двоих");

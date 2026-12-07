@@ -35,8 +35,8 @@ export const dayUse: PriceItem[] = [
   {
     key: "topchan",
     icon: "topchan",
-    title: { ru: "Топчан", uz: "Topchan", en: "Topchan" },
-    subtitle: { ru: "аренда, до 8 чел.", uz: "ijara, 8 kishigacha", en: "rental, up to 8 people" },
+    title: { ru: "Топчан", uz: "Topçan", en: "Topchan" },
+    subtitle: { ru: "аренда, до 8 чел.", uz: "ijara, 8 kişigaça", en: "rental, up to 8 people" },
     // Единый тариф по постеру оператора: полос Пн–Чт / Пт–Вс у топчана нет.
     weekday: 300_000,
     weekend: 300_000,
@@ -164,7 +164,7 @@ export const priceList: PriceItem[] = [
   {
     key: "firewood",
     icon: "firewood",
-    title: { ru: "Дрова", uz: "O'tin", en: "Firewood" },
+    title: { ru: "Дрова", uz: "Ötin", en: "Firewood" },
     subtitle: { ru: "1 пучок", uz: "1 dasta", en: "1 bundle" },
     weekday: 50_000,
     weekend: 50_000,
@@ -172,7 +172,7 @@ export const priceList: PriceItem[] = [
   {
     key: "charcoal",
     icon: "charcoal",
-    title: { ru: "Уголь", uz: "Ko'mir", en: "Charcoal" },
+    title: { ru: "Уголь", uz: "Kömir", en: "Charcoal" },
     subtitle: { ru: "1 кг", uz: "1 kg", en: "1 kg" },
     weekday: 30_000,
     weekend: 30_000,
@@ -254,7 +254,7 @@ export const poolPricing = {
 
   weekdayLabel: { ru: "Пн–Чт", uz: "Du–Pa", en: "Mon–Thu" } satisfies LocalizedString,
   weekendLabel: { ru: "Пт–Вс и праздники", uz: "Ju–Ya va bayramlar", en: "Fri–Sun & holidays" } satisfies LocalizedString,
-  perPersonLabel: { ru: "с человека", uz: "kishi boshiga", en: "per person" } satisfies LocalizedString,
+  perPersonLabel: { ru: "с человека", uz: "kişi boşiga", en: "per person" } satisfies LocalizedString,
 };
 
 /**
@@ -276,7 +276,7 @@ export const parkingPricing = {
 export const priceLabels = {
   weekdaysLabel: { ru: "Пн–Чт", uz: "Du–Pa", en: "Mon–Thu" } satisfies LocalizedString,
   weekendLabel: { ru: "Пт–Вс", uz: "Ju–Ya", en: "Fri–Sun" } satisfies LocalizedString,
-  currencyShort: { ru: "сум", uz: "so'm", en: "UZS" } satisfies LocalizedString,
+  currencyShort: { ru: "сум", uz: "söm", en: "UZS" } satisfies LocalizedString,
 };
 
 /**
@@ -426,7 +426,7 @@ export const stayRules = {
    * домик удерживается за гостем (с 1 августа по 04.12.2026 был ровно час, и
    * домик за гостем НЕ держали).
    */
-  prepayWithin: { ru: "от 1 до 24 часов", uz: "1 soatdan 24 soatgacha", en: "1 to 24 hours" },
+  prepayWithin: { ru: "от 1 до 24 часов", uz: "1 soatdan 24 soatgaça", en: "1 to 24 hours" },
   /**
    * Доля предоплаты за ПРОЖИВАНИЕ — оферта ред. № 4, п. 3.5 (до 05.12.2026 —
    * 100 %). Остаток вносится при заселении (п. 3.9). Дневной отдых оплачивается
@@ -519,7 +519,7 @@ const latePct = Math.round(earlyLateCheck.lateShare * 100);
  */
 export const lateCheckOutNote: LocalizedString = {
   ru: `Поздний выезд до ${earlyLateCheck.lateFullAfter} — ${latePct} % тарифа на день заезда, при наличии свободных мест и по согласованию с администратором.`,
-  uz: `Kech chiqish ${earlyLateCheck.lateFullAfter} gacha — kirish kunidagi tarifning ${latePct}%, bo'sh joy bo'lsa va administrator bilan kelishilgan holda.`,
+  uz: `Keç çiqiş ${earlyLateCheck.lateFullAfter} gaça — kiriş kunidagi tarifning ${latePct}%, böş joy bölsa va administrator bilan kelişilgan holda.`,
   en: `Late check-out until ${earlyLateCheck.lateFullAfter} costs ${latePct}% of the check-in day's rate, subject to availability and agreed with the administrator.`,
 };
 

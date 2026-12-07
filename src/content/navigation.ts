@@ -28,7 +28,7 @@ const withoutClosedPool = <T extends { links?: { href: string }[]; href?: string
 const ALL_MAIN: NavigationItem[] = [
   {
     href: "/",
-    label: { ru: "Главная", uz: "Bosh sahifa", en: "Home" },
+    label: { ru: "Главная", uz: "Boş sahifa", en: "Home" },
   },
   {
     href: "/nomera",
@@ -54,13 +54,13 @@ const ALL_MAIN: NavigationItem[] = [
 
 const ALL_FOOTER = [
   {
-    title: { ru: "Размещение", uz: "Yashash", en: "Stay" },
+    title: { ru: "Размещение", uz: "Yaşaş", en: "Stay" },
     links: [
       { href: "/nomera", label: { ru: "Номера", uz: "Xonalar", en: "Rooms" } },
       { href: "/nomera/glamping", label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" } },
-      { href: "/nomera/cottage", label: { ru: "Шале", uz: "Shale", en: "Chalet" } },
+      { href: "/nomera/cottage", label: { ru: "Шале", uz: "Şale", en: "Chalet" } },
       { href: "/nomera/pool", label: { ru: "Бассейн", uz: "Basseyn", en: "Pool" } },
-      { href: "/bron", label: { ru: "Забронировать", uz: "Bron qilish", en: "Book now" } },
+      { href: "/bron", label: { ru: "Забронировать", uz: "Bron qiliş", en: "Book now" } },
       { href: "/novosti", label: { ru: "Новости", uz: "Yangiliklar", en: "News" } },
     ],
   },
@@ -69,9 +69,9 @@ const ALL_FOOTER = [
   // pass are not places to sleep, and filing them there is what made the
   // catalogue read as a day-use price list the last time round.
   {
-    title: { ru: "Отдых на день", uz: "Bir kunlik dam olish", en: "Day visit" },
+    title: { ru: "Отдых на день", uz: "Bir kunlik dam oliş", en: "Day visit" },
     links: [
-      { href: "/topchan", label: { ru: "Топчан", uz: "Topchan", en: "Topchan" } },
+      { href: "/topchan", label: { ru: "Топчан", uz: "Topçan", en: "Topchan" } },
       { href: "/nomera/pool", label: { ru: "Бассейн", uz: "Basseyn", en: "Pool" } },
       { href: "/tubing", label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } },
     ],
@@ -79,10 +79,10 @@ const ALL_FOOTER = [
   {
     title: { ru: "Территория", uz: "Hudud", en: "Territory" },
     links: [
-      { href: "/services/restaurant", label: { ru: "Кухня и меню", uz: "Oshxona va menyu", en: "Kitchen & menu" } },
+      { href: "/services/restaurant", label: { ru: "Кухня и меню", uz: "Oşxona va menyu", en: "Kitchen & menu" } },
       { href: "/services/outdoor-cooking", label: { ru: "Мангал и казан", uz: "Mangal va qozon", en: "BBQ & kazan" } },
-      { href: "/services/picnic-zone", label: { ru: "Зоны отдыха", uz: "Dam olish zonalari", en: "Lounge areas" } },
-      { href: "/services/experience", label: { ru: "Активности", uz: "Faol dam olish", en: "Activities" } },
+      { href: "/services/picnic-zone", label: { ru: "Зоны отдыха", uz: "Dam oliş zonalari", en: "Lounge areas" } },
+      { href: "/services/experience", label: { ru: "Активности", uz: "Faol dam oliş", en: "Activities" } },
       { href: "/place", label: { ru: "Места рядом", uz: "Atrofdagi joylar", en: "Nearby attractions" } },
     ],
   },
@@ -92,8 +92,8 @@ const ALL_FOOTER = [
       { href: "/legal/public-offer", label: { ru: "Публичная оферта", uz: "Ommaviy oferta", en: "Public offer" } },
       { href: "/legal/sertifikat", label: { ru: "Сертификат соответствия", uz: "Muvofiqlik sertifikati", en: "Certificate of conformity" } },
       { href: "/legal/privacy-policy", label: { ru: "Политика конфиденциальности", uz: "Maxfiylik siyosati", en: "Privacy policy" } },
-      { href: "/legal/payment-refund", label: { ru: "Возврат и отмена", uz: "Qaytarish va bekor qilish", en: "Refund & cancellation" } },
-      { href: "/legal/how-to-get-there", label: { ru: "Как добраться", uz: "Qanday yetib borish mumkin", en: "How to get there" } },
+      { href: "/legal/payment-refund", label: { ru: "Возврат и отмена", uz: "Qaytariş va bekor qiliş", en: "Refund & cancellation" } },
+      { href: "/legal/how-to-get-there", label: { ru: "Как добраться", uz: "Qanday yetib boriş mumkin", en: "How to get there" } },
     ],
   },
 ];

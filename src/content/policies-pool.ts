@@ -33,7 +33,7 @@ function officialPoolSections() {
 }
 
 const hoursSection: PolicyPage["sections"][number] = {
-  title: { ru: "Часы работы", uz: "Ish vaqti", en: "Opening hours" },
+  title: { ru: "Часы работы", uz: "Iş vaqti", en: "Opening hours" },
   items: {
     ru: [
       `Для гостей, проживающих в шале и глэмпинге, — ежедневно ${poolPricing.hoursForStayingGuests}.`,
@@ -42,10 +42,10 @@ const hoursSection: PolicyPage["sections"][number] = {
       "Режим работы устанавливается Исполнителем и публикуется здесь и на информационных стендах — пункт 5.2 ниже.",
     ],
     uz: [
-      `Shale va glempingda yashovchi mehmonlar uchun — har kuni ${poolPricing.hoursForStayingGuests}.`,
-      `Tunab qolmaydigan tashrif buyuruvchilar uchun — har kuni ${poolPricing.hours}.`,
-      "Topchanli piknik zonasi o'z ish vaqti bo'yicha ishlaydi — u topchan sahifasida ko'rsatilgan.",
-      "Ish vaqtini Ijrochi belgilaydi va shu yerda hamda axborot stendlarida e'lon qiladi — quyidagi 5.2-band.",
+      `Şale va glempingda yaşovçi mehmonlar uçun — har kuni ${poolPricing.hoursForStayingGuests}.`,
+      `Tunab qolmaydigan taşrif buyuruvçilar uçun — har kuni ${poolPricing.hours}.`,
+      "Topçanli piknik zonasi öz iş vaqti böyiça işlaydi — u topçan sahifasida körsatilgan.",
+      "Iş vaqtini Ijroçi belgilaydi va şu yerda hamda axborot stendlarida e'lon qiladi — quyidagi 5.2-band.",
     ],
     en: [
       `For guests staying in a chalet or glamping cabin — daily ${poolPricing.hoursForStayingGuests}.`,
@@ -61,12 +61,12 @@ export const poolRulesPolicy: PolicyPage = {
   indexable: true,
   title: {
     ru: "Правила посещения бассейна",
-    uz: "Basseynga tashrif qoidalari",
+    uz: "Basseynga taşrif qoidalari",
     en: "Pool rules",
   },
   description: {
     ru: "Часы работы и официальные правила посещения панорамного бассейна CHIMGAN DARBAZA — раздел 5 Приложения № 1 к Публичной оферте.",
-    uz: "CHIMGAN DARBAZA panoramali basseynining ish vaqti va rasmiy tashrif qoidalari — Ommaviy ofertaga 1-ilovaning 5-bo'limi. Rasmiy matn rus tilida.",
+    uz: "CHIMGAN DARBAZA panoramali basseynining iş vaqti va rasmiy taşrif qoidalari — Ommaviy ofertaga 1-ilovaning 5-bölimi. Rasmiy matn rus tilida.",
     en: "Opening hours and the official rules for the CHIMGAN DARBAZA panoramic pool — Annex 1, section 5 of the Public Offer. The official text is in Russian.",
   },
   // Условия «до заезда / после выезда» с ред. № 3 оферты — её собственный

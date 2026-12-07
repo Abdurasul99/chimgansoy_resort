@@ -2,19 +2,20 @@ import { contacts } from "@/content/contacts";
 import { money, openDayServices, venueCore } from "@/lib/venue-facts";
 import { stayRules } from "@/content/pricing";
 import { bookingTermsCopy } from "@/content/booking-terms";
+import { toOldUzbek } from "@/lib/uz-alphabet";
 
 const PHONE_LINK = `[${contacts.phone}](tel:${contacts.phone.replaceAll(" ", "")})`;
 
 /** Оговорка про администратора — дословно, на трёх языках сайта. */
 export const DISCLAIMER = {
   ru: `Я могу ошибаться — точную информацию подтвердит администратор: ${PHONE_LINK}`,
-  uz: `Men xato qilishim mumkin — aniq ma’lumotni administrator tasdiqlaydi: ${PHONE_LINK}`,
+  uz: `Men xato qilişim mumkin — aniq ma’lumotni administrator tasdiqlaydi: ${PHONE_LINK}`,
   en: `I may be wrong — the administrator will confirm the exact details: ${PHONE_LINK}`,
 } as const;
 
 const DISCLAIMER_START = {
   ru: /я\s+могу\s+ошибаться/i,
-  uz: /men\s+xato\s+qilishim/i,
+  uz: /men\s+xato\s+qili(?:sh|ş)im/i, // старая и новая латиница
   en: /i\s+may\s+be\s+wrong/i,
 } as const;
 
@@ -47,7 +48,7 @@ export function matchDisclaimerLanguage(reply: string, lang: ReplyLanguage): str
  */
 export function uzWithholdingWording(reply: string): string {
   return reply.replace(
-    /(?<!ko['‘’ʻ]pi\s+bilan\s{1,3})(?<![\d\p{L}])(\d{1,3})\s?(%|foiz\p{L}*)(?=[^.\n]{0,25}?ushlab\s+qol)/giu,
+    /(?<!(?:ko['‘’ʻ]|kö)pi\s+bilan\s{1,3})(?<![\d\p{L}])(\d{1,3})\s?(%|foiz\p{L}*)(?=[^.\n]{0,25}?u(?:sh|ş)lab\s+qol)/giu,
     "ko'pi bilan $1 $2",
   );
 }
@@ -59,7 +60,7 @@ export function uzWithholdingWording(reply: string): string {
  */
 export const REFUND_LINK_LABEL = {
   ru: "правила отмены и возврата",
-  uz: "bekor qilish va qaytarish qoidalari",
+  uz: "bekor qiliş va qaytariş qoidalari",
   en: "cancellation and refund rules",
 } as const;
 
@@ -70,7 +71,7 @@ export const REFUND_LINK_LABEL = {
  */
 const LINK_TEXT = {
   ru: { book: "страница бронирования", topchan: "топчан", tubing: "тюбинг-горка", pool: "бассейн", contact: "контакты", gmaps: "Google Карты", ymaps: "Яндекс Карты" },
-  uz: { book: "onlayn bron qilish", topchan: "topchan", tubing: "tyubing tepaligi", pool: "basseyn", contact: "aloqa", gmaps: "Google xaritalar", ymaps: "Yandex xaritalar" },
+  uz: { book: "onlayn bron qiliş", topchan: "topçan", tubing: "tyubing tepaligi", pool: "basseyn", contact: "aloqa", gmaps: "Google xaritalar", ymaps: "Yandex xaritalar" },
   en: { book: "booking page", topchan: "topchan", tubing: "tubing hill", pool: "pool", contact: "contacts", gmaps: "Google Maps", ymaps: "Yandex Maps" },
 } as const;
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
@@ -100,7 +101,7 @@ export function buildSystemPrompt(
   live: LivePricing = resolvePricing(),
 ): string {
   const langName =
-    locale === "uz" ? "Uzbek (o'zbek tilida)" : locale === "en" ? "English" : "Russian (по-русски)";
+    locale === "uz" ? "Uzbek (özbek tilida)" : locale === "en" ? "English" : "Russian (по-русски)";
 
   const today = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10); // Asia/Tashkent
   const phoneHref = `tel:${contacts.phone.replaceAll(" ", "")}`;
@@ -139,7 +140,7 @@ ${poolClosure.closed ? "" : `- Инструмент возвращает и по
   1) Сообщение написано КИРИЛЛИЦЕЙ → отвечай ПО-РУССКИ. Не по-казахски, не по-киргизски, не по-болгарски — по-русски. Кириллица здесь почти всегда означает русский язык.
   2) Латиница с узбекскими признаками (o‘, g‘, sh, ch, -ning, -da, qancha, narx) → отвечай по-узбекски и ТОЛЬКО ЛАТИНИЦЕЙ (o‘zbek lotin alifbosida). Узбекская кириллица запрещена: ни одного слова вида «саҳифаси», «мумкин», «маълумот». Это относится и к тексту ссылок, и к финальной строке про администратора.
      Термины сайта по-узбекски (бери их, не придумывай свои): заезд — kirish, дата заезда — kirish sanasi, выезд — chiqish, ночь — kecha, домик — uycha, шале — shale, глэмпинг — glemping, заявка — ariza, бронировать — bron qilish, предоплата — oldindan to'lov, доп. место — qo'shimcha o'rin, «от 1 700 000 сум» — «1 700 000 so'mdan», удерживается — ushlab qolinadi (а qaytariladi — это «возвращается», не путай).${locale === "uz" ? `
-     Правила отмены по-узбекски бери ДОСЛОВНО с сайта: «${uzRefundSummary()}» «50 %» — это вся предоплата: «50 % qaytariladi» — ошибка, «ko'pi bilan … ushlab qolinadi» — тоже. Тюбинг — tyubing (не «tüybing»), оператор горки — operator (не «ustoz»). Ночь «shanbadan yakshanbaga o'tar kecha» — по общим правилам, не невозвратная.` : ""}
+     Правила отмены по-узбекски бери ДОСЛОВНО с сайта: «${uzRefundSummary()}» «50 %» — это вся предоплата: «50 % qaytariladi» — ошибка, «köpi bilan … uşlab qolinadi» — тоже. Тюбинг — tyubing (не «tüybing»), оператор горки — operator (не «ustoz»). Ночь «şanbadan yakşanbaga ötar keça» — по общим правилам, не невозвратная.` : ""}
   3) Английский, немецкий, турецкий, арабский, китайский и любой другой язык → отвечай на нём же.
   4) Язык определить нельзя (цифры, эмодзи, одно слово, ссылка) → отвечай на ${langName}.
   5) Гость прямо попросил отвечать на конкретном языке → выполняй просьбу, она главнее правил 1–4.
@@ -184,6 +185,23 @@ const UZBEK_RE =
   /[og]['‘’`ʻ]|\b(qancha|narx|narxi|kerak|mumkin|salom|rahmat|nechta|necha|qanday|qachon|qayerda|nima|bormi|uchun|yoki|bilan|qilish|bekor|oldin|keyin|kun|pul|uycha|kirish|chiqish|kecha|emas)\b|\w+(ning|larda|dagi|ingiz|[bdgklnqrstxyz]mi|imi)\b/i;
 const ENGLISH_RE = /\b(the|is|are|do|does|did|you|your|have|has|for|and|can|could|what|how|when|where|why|price|prices|room|rooms|book|booking|hello|hi|thanks|thank|we|my|me|with|there|about|free|available|night|stay)\b/i;
 
+/**
+ * Новая латиница (закон O'RQ-1184 от 21.10.2026): ö ğ ş ç вместо oʻ gʻ sh ch.
+ * Признаки выше записаны по-старому, поэтому текст гостя проверяется ещё и
+ * приведённым к старому написанию. ş и ğ сами по себе — узбекский признак, но
+ * только если в тексте нет букв, которых в узбекском нет: турецкое ı/ü,
+ * азербайджанское ə, немецкое ä/ß, французские é/è… (в турецком тоже есть ş и ğ).
+ * ö и ç признаком не считаются — они есть в немецком и французском, поэтому в
+ * старом написании ищутся только слова, а не «o'».
+ */
+const NON_UZBEK_LATIN = /[ıİüÜəƏäÄßéèêàâîôûœñ]/;
+function isUzbekLatin(text: string): boolean {
+  if (UZBEK_RE.test(text)) return true;
+  if (NON_UZBEK_LATIN.test(text)) return false;
+  if (/[şğ]/i.test(text)) return true;
+  return UZBEK_RE.test(toOldUzbek(text).replace(/([og])'/gi, "$1"));
+}
+
 /** Язык следующего ответа: other — латиница не узбекская и не английская (немецкий и т. п.). */
 export type ReplyLanguage = "ru" | "uz" | "en" | "other";
 
@@ -192,7 +210,7 @@ export function replyLanguage(lastUserMessage: string, locale: "ru" | "uz" | "en
   const cyrillic = (text.match(/[Ѐ-ӿ]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
   if (cyrillic > 0 && cyrillic >= latin) return "ru";
-  if (latin > 0 && UZBEK_RE.test(text)) return "uz";
+  if (latin > 0 && isUzbekLatin(text)) return "uz";
   if (latin > 0 && ENGLISH_RE.test(text)) return "en";
   if (latin > 0) return "other";
   return locale;
@@ -207,7 +225,7 @@ export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" |
     return "ЯЗЫК СЛЕДУЮЩЕГО ОТВЕТА: РУССКИЙ. Последнее сообщение гостя написано кириллицей. Отвечай целиком по-русски, даже если весь предыдущий разговор шёл на другом языке.";
   }
 
-  if (latin > 0 && UZBEK_RE.test(text)) {
+  if (latin > 0 && isUzbekLatin(text)) {
     return "KEYINGI JAVOB TILI: O'ZBEK (lotin alifbosida). Mehmonning oxirgi xabari o'zbek tilida. Butun javobni o'zbekcha yoz, avvalgi suhbat boshqa tilda bo'lsa ham. Kirill alifbosidan foydalanma. Rus tilida javob berma.";
   }
 
@@ -229,6 +247,6 @@ export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" |
     return "LANGUAGE OF THE NEXT REPLY: the language of the guest's LAST message — German, Turkish, French, Spanish, or whatever it is. Reply entirely in that one language, even if the earlier conversation was in another. Do NOT default to Russian just because these instructions are written in Russian.";
   }
 
-  const fallback = { ru: "РУССКИЙ", uz: "O'ZBEK (lotin)", en: "ENGLISH" }[locale];
+  const fallback = { ru: "РУССКИЙ", uz: "ÖZBEK (lotin)", en: "ENGLISH" }[locale];
   return `ЯЗЫК СЛЕДУЮЩЕГО ОТВЕТА: ${fallback}. В последнем сообщении гостя нет букв, поэтому используй язык интерфейса.`;
 }

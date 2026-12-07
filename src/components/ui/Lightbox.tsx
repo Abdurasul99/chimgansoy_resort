@@ -9,7 +9,7 @@ import { text } from "@/lib/localize";
 /** Подписи кнопок для экранного диктора — до 17.11.2026 были только по-русски. */
 const LABELS: Record<Locale, { close: string; prev: string; next: string; photo: (n: number) => string }> = {
   ru: { close: "Закрыть", prev: "Предыдущее фото", next: "Следующее фото", photo: (n) => `Фото ${n}` },
-  uz: { close: "Yopish", prev: "Oldingi surat", next: "Keyingi surat", photo: (n) => `${n}-surat` },
+  uz: { close: "Yopiş", prev: "Oldingi surat", next: "Keyingi surat", photo: (n) => `${n}-surat` },
   en: { close: "Close", prev: "Previous photo", next: "Next photo", photo: (n) => `Photo ${n}` },
 };
 

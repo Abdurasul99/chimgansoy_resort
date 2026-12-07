@@ -71,7 +71,7 @@ describe("правила тюбинговой горки", () => {
 
     expect(uz).toContain("Tyubing diametri: 100 sm");
     expect(uz).toContain("95 kg");
-    expect(uz).toContain("Faqat juft bo'lib uchiladi");
+    expect(uz).toContain("Faqat juft bölib uçiladi");
     expect(en).toContain("Tube diameter: 100 cm");
     expect(en).toContain("95 kg");
     expect(en).toContain("Rides are in pairs only");
@@ -141,7 +141,7 @@ describe("плакат от 24.08.2026", () => {
     expect(section).toBeDefined();
     expect(section!.items.ru).toContain("Кататься в очках запрещено.");
     // «Ko'zoynakda» — калька «в очках»; по-узбекски «ko'zoynak taqib» (17.11.2026).
-    expect(section!.items.uz).toContain("Ko'zoynak taqib uchish taqiqlanadi.");
+    expect(section!.items.uz).toContain("Közoynak taqib uçiş taqiqlanadi.");
     expect(section!.items.en).toContain("Riding with glasses is prohibited.");
   });
 

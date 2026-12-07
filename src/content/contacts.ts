@@ -20,12 +20,12 @@ export const contacts = {
   yandexMapsUrl: "https://yandex.uz/maps/?pt=69.990573,41.518880&z=17&l=map",
   address: {
     ru: "Chimgan Darbaza, Бостанлыкский район, Ташкентская область",
-    uz: "Chimgan Darbaza, Bo'stonliq tumani, Toshkent viloyati",
+    uz: "Chimgan Darbaza, Böstonliq tumani, Toşkent viloyati",
     en: "Chimgan Darbaza, Bostanlyk district, Tashkent region",
   } satisfies LocalizedString,
   shortAddress: {
     ru: "Ташкентская область",
-    uz: "Toshkent viloyati",
+    uz: "Toşkent viloyati",
     en: "Tashkent region",
   } satisfies LocalizedString,
   // Was "Ежедневно, 08:00–18:00" — the day-visit window, and day visits are
@@ -34,7 +34,7 @@ export const contacts = {
   // can promise a 24-hour desk and why Booking's check-in window runs late.
   schedule: {
     ru: "Ресепшн круглосуточно · заезд с 15:00, выезд до 12:00",
-    uz: "Qabulxona 24 soat · kirish 15:00 dan, chiqish 12:00 gacha",
+    uz: "Qabulxona 24 soat · kiriş 15:00 dan, çiqiş 12:00 gaça",
     en: "Reception open 24/7 · check-in from 15:00, check-out by 12:00",
   } satisfies LocalizedString,
   mapCoordinates: "41.518880, 69.990573",

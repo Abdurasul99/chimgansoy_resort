@@ -23,9 +23,9 @@ const COPY: Record<Locale, { oops: string; title: string; hint: string; retry: s
   uz: {
     oops: "Voy",
     title: "Nimadir xato ketdi",
-    hint: "Sahifani yangilab ko'ring. Yordam bermasa — bizga WhatsApp yoki Telegram orqali yozing.",
-    retry: "Yangilash",
-    home: "Bosh sahifaga",
+    hint: "Sahifani yangilab köring. Yordam bermasa — bizga WhatsApp yoki Telegram orqali yozing.",
+    retry: "Yangilaş",
+    home: "Boş sahifaga",
   },
   en: {
     oops: "Oops",

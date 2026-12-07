@@ -87,7 +87,7 @@ export type Promotion = {
  */
 const TWO_PLUS_ONE_SAVINGS = [
   { label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" }, amount: 1_500_000, guests: cabinOccupancy.glamping.base },
-  { label: { ru: "Шале", uz: "Shale", en: "Chalet" }, amount: 3_000_000, guests: cabinOccupancy.cottage.base },
+  { label: { ru: "Шале", uz: "Şale", en: "Chalet" }, amount: 3_000_000, guests: cabinOccupancy.cottage.base },
 ];
 
 /**
@@ -118,21 +118,21 @@ export const promotions: Promotion[] = [
     // карточка гаснет сама.
     slug: "new-year-package",
     until: "2026-12-31",
-    badge: { ru: "31.12 – 02.01 · 2 ночи", uz: "31.12 – 02.01 · 2 kecha", en: "Dec 31 – Jan 2 · 2 nights" },
+    badge: { ru: "31.12 – 02.01 · 2 ночи", uz: "31.12 – 02.01 · 2 keça", en: "Dec 31 – Jan 2 · 2 nights" },
     sticker: { label: "2027", tone: "gold", icon: "tree" },
     title: {
       ru: "Новогодний пакет в горах",
-      uz: "Tog'larda Yangi yil paketi",
+      uz: "Toğlarda Yangi yil paketi",
       en: "New Year package in the mountains",
     },
     description: {
       ru: "Две ночи с 31 декабря по 2 января: гала-ужин с ведущим и DJ, шоу с Дедом Морозом и Снегурочкой, вечеринка после полуночи и праздничный плов на открытом огне.",
-      uz: "31-dekabrdan 2-yanvargacha ikki kecha: boshlovchi va DJ bilan gala-ziyofat, Qorbobo va Qorqiz shousi, yarim tundan keyin bazm hamda ochiq olovda bayram palovi.",
+      uz: "31-dekabrdan 2-yanvargaça ikki keça: boşlovçi va DJ bilan gala-ziyofat, Qorbobo va Qorqiz şousi, yarim tundan keyin bazm hamda oçiq olovda bayram palovi.",
       en: "Two nights from December 31 to January 2: a gala dinner with a host and a DJ, a show with Ded Moroz and Snegurochka, a party after midnight and festive plov cooked over an open fire.",
     },
     packagePrices: [
       { label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" }, amount: 14_000_000, guests: 2 },
-      { label: { ru: "Шале", uz: "Shale", en: "Chalet" }, amount: 28_000_000, guests: 4 },
+      { label: { ru: "Шале", uz: "Şale", en: "Chalet" }, amount: 28_000_000, guests: 4 },
     ],
     howItWorks: {
       title: { ru: "Программа", uz: "Dastur", en: "The programme" },
@@ -143,9 +143,9 @@ export const promotions: Promotion[] = [
           "2.01 — завтрак и выезд до 12:00",
         ],
         uz: [
-          "31.12 — 15:00 dan kirish; 20:00 dan gala-ziyofat, boshlovchi, DJ, Qorbobo va Qorqiz shousi, yarim tundan keyin bazm",
-          "1.01 — kechroq nonushta, qishki o'yin-kulgilar, soat 14:00 da ochiq olovda bayram palovi",
-          "2.01 — nonushta va 12:00 gacha chiqish",
+          "31.12 — 15:00 dan kiriş; 20:00 dan gala-ziyofat, boşlovçi, DJ, Qorbobo va Qorqiz şousi, yarim tundan keyin bazm",
+          "1.01 — keçroq nonuşta, qişki öyin-kulgilar, soat 14:00 da oçiq olovda bayram palovi",
+          "2.01 — nonuşta va 12:00 gaça çiqiş",
         ],
         en: [
           "Dec 31 — check-in from 15:00; from 20:00 a gala dinner, a host, a DJ, a show with Ded Moroz and Snegurochka, a party after midnight",
@@ -163,11 +163,11 @@ export const promotions: Promotion[] = [
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
-        "Narx — butun paket uchun: 2 kecha, dastur va 1- hamda 2-yanvar nonushtalari",
-        "Glemping — 2 mehmon uchun, shale — 4 mehmon uchun",
-        `Butun paket uchun qo'shimcha mehmon: 5–11 yoshli bolalar — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} so'm, 12 yoshdan — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} so'm, ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} yoshgacha — bepul`,
-        "Odatdagi kunlik qo'shimcha to'lovlar va chegirmalar paketga amal qilmaydi",
-        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+        "Narx — butun paket uçun: 2 keça, dastur va 1- hamda 2-yanvar nonuştalari",
+        "Glemping — 2 mehmon uçun, şale — 4 mehmon uçun",
+        `Butun paket uçun qöşimça mehmon: 5–11 yoşli bolalar — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} söm, 12 yoşdan — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} söm, ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} yoşgaça — bepul`,
+        "Odatdagi kunlik qöşimça tölovlar va çegirmalar paketga amal qilmaydi",
+        "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
       ],
       en: [
         "The price is for the whole package: 2 nights, the programme and breakfasts on January 1 and 2",
@@ -188,17 +188,17 @@ export const promotions: Promotion[] = [
     sticker: { label: "−15%", tone: "gold", icon: "calendar" },
     title: {
       ru: "Раннее бронирование — до −15%",
-      uz: "Erta bron — 15% gacha chegirma",
+      uz: "Erta bron — 15% gaça çegirma",
       en: "Early booking — up to 15% off",
     },
     description: {
       ru: "Планируете поездку заранее — платите меньше: −10% при брони за 15–30 дней до заезда и −15%, если бронируете больше чем за 30 дней.",
-      uz: "Safarni oldindan rejalashtirsangiz — kamroq to'laysiz: kirishdan 15–30 kun oldin bron qilsangiz −10%, 30 kundan ko'proq oldin bron qilsangiz −15%.",
+      uz: "Safarni oldindan rejalaştirsangiz — kamroq tölaysiz: kirişdan 15–30 kun oldin bron qilsangiz −10%, 30 kundan köproq oldin bron qilsangiz −15%.",
       en: "Plan ahead and pay less: 10% off when you book 15–30 days before arrival, and 15% off when you book more than 30 days ahead.",
     },
     tiers: [
-      { when: { ru: "за 15–30 дней до заезда", uz: "kirishdan 15–30 kun oldin", en: "15–30 days before arrival" }, value: "−10%" },
-      { when: { ru: "больше чем за 30 дней", uz: "30 kundan ko'proq oldin", en: "more than 30 days ahead" }, value: "−15%" },
+      { when: { ru: "за 15–30 дней до заезда", uz: "kirişdan 15–30 kun oldin", en: "15–30 days before arrival" }, value: "−10%" },
+      { when: { ru: "больше чем за 30 дней", uz: "30 kundan köproq oldin", en: "more than 30 days ahead" }, value: "−15%" },
     ],
     terms: {
       ru: [
@@ -211,11 +211,11 @@ export const promotions: Promotion[] = [
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
-        "−10% — kirishdan 15–30 kun oldin bron qilinganda",
-        "−15% — kirishdan 30 kundan ko'proq oldin bron qilinganda",
-        "Bayram paketlariga, shanba kuni kirishga, davlat bayramlari va O'zbekistondagi bayram dam olish kunlariga amal qilmaydi",
-        "Qaytarilmaydi: bekor qilinganda va kelinmaganda oldindan to'lov qaytarilmaydi. Kirishdan kamida 5 kun oldin yozsangiz, sanani ko'chirish mumkin",
-        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+        "−10% — kirişdan 15–30 kun oldin bron qilinganda",
+        "−15% — kirişdan 30 kundan köproq oldin bron qilinganda",
+        "Bayram paketlariga, şanba kuni kirişga, davlat bayramlari va Özbekistondagi bayram dam oliş kunlariga amal qilmaydi",
+        "Qaytarilmaydi: bekor qilinganda va kelinmaganda oldindan tölov qaytarilmaydi. Kirişdan kamida 5 kun oldin yozsangiz, sanani köçiriş mumkin",
+        "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
       ],
       en: [
         "10% off when you book 15–30 days before arrival",
@@ -236,16 +236,16 @@ export const promotions: Promotion[] = [
     // с воскресным заездом «будни» казались неточными. Оператор 30.09 вернул
     // «Будни» своим текстом («сохранить как было ранее») — дни заезда названы
     // рядом, в условиях, и «Вс→Ср» там стоит первым.
-    badge: { ru: "Будни · −33%", uz: "Ish kunlari · −33%", en: "Weekdays · −33%" },
+    badge: { ru: "Будни · −33%", uz: "Iş kunlari · −33%", en: "Weekdays · −33%" },
     sticker: { label: "2+1", tone: "gold", icon: "moon" },
     title: {
       ru: "«2+1» — третья ночь в подарок",
-      uz: "«2+1» — uchinchi kecha sovg'a",
+      uz: "«2+1» — uçinçi keça sovğa",
       en: "2+1 — third night free",
     },
     description: {
       ru: "Оплачиваете две ночи, третью получаете бесплатно. Заезд в воскресенье, понедельник или вторник — три ночи в горах без спешки.",
-      uz: "Ikki kecha uchun to'laysiz, uchinchisi bepul. Kirish — yakshanba, dushanba yoki seshanba kuni: tog'larda shoshilmasdan uch kecha.",
+      uz: "Ikki keça uçun tölaysiz, uçinçisi bepul. Kiriş — yakşanba, duşanba yoki seşanba kuni: toğlarda şoşilmasdan uç keça.",
       en: "Pay for two nights, get the third free. Arrive on Sunday, Monday or Tuesday — three unhurried nights in the mountains.",
     },
     savings: TWO_PLUS_ONE_SAVINGS,
@@ -267,15 +267,15 @@ export const promotions: Promotion[] = [
         "Дополнительное размещение оплачивается отдельно согласно тарифу за каждую ночь",
       ],
       uz: [
-        "Kirish — yakshanba, dushanba yoki seshanba kunlari, aynan 3 kecha",
-        "Chiqish mumkin bo'lgan eng so'nggi kun — juma",
-        "Kirish yakshanba ➔ chiqish chorshanba (3 kecha)",
-        "Kirish dushanba ➔ chiqish payshanba (3 kecha)",
-        "Kirish seshanba ➔ chiqish juma (3 kecha)",
-        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
-        "Nonushta narxga kiradi",
-        `Uycha to'liq band bo'lganda — kishi boshiga kechasiga ${fmt(perPersonFrom)} so'mdan: glemping ${glampingGuests} mehmonga, shale ${chaletGuests} mehmonga`,
-        "Qo'shimcha o'rin har bir kecha uchun tarif bo'yicha alohida to'lanadi",
+        "Kiriş — yakşanba, duşanba yoki seşanba kunlari, aynan 3 keça",
+        "Çiqiş mumkin bölgan eng sönggi kun — juma",
+        "Kiriş yakşanba ➔ çiqiş çorşanba (3 keça)",
+        "Kiriş duşanba ➔ çiqiş payşanba (3 keça)",
+        "Kiriş seşanba ➔ çiqiş juma (3 keça)",
+        "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
+        "Nonuşta narxga kiradi",
+        `Uyça töliq band bölganda — kişi boşiga keçasiga ${fmt(perPersonFrom)} sömdan: glemping ${glampingGuests} mehmonga, şale ${chaletGuests} mehmonga`,
+        "Qöşimça örin har bir keça uçun tarif böyiça alohida tölanadi",
       ],
       en: [
         "Arrive on Sunday, Monday or Tuesday — exactly 3 nights",
@@ -305,16 +305,16 @@ export const promotions: Promotion[] = [
     sticker: { label: "−20%", tone: "gold", icon: "house" },
     title: {
       ru: "−20% на Chalet весь ноябрь",
-      uz: "Noyabr davomida shalega −20%",
+      uz: "Noyabr davomida şalega −20%",
       en: "20% off the Chalet all November",
     },
     description: {
       ru: "Бронируйте Chalet в ноябре и получайте скидку 20% на проживание. Большой Chalet для отдыха семьёй или компанией: отдельные спальни, кухня, санузлы и просторная терраса с видом на горы.",
-      uz: "Noyabrda shaleni bron qiling va yashash narxidan 20% chegirma oling. Oila yoki do'stlar davrasida dam olish uchun katta shale: alohida yotoqxonalar, oshxona, hammomlar va tog'larga qaragan keng terrasa.",
+      uz: "Noyabrda şaleni bron qiling va yaşaş narxidan 20% çegirma oling. Oila yoki döstlar davrasida dam oliş uçun katta şale: alohida yotoqxonalar, oşxona, hammomlar va toğlarga qaragan keng terrasa.",
       en: "Book the Chalet in November and get 20% off your stay. A big Chalet for a family or a group of friends: separate bedrooms, a kitchen, bathrooms and a spacious terrace facing the mountains.",
     },
     discount: {
-      label: { ru: "Базовая стоимость Chalet", uz: "Shalening asosiy narxi", en: "Chalet base rate" },
+      label: { ru: "Базовая стоимость Chalet", uz: "Şalening asosiy narxi", en: "Chalet base rate" },
       base: 3_000_000,
       percent: 20,
       guests: cabinOccupancy.cottage.base,
@@ -326,9 +326,9 @@ export const promotions: Promotion[] = [
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
-        "Aksiya noyabr davomida shaleda yashash uchun amal qiladi",
-        "Qo'shimcha o'rin amaldagi tariflar bo'yicha alohida to'lanadi",
-        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+        "Aksiya noyabr davomida şaleda yaşaş uçun amal qiladi",
+        "Qöşimça örin amaldagi tariflar böyiça alohida tölanadi",
+        "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
       ],
       en: [
         "Valid for Chalet stays throughout November",
@@ -344,16 +344,16 @@ export const promotions: Promotion[] = [
     // суммируется с другими акциями». Срока нет. Расчёта «было → стало» нет
     // намеренно: скидка считается от цены выбранных дат и домика.
     slug: "birthday",
-    badge: { ru: "−15% · День рождения", uz: "−15% · Tug'ilgan kun", en: "−15% · Birthday" },
+    badge: { ru: "−15% · День рождения", uz: "−15% · Tuğilgan kun", en: "−15% · Birthday" },
     sticker: { label: "−15%", tone: "rose", icon: "gift" },
     title: {
       ru: "Скидка 15% на День Рождения",
-      uz: "Tug'ilgan kunga 15% chegirma",
+      uz: "Tuğilgan kunga 15% çegirma",
       en: "15% off for your birthday",
     },
     description: {
       ru: "Дарим 15% на проживание имениннику! Действует за 3 дня до и 3 дня после Дня Рождения.",
-      uz: "Tug'ilgan kun egasiga yashash narxidan 15% chegirma sovg'a qilamiz! Tug'ilgan kundan 3 kun oldin va 3 kun keyin amal qiladi.",
+      uz: "Tuğilgan kun egasiga yaşaş narxidan 15% çegirma sovğa qilamiz! Tuğilgan kundan 3 kun oldin va 3 kun keyin amal qiladi.",
       en: "A 15% gift off the stay for the birthday guest! Valid from 3 days before to 3 days after the birthday.",
     },
     terms: {
@@ -364,10 +364,10 @@ export const promotions: Promotion[] = [
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
-        "Tug'ilgan kundan 3 kun oldin va 3 kun keyin amal qiladi",
-        "Tug'ilgan kun egasining pasporti yoki ID kartasi kerak",
+        "Tuğilgan kundan 3 kun oldin va 3 kun keyin amal qiladi",
+        "Tuğilgan kun egasining pasporti yoki ID kartasi kerak",
         "Bayram paketlariga amal qilmaydi",
-        "Boshqa aksiyalar va maxsus takliflar bilan birga qo'llanilmaydi",
+        "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
       ],
       en: [
         "Valid from 3 days before to 3 days after the birthday",

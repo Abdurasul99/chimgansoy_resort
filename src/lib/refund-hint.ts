@@ -1,4 +1,5 @@
 import { accommodationCancellation, stayRules } from "@/content/pricing";
+import { toOldUzbek } from "@/lib/uz-alphabet";
 
 /**
  * Ступень лестницы отмены — считает код, а не модель.
@@ -71,7 +72,9 @@ function unitHours(unit: string): number {
 
 /** Сколько часов до заезда назвал гость; null — срока в вопросе нет. */
 export function hoursBefore(text: string): number | null {
-  const t = text.toLowerCase().replace(/ё/g, "е");
+  // Узбекские слова здесь записаны старой латиницей; гость может писать новой
+  // («beş kun», «Kirişdan») — приводим к старой, русскому и английскому это не вредит.
+  const t = toOldUzbek(text).toLowerCase().replace(/ё/g, "е");
   if (/в день заезда|в тот же день|kirish kuni|same day|on the day of/.test(t)) return 0;
   if (/накануне|the day before/.test(t)) return 24;
   for (const m of t.matchAll(TERM_RE)) {
@@ -110,7 +113,8 @@ const HOW =
  * Строка для модели (по-русски — это указание, а не текст гостю) или null,
  * если последнее сообщение не про отмену проживания.
  */
-export function refundHint(lastUserMessage: string): string | null {
+export function refundHint(message: string): string | null {
+  const lastUserMessage = toOldUzbek(message); // «qaytariladimi», «topçan», «şanba» — см. hoursBefore
   if (!REFUND_RE.test(lastUserMessage) || DAY_SERVICE_RE.test(lastUserMessage)) return null;
 
   if (HOLIDAY_RE.test(lastUserMessage)) {

@@ -111,7 +111,7 @@ function group(n: number): string {
 export function priceChip(price: number | undefined, locale: string): string | null {
   if (!price || price <= 0) return null;
   const n = group(price);
-  if (locale === "uz") return `${n} so'mdan / kecha`;
+  if (locale === "uz") return `${n} sömdan / keça`;
   if (locale === "en") return `from ${n} UZS / night`;
   return `от ${n} сум / ночь`;
 }

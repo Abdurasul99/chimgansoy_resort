@@ -12,7 +12,7 @@ export const localeLabels: Record<Locale, string> = {
 
 export const localeNames: Record<Locale, string> = {
   ru: "Русский",
-  uz: "O'zbekcha",
+  uz: "Özbekça",
   en: "English",
 };
 

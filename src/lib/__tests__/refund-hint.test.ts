@@ -103,3 +103,18 @@ describe("refundHint — готовый вывод модели", () => {
     expect(refundHint("Можно отменить тюбинг за день?")).toBeNull();
   });
 });
+
+// 07.12.2026: узбекский сайт — новой латиницей, и гость может писать так же.
+describe("вопрос новой латиницей (ö ğ ş ç)", () => {
+  it.each([
+    ["Kirişdan beş kun oldin", 120],
+    ["tört kun oldin bekor qilsam", 96],
+    ["ön kun oldin", 240],
+  ] as const)("%s → %i ч", (text, hours) => expect(hoursBefore(text)).toBe(hours));
+
+  it("видит отмену, дневные услуги и ночь Сб→Вс в новом написании", () => {
+    expect(refundHint("Kirişdan 6 kun oldin bekor qilsam pul qaytadimi?")).toMatch(/СРОК ОТМЕНЫ В ВОПРОСЕ ГОСТЯ — 6 сут\./);
+    expect(refundHint("Topçanni bekor qilsam pul qaytadimi?")).toBeNull();
+    expect(refundHint("Şanbadan yakşanbaga ötar keçani 10 kun oldin bekor qilsam?")).toMatch(/Ночь с субботы на воскресенье/);
+  });
+});

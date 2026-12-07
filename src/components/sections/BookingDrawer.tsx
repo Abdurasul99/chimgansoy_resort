@@ -16,13 +16,13 @@ type BookingDrawerProps = {
 /** Движок Exely — второй путь: оформить самому, с оплатой на месте. */
 const ENGINE_CTA: Record<string, string> = {
   ru: "Онлайн-бронирование",
-  uz: "Onlayn bron qilish",
+  uz: "Onlayn bron qiliş",
   en: "Book online",
 };
 
 const ONE_CLICK: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 
@@ -37,7 +37,7 @@ export function BookingDrawer({ locale, roomTitle, roomSlug, priceFrom }: Bookin
     locale === "ru"
       ? `Завтрак включён, ${stayRules.breakfast}`
       : locale === "uz"
-        ? `Nonushta kiritilgan, ${stayRules.breakfast}`
+        ? `Nonuşta kiritilgan, ${stayRules.breakfast}`
         : `Breakfast included, ${stayRules.breakfast}`,
     locale === "ru" ? "Подбор подходящих дат" : locale === "uz" ? "Mos sanalarni tanlaymiz" : "We help pick the dates",
   ];

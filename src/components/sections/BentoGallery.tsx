@@ -39,23 +39,23 @@ const CELLS: Cell[] = [
     // Was poolPanorama, which is the hero's first slide, the pool room card and
     // the picnic-zone service card — one photograph doing four jobs on one page.
     image: "chaletTerraceRail",
-    caption: { ru: "Терраса шале", uz: "Shale terrasasi", en: "A chalet terrace" },
+    caption: { ru: "Терраса шале", uz: "Şale terrasasi", en: "A chalet terrace" },
     span: "md:col-span-2 md:row-span-2",
   },
   {
     // Was chaletPeaks — the chalet room card, three sections further down.
     image: "chaletFront",
-    caption: { ru: "Шале крупным планом", uz: "Shale yaqindan", en: "A chalet up close" },
+    caption: { ru: "Шале крупным планом", uz: "Şale yaqindan", en: "A chalet up close" },
     span: "md:col-span-2",
   },
   {
     image: "aframeVerticalPeak",
-    caption: { ru: "A-frame под вершиной", uz: "Cho'qqi ostidagi A-frame", en: "An A-frame below the peak" },
+    caption: { ru: "A-frame под вершиной", uz: "Çöqqi ostidagi A-frame", en: "An A-frame below the peak" },
     span: "",
   },
   {
     image: "chaletBenchLawn",
-    caption: { ru: "Скамья на газоне у шале", uz: "Shale yonidagi maysazordagi o'rindiq", en: "A bench on the chalet lawn" },
+    caption: { ru: "Скамья на газоне у шале", uz: "Şale yonidagi maysazordagi örindiq", en: "A bench on the chalet lawn" },
     span: "",
   },
   // Здесь стоял aframeGableSky (перила A-frame крупно) — владелец убрал его из
@@ -63,7 +63,7 @@ const CELLS: Cell[] = [
   // последний ряд был бы половинкой с пустотой рядом.
   {
     image: "chaletTerrace",
-    caption: { ru: "Терраса шале", uz: "Shale terrasasi", en: "The chalet terrace" },
+    caption: { ru: "Терраса шале", uz: "Şale terrasasi", en: "The chalet terrace" },
     span: "col-span-2 md:col-span-4",
   },
 ];

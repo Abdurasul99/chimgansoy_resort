@@ -23,11 +23,11 @@ const MESSAGES = {
   uz: {
     nameRequired: "Ismingizni kiriting",
     phoneRequired: "Telefon raqamingizni kiriting",
-    phoneInvalid: "Telefon raqamini tekshiring",
-    dateInvalid: "Chiqish sanasi kirish sanasidan keyin bo'lishi kerak",
-    messageRequired: "Savolingizni yozing — aks holda administrator qo'ng'iroq qilib qaytadan so'rashiga to'g'ri keladi",
+    phoneInvalid: "Telefon raqamini tekşiring",
+    dateInvalid: "Çiqiş sanasi kiriş sanasidan keyin bölişi kerak",
+    messageRequired: "Savolingizni yozing — aks holda administrator qönğiroq qilib qaytadan söraşiga töğri keladi",
     deliveryFailed:
-      "Arizani yuborib bo'lmadi. Iltimos, bizga qo'ng'iroq qiling: +998 70 176 00 11",
+      "Arizani yuborib bölmadi. Iltimos, bizga qönğiroq qiling: +998 70 176 00 11",
   },
   en: {
     nameRequired: "Please enter your name",

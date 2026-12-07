@@ -18,11 +18,11 @@ const ERRORS: Record<
     refund: "Подтвердите согласие с правилами отмены и возврата",
   },
   uz: {
-    offer: "Ommaviy oferta shartlariga roziligingizni tasdiqlang",
-    privacy: "Shaxsiy ma'lumotlarni qayta ishlashga roziligingizni tasdiqlang",
+    offer: "Ommaviy oferta şartlariga roziligingizni tasdiqlang",
+    privacy: "Şaxsiy ma'lumotlarni qayta işlaşga roziligingizni tasdiqlang",
     tubingRules: "Tyubing tepaligi qoidalariga roziligingizni tasdiqlang",
-    poolRules: "Basseynga tashrif qoidalariga roziligingizni tasdiqlang",
-    refund: "Bekor qilish va qaytarish qoidalariga roziligingizni tasdiqlang",
+    poolRules: "Basseynga taşrif qoidalariga roziligingizni tasdiqlang",
+    refund: "Bekor qiliş va qaytariş qoidalariga roziligingizni tasdiqlang",
   },
   en: {
     offer: "Please confirm that you accept the Public Offer",

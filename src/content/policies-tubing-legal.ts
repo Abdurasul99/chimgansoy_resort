@@ -26,12 +26,12 @@ export const tubingLegalPolicy: PolicyPage = {
   indexable: true,
   title: {
     ru: "Правила тюбинговой горки",
-    uz: "Tyubing tepaligidan foydalanish qoidalari",
+    uz: "Tyubing tepaligidan foydalaniş qoidalari",
     en: "Tubing hill rules",
   },
   description: {
     ru: "Правила пользования и требования безопасности на всесезонной тюбинговой горке CHIMGAN DARBAZA.",
-    uz: "CHIMGAN DARBAZA kurortidagi yil bo'yi ishlaydigan tyubing tepaligidan foydalanish qoidalari va xavfsizlik talablari. Rasmiy matn rus tilida.",
+    uz: "CHIMGAN DARBAZA kurortidagi yil böyi işlaydigan tyubing tepaligidan foydalaniş qoidalari va xavfsizlik talablari. Rasmiy matn rus tilida.",
     en: "Use and safety rules for the CHIMGAN DARBAZA all-season tubing hill. The official text is in Russian.",
   },
   sections: [

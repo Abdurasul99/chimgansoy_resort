@@ -84,15 +84,15 @@ describe("aqiLabel", () => {
     expect(aqiLabel(20, "ru").text).toBe("Отлично");
     expect(aqiLabel(1, "uz").text).toBe("A'lo");
   });
-  it("≤40 is Good/Хорошо/Yaxshi", () => {
+  it("≤40 is Good/Хорошо/Yaxşi", () => {
     expect(aqiLabel(21, "en").text).toBe("Good");
     expect(aqiLabel(40, "ru").text).toBe("Хорошо");
-    expect(aqiLabel(35, "uz").text).toBe("Yaxshi");
+    expect(aqiLabel(35, "uz").text).toBe("Yaxşi");
   });
-  it("≤60 is Moderate/Умеренно/O'rtacha", () => {
+  it("≤60 is Moderate/Умеренно/Örtaça", () => {
     expect(aqiLabel(41, "en").text).toBe("Moderate");
     expect(aqiLabel(60, "ru").text).toBe("Умеренно");
-    expect(aqiLabel(55, "uz").text).toBe("O'rtacha");
+    expect(aqiLabel(55, "uz").text).toBe("Örtaça");
   });
   it(">60 is Poor/Плохо/Yomon", () => {
     expect(aqiLabel(61, "en").text).toBe("Poor");
@@ -160,7 +160,7 @@ describe("activity", () => {
   });
   it("code≤2 + temp≥16 → hike", () => {
     expect(activity(2, 20, "en")).toBe("mountain hikes");
-    expect(activity(1, 16, "uz")).toBe("tog' so'qmoqlarida sayr");
+    expect(activity(1, 16, "uz")).toBe("toğ söqmoqlarida sayr");
   });
   it("code≤2 + temp<16 → bbq", () => {
     expect(activity(1, 10, "en")).toBe("outdoor barbecue");
@@ -173,7 +173,7 @@ describe("activity", () => {
   it("rainy/stormy code → indoor restaurant", () => {
     expect(activity(61, 20, "en")).toBe("restaurant dinner");
     expect(activity(95, 30, "ru")).toBe("ужина в ресторане");
-    expect(activity(80, 10, "uz")).toBe("restoranda kechki ovqat");
+    expect(activity(80, 10, "uz")).toBe("restoranda keçki ovqat");
   });
   it("falls back to ru for unknown locale", () => {
     expect(activity(0, 25, "fr")).toBe("отдыха на топчане");

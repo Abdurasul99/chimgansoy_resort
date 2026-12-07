@@ -31,7 +31,7 @@ export const poolClosure = {
    */
   title: {
     ru: "Бассейн закрыт до летнего сезона",
-    uz: "Basseyn yozgi mavsumgacha yopiq",
+    uz: "Basseyn yozgi mavsumgaça yopiq",
     en: "The pool is closed until the summer season",
   } satisfies LocalizedString,
 
@@ -41,7 +41,7 @@ export const poolClosure = {
    */
   text: {
     ru: "Купальный сезон завершён — бассейн откроется с началом летнего сезона. Сейчас заявки на посещение бассейна не принимаются. Об открытии сообщим на сайте и в Instagram.",
-    uz: "Cho'milish mavsumi yakunlandi — basseyn yozgi mavsum boshlanishi bilan ochiladi. Hozircha basseynga arizalar qabul qilinmaydi. Ochilishi haqida saytda va Instagramda xabar beramiz.",
+    uz: "Çömiliş mavsumi yakunlandi — basseyn yozgi mavsum boşlanişi bilan oçiladi. Hozirça basseynga arizalar qabul qilinmaydi. Oçilişi haqida saytda va Instagramda xabar beramiz.",
     en: "The swimming season is over — the pool reopens when the summer season starts. We are not accepting pool requests at the moment. We will announce the reopening on the site and on Instagram.",
   } satisfies LocalizedString,
 
@@ -53,7 +53,7 @@ export const poolClosure = {
     ? openInstead
     : {
         ru: "Топчаны в пикник-зоне и тюбинговая горка работают как обычно.",
-        uz: "Piknik zonasidagi topchanlar va tyubing tepaligi odatdagidek ishlaydi.",
+        uz: "Piknik zonasidagi topçanlar va tyubing tepaligi odatdagidek işlaydi.",
         en: "The topchans in the picnic area and the tubing slope are open as usual.",
       }) satisfies LocalizedString,
 
@@ -61,12 +61,12 @@ export const poolClosure = {
   formError: (topchanClosure.closed
     ? {
         ru: "Бассейн закрыт до летнего сезона — заявки не принимаются. Позвоните нам, если нужен тюбинг.",
-        uz: "Basseyn yozgi mavsumgacha yopiq — arizalar qabul qilinmaydi. Tyubing kerak bo'lsa, qo'ng'iroq qiling.",
+        uz: "Basseyn yozgi mavsumgaça yopiq — arizalar qabul qilinmaydi. Tyubing kerak bölsa, qönğiroq qiling.",
         en: "The pool is closed until the summer season — requests are not accepted. Call us if you need tubing.",
       }
     : {
         ru: "Бассейн закрыт до летнего сезона — заявки не принимаются. Позвоните нам, если нужен топчан или тюбинг.",
-        uz: "Basseyn yozgi mavsumgacha yopiq — arizalar qabul qilinmaydi. Topchan yoki tyubing kerak bo'lsa, qo'ng'iroq qiling.",
+        uz: "Basseyn yozgi mavsumgaça yopiq — arizalar qabul qilinmaydi. Topçan yoki tyubing kerak bölsa, qönğiroq qiling.",
         en: "The pool is closed until the summer season — requests are not accepted. Call us if you need a topchan or tubing.",
       }) satisfies LocalizedString,
 } as const;

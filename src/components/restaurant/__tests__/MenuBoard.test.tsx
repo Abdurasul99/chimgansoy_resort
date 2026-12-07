@@ -52,9 +52,19 @@ describe("меню доской", () => {
 
   it("на узбекской версии находит блюдо и по русскому названию", () => {
     render(<MenuBoard locale="uz" categories={categories} dishes={dishes} />);
-    fireEvent.click(screen.getByRole("button", { name: "Taom qidirish" }));
+    fireEvent.click(screen.getByRole("button", { name: "Taom qidiriş" }));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "шивит" } });
-    expect(screen.getByText("Shivit oshi")).toBeInTheDocument();
+    expect(screen.getByText("Şivit oşi")).toBeInTheDocument();
+    expect(screen.queryByText("Tuxum barak")).toBeNull();
+  });
+
+  // 07.12.2026: в базе «Shivit oshi», на /uz показываем «Şivit oşi», а гость
+  // ищет как привык — старой латиницей, новой или вовсе без апострофа.
+  it.each(["Shivit", "şivit", "oshi", "ŞIVIT OŞI"])("на /uz находит «Şivit oşi» по «%s»", (q) => {
+    render(<MenuBoard locale="uz" categories={categories} dishes={dishes} />);
+    fireEvent.click(screen.getByRole("button", { name: "Taom qidiriş" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: q } });
+    expect(screen.getByText("Şivit oşi")).toBeInTheDocument();
     expect(screen.queryByText("Tuxum barak")).toBeNull();
   });
 

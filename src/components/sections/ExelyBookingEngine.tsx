@@ -28,12 +28,12 @@ const COPY: Record<Locale, { call: string; loading: string; failedHeading: strin
     chalet: "Заявка на шале",
   },
   uz: {
-    call: "Qo'ng'iroq qilish",
+    call: "Qönğiroq qiliş",
     loading: "Bron moduli yuklanmoqda…",
     failedHeading: "Bron moduli yuklanmadi",
-    failedSub: "Onlayn bron hozircha ishlamayapti. Uycha sahifasida ariza qoldiring yoki biz bilan bog'laning — tez javob beramiz:",
+    failedSub: "Onlayn bron hozirça işlamayapti. Uyça sahifasida ariza qoldiring yoki biz bilan boğlaning — tez javob beramiz:",
     glamping: "Glempingga ariza",
-    chalet: "Shalega ariza",
+    chalet: "Şalega ariza",
   },
   en: {
     call: "Call",

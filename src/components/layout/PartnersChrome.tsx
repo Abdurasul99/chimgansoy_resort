@@ -36,7 +36,7 @@ export function PartnersHeader() {
   if (rest.length === 1 && rest[0] === "partners") return null;
   const admin = rest[0] === "adminpartners";
   const tail = rest.join("/");
-  const label = { ru: "Партнёрам", uz: "Hamkorlar uchun", en: "For partners" }[current as "ru"] ?? "Партнёрам";
+  const label = { ru: "Партнёрам", uz: "Hamkorlar uçun", en: "For partners" }[current as "ru"] ?? "Партнёрам";
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--ink)]/95 text-white backdrop-blur">

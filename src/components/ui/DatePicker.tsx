@@ -73,17 +73,17 @@ const monthShort: Record<Locale, string[]> = {
 
 const weekdayShort: Record<Locale, string[]> = {
   ru: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-  uz: ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+  uz: ["Du", "Se", "Ço", "Pa", "Ju", "Şa", "Ya"],
   en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 };
 
 const placeholders: Record<Locale, string> = {
   ru: "Выбрать дату",
-  uz: "Sana tanlash",
+  uz: "Sana tanlaş",
   en: "Pick a date",
 };
 
-const clearLabels: Record<Locale, string> = { ru: "Сбросить", uz: "Tozalash", en: "Clear" };
+const clearLabels: Record<Locale, string> = { ru: "Сбросить", uz: "Tozalaş", en: "Clear" };
 const todayLabels: Record<Locale, string> = { ru: "Сегодня", uz: "Bugun", en: "Today" };
 const prevLabels: Record<Locale, string> = { ru: "Предыдущий месяц", uz: "Oldingi oy", en: "Previous month" };
 const nextLabels: Record<Locale, string> = { ru: "Следующий месяц", uz: "Keyingi oy", en: "Next month" };

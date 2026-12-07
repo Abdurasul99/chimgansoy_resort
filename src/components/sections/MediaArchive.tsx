@@ -45,7 +45,7 @@ type Props = {
 const MOBILE_TILES = 6;
 const SHOW_ALL: Record<Locale, (n: number) => string> = {
   ru: (n) => `Показать все ${n} фото`,
-  uz: (n) => `Barcha ${n} ta suratni ko'rsatish`,
+  uz: (n) => `Barça ${n} ta suratni körsatiş`,
   en: (n) => `Show all ${n} photos`,
 };
 

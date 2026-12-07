@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
 import { refundHint } from "@/lib/refund-hint";
+import { toNewUzbek } from "@/lib/uz-alphabet";
 import { getPricing } from "@/lib/pricing-live";
 import { checkAvailability } from "@/lib/exely";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -447,6 +448,11 @@ export async function POST(req: NextRequest) {
     const lang = replyLanguage(lastUser, locale);
     reply = matchDisclaimerLanguage(reply, lang);
     if (lang === "uz") reply = uzWithholdingWording(reply);
+    // Узбекский сайт с 07.12.2026 пишет новой латиницей (ö ğ ş ç), а модель —
+    // старой. Переводим ответ здесь, а не просьбой в подсказке: 20B-модель новых
+    // букв не знает. «other» — гость написал «Assalomu alaykum» без признаков из
+    // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
+    if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
     return Response.json({ reply });
   } catch (err) {
     console.error("[chat] request threw:", err);

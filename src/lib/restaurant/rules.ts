@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { LocalizedString } from "@/content/types";
 import { GALLERY_MAX, RESTAURANT_STATES, type RestaurantSettings } from "./model";
+import { toNewUzbek } from "@/lib/uz-alphabet";
 
 /**
  * Правила ресторана без базы и без React: часы работы, настройки по умолчанию
@@ -56,7 +57,7 @@ export const DEFAULT_SETTINGS: RestaurantSettings = {
   },
   about: {
     ru: "Ресторан «Сазанчик» — в горах, на территории CHIMGAN DARBAZA. Открыт для всех: приезжайте пообедать или поужинать, даже если не живёте у нас.",
-    uz: "«Sazanchik» restorani — tog'larda, CHIMGAN DARBAZA hududida. Hamma uchun ochiq: bizda tunab qolmasangiz ham tushlik yoki kechki ovqatga keling.",
+    uz: "«Sazanchik» restorani — toğlarda, CHIMGAN DARBAZA hududida. Hamma uçun oçiq: bizda tunab qolmasangiz ham tuşlik yoki keçki ovqatga keling.",
     en: "Sazanchik is in the mountains, on the grounds of CHIMGAN DARBAZA. It is open to everyone: come for lunch or dinner even if you are not staying with us.",
   },
   announcement: { ru: "", uz: "", en: "" },
@@ -124,6 +125,15 @@ export function normalizeSettings(raw: unknown): RestaurantSettings {
   };
 }
 
+/**
+ * Текст на языке страницы, иначе — на любом заполненном.
+ *
+ * Узбекский переводится на новую латиницу (ö ğ ş ç) при показе: меню в базе
+ * залито скриптом из PDF и правится в панели старым написанием, а узбекский
+ * сайт с 07.12.2026 пишет новым — см. src/lib/uz-alphabet.ts.
+ */
 export function pickText(value: LocalizedString, locale: Locale): string {
-  return value[locale]?.trim() || value.ru?.trim() || value.uz?.trim() || value.en?.trim() || "";
+  const own = value[locale]?.trim();
+  if (own) return locale === "uz" ? toNewUzbek(own) : own;
+  return value.ru?.trim() || value.uz?.trim() || value.en?.trim() || "";
 }

@@ -31,10 +31,10 @@ const MESSAGES = {
   uz: {
     nameRequired: "Ismingizni kiriting",
     phoneRequired: "Telefon raqamingizni kiriting",
-    phoneInvalid: "Telefon raqamini tekshiring",
-    dateRequired: "Tashrif sanasini tanlang",
-    datePast: "Bu sana o'tib ketgan — boshqasini tanlang",
-    failed: `Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: ${contacts.phone}`,
+    phoneInvalid: "Telefon raqamini tekşiring",
+    dateRequired: "Taşrif sanasini tanlang",
+    datePast: "Bu sana ötib ketgan — boşqasini tanlang",
+    failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
   },
   en: {
     nameRequired: "Please enter your name",

@@ -39,10 +39,10 @@ export type PolicyPage = {
 export const policies: PolicyPage[] = [
   {
     slug: "how-to-get-there",
-    title: { ru: "Как добраться", uz: "Qanday yetib borish mumkin", en: "How to get there" },
+    title: { ru: "Как добраться", uz: "Qanday yetib boriş mumkin", en: "How to get there" },
     description: {
       ru: "Ориентиры и контакты для планирования поездки в CHIMGAN DARBAZA.",
-      uz: "CHIMGAN DARBAZAga safarni rejalashtirish uchun mo'ljallar va kontaktlar.",
+      uz: "CHIMGAN DARBAZAga safarni rejalaştiriş uçun möljallar va kontaktlar.",
       en: "Directions and contacts for planning a trip to CHIMGAN DARBAZA.",
     },
     sections: [
@@ -50,7 +50,7 @@ export const policies: PolicyPage[] = [
         title: { ru: "Перед поездкой", uz: "Safar oldidan", en: "Before the trip" },
         items: {
           ru: ["Уточните актуальную дорогу и погодные условия у администратора.", "Сохраните номер телефона и геолокацию перед выездом.", "В высокий сезон рекомендуем выезжать заранее."],
-          uz: ["Administrator orqali yo'l va ob-havo holatini aniqlashtiring.", "Yo'lga chiqishdan oldin telefon raqami va geolokatsiyani saqlang.", "Yuqori mavsumda yo'lga ertaroq chiqishni tavsiya qilamiz."],
+          uz: ["Administrator orqali yöl va ob-havo holatini aniqlaştiring.", "Yölga çiqişdan oldin telefon raqami va geolokatsiyani saqlang.", "Yuqori mavsumda yölga ertaroq çiqişni tavsiya qilamiz."],
           en: ["Confirm current road and weather conditions with the administrator.", "Save the phone number and location before leaving.", "In high season, plan extra travel time."],
         },
       },
@@ -58,18 +58,18 @@ export const policies: PolicyPage[] = [
   },
   {
     slug: "accommodation-rules",
-    title: { ru: "Правила проживания", uz: "Yashash qoidalari", en: "Accommodation rules" },
+    title: { ru: "Правила проживания", uz: "Yaşaş qoidalari", en: "Accommodation rules" },
     description: {
       ru: "Базовые правила для комфортного и безопасного проживания.",
-      uz: "Qulay va xavfsiz yashash uchun asosiy qoidalar.",
+      uz: "Qulay va xavfsiz yaşaş uçun asosiy qoidalar.",
       en: "Basic rules for a comfortable and safe stay.",
     },
     sections: [
       {
-        title: { ru: "Проживание", uz: "Yashash", en: "Stay" },
+        title: { ru: "Проживание", uz: "Yaşaş", en: "Stay" },
         items: {
           ru: ["Заезд и выезд подтверждаются при бронировании.", "Соблюдайте тишину в ночное время.", "Берегите имущество и природную территорию курорта."],
-          uz: ["Kirish va chiqish vaqti bron paytida tasdiqlanadi.", "Tungi vaqtda tinchlikka rioya qiling.", "Kurort mulki va tabiat hududini asrang."],
+          uz: ["Kiriş va çiqiş vaqti bron paytida tasdiqlanadi.", "Tungi vaqtda tinçlikka rioya qiling.", "Kurort mulki va tabiat hududini asrang."],
           en: ["Check-in and check-out are confirmed during booking.", "Respect quiet hours at night.", "Please take care of resort property and the natural territory."],
         },
       },
@@ -77,10 +77,10 @@ export const policies: PolicyPage[] = [
   },
   {
     slug: "resort-visiting-rules",
-    title: { ru: "Правила посещения курорта", uz: "Kurortga tashrif qoidalari", en: "Resort visiting rules" },
+    title: { ru: "Правила посещения курорта", uz: "Kurortga taşrif qoidalari", en: "Resort visiting rules" },
     description: {
       ru: "Правила поведения на территории комплекса для гостей и посетителей.",
-      uz: "Mehmonlar va tashrif buyuruvchilar uchun majmua hududidagi xatti-harakat qoidalari.",
+      uz: "Mehmonlar va taşrif buyuruvçilar uçun majmua hududidagi xatti-harakat qoidalari.",
       en: "Rules of conduct on the resort grounds for guests and visitors.",
     },
     sections: [
@@ -88,7 +88,7 @@ export const policies: PolicyPage[] = [
         title: { ru: "На территории", uz: "Hududda", en: "On the territory" },
         items: {
           ru: ["Вход в отдельные зоны может требовать предварительного бронирования.", "Соблюдайте чистоту и инструкции персонала.", "Дети должны находиться под присмотром взрослых."],
-          uz: ["Ayrim hududlarga kirish oldindan bron talab qilishi mumkin.", "Tozalik va xodimlar ko'rsatmalariga rioya qiling.", "Bolalar kattalar nazoratida bo'lishi kerak."],
+          uz: ["Ayrim hududlarga kiriş oldindan bron talab qilişi mumkin.", "Tozalik va xodimlar körsatmalariga rioya qiling.", "Bolalar kattalar nazoratida bölişi kerak."],
           en: ["Some areas may require advance booking.", "Keep the territory clean and follow staff instructions.", "Children must be supervised by adults."],
         },
       },
@@ -102,8 +102,8 @@ export const policies: PolicyPage[] = [
             "Передвижение по территории курорта — кафе, ресепшен, магазин, общие зоны — в одежде и обуви.",
           ],
           uz: [
-            "Cho'milish kiyimida faqat basseyn zonasida bo'lish mumkin.",
-            "Kurort hududi bo'ylab — kafe, qabulxona, do'kon, umumiy zonalar — kiyim va oyoq kiyimda yuriladi.",
+            "Çömiliş kiyimida faqat basseyn zonasida böliş mumkin.",
+            "Kurort hududi böylab — kafe, qabulxona, dökon, umumiy zonalar — kiyim va oyoq kiyimda yuriladi.",
           ],
           en: [
             "Swimwear may be worn in the pool area only.",
@@ -115,18 +115,18 @@ export const policies: PolicyPage[] = [
   },
   {
     slug: "user-agreement",
-    title: { ru: "Пользовательское соглашение", uz: "Foydalanuvchi kelishuvi", en: "User agreement" },
+    title: { ru: "Пользовательское соглашение", uz: "Foydalanuvçi kelişuvi", en: "User agreement" },
     description: {
       ru: "Условия использования сайта и цифровых сервисов.",
-      uz: "Sayt va raqamli xizmatlardan foydalanish shartlari.",
+      uz: "Sayt va raqamli xizmatlardan foydalaniş şartlari.",
       en: "Terms for using the website and digital services.",
     },
     sections: [
       {
-        title: { ru: "Использование сайта", uz: "Saytdan foydalanish", en: "Website use" },
+        title: { ru: "Использование сайта", uz: "Saytdan foydalaniş", en: "Website use" },
         items: {
           ru: ["Пользователь должен предоставлять корректные контактные данные.", "Контент сайта не является финальным договором без подтверждения бронирования."],
-          uz: ["Foydalanuvchi to'g'ri kontakt ma'lumotlarini taqdim etishi kerak.", "Sayt kontenti bron tasdiqlanmaguncha yakuniy shartnoma hisoblanmaydi."],
+          uz: ["Foydalanuvçi töğri kontakt ma'lumotlarini taqdim etişi kerak.", "Sayt kontenti bron tasdiqlanmagunça yakuniy şartnoma hisoblanmaydi."],
           en: ["Users should provide accurate contact details.", "Website content is not a final agreement until a booking is confirmed."],
         },
       },

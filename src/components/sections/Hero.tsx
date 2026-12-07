@@ -21,7 +21,7 @@ import { RestIcon } from "@/components/restaurant/RestIcon";
 /** Подпись под кнопкой ресторана — что там есть, без обещания сроков и цен. */
 const restaurantHint: Record<Locale, string> = {
   ru: "Кухня на огне · меню и фото",
-  uz: "Olovda pishgan taomlar · menyu va suratlar",
+  uz: "Olovda pişgan taomlar · menyu va suratlar",
   en: "Cooked over fire · menu and photos",
 };
 
@@ -42,7 +42,7 @@ function poolHint(live: LivePricing, locale: Locale): string {
   const from = money(live.pool.adult.weekday);
   return {
     ru: `Тариф на целый день · от ${from} сум · заявка за минуту`,
-    uz: `Kun bo'yi tarif · ${from} so'mdan · bir daqiqada ariza`,
+    uz: `Kun böyi tarif · ${from} sömdan · bir daqiqada ariza`,
     en: `Full-day pass · from ${from} UZS · a one-minute request`,
   }[locale];
 }
@@ -72,10 +72,10 @@ function dayCtas(
       href: "/topchan#request",
       closed: topchanClosure.closed,
       icon: "topchan" as const,
-      label: { ru: "Топчан", uz: "Topchan", en: "Topchan" }[locale],
+      label: { ru: "Топчан", uz: "Topçan", en: "Topchan" }[locale],
       hint: {
         ru: `до ${cap} гостей · от ${topchan} сум`,
-        uz: `${cap} kishigacha · ${topchan} so'mdan`,
+        uz: `${cap} kişigaça · ${topchan} sömdan`,
         en: `up to ${cap} guests · from ${topchan} UZS`,
       }[locale],
     },
@@ -86,7 +86,7 @@ function dayCtas(
       label: { ru: "Тюбинг горка", uz: "Tyubing tepaligi", en: "Tubing hill" }[locale],
       hint: {
         ru: `${rides} спуска · от ${ride} сум`,
-        uz: `${rides} marta uchish · ${ride} so'mdan`,
+        uz: `${rides} marta uçiş · ${ride} sömdan`,
         en: `${rides} rides · from ${ride} UZS`,
       }[locale],
     },
@@ -124,7 +124,7 @@ export function Hero({ locale, pricing }: HeroProps) {
           title: winterLead.title[locale],
           hint: {
             ru: `2 ночи с программой · от ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} сум с гостя`,
-            uz: `Dasturli 2 kecha · har bir mehmonga ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} so'mdan`,
+            uz: `Dasturli 2 keça · har bir mehmonga ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} sömdan`,
             en: `2 nights with a programme · from ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} UZS per guest`,
           }[locale],
         }
@@ -148,7 +148,7 @@ export function Hero({ locale, pricing }: HeroProps) {
   const chaletHint = chalet
     ? {
         ru: `Ночь от ${money(chalet.d.price)} сум вместо ${money(chalet.d.base)} · при ${chalet.d.guests} гостях — ${money(chalet.d.perPerson)} с человека`,
-        uz: `Bir kecha ${money(chalet.d.price)} so'mdan, ${money(chalet.d.base)} o'rniga · ${chalet.d.guests} kishiga — kishi boshiga ${money(chalet.d.perPerson)}`,
+        uz: `Bir keça ${money(chalet.d.price)} sömdan, ${money(chalet.d.base)} örniga · ${chalet.d.guests} kişiga — kişi boşiga ${money(chalet.d.perPerson)}`,
         en: `A night from ${money(chalet.d.price)} UZS instead of ${money(chalet.d.base)} · ${money(chalet.d.perPerson)} per person for ${chalet.d.guests}`,
       }[locale]
     : "";
@@ -156,7 +156,7 @@ export function Hero({ locale, pricing }: HeroProps) {
   // карточкой «2+1» снята (оператор, 30.09.2026: «убери этот текст»). Условия
   // заезда — в блоке акций, куда ведёт карточка.
   const heroPromo = {
-    title: { ru: "Третья ночь в подарок", uz: "Uchinchi kecha sovg'a", en: "Third night free" }[locale],
+    title: { ru: "Третья ночь в подарок", uz: "Uçinçi keça sovğa", en: "Third night free" }[locale],
     /*
      * «Ночь от 1 000 000 сум» — формулировка самого оператора: так он продаёт
      * акцию в рекламе. Цифра считается из тарифа (две ночи из трёх), а не
@@ -164,7 +164,7 @@ export function Hero({ locale, pricing }: HeroProps) {
      */
     hint: {
       ru: `Ночь от ${money(promoCheapestNight())} сум`,
-      uz: `Bir kecha ${money(promoCheapestNight())} so'mdan`,
+      uz: `Bir keça ${money(promoCheapestNight())} sömdan`,
       en: `A night from ${money(promoCheapestNight())} UZS`,
     }[locale],
     slug: lead.slug,
@@ -180,7 +180,7 @@ export function Hero({ locale, pricing }: HeroProps) {
       // the screen. Safe with min-h (not h): when the stack is taller than the
       // viewport the section grows instead of centring and clipping the top.
       className="relative isolate flex min-h-[100svh] items-center overflow-hidden -mt-[4.5rem] bg-[#0f1928]"
-      aria-label={locale === "uz" ? "Bosh ekran" : locale === "en" ? "Welcome" : "Главный экран"}
+      aria-label={locale === "uz" ? "Boş ekran" : locale === "en" ? "Welcome" : "Главный экран"}
       // Marks this section for the scroll engine: it publishes --hero-shift /
       // --hero-fade / --hero-media here as the hero leaves the viewport.
       data-hero-fx

@@ -23,7 +23,7 @@ export const certificatePolicy: PolicyPage = {
   },
   description: {
     ru: "Гостиничные услуги CHIMGAN DARBAZA сертифицированы Комитетом по туризму Республики Узбекистан. Номер, срок действия и скан документа.",
-    uz: "CHIMGAN DARBAZA mehmonxona xizmatlari O'zbekiston Respublikasi Turizm qo'mitasi tomonidan sertifikatlangan. Raqami, amal qilish muddati va hujjat nusxasi.",
+    uz: "CHIMGAN DARBAZA mehmonxona xizmatlari Özbekiston Respublikasi Turizm qömitasi tomonidan sertifikatlangan. Raqami, amal qiliş muddati va hujjat nusxasi.",
     en: "CHIMGAN DARBAZA hotel services are certified by the Tourism Committee of the Republic of Uzbekistan. Number, validity period and a scan of the document.",
   },
   document: {
@@ -39,7 +39,7 @@ export const certificatePolicy: PolicyPage = {
     },
     download: {
       ru: "Скачать сертификат (PDF)",
-      uz: "Sertifikatni yuklab olish (PDF)",
+      uz: "Sertifikatni yuklab oliş (PDF)",
       en: "Download the certificate (PDF)",
     },
   },
@@ -53,9 +53,9 @@ export const certificatePolicy: PolicyPage = {
           "Сертификат распространяется на 20 коттеджей на 60 мест.",
         ],
         uz: [
-          "«CHIMGAN DARBAZA» dam olish zonasining mehmonxona xizmatlari O'z MSt 958:2026 standarti talablariga muvofiq.",
-          "Joylashtirish vositasiga toifa berildi.",
-          "Sertifikat jami 60 o'rinli 20 ta kottejga taalluqli.",
+          "«CHIMGAN DARBAZA» dam oliş zonasining mehmonxona xizmatlari O'z MSt 958:2026 standarti talablariga muvofiq.",
+          "Joylaştiriş vositasiga toifa berildi.",
+          "Sertifikat jami 60 örinli 20 ta kottejga taalluqli.",
         ],
         en: [
           "Hotel services of the CHIMGAN DARBAZA resort meet the requirements of standard O'z MSt 958:2026.",
@@ -76,9 +76,9 @@ export const certificatePolicy: PolicyPage = {
         ],
         uz: [
           "Davlat reestridagi raqami: UZ.SMT.02.0003.018818.",
-          "Ro'yxatga olish sanasi: 2026-yil 16-sentabr.",
-          "Amal qilish muddati: 2031-yil 9-aprelgacha.",
-          "Bergan tashkilot: O'zbekiston Respublikasi Turizm qo'mitasining «Turizm xizmatlarini sertifikatlashtirish markazi» davlat muassasasi.",
+          "Röyxatga oliş sanasi: 2026-yil 16-sentabr.",
+          "Amal qiliş muddati: 2031-yil 9-aprelgaça.",
+          "Bergan taşkilot: Özbekiston Respublikasi Turizm qömitasining «Turizm xizmatlarini sertifikatlaştiriş markazi» davlat muassasasi.",
           "Asos: 2026-yil 6-apreldagi 111-sonli va 2026-yil 16-sentabrdagi 30/QR-sonli qarorlar.",
         ],
         en: [
@@ -98,8 +98,8 @@ export const certificatePolicy: PolicyPage = {
           "Адрес объекта: Ташкентская область, Бостанлыкский район, МФЙ Газалкент, улица Белдирсой, дом 111.",
         ],
         uz: [
-          "Tashkilot: «YOSHLAR SPORT VA SOGLOMLASHTIRISH» MChJ.",
-          "Obyekt manzili: Toshkent viloyati, Bo'stonliq tumani, G'azalkent MFY, Beldirsoy ko'chasi, 111-uy.",
+          "Taşkilot: «YOSHLAR SPORT VA SOGLOMLASHTIRISH» MÇJ.",
+          "Obyekt manzili: Toşkent viloyati, Böstonliq tumani, Ğazalkent MFY, Beldirsoy köçasi, 111-uy.",
         ],
         en: [
           "Company: YOSHLAR SPORT VA SOGLOMLASHTIRISH LLC.",
@@ -111,7 +111,7 @@ export const certificatePolicy: PolicyPage = {
       title: { ru: "Контроль", uz: "Nazorat", en: "Supervision" },
       items: {
         ru: ["В период действия сертификата проводится три инспекционные проверки."],
-        uz: ["Sertifikat amal qilish davrida uch marotaba inspeksiya nazorati o'tkaziladi."],
+        uz: ["Sertifikat amal qiliş davrida uç marotaba inspeksiya nazorati ötkaziladi."],
         en: ["Three inspection audits are carried out during the certificate's validity period."],
       },
     },

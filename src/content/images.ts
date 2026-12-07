@@ -8,7 +8,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Топчан с занавесями на фоне снежных вершин Чимгана",
-      uz: "Chimyonning qorli cho'qqilari fonida pardali topchan",
+      uz: "Çimyonning qorli çöqqilari fonida pardali topçan",
       en: "Curtained topchan against the snowy peaks of Chimgan",
     },
   },
@@ -18,7 +18,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Топчаны на фоне горного хребта",
-      uz: "Tog' tizmasi fonidagi topchanlar",
+      uz: "Toğ tizmasi fonidagi topçanlar",
       en: "Topchans against the mountain ridge",
     },
   },
@@ -28,7 +28,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Ряд топчанов среди молодых сосен",
-      uz: "Yosh qarag'aylar orasidagi topchanlar qatori",
+      uz: "Yoş qarağaylar orasidagi topçanlar qatori",
       en: "Row of topchans among young pines",
     },
   },
@@ -38,7 +38,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Панорама территории CHIMGAN DARBAZA с горами",
-      uz: "CHIMGAN DARBAZA hududining tog'lar bilan panoramasi",
+      uz: "CHIMGAN DARBAZA hududining toğlar bilan panoramasi",
       en: "Panorama of CHIMGAN DARBAZA grounds with mountains",
     },
   },
@@ -48,7 +48,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Прогулочная дорожка между топчанами",
-      uz: "Topchanlar orasidagi sayr yo'lakchasi",
+      uz: "Topçanlar orasidagi sayr yölakçasi",
       en: "Walking path between the topchans",
     },
   },
@@ -58,7 +58,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Топчан с подвесной кроватью-качелями",
-      uz: "Osma karavotli topchan",
+      uz: "Osma karavotli topçan",
       en: "Topchan with a hanging swing bed",
     },
   },
@@ -68,7 +68,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Топчан с курпачами изнутри",
-      uz: "Kurpachali topchan ichkaridan",
+      uz: "Kurpaçali topçan içkaridan",
       en: "Inside a topchan with kurpacha cushions",
     },
   },
@@ -87,7 +87,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Интерьер глэмпинга A-frame: кровать, панорамное окно с шторами и зона отдыха",
-      uz: "A-frame glemping ichki ko'rinishi: karavot, pardali panoramali deraza va dam olish zonasi",
+      uz: "A-frame glemping içki körinişi: karavot, pardali panoramali deraza va dam oliş zonasi",
       en: "A-frame glamping interior: bed, curtained panoramic window and seating area",
     },
   },
@@ -97,7 +97,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Готовые домики A-frame среди молодых сосен",
-      uz: "Yosh qarag'aylar orasidagi tayyor A-frame uychalari",
+      uz: "Yoş qarağaylar orasidagi tayyor A-frame uyçalari",
       en: "Finished A-frame cabins among young pines",
     },
   },
@@ -112,7 +112,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Домики A-frame на подстриженном газоне с соснами и дорожкой",
-      uz: "Qarag'ay va yo'lakli o'rilgan maysazordagi A-frame uychalari",
+      uz: "Qarağay va yölakli örilgan maysazordagi A-frame uyçalari",
       en: "A-frame cabins on a manicured lawn with pines and a walkway",
     },
   },
@@ -128,7 +128,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Готовый глэмпинг A-frame на зелёном газоне",
-      uz: "Yashil maysazordagi tayyor A-frame glemping",
+      uz: "Yaşil maysazordagi tayyor A-frame glemping",
       en: "Finished A-frame glamping on a green lawn",
     },
   },
@@ -140,7 +140,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Домики A-frame на зелёном газоне среди сосен",
-      uz: "Qarag'aylar orasidagi yashil maysazorda A-frame uychalari",
+      uz: "Qarağaylar orasidagi yaşil maysazorda A-frame uyçalari",
       en: "A-frame cabins on a green lawn among pines",
     },
   },
@@ -158,7 +158,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шале снаружи: деревянный фасад, терраса с перилами и сосны на газоне",
-      uz: "Shale tashqaridan: yog'och fasad, panjarali terrasa va maysazordagi qarag'aylar",
+      uz: "Şale taşqaridan: yoğoç fasad, panjarali terrasa va maysazordagi qarağaylar",
       en: "The chalet from outside: timber façade, railed terrace and pines on the lawn",
     },
   },
@@ -168,7 +168,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Кухня-зал шале: угловой диван, обеденный стол и деревянный свод",
-      uz: "Shale oshxona-zali: burchak divan, ovqat stoli va qiya yog'och shift",
+      uz: "Şale oşxona-zali: burçak divan, ovqat stoli va qiya yoğoç şift",
       en: "Chalet kitchen-lounge: corner sofa, dining table and timber vault",
     },
   },
@@ -178,7 +178,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Обеденная зона шале с телевизором и диваном",
-      uz: "Shale ovqatlanish zonasi: televizor va divan",
+      uz: "Şale ovqatlaniş zonasi: televizor va divan",
       en: "Chalet dining area with TV and sofa",
     },
   },
@@ -188,7 +188,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Спальня шале с двуспальной кроватью 180×200 и окном",
-      uz: "Shale yotoqxonasi: 180×200 ikki kishilik karavot va deraza",
+      uz: "Şale yotoqxonasi: 180×200 ikki kişilik karavot va deraza",
       en: "Chalet bedroom with a 180×200 double bed and window",
     },
   },
@@ -198,7 +198,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Вторая спальня шале с двумя односпальными кроватями 90×200",
-      uz: "Shalening ikkinchi yotoqxonasi: ikkita 90×200 bir kishilik karavot",
+      uz: "Şalening ikkinçi yotoqxonasi: ikkita 90×200 bir kişilik karavot",
       en: "Second chalet bedroom with two 90×200 single beds",
     },
   },
@@ -208,7 +208,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Санузел шале со стеклянной душевой — свой у каждой спальни",
-      uz: "Shisha dush kabinali shale hammomi — har bir yotoqxonada alohida",
+      uz: "Şişa duş kabinali şale hammomi — har bir yotoqxonada alohida",
       en: "Chalet bathroom with a glass shower — one per bedroom",
     },
   },
@@ -218,7 +218,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Кухонная зона шале: холодильник, минибар и посуда",
-      uz: "Shale oshxona zonasi: sovutgich, minibar va idishlar",
+      uz: "Şale oşxona zonasi: sovutgiç, minibar va idişlar",
       en: "Chalet kitchen area: fridge, minibar and crockery",
     },
   },
@@ -235,7 +235,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Хребет Чимгана с террасы курорта",
-      uz: "Kurort terrasasidan Chimyon tizmasi",
+      uz: "Kurort terrasasidan Çimyon tizmasi",
       en: "The Chimgan ridge seen from the resort terrace",
     },
   },
@@ -253,7 +253,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Горный хребет над территорией курорта",
-      uz: "Kurort hududi tepasidagi tog' tizmasi",
+      uz: "Kurort hududi tepasidagi toğ tizmasi",
       en: "The mountain ridge above the resort grounds",
     },
   },
@@ -263,7 +263,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Вид на горный хребет с террасы домика",
-      uz: "Uycha terrasasidan tog' tizmasiga manzara",
+      uz: "Uyça terrasasidan toğ tizmasiga manzara",
       en: "View of the mountain ridge from a cabin terrace",
     },
   },
@@ -273,7 +273,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Двуспальная кровать под деревянным сводом A-frame",
-      uz: "A-frame uychaning qiya yog'och shifti ostidagi ikki kishilik karavot",
+      uz: "A-frame uyçaning qiya yoğoç şifti ostidagi ikki kişilik karavot",
       en: "Double bed under the wooden A-frame vault",
     },
   },
@@ -283,7 +283,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Зона отдыха в глэмпинге: кресла, столик и телевизор",
-      uz: "Glempingdagi dam olish zonasi: kreslolar, stolcha va televizor",
+      uz: "Glempingdagi dam oliş zonasi: kreslolar, stolça va televizor",
       en: "Glamping seating area: armchairs, side table and TV",
     },
   },
@@ -293,7 +293,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Собственный санузел в глэмпинге с душем и раковиной",
-      uz: "Glempingdagi dush va qo'l yuvgichli xususiy hammom",
+      uz: "Glempingdagi duş va qöl yuvgiçli xususiy hammom",
       en: "Ensuite glamping bathroom with shower and washbasin",
     },
   },
@@ -303,7 +303,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Мини-бар с чайником, посудой и снеками в номере",
-      uz: "Xonadagi choynak, idish va gazaklar bilan mini-bar",
+      uz: "Xonadagi çoynak, idiş va gazaklar bilan mini-bar",
       en: "In-room minibar with kettle, cups and snacks",
     },
   },
@@ -314,7 +314,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Подача шашлыка на территории",
-      uz: "Hududda shashlik tortilishi",
+      uz: "Hududda şaşlik tortilişi",
       en: "Shashlik being served on the grounds",
     },
   },
@@ -344,7 +344,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Казаны, встроенные в каменную печь",
-      uz: "Tosh o'choqqa o'rnatilgan qozonlar",
+      uz: "Toş öçoqqa örnatilgan qozonlar",
       en: "Kazan pots built into a stone hearth",
     },
   },
@@ -354,7 +354,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Вид на зелёные горы с территории",
-      uz: "Hududdan yashil tog'lar manzarasi",
+      uz: "Hududdan yaşil toğlar manzarasi",
       en: "View of green mountains from the grounds",
     },
   },
@@ -364,7 +364,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Зелёные холмы Чимгана",
-      uz: "Chimyonning yashil tepaliklari",
+      uz: "Çimyonning yaşil tepaliklari",
       en: "Green hills of Chimgan",
     },
   },
@@ -374,7 +374,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Качели на детской площадке",
-      uz: "Bolalar maydonchasidagi arg'imchoq",
+      uz: "Bolalar maydonçasidagi arğimçoq",
       en: "Swing at the kids playground",
     },
   },
@@ -407,7 +407,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шале на подстриженном газоне, сосны и горы",
-      uz: "O'rilgan maysazordagi shalelar, qarag'aylar va tog'lar",
+      uz: "Örilgan maysazordagi şalelar, qarağaylar va toğlar",
       en: "Chalets on a mown lawn with pines and mountains",
     },
   },
@@ -417,7 +417,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Терраса шале с деревянными перилами",
-      uz: "Yog'och panjarali shale terrasasi",
+      uz: "Yoğoç panjarali şale terrasasi",
       en: "A chalet terrace with wooden railings",
     },
   },
@@ -427,7 +427,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шале с террасами, дорога и горы за ними",
-      uz: "Terrasali shalelar, yo'l va ortidagi tog'lar",
+      uz: "Terrasali şalelar, yöl va ortidagi toğlar",
       en: "Chalets with terraces, the lane and the mountains behind",
     },
   },
@@ -437,7 +437,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Домик A-frame и горы за ним",
-      uz: "A-frame uycha va ortidagi tog'lar",
+      uz: "A-frame uyça va ortidagi toğlar",
       en: "An A-frame cabin with the mountains behind",
     },
   },
@@ -447,7 +447,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Домик A-frame крупным планом",
-      uz: "A-frame uycha yaqindan",
+      uz: "A-frame uyça yaqindan",
       en: "An A-frame cabin up close",
     },
   },
@@ -457,7 +457,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Скамья на газоне у шале",
-      uz: "Shale yonidagi maysazordagi o'rindiq",
+      uz: "Şale yonidagi maysazordagi örindiq",
       en: "A bench on the lawn by the chalets",
     },
   },
@@ -467,7 +467,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Фасад шале с террасой",
-      uz: "Terrasali shale fasadi",
+      uz: "Terrasali şale fasadi",
       en: "A chalet facade with its terrace",
     },
   },
@@ -477,7 +477,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Домик A-frame и гора за ним",
-      uz: "A-frame uycha va ortidagi tog'",
+      uz: "A-frame uyça va ortidagi toğ",
       en: "An A-frame cabin with the mountain behind it",
     },
   },
@@ -487,7 +487,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Аллея между домиками",
-      uz: "Uychalar orasidagi xiyobon",
+      uz: "Uyçalar orasidagi xiyobon",
       en: "The walkway between the cabins",
     },
   },
@@ -497,7 +497,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Домики A-frame на газоне среди сосен",
-      uz: "Qarag'aylar orasidagi maysazorda A-frame uychalari",
+      uz: "Qarağaylar orasidagi maysazorda A-frame uyçalari",
       en: "A-frame cabins on the lawn among the pines",
     },
   },
@@ -507,7 +507,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Бассейн с пул-баром под навесом и горы за ним",
-      uz: "Soyabon ostidagi bar bilan basseyn va orqasidagi tog'lar",
+      uz: "Soyabon ostidagi bar bilan basseyn va orqasidagi toğlar",
       en: "The pool with its shaded swim-up bar and the mountains behind",
     },
   },
@@ -517,7 +517,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Бассейн, шезлонги и ряд шале за ним",
-      uz: "Basseyn, shezlonglar va orqasidagi shale qatori",
+      uz: "Basseyn, şezlonglar va orqasidagi şale qatori",
       en: "The pool, the loungers and the chalet row behind them",
     },
   },
@@ -527,7 +527,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шезлонги и зонты вдоль бортика бассейна",
-      uz: "Basseyn cheti bo'ylab shezlonglar va soyabonlar",
+      uz: "Basseyn çeti böylab şezlonglar va soyabonlar",
       en: "Loungers and parasols along the pool deck",
     },
   },
@@ -537,7 +537,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шезлонги у бассейна и деревянные шале за ними",
-      uz: "Basseyn yonidagi shezlonglar va ular ortidagi yog'och shalelar",
+      uz: "Basseyn yonidagi şezlonglar va ular ortidagi yoğoç şalelar",
       en: "Poolside loungers with the wooden chalets right behind them",
     },
   },
@@ -547,7 +547,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Изгиб бассейна на фоне холмов",
-      uz: "Tepaliklar fonida basseynning egri chizig'i",
+      uz: "Tepaliklar fonida basseynning egri çiziği",
       en: "The curve of the pool against the hills",
     },
   },
@@ -557,7 +557,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Пологий вход в воду с поручнем и мозаикой",
-      uz: "Ushlagich va mozaikali, suvga qiya tushish joyi",
+      uz: "Uşlagiç va mozaikali, suvga qiya tuşiş joyi",
       en: "The shallow entry with its handrail and mosaic",
     },
   },
@@ -567,7 +567,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Бунгало у воды под открытым небом",
-      uz: "Ochiq osmon ostida suv bo'yidagi bungalolar",
+      uz: "Oçiq osmon ostida suv böyidagi bungalolar",
       en: "Bungalows by the water under an open sky",
     },
   },
@@ -597,7 +597,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Мозаика на дне сквозь прозрачную воду, шезлонги на дальнем бортике",
-      uz: "Tiniq suv orqali tubdagi mozaika, narigi chetda shezlonglar",
+      uz: "Tiniq suv orqali tubdagi mozaika, narigi çetda şezlonglar",
       en: "The floor mosaic through clear water, loungers on the far deck",
     },
   },
@@ -617,7 +617,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шале и газон на фоне гор",
-      uz: "Tog'lar fonida shale va maysazor",
+      uz: "Toğlar fonida şale va maysazor",
       en: "A chalet and its lawn against the mountains",
     },
   },
@@ -627,7 +627,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Терраса шале в вечернем свете",
-      uz: "Kechki yorug'likda shale terrasasi",
+      uz: "Keçki yoruğlikda şale terrasasi",
       en: "The chalet terrace in evening light",
     },
   },
@@ -637,7 +637,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Ряд шале вдоль дороги и горы вдали",
-      uz: "Yo'l bo'ylab shalelar qatori va uzoqdagi tog'lar",
+      uz: "Yöl böylab şalelar qatori va uzoqdagi toğlar",
       en: "The chalet row along the drive, mountains beyond",
     },
   },
@@ -647,7 +647,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шале с террасой во всю ширину фасада",
-      uz: "Fasadning butun kengligida terrasali shale",
+      uz: "Fasadning butun kengligida terrasali şale",
       en: "A chalet with a terrace the full width of its front",
     },
   },
@@ -676,7 +676,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Плов на узбекском лягане с помидорами и зеленью",
-      uz: "O'zbek laganida palov, pomidor va ko'kat bilan",
+      uz: "Özbek laganida palov, pomidor va kökat bilan",
       en: "Plov on a traditional Uzbek lyagan with tomatoes and herbs",
     },
   },
@@ -686,7 +686,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Шале под скальным гребнем Чимгана",
-      uz: "Chimyonning qoyali tizmasi ostidagi shalelar",
+      uz: "Çimyonning qoyali tizmasi ostidagi şalelar",
       en: "Chalets beneath the Chimgan rock face",
     },
   },
@@ -708,7 +708,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Кухня-зал шале: сводчатый потолок с балками, диван и обеденный стол",
-      uz: "Shale oshxona-zali: balkali qiya shift, divan va ovqatlanish stoli",
+      uz: "Şale oşxona-zali: balkali qiya şift, divan va ovqatlaniş stoli",
       en: "The chalet kitchen-lounge: a beamed vaulted ceiling, sofa and dining table",
     },
   },
@@ -718,7 +718,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Коридор шале с гардеробом, ведущий в спальню с двуспальной кроватью",
-      uz: "Shalening garderobli yo'lagi, ikki kishilik yotoqxonaga olib boradi",
+      uz: "Şalening garderobli yölagi, ikki kişilik yotoqxonaga olib boradi",
       en: "The chalet hallway and wardrobe, opening onto the double bedroom",
     },
   },
@@ -728,7 +728,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Вторая спальня шале с раздельными кроватями за стеной гардероба",
-      uz: "Shalening alohida karavotli ikkinchi yotoqxonasi, garderob devori ortida",
+      uz: "Şalening alohida karavotli ikkinçi yotoqxonasi, garderob devori ortida",
       en: "The chalet's second bedroom with twin beds, past the wardrobe wall",
     },
   },
@@ -738,7 +738,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Халаты и тапочки в гардеробе шале",
-      uz: "Shale garderobidagi xalatlar va shippaklar",
+      uz: "Şale garderobidagi xalatlar va şippaklar",
       en: "Bathrobes and slippers in the chalet wardrobe",
     },
   },
@@ -748,7 +748,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Полотенца, вешалки и сейф в гардеробе шале",
-      uz: "Shale garderobida sochiqlar, ilgichlar va seyf",
+      uz: "Şale garderobida soçiqlar, ilgiçlar va seyf",
       en: "Towels, hangers and the in-room safe in the chalet wardrobe",
     },
   },
@@ -772,7 +772,7 @@ export const resortImages = {
     position: "top",
     alt: {
       ru: "Терраса домика A-frame с деревянными перилами и панорамной дверью",
-      uz: "A-frame uychaning yog'och panjarali va panoramali eshikli terrasasi",
+      uz: "A-frame uyçaning yoğoç panjarali va panoramali eşikli terrasasi",
       en: "The A-frame terrace, timber railing and full-height glass doors",
     },
   },
@@ -785,7 +785,7 @@ export const resortImages = {
     position: "top",
     alt: {
       ru: "Треугольный силуэт домика A-frame на фоне неба",
-      uz: "Osmon fonida A-frame uychaning uchburchak silueti",
+      uz: "Osmon fonida A-frame uyçaning uçburçak silueti",
       en: "The A-frame's triangular silhouette against open sky",
     },
   },
@@ -795,7 +795,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Два кресла у панорамного окна в домике A-frame",
-      uz: "A-frame uychadagi panoramali deraza yonidagi ikkita kreslo",
+      uz: "A-frame uyçadagi panoramali deraza yonidagi ikkita kreslo",
       en: "Two armchairs at the panoramic window inside the A-frame",
     },
   },
@@ -805,7 +805,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Подвесные лампы под деревянным потолком домика A-frame",
-      uz: "A-frame uychaning yog'och shifti ostidagi osma lampalar",
+      uz: "A-frame uyçaning yoğoç şifti ostidagi osma lampalar",
       en: "Pendant bulbs under the A-frame's timber ceiling",
     },
   },
@@ -815,7 +815,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Халаты, полотенца и пледы в шкафу домика A-frame",
-      uz: "A-frame uycha shkafida xalatlar, sochiqlar va pledlar",
+      uz: "A-frame uyça şkafida xalatlar, soçiqlar va pledlar",
       en: "Robes, towels and blankets in the A-frame wardrobe",
     },
   },
@@ -825,7 +825,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Горы Чимган рядом с курортом",
-      uz: "Kurort yaqinidagi Chimyon tog'lari",
+      uz: "Kurort yaqinidagi Çimyon toğlari",
       en: "Chimgan mountains near the resort",
     },
   },
@@ -847,7 +847,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Трасса тюбинга в огнях подсветки на закате",
-      uz: "Quyosh botishida yoritilgan tyubing trassasi",
+      uz: "Quyoş botişida yoritilgan tyubing trassasi",
       en: "The tubing track lit up at sunset",
     },
   },
@@ -857,7 +857,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Гость на тюбинге среди огней трассы",
-      uz: "Trassa chiroqlari orasida tyubingdagi mehmon",
+      uz: "Trassa çiroqlari orasida tyubingdagi mehmon",
       en: "A guest on a tube among the track lights",
     },
   },
@@ -867,7 +867,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Компания на старте вечернего спуска",
-      uz: "Kechki uchishning startida do'stlar",
+      uz: "Keçki uçişning startida döstlar",
       en: "A group at the start of an evening run",
     },
   },
@@ -877,7 +877,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Вечерний спуск вдоль подсвеченной трассы",
-      uz: "Yoritilgan trassa bo'ylab kechki uchish",
+      uz: "Yoritilgan trassa böylab keçki uçiş",
       en: "An evening run along the lit track",
     },
   },
@@ -887,7 +887,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Склон и подсветка трассы на закате",
-      uz: "Quyosh botishida qiyalik va trassa yoritgichlari",
+      uz: "Quyoş botişida qiyalik va trassa yoritgiçlari",
       en: "The slope and the track lights at sunset",
     },
   },
@@ -897,7 +897,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Молодая луна над хребтом",
-      uz: "Tizma uzra yosh oy",
+      uz: "Tizma uzra yoş oy",
       en: "A new moon over the ridge",
     },
   },
@@ -907,7 +907,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Огни курорта в долине после заката",
-      uz: "Quyosh botgach vodiydagi kurort chiroqlari",
+      uz: "Quyoş botgaç vodiydagi kurort çiroqlari",
       en: "The resort lights in the valley after sunset",
     },
   },
@@ -917,7 +917,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Изгиб трассы в вечерней подсветке",
-      uz: "Kechki yoritishda trassaning burilishi",
+      uz: "Keçki yoritişda trassaning burilişi",
       en: "The curve of the track in evening light",
     },
   },
@@ -928,7 +928,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Территория курорта ночью, вид с горки",
-      uz: "Kechasi kurort hududi, tepalikdan ko'rinish",
+      uz: "Keçasi kurort hududi, tepalikdan köriniş",
       en: "The resort at night, seen from the hill",
     },
   },
@@ -938,7 +938,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Тюбинг на старте трассы, которая уходит вниз к долине",
-      uz: "Vodiyga tushuvchi trassa boshidagi tyubing",
+      uz: "Vodiyga tuşuvçi trassa boşidagi tyubing",
       en: "A tube at the top of the track, which runs down towards the valley",
     },
   },
@@ -948,7 +948,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Две полосы тюбинг-горки и подъёмник между ними",
-      uz: "Tyubing tepaligining ikki yo'lagi va ular orasidagi ko'targich",
+      uz: "Tyubing tepaligining ikki yölagi va ular orasidagi kötargiç",
       en: "The two tubing lanes with the lift running between them",
     },
   },
@@ -958,7 +958,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Полосы трассы уходят вниз, за ними долина и горы",
-      uz: "Trassa yo'laklari pastga tushadi, orqasida vodiy va tog'lar",
+      uz: "Trassa yölaklari pastga tuşadi, orqasida vodiy va toğlar",
       en: "The lanes run downhill with the valley and the mountains behind",
     },
   },
@@ -968,7 +968,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Вид со старта вдоль трассы тюбинга",
-      uz: "Tyubing trassasi bo'ylab startdan ko'rinish",
+      uz: "Tyubing trassasi böylab startdan köriniş",
       en: "The view from the start, down the length of the track",
     },
   },
@@ -978,7 +978,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Покрытие трассы с национальным орнаментом крупным планом",
-      uz: "Milliy naqshli trassa qoplamasi yaqindan",
+      uz: "Milliy naqşli trassa qoplamasi yaqindan",
       en: "The patterned track surface, close up",
     },
   },
@@ -1018,7 +1018,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Штабели тюбингов, за ними горы",
-      uz: "Tyubinglar uyumi, orqasida tog'lar",
+      uz: "Tyubinglar uyumi, orqasida toğlar",
       en: "Stacks of tubes with the mountains behind",
     },
   },
@@ -1028,7 +1028,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Канатные дороги Чимгана",
-      uz: "Chimyon kanat yo'llari",
+      uz: "Çimyon kanat yöllari",
       en: "Chimgan cable cars",
     },
   },
@@ -1038,7 +1038,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Горные прогулки от территории курорта",
-      uz: "Kurort hududidan tog' sayrlari",
+      uz: "Kurort hududidan toğ sayrlari",
       en: "Mountain walks from the resort",
     },
   },
@@ -1048,7 +1048,7 @@ export const resortImages = {
     position: "center",
     alt: {
       ru: "Конные прогулки в горах",
-      uz: "Tog'larda ot minish",
+      uz: "Toğlarda ot miniş",
       en: "Horse riding in the mountains",
     },
   },

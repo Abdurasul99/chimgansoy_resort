@@ -37,7 +37,7 @@ export const menuGroups: MenuGroup[] = [
     items: [
       { ru: "Пепперони", uz: "Pepperoni", en: "Pepperoni" },
       { ru: "Комби", uz: "Kombi", en: "Combo" },
-      { ru: "Курица с грибами", uz: "Tovuq va qo'ziqorin", en: "Chicken and mushroom" },
+      { ru: "Курица с грибами", uz: "Tovuq va qöziqorin", en: "Chicken and mushroom" },
       { ru: "Маргарита", uz: "Margarita", en: "Margherita" },
     ],
   },
@@ -46,19 +46,19 @@ export const menuGroups: MenuGroup[] = [
     icon: "burger",
     title: { ru: "Бургеры", uz: "Burgerlar", en: "Burgers" },
     items: [
-      { ru: "Чизбургер", uz: "Chizburger", en: "Cheeseburger" },
-      { ru: "Шницель бургер", uz: "Shnitsel burger", en: "Schnitzel burger" },
-      { ru: "С рваной говядиной", uz: "Titilgan mol go'shtli", en: "Pulled beef" },
+      { ru: "Чизбургер", uz: "Çizburger", en: "Cheeseburger" },
+      { ru: "Шницель бургер", uz: "Şnitsel burger", en: "Schnitzel burger" },
+      { ru: "С рваной говядиной", uz: "Titilgan mol göştli", en: "Pulled beef" },
     ],
   },
   {
     key: "sandwiches",
     icon: "sandwich",
-    title: { ru: "Сэндвичи", uz: "Sendvichlar", en: "Sandwiches" },
+    title: { ru: "Сэндвичи", uz: "Sendviçlar", en: "Sandwiches" },
     items: [
       { ru: "Клаб", uz: "Klab", en: "Club" },
       { ru: "По-домашнему", uz: "Uy uslubida", en: "Home-style" },
-      { ru: "С рваной говядиной", uz: "Titilgan mol go'shtli", en: "Pulled beef" },
+      { ru: "С рваной говядиной", uz: "Titilgan mol göştli", en: "Pulled beef" },
     ],
   },
   {
@@ -68,7 +68,7 @@ export const menuGroups: MenuGroup[] = [
     items: [
       { ru: "Сальса", uz: "Salsa", en: "Salsa" },
       { ru: "Цезарь", uz: "Sezar", en: "Caesar" },
-      { ru: "Пикантный", uz: "Achchiq", en: "Spicy" },
+      { ru: "Пикантный", uz: "Aççiq", en: "Spicy" },
     ],
   },
   {
@@ -78,7 +78,7 @@ export const menuGroups: MenuGroup[] = [
     items: [
       { ru: "Наггетсы", uz: "Naggetslar", en: "Nuggets" },
       { ru: "Стрипсы", uz: "Stripslar", en: "Strips" },
-      { ru: "Сырные подушечки", uz: "Pishloqli yostiqchalar", en: "Cheese bites" },
+      { ru: "Сырные подушечки", uz: "Pişloqli yostiqçalar", en: "Cheese bites" },
       { ru: "Луковые кольца", uz: "Piyoz halqalari", en: "Onion rings" },
     ],
   },
@@ -87,9 +87,9 @@ export const menuGroups: MenuGroup[] = [
     icon: "side",
     title: { ru: "Гарниры", uz: "Garnirlar", en: "Sides" },
     items: [
-      { ru: "Картофель Айдахо", uz: "Aydaxo kartoshkasi", en: "Idaho potatoes" },
-      { ru: "Картофель фри", uz: "Fri kartoshka", en: "French fries" },
-      { ru: "Рис с овощами", uz: "Sabzavotli guruch", en: "Rice with vegetables" },
+      { ru: "Картофель Айдахо", uz: "Aydaxo kartoşkasi", en: "Idaho potatoes" },
+      { ru: "Картофель фри", uz: "Fri kartoşka", en: "French fries" },
+      { ru: "Рис с овощами", uz: "Sabzavotli guruç", en: "Rice with vegetables" },
       { ru: "Овощи гриль", uz: "Grilda sabzavotlar", en: "Grilled vegetables" },
     ],
   },
@@ -106,7 +106,7 @@ export const menuGroups: MenuGroup[] = [
 
 export const menuCopy = {
   eyebrow: { ru: "Летний ресторан", uz: "Yozgi restoran", en: "Summer restaurant" },
-  title: { ru: "Меню кухни", uz: "Oshxona menyusi", en: "Kitchen menu" },
+  title: { ru: "Меню кухни", uz: "Oşxona menyusi", en: "Kitchen menu" },
   lead: {
     ru: "Готовим на территории каждый день. Часть позиций — по предзаказу; актуальные цены подскажет официант или администратор.",
     uz: "Har kuni hududda tayyorlaymiz. Ayrim taomlar — oldindan buyurtma asosida; joriy narxlarni ofitsiant yoki administrator aytadi.",
@@ -117,12 +117,12 @@ export const menuCopy = {
   // dish list, because a guest who reads only the menu never learns it.
   breakfastNote: {
     ru: `Завтрак — ежедневно ${stayRules.breakfast}. Гостям глэмпинга и шале он включён в стоимость проживания.`,
-    uz: `Nonushta — har kuni ${stayRules.breakfast}. Glemping va shale mehmonlari uchun u yashash narxiga kiritilgan.`,
+    uz: `Nonuşta — har kuni ${stayRules.breakfast}. Glemping va şale mehmonlari uçun u yaşaş narxiga kiritilgan.`,
     en: `Breakfast is served daily ${stayRules.breakfast} — included in the rate for glamping and chalet guests.`,
   },
   priceNote: {
     ru: "Цены не публикуем на сайте, чтобы они всегда были актуальными — уточните их на месте или по телефону.",
-    uz: "Narxlar doim dolzarb bo'lishi uchun saytda e'lon qilinmaydi — joyida yoki telefon orqali aniqlashtiring.",
+    uz: "Narxlar doim dolzarb bölişi uçun saytda e'lon qilinmaydi — joyida yoki telefon orqali aniqlaştiring.",
     en: "Prices are not published here so they are never out of date — please ask on site or by phone.",
   },
 } satisfies Record<string, LocalizedString>;

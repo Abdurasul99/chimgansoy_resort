@@ -78,8 +78,8 @@ describe("блок акций по датам", () => {
   it("у каждой акции «в один клик» к форме заявки и онлайн-бронь в движке — с меткой акции", () => {
     at("2026-11-23");
     render(<OffersSection locale="uz" />);
-    const oneClick = screen.getAllByRole("link", { name: /Bir bosishda bron qilish/ }).map((a) => a.getAttribute("href"));
-    const engine = screen.getAllByRole("link", { name: "Onlayn bron qilish" }).map((a) => a.getAttribute("href"));
+    const oneClick = screen.getAllByRole("link", { name: /Bir bosişda bron qiliş/ }).map((a) => a.getAttribute("href"));
+    const engine = screen.getAllByRole("link", { name: "Onlayn bron qiliş" }).map((a) => a.getAttribute("href"));
     // −20% на Chalet — прямо к форме на странице шале, движок сразу на шале.
     expect(oneClick).toContain("/uz/nomera/cottage?utm_source=site&utm_medium=offers&utm_content=chalet-october#zayavka");
     expect(engine).toContain("/uz/bron?room-type=5075761&utm_source=site&utm_medium=offers&utm_content=chalet-october");

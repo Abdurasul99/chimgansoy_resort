@@ -53,6 +53,29 @@ describe("оговорка — на языке ответа", () => {
     expect(languageDirective(cases[0][0], "ru")).toMatch(/O'ZBEK/);
     expect(languageDirective(cases[2][0], "ru")).toMatch(/ENGLISH/);
   });
+
+  // 07.12.2026: сайт перешёл на новую латиницу, гость может писать ö ğ ş ç.
+  // У турецкого тоже есть ş и ğ, у немецкого — ö, у французского — ç.
+  it("узбекский новыми буквами — узбекский; турецкий, немецкий, французский — нет", () => {
+    const cases: Array<[string, "ru" | "uz" | "en", string]> = [
+      ["Kirişdan 6 kun oldin bekor qilsam pul qaytadimi?", "ru", "uz"],
+      ["Çiqiş vaqti qaçon?", "en", "uz"],
+      ["Şalening narxi qança?", "ru", "uz"],
+      ["Tömorqa bormi?", "en", "uz"],
+      ["Oda fiyatı ne kadar? Çok güzel görünüyor", "uz", "other"],
+      ["Ist das Zimmer schön?", "uz", "other"],
+      ["Ça coûte combien?", "uz", "other"],
+    ];
+    for (const [text, locale, lang] of cases) {
+      expect(replyLanguage(text, locale), text).toBe(lang);
+    }
+    expect(languageDirective("Çiqiş vaqti qaçon?", "en")).toMatch(/O'ZBEK/);
+  });
+
+  it("узбекскую оговорку в чужом ответе находит и в новом написании", () => {
+    const reply = `The pool is closed.\nMen xato qilişim mumkin — aniq ma'lumotni administrator tasdiqlaydi`;
+    expect(matchDisclaimerLanguage(reply, "en")).toBe(`The pool is closed.\n${DISCLAIMER.en}`);
+  });
 });
 
 describe("по-узбекски — «ko'pi bilan 50 %», как на сайте", () => {

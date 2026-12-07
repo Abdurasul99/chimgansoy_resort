@@ -34,11 +34,11 @@ const COPY: Record<
   },
   uz: {
     eyebrow: "Xavfsizlik",
-    title: "Tyubingdan foydalanish qoidalari",
-    body: "Ariza yuborishdan oldin diametri 100 sm bo'lgan tyubinglar qoidalari bilan tanishing: faqat juft bo'lib uchiladi, har bir tyubingda vazni 95 kg gacha bo'lgan bir kishi, bolalar — 5 yoshdan va 110 sm dan, katta yoshli bilan juft bo'lib.",
-    alt: "Diametri 100 sm bo'lgan tyubinglardan foydalanish qoidalari yozilgan plakat",
-    open: "Plakatni to'liq ochish",
-    caption: "Plakat yangi oynada asl o'lchamida ochiladi — u yerda uni to'liq o'qish mumkin.",
+    title: "Tyubingdan foydalaniş qoidalari",
+    body: "Ariza yuborişdan oldin diametri 100 sm bölgan tyubinglar qoidalari bilan tanişing: faqat juft bölib uçiladi, har bir tyubingda vazni 95 kg gaça bölgan bir kişi, bolalar — 5 yoşdan va 110 sm dan, katta yoşli bilan juft bölib.",
+    alt: "Diametri 100 sm bölgan tyubinglardan foydalaniş qoidalari yozilgan plakat",
+    open: "Plakatni töliq oçiş",
+    caption: "Plakat yangi oynada asl ölçamida oçiladi — u yerda uni töliq öqiş mumkin.",
   },
   en: {
     eyebrow: "Safety",

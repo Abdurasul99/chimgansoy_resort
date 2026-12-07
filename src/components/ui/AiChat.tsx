@@ -105,17 +105,17 @@ const COPY: Record<
   },
   uz: {
     greeting:
-      "Assalomu alaykum! Men CHIMGAN DARBAZA AI-yordamchisiman. Dam olish, narxlar, bo'sh sanalar, bron va yo'l haqida javob beraman. Nima bilan yordam beray?",
-    placeholder: "Istalgan narsani so'rang…",
-    error: "Javob berib bo'lmadi. Bizga to'g'ridan-to'g'ri yozing:",
+      "Assalomu alaykum! Men CHIMGAN DARBAZA AI-yordamçisiman. Dam oliş, narxlar, böş sanalar, bron va yöl haqida javob beraman. Nima bilan yordam beray?",
+    placeholder: "Istalgan narsani sörang…",
+    error: "Javob berib bölmadi. Bizga töğridan-töğri yozing:",
     thinking: "Yozmoqda…",
-    disclaimer: "AI xato qilishi mumkin · aniq ma'lumotni administrator tasdiqlaydi",
-    send: "Yuborish",
-    introTitle: "Virtual AI-yordamchi",
+    disclaimer: "AI xato qilişi mumkin · aniq ma'lumotni administrator tasdiqlaydi",
+    send: "Yuboriş",
+    introTitle: "Virtual AI-yordamçi",
     introText:
-      "Siz sun'iy intellekt — CHIMGAN DARBAZA yordamchisi bilan suhbatlashasiz. U narxlar, bo'sh sanalar, bron va yo'l haqida darhol javob beradi. Aniq ma'lumotni har doim administrator tasdiqlaydi.",
-    startButton: "AI bilan suhbatlashish",
-    humanLabel: "Yoki administrator bilan bog'laning:",
+      "Siz sun'iy intellekt — CHIMGAN DARBAZA yordamçisi bilan suhbatlaşasiz. U narxlar, böş sanalar, bron va yöl haqida darhol javob beradi. Aniq ma'lumotni har doim administrator tasdiqlaydi.",
+    startButton: "AI bilan suhbatlaşiş",
+    humanLabel: "Yoki administrator bilan boğlaning:",
   },
   en: {
     greeting:
@@ -135,7 +135,7 @@ const COPY: Record<
 
 const LANG_CHIPS: { code: Locale; label: string }[] = [
   { code: "ru", label: "Рус" },
-  { code: "uz", label: "O'zb" },
+  { code: "uz", label: "Özb" },
   { code: "en", label: "Eng" },
 ];
 

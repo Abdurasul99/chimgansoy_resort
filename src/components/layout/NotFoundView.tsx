@@ -21,9 +21,9 @@ const COPY: Record<Locale, { title: string; hint: string; home: string; book: st
   },
   uz: {
     title: "Sahifa topilmadi",
-    hint: "Havola eskirgan bo'lishi mumkin. Bosh sahifaga qayting yoki dam olishni bron qiling.",
-    home: "Bosh sahifaga",
-    book: "Bron qilish",
+    hint: "Havola eskirgan bölişi mumkin. Boş sahifaga qayting yoki dam olişni bron qiling.",
+    home: "Boş sahifaga",
+    book: "Bron qiliş",
   },
   en: {
     title: "Page not found",

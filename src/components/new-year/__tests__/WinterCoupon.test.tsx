@@ -44,8 +44,8 @@ describe("карточки акций на главной", () => {
   it("кнопки — с меткой акции и utm_medium=offers", () => {
     at("2026-11-27");
     render(<OffersSection locale="uz" />);
-    const oneClick = screen.getAllByRole("link", { name: /Bir bosishda bron qilish/ }).map((a) => a.getAttribute("href"));
-    const engine = screen.getAllByRole("link", { name: "Onlayn bron qilish" }).map((a) => a.getAttribute("href"));
+    const oneClick = screen.getAllByRole("link", { name: /Bir bosişda bron qiliş/ }).map((a) => a.getAttribute("href"));
+    const engine = screen.getAllByRole("link", { name: "Onlayn bron qiliş" }).map((a) => a.getAttribute("href"));
     expect(oneClick).toContain("/uz/nomera/cottage?utm_source=site&utm_medium=offers&utm_content=chalet-october#zayavka");
     expect(engine).toContain("/uz/bron?room-type=5075761&utm_source=site&utm_medium=offers&utm_content=chalet-october");
     expect(oneClick).toContain("/uz/nomera?utm_source=site&utm_medium=offers&utm_content=new-year-package");

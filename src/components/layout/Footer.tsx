@@ -36,7 +36,7 @@ const SERVICES_LABEL = {
 };
 const SERVICES_HINT = {
   ru: "Аренда, активности и сервисы — цены и заявка",
-  uz: "Ijara, faol dam olish va xizmatlar — narxlar va ariza",
+  uz: "Ijara, faol dam oliş va xizmatlar — narxlar va ariza",
   en: "Rentals, activities and services — prices and requests",
 };
 
@@ -97,9 +97,9 @@ export async function Footer({ locale }: FooterProps) {
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--muted)]">
-                {locale === "ru" ? "Горный курорт" : locale === "uz" ? "Tog' kurorti" : "Mountain resort"}
+                {locale === "ru" ? "Горный курорт" : locale === "uz" ? "Toğ kurorti" : "Mountain resort"}
                 {" · "}
-                {locale === "ru" ? "Узбекистан" : locale === "uz" ? "O'zbekiston" : "Uzbekistan"}
+                {locale === "ru" ? "Узбекистан" : locale === "uz" ? "Özbekiston" : "Uzbekistan"}
               </p>
               <p className="text-glow-brand mt-3 font-serif text-[clamp(2.5rem,7vw,5rem)] font-bold leading-none tracking-tight text-[var(--ink)]">
                 CHIMGAN DARBAZA

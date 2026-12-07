@@ -36,12 +36,12 @@ const MESSAGES = {
   uz: {
     nameRequired: "Ismingizni kiriting",
     phoneRequired: "Telefon raqamingizni kiriting",
-    phoneInvalid: "Telefon raqamini tekshiring",
-    required: (label: string) => `«${label}» maydonini to'ldiring`,
-    range: (label: string, min: number, max: number) => `«${label}»: ${min} dan ${max} gacha bo'lishi kerak`,
-    datePast: "Bu sana o'tib ketgan — boshqasini tanlang",
+    phoneInvalid: "Telefon raqamini tekşiring",
+    required: (label: string) => `«${label}» maydonini töldiring`,
+    range: (label: string, min: number, max: number) => `«${label}»: ${min} dan ${max} gaça bölişi kerak`,
+    datePast: "Bu sana ötib ketgan — boşqasini tanlang",
     unknown: "Bu xizmat endi mavjud emas",
-    failed: `Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: ${contacts.phone}`,
+    failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
   },
   en: {
     nameRequired: "Please enter your name",

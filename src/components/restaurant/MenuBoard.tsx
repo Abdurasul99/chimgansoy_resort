@@ -9,11 +9,19 @@ import { localizePortion } from "@/lib/restaurant/portion";
 import { money } from "@/lib/tariff";
 import type { Category, Dish } from "@/lib/restaurant/model";
 import { pickText } from "@/lib/restaurant/rules";
+import { toOldUzbek } from "@/lib/uz-alphabet";
 import { DishSheet } from "./DishSheet";
+
+/**
+ * Ключ для поиска: регистр, старая/новая латиница и апострофы не важны.
+ * Меню на /uz пишется новыми буквами («Göşt»), а гость печатает как привык:
+ * «go'sht», «gosht» — найдётся и так, и так.
+ */
+const searchKey = (s: string) => toOldUzbek(s.toLowerCase()).replace(/['ʻ‘’`ʼ]/g, "");
 import { MountainLine } from "./MountainLine";
 import { RestIcon } from "./RestIcon";
 
-const OTHER: Record<Locale, string> = { ru: "Ещё", uz: "Boshqa taomlar", en: "More" };
+const OTHER: Record<Locale, string> = { ru: "Ещё", uz: "Boşqa taomlar", en: "More" };
 
 /** Строка меню: одно блюдо или несколько порций одного блюда («0,5 / 1 порция»). */
 type Row = { key: string; title: string; dishes: Dish[] };
@@ -43,12 +51,12 @@ export function MenuBoard({ locale, categories, dishes }: { locale: Locale; cate
   const top = useRef<HTMLDivElement>(null);
 
   const sections = useMemo<Section[]>(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchKey(query.trim());
     const match = (d: Dish) =>
       !q ||
-      pickText(d.title, locale).toLowerCase().includes(q) ||
-      d.title.ru.toLowerCase().includes(q) ||
-      pickText(d.description, locale).toLowerCase().includes(q);
+      searchKey(pickText(d.title, locale)).includes(q) ||
+      searchKey(d.title.ru).includes(q) ||
+      searchKey(pickText(d.description, locale)).includes(q);
     const visible = dishes.filter((d) => d.state === "published" && match(d));
     const known = new Set(categories.map((c) => c.id));
     const toRows = (items: Dish[]): Row[] => {

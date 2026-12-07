@@ -24,12 +24,12 @@ const labels: Record<string, {
   },
   uz: {
     title: "Valyuta kursi",
-    sub: "O'zbekiston Markaziy banki rasmiy kursi",
-    source: "Manba: O'zR MB",
-    usd: "AQSH dollari",
+    sub: "Özbekiston Markaziy banki rasmiy kursi",
+    source: "Manba: ÖzR MB",
+    usd: "AQŞ dollari",
     eur: "Yevro",
     rub: "Rossiya rubli",
-    uzs: "O'zbek so'mi",
+    uzs: "Özbek sömi",
     inputLabel: "Miqdorni kiriting",
     resultLabel: "Olasiz",
   },
@@ -244,7 +244,7 @@ export function CurrencyWidget({ locale }: { locale: string }) {
             <button
               type="button"
               onClick={swap}
-              aria-label={locale === "uz" ? "Valyutalarni almashtirish" : locale === "en" ? "Swap currencies" : "Поменять валюты местами"}
+              aria-label={locale === "uz" ? "Valyutalarni almaştiriş" : locale === "en" ? "Swap currencies" : "Поменять валюты местами"}
               className="group flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--line)] bg-[var(--paper)] shadow-sm transition-all hover:rotate-180 hover:border-[var(--forest)]/50 hover:bg-[var(--forest)]/8"
             >
               <svg className="h-4 w-4 text-[var(--muted)] group-hover:text-[var(--forest-dark)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>

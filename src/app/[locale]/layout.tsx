@@ -229,7 +229,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
       </head>
       <body suppressHydrationWarning>
         <a href="#main" className="skip-link">
-          {locale === "uz" ? "Asosiy qismga o'tish" : locale === "en" ? "Skip to content" : "К содержимому"}
+          {locale === "uz" ? "Asosiy qismga ötiş" : locale === "en" ? "Skip to content" : "К содержимому"}
         </a>
         {/* Reading-progress rail — pure CSS off --scroll-progress, so it costs
             one composited scaleX per frame and works with or without Lenis. */}
