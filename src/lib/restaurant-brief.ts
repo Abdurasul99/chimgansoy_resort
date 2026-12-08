@@ -47,12 +47,12 @@ export function restaurantInfo(settings: RestaurantSettings, lang: Lang): string
   const hours = settings.hoursOpen && settings.hoursClose ? `Часы работы: ${settings.hoursOpen}–${settings.hoursClose}.` : "Часы работы на сайте не указаны — подскажет ресторан по телефону.";
   const phones = settings.phones.length ? settings.phones.join(", ") : contacts.phone;
   return [
-    `Ресторан «${pickText(settings.name, "ru")}» — на территории курорта, открыт для всех, в том числе для гостей дневного отдыха и тех, кто не живёт у нас. Кухня, бар, завтраки; зал с окнами на горы и терраса.`,
+    `Ресторан «${settings.name[lang]?.trim() || pickText(settings.name, "ru")}» — на территории курорта, открыт для всех, в том числе для гостей дневного отдыха и тех, кто не живёт у нас. Кухня, бар, завтраки; зал с окнами на горы и терраса.`,
     hours,
     `Цены в сумах; обслуживание — +${SAZANCHIK_SERVICE_PERCENT}% к счёту.`,
     `Телефон ресторана: ${phones}. Из домика — внутренний номер ${SAZANCHIK_EXTENSION}. Доставка и еда с собой — ${SAZANCHIK_DELIVERY_PHONE} (готовят, упаковывают, выдают через окно выдачи).`,
     `Блюда «на заказ» (праздничный плов, казан-кабоб и др.) — только по предварительному заказу по телефону.`,
-    `Онлайн-заказа и брони столов на сайте нет — не предлагай их.`,
+    `Онлайн-заказа и брони столов на сайте нет — не предлагай их. Бар и напитки в меню сайта не опубликованы — про напитки (в т.ч. алкоголь) уточнять в ресторане; блюд и цен, которых нет в справке, не выдумывай.`,
     settings.state === "hidden"
       ? `Instagram ${SAZANCHIK_INSTAGRAM_HANDLE}.`
       : `Меню с фото: ${SITE}/${lang}/restaurant. Instagram ${SAZANCHIK_INSTAGRAM_HANDLE}.`,
@@ -152,7 +152,13 @@ export function findDishes(menu: Menu, query: string, lang: Lang): { lines: stri
  * Ответ lookup_facts('menu') — одной строкой справки, которую
  * concierge режет под остаток квоты (clipFacts).
  */
-export function restaurantAnswer(settings: RestaurantSettings, menu: Menu, query: string, lang: Lang): string {
+export function restaurantAnswer(
+  settings: RestaurantSettings,
+  menu: Menu,
+  query: string,
+  lang: Lang,
+  opts: { fromMessage?: boolean } = {},
+): string {
   const q = query.trim();
   const aboutMeals = MEAL_RE.test(norm(q));
   // Ответ на вопрос — первым: concierge режет справку с конца под квоту.
@@ -172,8 +178,10 @@ export function restaurantAnswer(settings: RestaurantSettings, menu: Menu, query
     const { lines } = findDishes(m, q, lang);
     if (lines.length) {
       head.push(`НАЙДЕНО В МЕНЮ по «${q}» (цена в сумах, без ${SAZANCHIK_SERVICE_PERCENT}% обслуживания):\n${lines.join("\n")}`);
-    } else {
+    } else if (!opts.fromMessage) {
       // Меню сайта — не всё, что есть: бар и напитки в нём не опубликованы.
+      // По всему сообщению гостя («шале на 20-е и есть ли ресторан?») блюдо
+      // может просто не называться — тогда «не нашлось» только путает.
       head.push(
         `«${q}» в опубликованном меню не нашлось. Цену не выдумывай и не утверждай, что этого нет в ресторане: бар, напитки и сезонные блюда могут быть не в меню сайта — предложи уточнить по телефону ресторана и назови похожее из разделов.`,
       );

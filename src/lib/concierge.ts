@@ -1,6 +1,7 @@
 import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
 import { refundHint } from "@/lib/refund-hint";
-import { toNewUzbek } from "@/lib/uz-alphabet";
+import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
+import { promoBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
 import { quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -29,10 +30,41 @@ import { answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isH
  * (и тестам) Postgres не нужен. Сбой базы читатель не роняет — меню пустое,
  * и справка велит не выдумывать цены.
  */
-async function restaurantFacts(query: string, lang: ConciergeLocale): Promise<string> {
+async function restaurantFacts(query: string, lang: ConciergeLocale, opts: { fromMessage?: boolean } = {}): Promise<string> {
   const { getRestaurantMenu, getRestaurantSettings } = await import("@/lib/restaurant/live");
   const [settings, menu] = await Promise.all([getRestaurantSettings(), getRestaurantMenu()]);
-  return restaurantAnswer(settings, menu, query, lang);
+  return restaurantAnswer(settings, menu, query, lang, opts);
+}
+
+/**
+ * Справка, подложенная к вопросу заранее — по его смыслу, без вызова
+ * инструмента.
+ *
+ * Проверка на проде 08.12.2026: на «Какие супы есть в ресторане?» модель меню
+ * не открыла и ответила «широкий выбор» с телефоном курорта, на «Можно на Новый
+ * год?» — пообещала перенос предоплаты (пакет без возврата И переноса) и не
+ * назвала цен. Вызов инструмента — её решение, и она его не принимала. Когда
+ * тема видна по словам гостя, справку даёт код: факты точные, а ответ — за
+ * один проход вместо двух, то есть вдвое меньше токенов из минутной квоты
+ * Groq (два тяжёлых вопроса за минуту и так упираются в неё — тогда 502).
+ *
+ * Одна справка на вопрос, акции — первыми: «ужин на Новый год» — это пакет.
+ */
+const PROMO_Q = /(нов(ый|ого|ом|ым)\s+год|новогод|31\s*декабр|31\.12|1\s*января|yangi\s*yil|new\s*year|акци|скидк|aksiya|chegirma|discount|promo|день\s*рожд|birthday|tug'ilgan)/;
+// Без «кухн» (кухня в шале — не ресторан) и с границами там, где корень живёт
+// в чужих словах: «с супругой», «приеду», «рыбалка», «среда».
+const FOOD_Q =
+  /(ресторан|сазанчик|меню|блюд|суп(?!р)|шашлык|плов|пицц|салат|десерт|рыб(а|ы|у|ой|ное)(?![а-я])|поесть|покушать|перекус|обед|ужин|завтрак|питани|(?<![а-я])ед[ауы](?![а-я])|напит|пиво|вино|кофе|restoran|sazanchik|menyu|taom|ovqat|tushlik|nonushta|ichimlik|restaurant|menu|food|dish\b|lunch|dinner|breakfast|meal|drink)/;
+
+async function factsForQuestion(question: string, lang: ConciergeLocale): Promise<string> {
+  const q = toOldUzbek(question.toLowerCase().replace(/ё/g, "е"));
+  try {
+    if (PROMO_Q.test(q)) return promoBrief();
+    if (FOOD_Q.test(q)) return await restaurantFacts(question, lang, { fromMessage: true });
+  } catch (e) {
+    console.error("[chat] справка к вопросу не собрана:", e instanceof Error ? e.message : e);
+  }
+  return "";
 }
 
 async function weatherForConcierge() {
@@ -212,11 +244,16 @@ const callWithFallback = callModel;
  * desk. The prompt says so, but a 20–120B model still tacks it on maybe a third
  * of the time, so this enforces it.
  *
- * Only fires when the turn used the weather tool and did NOT touch availability
- * — a mixed answer ("it's 22° and the chalet costs …") keeps the line.
+ * 08.12.2026 (проверка на проде): оговорка стояла и под «завтрак включён?»,
+ * «какие супы?», «ты бот?» — сухо и лишне, владелец просил бота приветливее.
+ * Теперь она остаётся, только если ход трогал шахматку (цены, свободные
+ * домики) или гость спрашивал про бронь, оплату, отмену, возврат, перенос.
  */
-function stripDisclaimer(reply: string, toolsUsed: Set<string>): string {
-  if (!toolsUsed.has("get_weather") || toolsUsed.has("check_availability") || toolsUsed.has("find_free_dates")) return reply;
+const BOOKING_WORDS = /(брон|оплат|предоплат|отмен|возврат|верн|перен|цен|стоим|сколько|bron|tölov|to'lov|bekor|qaytar|köçir|ko'chir|narx|qancha|book|pay|cancel|refund|resched|price|cost|how much)/i;
+
+function stripDisclaimer(reply: string, toolsUsed: Set<string>, question = ""): string {
+  if (toolsUsed.has("check_availability") || toolsUsed.has("find_free_dates")) return reply;
+  if (BOOKING_WORDS.test(toOldUzbek(question.toLowerCase()))) return reply;
   // Cut from the disclaimer to the end rather than dropping whole lines: the
   // model often puts it in the same paragraph as the forecast, so a line filter
   // would either miss it or take the weather with it. The prompt always places
@@ -286,12 +323,15 @@ export async function answerConcierge(
   // Вопрос про отмену проживания — ступень лестницы считает код (refund-hint):
   // на коротком рассуждении модель путала «6 дней ≥ 5 суток» (04.12.2026).
   const refund = refundHint(lastUser);
-  const pricing = await getPricing();
+  const [pricing, facts] = await Promise.all([getPricing(), factsForQuestion(lastUser, menuLang)]);
   const messages: GroqMsg[] = [
     { role: "system", content: buildSystemPrompt(locale, pricing) },
     ...history,
     ...(opts.note ? [{ role: "system" as const, content: opts.note }] : []),
     ...(refund ? [{ role: "system" as const, content: refund }] : []),
+    ...(facts
+      ? [{ role: "system" as const, content: `СПРАВКА К ВОПРОСУ ГОСТЯ (из базы курорта; отвечай по ней, инструмент для этого вызывать не нужно):\n${facts}` }]
+      : []),
     langDirective,
   ];
 
@@ -413,7 +453,7 @@ export async function answerConcierge(
       msg = data.choices?.[0]?.message;
     }
 
-    let reply = htmlToChat(stripDisclaimer(msg?.content?.trim() ?? "", toolsUsed));
+    let reply = htmlToChat(stripDisclaimer(msg?.content?.trim() ?? "", toolsUsed, lastUser));
 
     /**
      * Обрезанный на лимите ответ — тот же исчерпанный бюджет, что и пустой:
@@ -469,7 +509,7 @@ export async function answerConcierge(
       if (retry.ok && retry.res.ok) {
         const again = (await retry.res.json()) as GroqResponse;
         logUsage("retry", retry.target.model, again.usage);
-        reply = htmlToChat(stripDisclaimer(again.choices?.[0]?.message?.content?.trim() ?? "", toolsUsed));
+        reply = htmlToChat(stripDisclaimer(again.choices?.[0]?.message?.content?.trim() ?? "", toolsUsed, lastUser));
       }
     }
 

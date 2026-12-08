@@ -124,7 +124,8 @@ type Lang = "ru" | "uz" | "en";
 export function guestLang(text: string, languageCode?: string): Lang {
   const fallback: Lang = languageCode === "uz" ? "uz" : languageCode === "en" ? "en" : "ru";
   const lang = replyLanguage(text, fallback);
-  return lang === "other" ? "en" : lang;
+  // Непонятная латиница у гостя с узбекским Telegram — скорее узбекский.
+  return lang === "other" ? (languageCode === "uz" ? "uz" : "en") : lang;
 }
 
 function isNight(now = Date.now()): boolean {
@@ -136,72 +137,118 @@ function isNight(now = Date.now()): boolean {
 const COPY = {
   ru: {
     button: "👤 Написать администратору",
-    start: `Здравствуйте! Это горный курорт CHIMGAN DARBAZA 🏔\nСпросите про домики, цены и свободные даты, тюбинг, дорогу, бронирование и отмену — отвечу сразу. Фото и локацию пришлю по кнопкам ниже.\nНужен администратор — напишите «позовите администратора» или сразу в ${HANDLE}.`,
-    handover: `Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
-    aiFailed: `Сейчас не получается ответить. Нажмите кнопку ниже — администратор ${HANDLE} ответит, ваш вопрос уже вписан.`,
-    limit: "Вопросов много — дальше лучше с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
-    night: "Сейчас ночь — администратор ответит утром, после 08:00.",
+    start: `Здравствуйте{name}! 👋 Добро пожаловать в CHIMGAN DARBAZA — горный курорт в Чимгане, на высоте 1700 м 🏔\n\nС удовольствием помогу:\n🏡 свободные домики и цены на ваши даты\n👨‍👩‍👧 условия для детей\n🍽 ресторан «Сазанчик» и меню\n🛷 тюбинг-горка\n🚗 как к нам добраться\n\nПросто напишите вопрос, например: «Есть шале на 20–21 декабря? Нас 2 взрослых и ребёнок 6 лет».\nФото и локация — кнопками ниже 👇\nНужен администратор — напишите «позовите администратора» или сразу в ${HANDLE}.`,
+    handover: `С радостью соединю 😊 Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
+    aiFailed: `Извините, сейчас не получается ответить 🙏 Нажмите кнопку ниже — администратор ${HANDLE} ответит лично, ваш вопрос уже вписан.`,
+    limit: "Спасибо за вопросы! 😊 Дальше удобнее с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
+    night: "Сейчас ночь 🌙 — администратор ответит утром, после 08:00.",
     urgent: `Если срочно — позвоните: ${contacts.phone}`,
-    nonText: "Я понимаю только текст — напишите вопрос словами. Фото или документ можно отправить администратору: кнопка ниже.",
+    nonText: "Я пока понимаю только текст 🙏 Напишите вопрос словами. Фото или документ можно отправить администратору — кнопка ниже.",
     photos: "📸 Фото",
     location: "📍 Локация",
-    choose: "Какие фото показать?",
-    preview: "Коротко о курорте — домики, территория, горка и ресторан. Больше фото — кнопками ниже.",
-    afterRestaurant: "Меню и цены блюд — спросите, например: «сколько стоит плов?» или «какие есть супы?»",
-    afterAlbum: "Цены и свободные даты — напишите даты заезда и выезда, сколько взрослых и есть ли дети (сколько им лет).",
-    noPhotos: "Фото юрты скоро добавим. Пока могу показать глэмпинг, шале, территорию и горку — кнопки ниже.",
+    choose: "Какие фото показать? 📸",
+    preview: "Добро пожаловать 🏔 Коротко о курорте — домики, территория, горка и ресторан. Больше фото — кнопками ниже.",
+    afterRestaurant: "Приятного аппетита заранее 😊 Спросите про меню и цены, например: «сколько стоит плов?» или «какие есть супы?»",
+    afterAlbum: "Хотите узнать цены? 😊 Просто напишите даты заезда и выезда, сколько взрослых и есть ли дети (сколько им лет) — проверю свободные домики.",
+    noPhotos: "Фото юрты скоро добавим 🙏 Пока могу показать глэмпинг, шале, территорию, горку и ресторан — кнопки ниже.",
     cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен), в WhatsApp ${contacts.phone} или через форму на сайте: ${SITE}/ru/contact. Срок считается от момента отправки туда. Этот чат с ботом официальным каналом не является.`,
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
+    hello: "Здравствуйте{name}! 😊 Чем могу помочь? Подскажу свободные домики и цены, расскажу про ресторан, тюбинг и дорогу. Фото и локация — кнопками ниже 👇",
+    thanks: "Пожалуйста! 😊 Будем рады видеть вас в CHIMGAN DARBAZA 🏔 Появятся вопросы — пишите, я на связи.",
+    ack: "Хорошо 😊 Появятся вопросы — пишите, я на связи.",
   },
   uz: {
     button: "👤 Administratorga yoziş",
-    start: `Assalomu alaykum! Bu CHIMGAN DARBAZA toğ kurorti 🏔\nUyçalar, narxlar va böş sanalar, tyubing, yöl, bron qiliş va bekor qiliş haqida sörang — darhol javob beraman. Rasmlar va lokatsiyani quyidagi tugmalar orqali yuboraman.\nAdministrator kerak bölsa — «administratorni çaqiring» deb yozing yoki töğridan-töğri ${HANDLE} ga yozing.`,
-    handover: `Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
-    aiFailed: `Hozir javob bera olmayapman. Quyidagi tugmani bosing — administrator ${HANDLE} javob beradi, savolingiz allaqaçon yozilgan.`,
-    limit: "Savollar köp — davomini administrator bilan gaplaşgan ma'qul: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
-    night: "Hozir tun — administrator ertalab, soat 08:00 dan keyin javob beradi.",
+    start: `Assalomu alaykum{name}! 👋 CHIMGAN DARBAZA ga xuş kelibsiz — Çimyondagi 1700 m balandlikdagi toğ kurorti 🏔\n\nMamnuniyat bilan yordam beraman:\n🏡 böş uyçalar va sanalaringizga narxlar\n👨‍👩‍👧 bolalar uçun şartlar\n🍽 «Sazanchik» restorani va menyu\n🛷 tyubing tepaligi\n🚗 bizga qanday yetib keliş\n\nSavolingizni yozing, masalan: «20–21-dekabrga şale bormi? 2 katta va 6 yoşli bola».\nRasmlar va lokatsiya — quyidagi tugmalarda 👇\nAdministrator kerak bölsa — «administratorni çaqiring» deb yozing yoki töğridan-töğri ${HANDLE} ga yozing.`,
+    handover: `Mamnuniyat bilan ulayman 😊 Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
+    aiFailed: `Keçirasiz, hozir javob bera olmayapman 🙏 Quyidagi tugmani bosing — administrator ${HANDLE} özi javob beradi, savolingiz allaqaçon yozilgan.`,
+    limit: "Savollaringiz uçun rahmat! 😊 Davomini administrator bilan gaplaşgan qulayroq: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
+    night: "Hozir tun 🌙 — administrator ertalab, soat 08:00 dan keyin javob beradi.",
     urgent: `Şoşilinç bölsa, qönğiroq qiling: ${contacts.phone}`,
-    nonText: "Men faqat matnni tuşunaman — savolingizni söz bilan yozing. Rasm yoki hujjatni administratorga yuborişingiz mumkin: quyidagi tugma.",
+    nonText: "Men hozirça faqat matnni tuşunaman 🙏 Savolingizni söz bilan yozing. Rasm yoki hujjatni administratorga yuborişingiz mumkin — quyidagi tugma.",
     photos: "📸 Rasmlar",
     location: "📍 Lokatsiya",
-    choose: "Qaysi rasmlarni körsatay?",
-    preview: "Kurort haqida qisqaça — uyçalar, hudud, tepalik va restoran. Köproq rasm — quyidagi tugmalarda.",
-    afterRestaurant: "Menyu va taomlar narxini sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
-    afterAlbum: "Narxlar va böş sanalar uçun kiriş va çiqiş sanalarini, kattalar sonini va bolalar bölsa — ularning yoşini yozing.",
-    noPhotos: "Yurta rasmlarini tez orada qöşamiz. Hozirça glemping, şale, hudud va tepalikni körsata olaman — quyidagi tugmalar.",
+    choose: "Qaysi rasmlarni körsatay? 📸",
+    preview: "Xuş kelibsiz 🏔 Kurort haqida qisqaça — uyçalar, hudud, tepalik va restoran. Köproq rasm — quyidagi tugmalarda.",
+    afterRestaurant: "Yoqimli iştaha 😊 Menyu va taomlar narxini sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
+    afterAlbum: "Narxlarni bilmoqçimisiz? 😊 Kiriş va çiqiş sanalarini, kattalar sonini va bolalar bölsa — ularning yoşini yozing, böş uyçalarni tekşirib beraman.",
+    noPhotos: "Yurta rasmlarini tez orada qöşamiz 🙏 Hozirça glemping, şale, hudud, tepalik va restoranni körsata olaman — quyidagi tugmalar.",
     cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor), WhatsApp ${contacts.phone} ga yoki saytdagi forma orqali yozing: ${SITE}/uz/contact. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bot bilan bu çat rasmiy kanal emas.`,
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
+    hello: "Assalomu alaykum{name}! 😊 Qanday yordam bera olaman? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman. Rasmlar va lokatsiya — quyidagi tugmalarda 👇",
+    thanks: "Arzimaydi! 😊 Sizni CHIMGAN DARBAZA da kutamiz 🏔 Savollar bölsa — yozing, men aloqadaman.",
+    ack: "Yaxşi 😊 Savollar bölsa — yozing, men aloqadaman.",
   },
   en: {
     button: "👤 Message the administrator",
-    start: `Hello! This is the CHIMGAN DARBAZA mountain resort 🏔\nAsk about cabins, prices and free dates, tubing, directions, booking and cancellation — I'll answer right away. Photos and the location are on the buttons below.\nNeed the administrator? Write “call the administrator” or message ${HANDLE} directly.`,
-    handover: `Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
-    aiFailed: `I can't answer right now. Tap the button below — our administrator ${HANDLE} will reply; your question is already typed in.`,
-    limit: "That's a lot of questions — it's best to continue with our administrator: tap the button below, your last question is already typed in.",
-    night: "It's night now — the administrator will reply in the morning, after 08:00.",
+    start: `Hello{name}! 👋 Welcome to CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nHappy to help with:\n🏡 free cabins and prices for your dates\n👨‍👩‍👧 terms for children\n🍽 the Sazanchik restaurant and menu\n🛷 the tubing hill\n🚗 how to get here\n\nJust type your question, for example: “Is a chalet free on 20–21 December? 2 adults and a 6-year-old.”\nPhotos and the location are on the buttons below 👇\nNeed the administrator? Write “call the administrator” or message ${HANDLE} directly.`,
+    handover: `Happy to connect you 😊 Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
+    aiFailed: `Sorry, I can't answer right now 🙏 Tap the button below — our administrator ${HANDLE} will reply personally; your question is already typed in.`,
+    limit: "Thank you for all the questions! 😊 It's easier to continue with our administrator: tap the button below, your last question is already typed in.",
+    night: "It's night now 🌙 — the administrator will reply in the morning, after 08:00.",
     urgent: `If it's urgent, call ${contacts.phone}`,
-    nonText: "I can only read text — please type your question. You can send photos or documents to the administrator: button below.",
+    nonText: "For now I can only read text 🙏 Please type your question. You can send photos or documents to the administrator — button below.",
     photos: "📸 Photos",
     location: "📍 Location",
-    choose: "Which photos would you like to see?",
-    preview: "The resort at a glance — cabins, grounds, the tubing hill and the restaurant. More photos on the buttons below.",
-    afterRestaurant: "Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
-    afterAlbum: "For prices and free dates, send your check-in and check-out dates, the number of adults and, if children are coming, their ages.",
-    noPhotos: "Photos of the yurt are coming soon. For now I can show the glamping, chalet, grounds and tubing hill — buttons below.",
+    choose: "Which photos would you like to see? 📸",
+    preview: "Welcome 🏔 The resort at a glance — cabins, grounds, the tubing hill and the restaurant. More photos on the buttons below.",
+    afterRestaurant: "Enjoy your meal in advance 😊 Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
+    afterAlbum: "Want to know the prices? 😊 Send your check-in and check-out dates, the number of adults and, if children are coming, their ages — I'll check free cabins.",
+    noPhotos: "Photos of the yurt are coming soon 🙏 For now I can show the glamping, chalet, grounds, tubing hill and restaurant — buttons below.",
     cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready), to WhatsApp ${contacts.phone} or via the form on the website: ${SITE}/en/contact. The deadline counts from the moment you send it there. This chat with the bot is not an official channel.`,
     draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
+    hello: "Hello{name}! 😊 How can I help? I can check free cabins and prices and tell you about the restaurant, tubing and directions. Photos and the location are on the buttons below 👇",
+    thanks: "You're welcome! 😊 We'd love to see you at CHIMGAN DARBAZA 🏔 If anything else comes up, just write.",
+    ack: "Great 😊 If anything comes up, just write.",
   },
 } as const;
 
 function copy(lang: Lang, key: keyof (typeof COPY)["ru"]): string {
   return COPY[lang][key];
 }
+
+/** «Здравствуйте{name}!» → «Здравствуйте, Анна!»; имени нет — «Здравствуйте!». */
+function withName(text: string, name?: string): string {
+  const n = (name ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 32);
+  return text.replace("{name}", n ? `, ${n}` : "");
+}
+
+/**
+ * «Привет», «спасибо», «ок» — тёплый ответ сразу, без ИИ (владелец, 08.12.2026:
+ * «сделай более приветливый»). Модель на такое тратила бы 6 000 токенов
+ * минутной квоты Groq — общей с сайтом — и 2–5 секунд гостя. Только когда
+ * сообщение целиком — приветствие или благодарность: «Здравствуйте, есть
+ * шале на субботу?» идёт к консьержу.
+ */
+const GREETING_RE =
+  /^(привет|приветствую|здравствуй|здравствуйте|здрасте|добрый (день|вечер)|доброе утро|доброго (дня|вечера|утра|времени суток)|салам|салам алейкум|ассалому алайкум|assalomu alaykum|assalomu aleykum|assalom|salom|salom aleykum|hi|hello|hey|good (morning|afternoon|evening))( (всем|друзья|there|everyone))?$/;
+const THANKS_RE =
+  /^((большое |огромное )?спасибо( большое| огромное| вам)?|спс|благодарю( вас)?|rahmat|katta rahmat|rahmat sizga|thanks|thank you|thank you very much|thanks a lot|thx)$/;
+const ACK_RE = /^(ок|окей|ok|okay|хорошо|понятно|ясно|понял|поняла|ладно|отлично|супер|договорились|yaxshi|tushunarli|xo'p|xop|mayli|got it|fine|great|cool|perfect)$/;
+
+export function smallTalk(text: string): "hello" | "thanks" | "ack" | null {
+  const t = normalize(text).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+  if (!t || t.length > 40) return null;
+  if (GREETING_RE.test(t)) return "hello";
+  if (THANKS_RE.test(t)) return "thanks";
+  if (ACK_RE.test(t)) return "ack";
+  return null;
+}
+
+/**
+ * ИИ занят (минутный лимит Groq: два тяжёлых вопроса за минуту в него
+ * упираются, проверка на проде 08.12.2026) — одна повторная попытка через
+ * 15 секунд. В мессенджере гость видит «печатает…» и подождёт; это лучше,
+ * чем «не получается ответить». В тестах — без паузы.
+ */
+const AI_RETRY_MS = process.env.VITEST ? 0 : 15_000;
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Ссылка в чат @chimgandarbaza с готовым черновиком. Черновик — на языке
@@ -502,6 +549,11 @@ async function answer(chatId: number, text: string): Promise<void> {
   let out;
   try {
     out = await answerConcierge(history, s.lang, cancel ? { note: CANCEL_NOTE } : {});
+    if (!out.ok && out.error !== "bad_request" && out.error !== "no_keys") {
+      console.warn(`[assistant-bot] chat ${chatId}: ИИ не ответил (${out.error}), повтор через ${AI_RETRY_MS} мс`);
+      await pause(AI_RETRY_MS);
+      out = await answerConcierge(history, s.lang, cancel ? { note: CANCEL_NOTE } : {});
+    }
   } finally {
     clearInterval(timer);
   }
@@ -538,13 +590,20 @@ async function onMessage(m: TgMessage): Promise<void> {
 
   if (/^\/(start|help|menu)\b/.test(text)) {
     s.lang = guestLang("", m.from?.language_code);
-    await send(chatId, esc(copy(s.lang, "start")), mainKeyboard(s.lang));
+    await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)), mainKeyboard(s.lang));
     return;
   }
 
   s.lang = guestLang(text, m.from?.language_code);
   if (wantsHuman(text)) {
     await toAdmin(chatId, "handover");
+    return;
+  }
+
+  const talk = smallTalk(text);
+  if (talk) {
+    const body = talk === "hello" ? withName(copy(s.lang, "hello"), m.from?.first_name) : copy(s.lang, talk);
+    await send(chatId, esc(body), mainKeyboard(s.lang));
     return;
   }
 

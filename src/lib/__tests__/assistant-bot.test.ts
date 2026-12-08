@@ -155,7 +155,9 @@ describe("чат с ботом", () => {
   it("/start — приветствие, кнопки фото и локации, БЕЗ кнопки к администратору", async () => {
     await handleAssistantUpdate(msg("/start"));
     const [m] = sent();
-    expect(String(m.body.text)).toMatch(/^Здравствуйте! Это горный курорт CHIMGAN DARBAZA/);
+    // Владелец, 08.12.2026: «более приветливый» — по имени и с перечнем, чем помочь.
+    expect(String(m.body.text)).toMatch(/^Здравствуйте, Азиз! 👋 Добро пожаловать в CHIMGAN DARBAZA/);
+    expect(String(m.body.text)).toMatch(/🍽 ресторан «Сазанчик» и меню/);
     // Владелец, 08.12.2026: бот не представляется ИИ-помощником.
     expect(String(m.body.text)).not.toMatch(/ИИ|искусственн|нейросет|бот/i);
     // Владелец, 08.12.2026: кнопку «Написать администратору» — убрать.
@@ -227,7 +229,7 @@ describe("чат с ботом", () => {
     for (let i = 0; i < 20; i++) await handleAssistantUpdate(msg(`вопрос ${i}`));
     await handleAssistantUpdate(msg("ещё вопрос"));
     expect(answerConcierge).toHaveBeenCalledTimes(20);
-    expect(String(sent().at(-1)!.body.text)).toMatch(/Вопросов много/);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/Дальше удобнее с администратором/);
   });
 
   it("узбекский гость — ответ на узбекском; позвал администратора — кнопка и черновик новой латиницей", async () => {
@@ -237,6 +239,39 @@ describe("чат с ботом", () => {
     const b = button(sent().at(-1)!);
     expect(b.text).toBe("👤 Administratorga yoziş");
     expect(draftOf(b.url!)).toMatch(/^Assalomu alaykum!\nSavol: /);
+  });
+
+  it("ИИ занят — одна повторная попытка, гость получает ответ, а не отказ", async () => {
+    answerConcierge.mockResolvedValueOnce({ ok: false, error: "unavailable" });
+    await handleAssistantUpdate(msg("Есть свободные домики на субботу?"));
+    expect(answerConcierge).toHaveBeenCalledTimes(2);
+    expect(String(sent().at(-1)!.body.text)).not.toMatch(/не получается ответить/);
+  });
+
+  it("«Привет», «Спасибо», «Ок» — тёплый ответ сразу, без ИИ", async () => {
+    await handleAssistantUpdate(msg("Привет!"));
+    await handleAssistantUpdate(msg("Спасибо большое 🙏"));
+    await handleAssistantUpdate(msg("ок"));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    const [hello, thanks, ack] = sent().map((m) => String(m.body.text));
+    expect(hello).toMatch(/^Здравствуйте, Азиз! 😊 Чем могу помочь\?/);
+    expect(thanks).toMatch(/^Пожалуйста! 😊 Будем рады видеть вас в CHIMGAN DARBAZA/);
+    expect(ack).toMatch(/^Хорошо 😊/);
+    expect(callbacks(sent()[0])).toEqual(["m:photos", "m:loc"]);
+  });
+
+  it("приветствие с вопросом — к консьержу, а не шаблон", async () => {
+    await handleAssistantUpdate(msg("Здравствуйте, есть шале на субботу?"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+  });
+
+  it("по-узбекски и по-английски — приветствие и благодарность на языке гостя", async () => {
+    await handleAssistantUpdate(msg("Assalomu alaykum", { from: { id: GUEST, first_name: "Aziz", language_code: "uz" } }));
+    await handleAssistantUpdate(msg("Thank you!", { from: { id: GUEST, language_code: "en" } }));
+    const [uz, en] = sent().map((m) => String(m.body.text));
+    expect(uz).toMatch(/^Assalomu alaykum, Aziz! 😊 Qanday yordam bera olaman\?/);
+    expect(en).toMatch(/^You're welcome! 😊/);
+    expect(answerConcierge).not.toHaveBeenCalled();
   });
 
   it("фото без подписи — одна подсказка писать текстом, без ИИ", async () => {
