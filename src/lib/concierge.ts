@@ -283,11 +283,21 @@ function guestMentionedKids(history: ChatMsg[]): boolean {
   return history.some((m) => m.role === "user" && KID_WORDS.test(toOldUzbek(m.content.toLowerCase())));
 }
 
-/** В ответе есть вопрос о детях: фраза про детей с «?» или с просьбой назвать возраст. */
-function asksAboutKids(reply: string): boolean {
-  return reply
+/**
+ * Что из «спроси о детях и назови их цены» модель уже сделала.
+ *
+ * asked — фраза про детей с «?» или с просьбой («подскажите», «ayting»,
+ * «tell me»): «Для уточнения детей (возраст) перейдите на страницу брони»
+ * (прод, 08.12.2026) — не вопрос. priced — строка про детей с суммой или
+ * «бесплатно».
+ */
+function kidsCovered(reply: string): { asked: boolean; priced: boolean } {
+  const kid = (s: string) => KID_WORDS.test(toOldUzbek(s.toLowerCase()));
+  const asked = reply
     .split(/(?<=[.!?\n])/)
-    .some((s) => KID_WORDS.test(toOldUzbek(s.toLowerCase())) && /\?|возраст|yosh|yoş|\bage/i.test(s));
+    .some((s) => kid(s) && /\?|подскажите|скажите|напишите|сообщите|уточните\s+(возраст|сколько)|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i.test(s));
+  const priced = reply.split("\n").some((l) => kid(l) && /\d{1,3}(?:\s\d{3})+|бесплатн|bepul|free/i.test(l));
+  return { asked, priced };
 }
 
 const PAY_FIRST_LINE =
@@ -572,8 +582,10 @@ export async function answerConcierge(
     // букв не знает. «other» — гость написал «Assalomu alaykum» без признаков из
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
-    if (kidsAsk && lang !== "other" && !guestMentionedKids(history) && !asksAboutKids(reply)) {
-      reply = beforeDisclaimer(reply, kidsQuestion(lang, pricing, kidsAsk === "new_year"));
+    if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
+      const { asked, priced } = kidsCovered(reply);
+      const part = asked ? (priced ? null : "prices") : priced ? "ask" : "full";
+      if (part) reply = beforeDisclaimer(reply, kidsQuestion(lang, pricing, kidsAsk === "new_year", part));
     }
     return { ok: true, reply };
   } catch (err) {

@@ -151,7 +151,13 @@ export function childrenRules(live: Pick<LivePricing, "extraGuest">): string {
  * декабря» она назвала цену и не спросила — concierge дописывает эту строку
  * сам, если в ответе вопроса о детях нет.
  */
-export function kidsQuestion(lang: "ru" | "uz" | "en", live: Pick<LivePricing, "extraGuest">, newYear = false): string {
+export function kidsQuestion(
+  lang: "ru" | "uz" | "en",
+  live: Pick<LivePricing, "extraGuest">,
+  newYear = false,
+  // ask — модель цены детей уже назвала, prices — уже спросила о детях.
+  part: "full" | "ask" | "prices" = "full",
+): string {
   const free = newYear ? NEW_YEAR_EXTRA_GUEST.freeThroughAge : extraGuestPricing.freeThroughAge;
   const from = extraGuestPricing.chargedFromAge;
   const adult = extraGuestPricing.adultFromAge;
@@ -159,19 +165,35 @@ export function kidsQuestion(lang: "ru" | "uz" | "en", live: Pick<LivePricing, "
   const night = sum(live.extraGuest.child);
   const chalet = OCC.cottage.base;
   const small = OCC.glamping.base;
-  if (lang === "uz") {
-    return newYear
-      ? `👶 Siz bilan bolalar ham böladimi? Yoşini ayting: yangi yil paketida ${free} yoşgaça — bepul, ${from}–${adult - 1} yoş — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm butun paket uçun.`
-      : `👶 Siz bilan bolalar ham böladimi? Yoşini ayting: ${free} yoşgaça — bepul; ${from}–${adult - 1} yoş — uyça standarti doirasida bepul (şale — ${chalet} örin, glemping va yurta — ${small}), undan ortiq — bir keça uçun ${night} söm; ${adult} yoşdan — kattalar kabi.`;
-  }
-  if (lang === "en") {
-    return newYear
-      ? `👶 Will any children be coming with you? Tell me their ages: in the New Year package up to ${free} — free, ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS for the whole package.`
-      : `👶 Will any children be coming with you? Tell me their ages: up to ${free} — free; ${from}–${adult - 1} — free within the cabin's standard places (chalet — ${chalet}, glamping and yurt — ${small}), beyond that ${night} UZS per night; from ${adult} — as an adult.`;
-  }
-  return newYear
-    ? `👶 Будут ли с вами дети? Подскажите их возраст: в новогоднем пакете до ${free} лет — бесплатно, ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум за весь пакет.`
-    : `👶 Будут ли с вами дети? Подскажите их возраст: до ${free} лет — бесплатно; ${from}–${adult - 1} лет — бесплатно в пределах стандарта домика (шале — ${chalet} места, глэмпинг и юрта — ${small}), сверх — ${night} сум за ночь; с ${adult} лет — как взрослый.`;
+  const text = {
+    uz: {
+      ask: "Siz bilan bolalar ham böladimi? Yoşini ayting",
+      done: "aniq hisoblab beraman.",
+      pricesHead: "Bolalar uçun narxlar",
+      prices: newYear
+        ? `yangi yil paketida ${free} yoşgaça — bepul, ${from}–${adult - 1} yoş — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm butun paket uçun.`
+        : `${free} yoşgaça — bepul; ${from}–${adult - 1} yoş — uyça standarti doirasida bepul (şale — ${chalet} örin, glemping va yurta — ${small}), undan ortiq — bir keça uçun ${night} söm; ${adult} yoşdan — kattalar kabi.`,
+    },
+    en: {
+      ask: "Will any children be coming with you? Tell me their ages",
+      done: "and I'll work out the exact price.",
+      pricesHead: "Prices for children",
+      prices: newYear
+        ? `in the New Year package up to ${free} — free, ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS for the whole package.`
+        : `up to ${free} — free; ${from}–${adult - 1} — free within the cabin's standard places (chalet — ${chalet}, glamping and yurt — ${small}), beyond that ${night} UZS per night; from ${adult} — as an adult.`,
+    },
+    ru: {
+      ask: "Будут ли с вами дети? Подскажите их возраст",
+      done: "посчитаю точно.",
+      pricesHead: "Цены для детей",
+      prices: newYear
+        ? `в новогоднем пакете до ${free} лет — бесплатно, ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум за весь пакет.`
+        : `до ${free} лет — бесплатно; ${from}–${adult - 1} лет — бесплатно в пределах стандарта домика (шале — ${chalet} места, глэмпинг и юрта — ${small}), сверх — ${night} сум за ночь; с ${adult} лет — как взрослый.`,
+    },
+  }[lang];
+  if (part === "ask") return `👶 ${text.ask} — ${text.done}`;
+  if (part === "prices") return `👶 ${text.pricesHead}: ${text.prices}`;
+  return `👶 ${text.ask}: ${text.prices}`;
 }
 
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */

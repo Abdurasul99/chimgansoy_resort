@@ -25,7 +25,8 @@ vi.mock("@/lib/ai-provider", async (orig) => {
     ...real,
     askAi: vi.fn(async (_kind: string, body: { messages: { role: string; content?: string }[] }) => {
       seen.bodies.push(JSON.parse(JSON.stringify(body)));
-      const call = seen.tool && seen.bodies.length === 1;
+      // Первый проход — в запросе ещё нет результата инструмента.
+      const call = seen.tool && !body.messages.some((m) => m.role === "tool");
       const message = call
         ? { role: "assistant", content: "", tool_calls: [{ id: "t1", type: "function", function: seen.tool }] }
         : { role: "assistant", content: seen.reply };
@@ -186,11 +187,28 @@ describe("вопрос о детях после шахматки — всегд�
     expect(out.ok && out.reply).toMatch(/👶 Будут ли с вами дети\? [^\n]*5–11 лет — 2 500 000 сум, с 12 лет — 4 000 000 сум за весь пакет\./);
   });
 
-  it("модель спросила сама, гость сказал «без детей», дети уже учтены — строку не добавляем", async () => {
+  it("модель спросила, но цен детей не назвала — только цены; назвала, но не спросила — только вопрос", async () => {
     seen.reply = "Шале свободно. Сколько лет детям?";
     const asked = await ask("Хотим шале на 20 декабря");
-    expect(asked.ok && asked.reply).toBe("Шале свободно. Сколько лет детям?");
+    expect(asked.ok && asked.reply).toMatch(/^Шале свободно\. Сколько лет детям\?\n\n👶 Цены для детей: до 4 лет — бесплатно;/);
 
+    // Как новогодний ответ на проде 08.12.2026: цены детей списком, вопроса нет.
+    seen.reply = "Пакет — 28 000 000 сум.\n• ребёнок 5‑11 лет — 2 500 000 сум";
+    const priced2 = await ask("Хотим шале на 20 декабря");
+    expect(priced2.ok && priced2.reply).toMatch(/\n\n👶 Будут ли с вами дети\? Подскажите их возраст — посчитаю точно\.$/);
+
+    seen.reply = "Шале свободно. Будут ли дети? До 4 лет — бесплатно, детям 5–11 лет — бесплатно в пределах 4 мест.";
+    const both = await ask("Хотим шале на 20 декабря");
+    expect(both.ok && both.reply).not.toMatch(/👶/);
+  });
+
+  it("«для уточнения детей (возраст) перейдите на страницу брони» — не вопрос: полная строка", async () => {
+    seen.reply = "Шале свободно — 3 400 000 сум.\nДля уточнения количества взрослых и детей (возраст) перейдите на страницу бронирования.";
+    const out = await ask("Хотим шале на 20 декабря");
+    expect(out.ok && out.reply).toMatch(/👶 Будут ли с вами дети\? Подскажите их возраст: до 4 лет/);
+  });
+
+  it("гость сказал «без детей» или дети уже учтены — строку не добавляем", async () => {
     seen.reply = priced;
     const noKids = await ask("Нас двое, без детей, шале на 20 декабря");
     expect(noKids.ok && noKids.reply).not.toMatch(/👶/);
