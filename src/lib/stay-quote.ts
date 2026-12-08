@@ -165,35 +165,34 @@ export function kidsQuestion(
   const night = sum(live.extraGuest.child);
   const chalet = OCC.cottage.base;
   const small = OCC.glamping.base;
+  // Живыми словами, как написал бы администратор (владелец: «ответ должен быть
+  // человекоподобный», 08.12.2026).
   const text = {
     uz: {
-      ask: "Siz bilan bolalar ham böladimi? Yoşini ayting",
-      done: "aniq hisoblab beraman.",
-      pricesHead: "Bolalar uçun narxlar",
+      ask: "Siz bilan bolalar ham böladimi? Yoşini ayting — aniq hisoblab beraman.",
+      head: "Bolalar uçun",
       prices: newYear
-        ? `yangi yil paketida ${free} yoşgaça — bepul, ${from}–${adult - 1} yoş — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm butun paket uçun.`
-        : `${free} yoşgaça — bepul; ${from}–${adult - 1} yoş — uyça standarti doirasida bepul (şale — ${chalet} örin, glemping va yurta — ${small}), undan ortiq — bir keça uçun ${night} söm; ${adult} yoşdan — kattalar kabi.`,
+        ? `yangi yil paketida ${free} yoşgaça kiçkintoylar — bepul, ${from}–${adult - 1} yoşli bolalar — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm butun paket uçun.`
+        : `${free} yoşgaça kiçkintoylar — bepul, ${from}–${adult - 1} yoşli bolalar ham bepul, agar uyça standartiga sığsangiz (şaleda ${chalet} örin, glemping va yurtada — ${small}), undan ortiq — bir keça uçun ${night} söm; ${adult} yoşdan — kattalar kabi.`,
     },
     en: {
-      ask: "Will any children be coming with you? Tell me their ages",
-      done: "and I'll work out the exact price.",
-      pricesHead: "Prices for children",
+      ask: "Will any children be joining you? Tell me their ages and I'll work out the exact price.",
+      head: "For children",
       prices: newYear
-        ? `in the New Year package up to ${free} — free, ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS for the whole package.`
-        : `up to ${free} — free; ${from}–${adult - 1} — free within the cabin's standard places (chalet — ${chalet}, glamping and yurt — ${small}), beyond that ${night} UZS per night; from ${adult} — as an adult.`,
+        ? `in the New Year package little ones up to ${free} stay free, children ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS for the whole package.`
+        : `little ones up to ${free} stay free, children ${from}–${adult - 1} are free too if you stay within the cabin's standard places (${chalet} in a chalet, ${small} in glamping or a yurt), beyond that — ${night} UZS per night; from ${adult} — as an adult.`,
     },
     ru: {
-      ask: "Будут ли с вами дети? Подскажите их возраст",
-      done: "посчитаю точно.",
-      pricesHead: "Цены для детей",
+      ask: "С вами будут дети? Подскажите, сколько им лет, — посчитаю точно.",
+      head: "Для детей",
       prices: newYear
-        ? `в новогоднем пакете до ${free} лет — бесплатно, ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум за весь пакет.`
-        : `до ${free} лет — бесплатно; ${from}–${adult - 1} лет — бесплатно в пределах стандарта домика (шале — ${chalet} места, глэмпинг и юрта — ${small}), сверх — ${night} сум за ночь; с ${adult} лет — как взрослый.`,
+        ? `в новогоднем пакете малыши до ${free} лет — бесплатно, дети ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум за весь пакет.`
+        : `малышам до ${free} лет — бесплатно, детям ${from}–${adult - 1} лет — тоже бесплатно, если вы укладываетесь в стандарт домика (в шале ${chalet} места, в глэмпинге и юрте — ${small}), а сверх него — ${night} сум за ночь; с ${adult} лет — как взрослый.`,
     },
   }[lang];
-  if (part === "ask") return `👶 ${text.ask} — ${text.done}`;
-  if (part === "prices") return `👶 ${text.pricesHead}: ${text.prices}`;
-  return `👶 ${text.ask}: ${text.prices}`;
+  if (part === "ask") return `👶 ${text.ask}`;
+  if (part === "prices") return `👶 ${text.head}: ${text.prices}`;
+  return `👶 ${text.ask} ${text.prices.charAt(0).toUpperCase()}${text.prices.slice(1)}`;
 }
 
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
