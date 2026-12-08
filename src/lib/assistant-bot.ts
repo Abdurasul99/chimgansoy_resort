@@ -605,6 +605,9 @@ async function answer(chatId: number, text: string, current: () => boolean): Pro
     await toAdmin(chatId, "limit");
     return true;
   }
+  // Лимит считает обращения к ИИ, а не отправленные ответы: ответ, отброшенный
+  // из-за дописанного сообщения, квоту Groq уже потратил (общая с сайтом).
+  s.answers.push(now);
 
   // «Печатает…» гаснет у Telegram через ~5 секунд — повторяем, пока ИИ думает.
   const typing = () => tg("sendChatAction", { chat_id: chatId, action: "typing" });
@@ -616,7 +619,8 @@ async function answer(chatId: number, text: string, current: () => boolean): Pro
   let out;
   try {
     out = await answerConcierge(history, s.lang, cancel ? { note: CANCEL_NOTE } : {});
-    if (!out.ok && out.error !== "bad_request" && out.error !== "no_keys") {
+    // Гость уже дописал — повтор не нужен, ответ всё равно будет заново.
+    if (!out.ok && out.error !== "bad_request" && out.error !== "no_keys" && current()) {
       console.warn(`[assistant-bot] chat ${chatId}: ИИ не ответил (${out.error}), повтор через ${AI_RETRY_MS} мс`);
       await pause(AI_RETRY_MS);
       out = await answerConcierge(history, s.lang, cancel ? { note: CANCEL_NOTE } : {});
@@ -636,7 +640,6 @@ async function answer(chatId: number, text: string, current: () => boolean): Pro
 
   s.history = normalizeHistory([...history, { role: "assistant", content: out.reply }]);
   s.at = Date.now();
-  s.answers.push(s.at);
 
   const html = toTelegramHtml(out.reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "");
   await send(chatId, html, mainKeyboard(s.lang, text, { cancel }));

@@ -314,6 +314,21 @@ describe("чат с ботом", () => {
     expect(sent().map((m) => String(m.body.text))).toEqual(["ответ на оба"]);
   });
 
+  it("отброшенный ответ тоже считается в лимит 20 обращений к ИИ в час", async () => {
+    for (let i = 0; i < 19; i++) await handleAssistantUpdate(msg(`вопрос ${i}`));
+    let release!: () => void;
+    answerConcierge.mockImplementationOnce(() => new Promise((r) => (release = () => r({ ok: true, reply: "лишний" }))));
+    const first = handleAssistantUpdate(msg("вопрос 19"));
+    await new Promise((r) => setTimeout(r, 10));
+    const second = handleAssistantUpdate(msg("и ещё"));
+    await new Promise((r) => setTimeout(r, 10));
+    release();
+    await Promise.all([first, second]);
+    // 20-е обращение отброшено, на склейку ИИ уже не зовут — сразу к администратору.
+    expect(answerConcierge).toHaveBeenCalledTimes(20);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/Дальше удобнее с администратором/);
+  });
+
   it("новое сообщение после ответа — отдельный вопрос, с историей", async () => {
     await handleAssistantUpdate(msg("вопрос 1"));
     answerConcierge.mockResolvedValueOnce({ ok: true, reply: "второй" });
