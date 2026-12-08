@@ -148,7 +148,28 @@ describe("quoteStay — то, что читает модель", () => {
     const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 4, children_ages: [6] }, live, "2026-12-08")) as Record<string, unknown>;
     const c = (q.rooms as Record<string, string>[]).find((r) => r.room === "Шале")!;
     expect(c.price_total).toBe("6 800 000 сум за 2 ночи");
-    expect(c.children_extra).toMatch(/400 000 сум × 2/);
+    expect(c.children).toBe("6 лет — 400 000 сум за ночь (сверх стандарта 4 места). Доплата за детей уже в цене: 800 000 сум за 2 ночи.");
+  });
+
+  it("стоимость детей названа всегда — и когда она нулевая", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2, children_ages: [3, 6] }, live, "2026-12-08")) as Record<string, unknown>;
+    const rooms = q.rooms as Record<string, string>[];
+    expect(rooms.find((r) => r.room === "Шале")!.children).toBe(
+      "3 года — бесплатно, отдельное место не нужно; 6 лет — без доплаты (в пределах стандарта 4 места). Доплаты за детей нет.",
+    );
+    expect(rooms.find((r) => r.room === "Глэмпинг A-frame")!.children).toMatch(/6 лет — 400 000 сум за ночь \(сверх стандарта 2 места\)/);
+    expect(q.children_rules).toBeUndefined();
+  });
+
+  it("про детей не сказано — консьерж спрашивает и знает детские цены", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(String(q.children_rules)).toMatch(/спроси, сколько им лет/);
+    expect(String(q.children_rules)).toMatch(/до 4 лет — бесплатно.*5–11 лет.*400 000 сум за ночь.*с 12 лет — как взрослый.*600 000/);
+  });
+
+  it("подросток в списке детей — назван и посчитан взрослым", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", adults: 2, children_ages: [13] }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.guests).toBe("3 взр. (в т.ч. 13 лет — с 12 лет по взрослой цене)");
   });
 
   it("подросток 12+ считается взрослым", async () => {
@@ -184,6 +205,8 @@ describe("quoteStay — то, что читает модель", () => {
     const q = (await quoteStay({ checkin: "2026-12-31", checkout: "2027-01-02" }, live, "2026-12-08")) as Record<string, unknown>;
     expect(String(q.new_year)).toMatch(/только новогодним пакетом/);
     expect(String(q.new_year)).toMatch(/юрта на 2 — 14 000 000 сум/);
+    expect(String(q.new_year)).toMatch(/дети 5–11 лет — 2 500 000 сум, с 12 лет — 4 000 000 сум, до 4 лет — бесплатно/);
+    expect(String(q.children_rules)).toMatch(/спроси, сколько им лет/);
     expect(q.rooms).toBeUndefined();
   });
 

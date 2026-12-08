@@ -1,5 +1,5 @@
 import { accommodationCancellation, cabinOccupancy, extraGuestPricing, stayRules } from "@/content/pricing";
-import { NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
+import { NEW_YEAR_EXTRA_GUEST, NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
 import { checkStay, freeNights, type FreeNight, type StayOffer } from "@/lib/exely";
 import { nightsBetween, todayTashkent } from "@/lib/promo-nights";
 import type { LivePricing } from "@/lib/pricing-resolve";
@@ -46,6 +46,13 @@ function age(n: number): string {
   return `${n} ${word}`;
 }
 
+/** 1 → «1 ночь», 2 → «2 ночи», 5 → «5 ночей». */
+function nightsRu(n: number): string {
+  const d = n % 10;
+  const teen = n % 100 >= 11 && n % 100 <= 14;
+  return `${n} ${!teen && d === 1 ? "ночь" : !teen && d >= 2 && d <= 4 ? "ночи" : "ночей"}`;
+}
+
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 }
@@ -68,7 +75,8 @@ export function newYearPackageLine(): string {
     ...ny.packagePrices.map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} — ${sum(r.amount)} сум`),
     `юрта на ${NEW_YEAR_YURT_PACKAGE.guests} — ${sum(NEW_YEAR_YURT_PACKAGE.amount)} сум`,
   ];
-  return `Ночи 31.12 и 01.01 продаются только новогодним пакетом: 2 ночи 31.12–02.01, цена за весь пакет — ${rows.join(", ")}. Без возврата и переноса. Онлайн пакет не бронируется — свободные домики и бронь через администратора (кнопка ниже / Telegram @chimgandarbaza).`;
+  const kids = `Доп. гость сверх пакета, за весь пакет: дети ${extraGuestPricing.chargedFromAge}–${extraGuestPricing.adultFromAge - 1} лет — ${sum(NEW_YEAR_EXTRA_GUEST.child)} сум, с ${extraGuestPricing.adultFromAge} лет — ${sum(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно.`;
+  return `Ночи 31.12 и 01.01 продаются только новогодним пакетом: 2 ночи 31.12–02.01, цена за весь пакет — ${rows.join(", ")}. ${kids} Без возврата и переноса. Онлайн пакет не бронируется — свободные домики и бронь через администратора (кнопка ниже / Telegram @chimgandarbaza).`;
 }
 
 /**
@@ -99,6 +107,40 @@ export function childExtraPerNight(
   }
   const fits = adults + placed.length <= occ.max;
   return { perNight: charged.length * live.extraGuest.child, fits, charged };
+}
+
+/**
+ * Что стоит каждый ребёнок в этом домике — словами, для пересказа гостю.
+ *
+ * Владелец, 08.12.2026: стоимость для детей консьерж называет всегда, в том
+ * числе «бесплатно» — иначе гость с ребёнком не понимает, вошёл ли тот в цену.
+ */
+export function childrenNote(
+  slug: Slug,
+  adults: number,
+  childAges: number[],
+  live: Pick<LivePricing, "extraGuest">,
+  nights: number,
+): string {
+  const occ = OCC[slug];
+  const { charged, perNight } = childExtraPerNight(slug, adults, childAges, live);
+  const left = [...charged];
+  const parts = childAges.map((a) => {
+    if (a < extraGuestPricing.chargedFromAge) return `${age(a)} — бесплатно, отдельное место не нужно`;
+    const i = left.indexOf(a);
+    if (i !== -1) {
+      left.splice(i, 1);
+      return `${age(a)} — ${sum(live.extraGuest.child)} сум за ночь (сверх стандарта ${occ.base} места)`;
+    }
+    return `${age(a)} — без доплаты (в пределах стандарта ${occ.base} места)`;
+  });
+  const total = perNight ? `Доплата за детей уже в цене: ${sum(perNight * nights)} сум за ${nightsRu(nights)}.` : "Доплаты за детей нет.";
+  return `${parts.join("; ")}. ${total}`;
+}
+
+/** Детские цены для гостя, который про детей ещё не сказал. */
+export function childrenRules(live: Pick<LivePricing, "extraGuest">): string {
+  return `Если гость ещё не сказал, будут ли дети, — спроси, сколько им лет, и сразу назови детские цены: до ${extraGuestPricing.freeThroughAge} лет — бесплатно, без отдельного места; ${extraGuestPricing.chargedFromAge}–${extraGuestPricing.adultFromAge - 1} лет — бесплатно в пределах стандарта домика (глэмпинг и юрта — ${OCC.glamping.base} места, шале — ${OCC.cottage.base}), сверх стандарта — ${sum(live.extraGuest.child)} сум за ночь; с ${extraGuestPricing.adultFromAge} лет — как взрослый, сверх стандарта ${sum(live.extraGuest.adult)} сум за ночь.`;
 }
 
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
@@ -160,15 +202,13 @@ function offerLine(
   const line: Record<string, string | number> = {
     room: o.name,
     ...(o.free !== null ? { free_units: o.free } : {}),
-    price_total: `${sum(now)} сум за ${nights} ${nights === 1 ? "ночь" : nights < 5 ? "ночи" : "ночей"}${o.early ? ` — раннее бронирование −${o.early.percent}%` : ""}`,
+    price_total: `${sum(now)} сум за ${nightsRu(nights)}${o.early ? ` — раннее бронирование −${o.early.percent}%` : ""}`,
   };
   if (o.early) line.price_without_discount = `${sum(o.standard + extra)} сум`;
   if (nights > 1 && nights <= 5 && new Set(o.nights.map((n) => n.price)).size > 1) {
     line.per_night = o.nights.map((n) => `${ddmm(n.date)} ${weekday(n.date)} — ${sum(n.price)}`).join("; ");
   }
-  if (kids.charged.length) {
-    line.children_extra = `в цене доплата за детей сверх стандарта (${kids.charged.map(age).join(", ")}): ${sum(kids.perNight)} сум × ${nights} ноч.`;
-  }
+  if (kidsAges.length) line.children = childrenNote(o.slug, adults, kidsAges, live, nights);
   line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
   return { line, total: now };
 }
@@ -202,10 +242,16 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   const nights = nightsBetween(res.checkin, res.checkout);
   const out: Record<string, unknown> = {
     ok: true,
-    dates: `${ddmm(res.checkin)} ${weekday(res.checkin)} → ${ddmm(res.checkout)} ${weekday(res.checkout)} ${res.checkout.slice(0, 4)}, ${nights} ноч.`,
-    guests: `${adults} взр.${kids.length ? `, дети: ${kids.map(age).join(", ")}` : ""}`,
+    dates: `${ddmm(res.checkin)} ${weekday(res.checkin)} → ${ddmm(res.checkout)} ${weekday(res.checkout)} ${res.checkout.slice(0, 4)}, ${nightsRu(nights)}`,
+    guests: `${adults} взр.${teens ? ` (в т.ч. ${kidsAll.filter((a) => a >= extraGuestPricing.adultFromAge).map(age).join(", ")} — с ${extraGuestPricing.adultFromAge} лет по взрослой цене)` : ""}${kids.length ? `, дети: ${kids.map(age).join(", ")}` : ""}`,
     days_before_checkin: daysBetween(today, res.checkin),
   };
+
+  if (!kidsAll.length) {
+    out.children_rules = newYearNights(res.checkin, res.checkout) && res.offers.length === 0
+      ? "Если гость ещё не сказал, будут ли дети, — спроси, сколько им лет; цены за детей в пакете — в new_year."
+      : childrenRules(live);
+  }
 
   if (newYearNights(res.checkin, res.checkout) && res.offers.length === 0) {
     out.new_year = newYearPackageLine();
@@ -310,7 +356,7 @@ export async function quoteFreeNights(input: { from?: string; to?: string; room?
   const out: Record<string, unknown> = {
     ok: true,
     period: `ночи с ${ddmm(res.from)} по ${ddmm(new Date(Date.parse(`${res.to}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10))}`,
-    note: "Даты — ночи заезда; «шт.» — сколько домиков свободно по шахматке; цена за ночь на 2 гостей, стандартный тариф.",
+    note: "Даты — ночи заезда; «шт.» — сколько домиков свободно по шахматке; цена за ночь на 2 гостей, стандартный тариф. Цену с детьми и доп. гостями даст check_availability — спроси, сколько взрослых и есть ли дети (возраст).",
   };
   for (const s of want) out[NAME[s]] = ranges(res.byType[s]);
   if (res.closed.length) out.closed_online = `${res.closed.map(ddmm).join(", ")} — онлайн не продаётся${res.closed.some((d) => d.endsWith("-12-31") || d.endsWith("-01-01")) ? " (новогодний пакет — через администратора)" : ""}`;

@@ -82,7 +82,7 @@ const TOOLS = [
           checkin: { type: "string", description: "Дата заезда YYYY-MM-DD" },
           checkout: { type: "string", description: "Дата выезда YYYY-MM-DD; не указана — одна ночь" },
           adults: { type: "integer", description: "Взрослых (12 лет и старше), по умолчанию 2" },
-          children_ages: { type: "array", items: { type: "integer" }, description: "Возраст каждого ребёнка младше 12 лет, если гость их назвал" },
+          children_ages: { type: "array", items: { type: "integer" }, description: "Возраст каждого ребёнка, если гость назвал (12+ код посчитает взрослым)" },
         },
         required: ["checkin"],
       },
