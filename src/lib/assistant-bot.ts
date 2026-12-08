@@ -146,7 +146,8 @@ const COPY = {
     photos: "📸 Фото",
     location: "📍 Локация",
     choose: "Какие фото показать?",
-    preview: "Коротко о курорте — домики, территория и горка. Больше фото — кнопками ниже.",
+    preview: "Коротко о курорте — домики, территория, горка и ресторан. Больше фото — кнопками ниже.",
+    afterRestaurant: "Меню и цены блюд — спросите, например: «сколько стоит плов?» или «какие есть супы?»",
     afterAlbum: "Цены и свободные даты — напишите даты заезда и выезда, сколько взрослых и есть ли дети (сколько им лет).",
     noPhotos: "Фото юрты скоро добавим. Пока могу показать глэмпинг, шале, территорию и горку — кнопки ниже.",
     cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен), в WhatsApp ${contacts.phone} или через форму на сайте: ${SITE}/ru/contact. Срок считается от момента отправки туда. Этот чат с ботом официальным каналом не является.`,
@@ -166,7 +167,8 @@ const COPY = {
     photos: "📸 Rasmlar",
     location: "📍 Lokatsiya",
     choose: "Qaysi rasmlarni körsatay?",
-    preview: "Kurort haqida qisqaça — uyçalar, hudud va tepalik. Köproq rasm — quyidagi tugmalarda.",
+    preview: "Kurort haqida qisqaça — uyçalar, hudud, tepalik va restoran. Köproq rasm — quyidagi tugmalarda.",
+    afterRestaurant: "Menyu va taomlar narxini sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
     afterAlbum: "Narxlar va böş sanalar uçun kiriş va çiqiş sanalarini, kattalar sonini va bolalar bölsa — ularning yoşini yozing.",
     noPhotos: "Yurta rasmlarini tez orada qöşamiz. Hozirça glemping, şale, hudud va tepalikni körsata olaman — quyidagi tugmalar.",
     cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor), WhatsApp ${contacts.phone} ga yoki saytdagi forma orqali yozing: ${SITE}/uz/contact. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bot bilan bu çat rasmiy kanal emas.`,
@@ -186,7 +188,8 @@ const COPY = {
     photos: "📸 Photos",
     location: "📍 Location",
     choose: "Which photos would you like to see?",
-    preview: "The resort at a glance — cabins, grounds and the tubing hill. More photos on the buttons below.",
+    preview: "The resort at a glance — cabins, grounds, the tubing hill and the restaurant. More photos on the buttons below.",
+    afterRestaurant: "Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
     afterAlbum: "For prices and free dates, send your check-in and check-out dates, the number of adults and, if children are coming, their ages.",
     noPhotos: "Photos of the yurt are coming soon. For now I can show the glamping, chalet, grounds and tubing hill — buttons below.",
     cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready), to WhatsApp ${contacts.phone} or via the form on the website: ${SITE}/en/contact. The deadline counts from the moment you send it there. This chat with the bot is not an official channel.`,
@@ -230,7 +233,7 @@ export function mainKeyboard(lang: Lang, question?: string, opts: { cancel?: boo
   };
 }
 
-const PHOTO_SETS: PhotoSet[] = ["glamping", "cottage", "yurt", "territory", "tubing"];
+const PHOTO_SETS: PhotoSet[] = ["glamping", "cottage", "yurt", "territory", "tubing", "restaurant"];
 
 function photoKeyboard(lang: Lang) {
   const btn = (set: PhotoSet) => ({ text: SET_TITLE[set][lang], callback_data: `ph:${set}` });
@@ -238,6 +241,7 @@ function photoKeyboard(lang: Lang) {
     inline_keyboard: [
       [btn("glamping"), btn("cottage"), btn("yurt")],
       [btn("territory"), btn("tubing")],
+      [btn("restaurant")],
     ],
   };
 }
@@ -425,7 +429,7 @@ async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
   void tg("sendChatAction", { chat_id: chatId, action: "upload_photo" });
 
   if (sets.length === 0) {
-    const preview = (["glamping", "cottage", "territory", "tubing"] as PhotoSet[]).flatMap((set) =>
+    const preview = (["glamping", "cottage", "territory", "tubing", "restaurant"] as PhotoSet[]).flatMap((set) =>
       photosFor(set, s.lang, data).slice(0, 2),
     );
     await sendAlbum(chatId, preview, copy(s.lang, "preview"));
@@ -442,7 +446,8 @@ async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
     }
     sent = (await sendAlbum(chatId, photos, albumCaption(set, s.lang))) || sent;
   }
-  if (sent) await send(chatId, esc(copy(s.lang, "afterAlbum")), mainKeyboard(s.lang, s.question));
+  const follow = sets.every((x) => x === "restaurant") ? "afterRestaurant" : "afterAlbum";
+  if (sent) await send(chatId, esc(copy(s.lang, follow)), mainKeyboard(s.lang, s.question));
 }
 
 /** Точка на карте (карточка места в Telegram) и маршрут в Яндекс и Google. */

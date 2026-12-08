@@ -5,6 +5,7 @@ import { getPricing } from "@/lib/pricing-live";
 import { quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
+import { restaurantAnswer } from "@/lib/restaurant-brief";
 import { answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, reasoningEffort, type AiKind, type AiOutcome, type Effort } from "@/lib/ai-provider";
 
 /**
@@ -22,6 +23,18 @@ import { answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isH
  * Same open-meteo source and 10-minute cache the Telegram bot uses, so the two
  * assistants can't quote different temperatures for the same afternoon.
  */
+/**
+ * Ресторан «Сазанчик» — меню и настройки из базы, как на /restaurant.
+ * Модуль базы грузится только при вопросе про ресторан: остальным ответам
+ * (и тестам) Postgres не нужен. Сбой базы читатель не роняет — меню пустое,
+ * и справка велит не выдумывать цены.
+ */
+async function restaurantFacts(query: string, lang: ConciergeLocale): Promise<string> {
+  const { getRestaurantMenu, getRestaurantSettings } = await import("@/lib/restaurant/live");
+  const [settings, menu] = await Promise.all([getRestaurantSettings(), getRestaurantMenu()]);
+  return restaurantAnswer(settings, menu, query, lang);
+}
+
 async function weatherForConcierge() {
   const res = await getChimganWeather();
   if (!res.ok) return { ok: false, error: "weather_unavailable" };
@@ -110,7 +123,7 @@ const TOOLS = [
     function: {
       name: "lookup_facts",
       description:
-        "Подробности, которых нет в кратком брифинге: бассейн (pool), меню и своя еда (menu), дорога, карты и расстояния до Чимгана, Амирсоя, Бельдерсая (directions), отмена, перенос и возврат денег (policy), как забронировать и оплатить (booking), правила проживания — курение, закрытая дорога, претензии, группы, форс-мажор, животные (rules), правила тюбинга (tubing), мангал, дрова, парковка (extras), состав домиков (rooms), акции и новогодний пакет (promo). Вызывай ВМЕСТО «уточните у администратора».",
+        "Подробности, которых нет в кратком брифинге: бассейн (pool), ресторан «Сазанчик» — меню, цены блюд, часы, что из еды входит в проживание (menu; блюдо или раздел — в query), дорога, карты и расстояния до Чимгана, Амирсоя, Бельдерсая (directions), отмена, перенос и возврат денег (policy), как забронировать и оплатить (booking), правила проживания — курение, закрытая дорога, претензии, группы, форс-мажор, животные (rules), правила тюбинга (tubing), мангал, дрова, парковка (extras), состав домиков (rooms), акции и новогодний пакет (promo). Вызывай ВМЕСТО «уточните у администратора».",
       parameters: {
         type: "object",
         properties: {
@@ -119,6 +132,7 @@ const TOOLS = [
             enum: [...TOPICS],
             description: "Тема, по которой нужны подробности",
           },
+          query: { type: "string", description: "Для menu: блюдо или раздел, как сказал гость («плов», «супы»)" },
         },
         required: ["topic"],
       },
@@ -258,6 +272,9 @@ export async function answerConcierge(
   opts: { note?: string } = {},
 ): Promise<ConciergeResult> {
   const lastUser = history[history.length - 1].content;
+  // Названия блюд — на языке, которым пишет гость (иначе — языком страницы).
+  const guestLang = replyLanguage(lastUser, locale);
+  const menuLang: ConciergeLocale = guestLang === "other" ? locale : guestLang;
   // Простой вопрос — Groq llama-3.1-8b и бюджет 400 токенов; расчёт — сразу
   // Grok с бюджетом 2000. Разбор в ai-provider.isHardQuestion.
   const kind: AiKind = isHardQuestion(lastUser) ? "hard" : "faq";
@@ -340,6 +357,7 @@ export async function answerConcierge(
           to?: string;
           room?: string;
           topic?: string;
+          query?: string;
         } = {};
         try {
           args = JSON.parse(tc.function?.arguments || "{}");
@@ -354,6 +372,8 @@ export async function answerConcierge(
               ? await quoteFreeNights(args)
               : name === "get_weather"
               ? await weatherForConcierge()
+              : name === "lookup_facts" && args.topic === "menu"
+              ? { ok: true, topic: "menu", facts: clipFacts(await restaurantFacts(String(args.query ?? ""), menuLang), room - 120) }
               : name === "lookup_facts"
                 ? {
                     ok: true,

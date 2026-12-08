@@ -1,6 +1,7 @@
 import { rooms } from "@/content/rooms";
 import { resortImages } from "@/content/images";
 import { contacts } from "@/content/contacts";
+import { STORY_GROUPS } from "@/content/restaurant-media";
 import { resolveRoom } from "@/lib/rooms-live";
 import type { OverrideData } from "@/lib/site-overrides";
 import { toOldUzbek } from "@/lib/uz-alphabet";
@@ -19,7 +20,7 @@ import { toOldUzbek } from "@/lib/uz-alphabet";
 
 const SITE = "https://chimgandarbaza.uz";
 
-export type PhotoSet = "glamping" | "cottage" | "yurt" | "territory" | "tubing";
+export type PhotoSet = "glamping" | "cottage" | "yurt" | "territory" | "tubing" | "restaurant";
 export type Lang = "ru" | "uz" | "en";
 export type Photo = { url: string; caption: string };
 
@@ -47,12 +48,30 @@ const TUBING: (keyof typeof resortImages)[] = [
   "tubingDuskCurve",
 ];
 
+/**
+ * Ресторан «Сазанчик» — кадры из его роликов в Instagram, те же, что в историях
+ * страницы /restaurant: зал, бар, терраса, завтрак, блюда, вход.
+ */
+const RESTAURANT = [
+  "hall-mountain-windows",
+  "hall-stone-wall",
+  "bar",
+  "terrace",
+  "breakfast-hot",
+  "breakfast-drinks",
+  "lagman",
+  "greek-salad",
+  "lula-kebab",
+  "facade",
+];
+
 export const SET_TITLE: Record<PhotoSet, Record<Lang, string>> = {
   glamping: { ru: "Глэмпинг A-frame", uz: "Glemping A-frame", en: "A-frame glamping" },
   cottage: { ru: "Шале", uz: "Şale", en: "Chalet" },
   yurt: { ru: "Юрта", uz: "Yurta", en: "Yurt" },
   territory: { ru: "Территория", uz: "Hudud", en: "Grounds" },
   tubing: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" },
+  restaurant: { ru: "Ресторан «Сазанчик»", uz: "«Sazanchik» restorani", en: "Sazanchik restaurant" },
 };
 
 const ALBUM_NOTE: Record<PhotoSet, Record<Lang, string>> = {
@@ -61,6 +80,7 @@ const ALBUM_NOTE: Record<PhotoSet, Record<Lang, string>> = {
   yurt: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
   territory: { ru: "виды и прогулочные зоны", uz: "manzaralar va sayr zonalari", en: "views and walking areas" },
   tubing: { ru: "днём и вечером в подсветке", uz: "kunduzi va keçqurun yoritilgan", en: "by day and lit up in the evening" },
+  restaurant: { ru: "зал, бар, завтрак и блюда", uz: "zal, bar, nonuşta va taomlar", en: "the hall, bar, breakfast and dishes" },
 };
 
 const PAGE: Partial<Record<PhotoSet, string>> = {
@@ -68,6 +88,7 @@ const PAGE: Partial<Record<PhotoSet, string>> = {
   cottage: "nomera/cottage",
   yurt: "nomera/yurt",
   tubing: "tubing",
+  restaurant: "restaurant",
 };
 
 function abs(src: string): string {
@@ -88,6 +109,12 @@ function spread<T>(list: T[], max = 10): T[] {
  * поэтому кадр, который уже стоит в галерее глэмпинга, юрте не отдаём.
  */
 export function photosFor(set: PhotoSet, lang: Lang, data: OverrideData): Photo[] {
+  if (set === "restaurant") {
+    const frames = STORY_GROUPS.flatMap((g) => g.frames);
+    return RESTAURANT.map((name) => frames.find((f) => f.src.endsWith(`/${name}.jpg`)))
+      .filter((f): f is (typeof frames)[number] => Boolean(f))
+      .map((f) => ({ url: abs(f.src), caption: f.alt[lang] ?? f.alt.ru }));
+  }
   if (set === "territory" || set === "tubing") {
     const keys = set === "territory" ? TERRITORY : TUBING;
     return keys
@@ -131,6 +158,7 @@ const SET_RE: [PhotoSet, RegExp][] = [
   ["cottage", /(шале|chalet|shale|коттедж|cottage)/],
   ["yurt", /(юрт|yurt|o'tov)/],
   ["tubing", /(тюбинг|горк|tubing|tyubing|tepalik|slide)/],
+  ["restaurant", /(ресторан|сазанчик|меню|menu|menyu|кафе|столов|кухн|блюд|завтрак|обед|ужин|restoran|sazanchik|oshxona|nonushta|taom|restaurant|cafe|food|dish|breakfast|dinner|lunch)/],
   ["territory", /(территори|снаружи|окрестн|природ|пейзаж|hudud|tashqari|manzara|territory|grounds|outside|outdoor|exterior|scenery|view)/],
 ];
 
@@ -161,7 +189,7 @@ export function locationRequest(text: string): boolean {
 export function onlyMediaRequest(text: string): boolean {
   const t = norm(text);
   if (t.length > 70 || /\d/.test(t)) return false;
-  return !/(цен|стоим|сколько|свобод|брон|дат[аыу]|ноч|можно ли|работает|narx|qancha|bo'sh|bron|sana|price|cost|how much|free|book|available|night|\?.+\?)/.test(t);
+  return !/(цен|стоим|сколько|свобод|брон|дат[аыу]|ноч|можно ли|работает|меню|menu|menyu|narx|qancha|bo'sh|bron|sana|price|cost|how much|free|book|available|night|\?.+\?)/.test(t);
 }
 
 // ── локация ──────────────────────────────────────────────────────────────────

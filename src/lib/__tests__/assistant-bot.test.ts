@@ -295,7 +295,23 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
   it("фото без уточнения — подборка и кнопки выбора", async () => {
     await handleAssistantUpdate(msg("Покажите фотографии"));
     expect(media()).toHaveLength(1);
-    expect(callbacks(sent().at(-1)!)).toEqual(["ph:glamping", "ph:cottage", "ph:yurt", "ph:territory", "ph:tubing"]);
+    expect(callbacks(sent().at(-1)!)).toEqual(["ph:glamping", "ph:cottage", "ph:yurt", "ph:territory", "ph:tubing", "ph:restaurant"]);
+  });
+
+  it("«покажите ресторан» — зал, завтрак и блюда «Сазанчика», ссылка на меню и подсказка про цены блюд", async () => {
+    await handleAssistantUpdate(msg("Покажите ресторан"));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    const items = media()[0].body.media as { media: string; caption?: string }[];
+    expect(items.every((i) => i.media.startsWith("https://chimgandarbaza.uz/images/restaurant/story/"))).toBe(true);
+    expect(items.map((i) => i.media).join(" ")).toMatch(/breakfast-.*lagman/);
+    expect(items[0].caption).toMatch(/^Ресторан «Сазанчик» — зал, бар, завтрак и блюда\nhttps:\/\/chimgandarbaza\.uz\/ru\/restaurant$/);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/сколько стоит плов/);
+  });
+
+  it("«покажите меню» — фото ресторана И ответ консьержа про меню", async () => {
+    await handleAssistantUpdate(msg("Покажите меню"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(media()).toHaveLength(1);
   });
 
   it("юрта без своих фото — честно говорит, а не шлёт чужой домик", async () => {
