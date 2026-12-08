@@ -1,4 +1,5 @@
 import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
+import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
 import { promoBrief } from "@/lib/venue-facts";
@@ -291,8 +292,16 @@ function guestMentionedKids(history: ChatMsg[]): boolean {
  * (прод, 08.12.2026) — не вопрос. priced — строка про детей с суммой или
  * «бесплатно».
  */
+// «• 5‑11 лет — 2 500 000 сум», «до 4 лет — бесплатно» — детская строка и без
+// слова «дети» (новогодний ответ на проде, 08.12.2026).
+const { chargedFromAge: KID_FROM, adultFromAge: ADULT_FROM, freeThroughAge: KID_FREE } = extraGuestPricing;
+const KID_AGES = new RegExp(
+  `(?<!\\d)${KID_FROM}\\s*[–‑-]\\s*${ADULT_FROM - 1}(?!\\d)|до\\s+${KID_FREE}\\s+(лет|года)|${KID_FREE}\\s+yo(ş|sh)ga(ç|ch)a|(up\\s+to|under)\\s+${KID_FREE}\\b`,
+  "i",
+);
+
 function kidsCovered(reply: string): { asked: boolean; priced: boolean } {
-  const kid = (s: string) => KID_WORDS.test(toOldUzbek(s.toLowerCase()));
+  const kid = (s: string) => KID_WORDS.test(toOldUzbek(s.toLowerCase())) || KID_AGES.test(s);
   const asked = reply
     .split(/(?<=[.!?\n])/)
     .some((s) => kid(s) && /\?|подскажите|скажите|напишите|сообщите|уточните\s+(возраст|сколько)|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i.test(s));
