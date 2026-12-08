@@ -3,7 +3,7 @@ import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
 import { promoBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
-import { quoteFreeNights, quoteStay } from "@/lib/stay-quote";
+import { kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
 import { restaurantAnswer } from "@/lib/restaurant-brief";
@@ -250,10 +250,12 @@ const callWithFallback = callModel;
  * домики) или гость спрашивал про бронь, оплату, отмену, возврат, перенос.
  */
 const BOOKING_WORDS = /(брон|оплат|предоплат|отмен|возврат|верн|перен|цен|стоим|сколько|bron|tölov|to'lov|bekor|qaytar|köçir|ko'chir|narx|qancha|book|pay|cancel|refund|resched|price|cost|how much)/i;
+/** «Завтрак включён в стоимость?» — про питание, а не про цену (прод, 08.12.2026). */
+const INCLUDED_IN_PRICE = /(включ[а-я]*|вход(ит|ят))\s+в\s+(стоимост|цен)[а-я]*|narx(i)?ga\s+kir[a-z']*|included\s+in\s+the\s+(price|cost|rate)/g;
 
 function stripDisclaimer(reply: string, toolsUsed: Set<string>, question = ""): string {
   if (toolsUsed.has("check_availability") || toolsUsed.has("find_free_dates")) return reply;
-  if (BOOKING_WORDS.test(toOldUzbek(question.toLowerCase()))) return reply;
+  if (BOOKING_WORDS.test(toOldUzbek(question.toLowerCase().replace(/ё/g, "е")).replace(INCLUDED_IN_PRICE, ""))) return reply;
   // Cut from the disclaimer to the end rather than dropping whole lines: the
   // model often puts it in the same paragraph as the forecast, so a line filter
   // would either miss it or take the weather with it. The prompt always places
@@ -269,6 +271,48 @@ function stripDisclaimer(reply: string, toolsUsed: Set<string>, question = ""): 
    * its own way. An unwanted sentence is a far smaller problem than no answer.
    */
   return stripped || reply;
+}
+
+// «дет» без окончания ловило бы «детали», «son» по-узбекски — «число».
+const KID_WORDS =
+  /(дет(и|ей|ям|ьми|ях|ск|оч)|ребен|ребён|малыш|младен|(?<![а-я])сын|(?<![а-я])доч|bola|farzand|o'g'(i)?l|qiz(im|imiz)\b|child|kid|baby|daughter)/i;
+const DISCLAIMER_AT = /[«"]?[ \t]*(я\s+могу\s+ошибаться|i\s+may\s+be\s+wrong|men\s+xato\s+qili(?:sh|ş)im)/i;
+
+/** Гость уже говорил о детях — есть они или нет («без детей» тоже). */
+function guestMentionedKids(history: ChatMsg[]): boolean {
+  return history.some((m) => m.role === "user" && KID_WORDS.test(toOldUzbek(m.content.toLowerCase())));
+}
+
+/** В ответе есть вопрос о детях: фраза про детей с «?» или с просьбой назвать возраст. */
+function asksAboutKids(reply: string): boolean {
+  return reply
+    .split(/(?<=[.!?\n])/)
+    .some((s) => KID_WORDS.test(toOldUzbek(s.toLowerCase())) && /\?|возраст|yosh|yoş|\bage/i.test(s));
+}
+
+const PAY_FIRST_LINE =
+  /^\s*(бронь\s+(действительна|подтверждается)\s+только\s+после\s+(пред)?оплаты|bron\s+faqat\s+(oldindan\s+)?t(ö|o['‘’ʻ`]?)lov(dan)?\s+keyin|(the\s+|a\s+|your\s+)?booking\s+is\s+(only\s+)?(valid|confirmed|secured)\s+(only\s+)?(after|once|upon))/i;
+const PAY_QUESTION = /(оплат|предоплат|отмен|возврат|верн|перен|tölov|to'lov|bekor|qaytar|köçir|ko'chir|pay|cancel|refund|resched|deposit)/i;
+
+/**
+ * «Бронь действительна только после оплаты…» — первой строкой только там,
+ * где о ней спросили (возврат, отмена, оплата). На «Можно на Новый год? Сколько
+ * стоит?» модель начинала с неё (прод, 08.12.2026) — гость читал шаблон
+ * вместо ответа. Строку не теряем: она уходит вниз, перед оговоркой.
+ */
+function answerFirst(reply: string, question: string): string {
+  if (PAY_QUESTION.test(toOldUzbek(question.toLowerCase()))) return reply;
+  const nl = reply.indexOf("\n");
+  if (nl < 0 || !PAY_FIRST_LINE.test(reply.slice(0, nl))) return reply;
+  const rest = reply.slice(nl + 1).trim();
+  return rest ? beforeDisclaimer(rest, reply.slice(0, nl).trim()) : reply;
+}
+
+/** Строка перед оговоркой «Я могу ошибаться…», а без неё — в конце. */
+function beforeDisclaimer(reply: string, line: string): string {
+  const at = reply.search(DISCLAIMER_AT);
+  if (at <= 0) return `${reply}\n\n${line}`;
+  return `${reply.slice(0, at).trimEnd()}\n\n${line}\n\n${reply.slice(at)}`;
 }
 
 /**
@@ -374,6 +418,7 @@ export async function answerConcierge(
     }
 
     const toolsUsed = new Set<string>();
+    let kidsAsk: "stay" | "new_year" | null = null;
     if (msg?.tool_calls?.length) {
       msg.tool_calls.forEach((tc) => tc.function?.name && toolsUsed.add(tc.function.name));
       messages.push(msg);
@@ -424,6 +469,8 @@ export async function answerConcierge(
                     ),
                   }
                 : { ok: false, error: "unknown_tool" };
+        // Шахматка посчитана без детей — гость о них ещё не сказал.
+        if (name === "check_availability" && "children_rules" in result) kidsAsk = "new_year" in result ? "new_year" : "stay";
         const content = JSON.stringify(result);
         room -= content.length;
         messages.push({ role: "tool", tool_call_id: tc.id, content });
@@ -518,13 +565,16 @@ export async function answerConcierge(
 
     // Оговорка на чужом языке (узбекский ответ с «I may be wrong…», 04.12.2026).
     const lang = replyLanguage(lastUser, locale);
-    reply = matchDisclaimerLanguage(reply, lang);
+    reply = answerFirst(matchDisclaimerLanguage(reply, lang), lastUser);
     if (lang === "uz") reply = uzWithholdingWording(reply);
     // Узбекский сайт с 07.12.2026 пишет новой латиницей (ö ğ ş ç), а модель —
     // старой. Переводим ответ здесь, а не просьбой в подсказке: 20B-модель новых
     // букв не знает. «other» — гость написал «Assalomu alaykum» без признаков из
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
+    if (kidsAsk && lang !== "other" && !guestMentionedKids(history) && !asksAboutKids(reply)) {
+      reply = beforeDisclaimer(reply, kidsQuestion(lang, pricing, kidsAsk === "new_year"));
+    }
     return { ok: true, reply };
   } catch (err) {
     console.error("[chat] request threw:", err);

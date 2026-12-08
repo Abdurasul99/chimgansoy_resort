@@ -11,7 +11,13 @@ import type { Category, Dish } from "@/lib/restaurant/model";
  * бот?» ставила оговорку про администратора.
  */
 
-const seen = vi.hoisted(() => ({ bodies: [] as { messages: { role: string; content?: string }[] }[], reply: "" }));
+const seen = vi.hoisted(() => ({
+  bodies: [] as { messages: { role: string; content?: string }[] }[],
+  reply: "",
+  // Первый проход вызывает инструмент — как модель на «шале на 20 декабря».
+  tool: null as null | { name: string; args: string },
+  quote: {} as Record<string, unknown>,
+}));
 
 vi.mock("@/lib/ai-provider", async (orig) => {
   const real = await orig<typeof import("@/lib/ai-provider")>();
@@ -19,10 +25,19 @@ vi.mock("@/lib/ai-provider", async (orig) => {
     ...real,
     askAi: vi.fn(async (_kind: string, body: { messages: { role: string; content?: string }[] }) => {
       seen.bodies.push(JSON.parse(JSON.stringify(body)));
-      const data = { choices: [{ message: { role: "assistant", content: seen.reply }, finish_reason: "stop" }] };
+      const call = seen.tool && seen.bodies.length === 1;
+      const message = call
+        ? { role: "assistant", content: "", tool_calls: [{ id: "t1", type: "function", function: seen.tool }] }
+        : { role: "assistant", content: seen.reply };
+      const data = { choices: [{ message, finish_reason: call ? "tool_calls" : "stop" }] };
       return { ok: true, res: new Response(JSON.stringify(data)), target: { label: "groq", url: "", key: "", model: "test" } };
     }),
   };
+});
+
+vi.mock("@/lib/stay-quote", async (orig) => {
+  const real = await orig<typeof import("@/lib/stay-quote")>();
+  return { ...real, quoteStay: vi.fn(async () => seen.quote) };
 });
 
 vi.mock("@/lib/pricing-live", async () => {
@@ -53,6 +68,7 @@ vi.mock("@/lib/restaurant/live", async () => {
 });
 
 import { answerConcierge } from "@/lib/concierge";
+import { DISCLAIMER } from "@/lib/ai-context";
 
 const ask = (q: string) => answerConcierge([{ role: "user", content: q }], "ru");
 const facts = () =>
@@ -61,6 +77,8 @@ const facts = () =>
 beforeEach(() => {
   seen.bodies = [];
   seen.reply = "Ответ 😊";
+  seen.tool = null;
+  seen.quote = {};
 });
 
 describe("справка к вопросу — по словам гостя, без вызова инструмента", () => {
@@ -103,5 +121,88 @@ describe("оговорка «Я могу ошибаться» — только �
     seen.reply = withDisclaimer;
     const out = await ask("Сколько стоит шале?");
     expect(out.ok && out.reply).toMatch(/Я могу ошибаться/);
+  });
+
+  it("«Завтрак включён в стоимость?» и «Kechki ovqat narxga kiradimi?» — про питание, не про цену: без оговорки", async () => {
+    seen.reply = withDisclaimer;
+    const out = await ask("Завтрак включён в стоимость? А обед и ужин?");
+    expect(out.ok && out.reply).toBe("Завтрак включён 😊");
+    seen.reply = "Faqat nonuşta 😊\n\nMen xato qilişim mumkin — aniq ma’lumotni administrator tasdiqlaydi";
+    const uz = await answerConcierge([{ role: "user", content: "Kechki ovqat narxga kiradimi?" }], "uz");
+    expect(uz.ok && uz.reply).toBe("Faqat nonuşta 😊");
+  });
+
+  it("оговорка в кавычках и своими словами — заменяется сайтовой", async () => {
+    seen.reply = "Шале — 3 400 000 сум.\n\n«Я могу ошибаться — администратор подтвердит точные детали: +998 70 176 00 11».";
+    const out = await ask("Сколько стоит шале?");
+    expect(out.ok && out.reply).toBe(`Шале — 3 400 000 сум.\n\n${DISCLAIMER.ru}`);
+  });
+});
+
+describe("сначала ответ, потом правила оплаты", () => {
+  const boiler = "Бронь действительна только после оплаты — предоплата 50 % в срок от 1 до 24 часов.  ";
+
+  it("«Можно на Новый год? Сколько стоит?» — строка про оплату уходит вниз, перед оговоркой", async () => {
+    seen.reply = `${boiler}\nНовогодний пакет — 2 ночи, шале — 28 000 000 сум.\n\nЯ могу ошибаться — точную информацию подтвердит администратор`;
+    const out = await ask("Можно на Новый год приехать? Сколько стоит?");
+    expect(out.ok && out.reply).toBe(
+      `Новогодний пакет — 2 ночи, шале — 28 000 000 сум.\n\n${boiler.trim()}\n\n${DISCLAIMER.ru}`,
+    );
+  });
+
+  it("вопрос про отмену или оплату — строка остаётся первой", async () => {
+    seen.reply = `${boiler}\nОтмена за 5 суток — возврат.`;
+    const out = await ask("Как отменить бронь и вернуть предоплату?");
+    expect(out.ok && out.reply).toMatch(/^Бронь действительна только после оплаты/);
+  });
+});
+
+describe("вопрос о детях после шахматки — всегда (владелец, 08.12.2026)", () => {
+  const priced = "Шале на 20.12 свободно — 3 400 000 сум за ночь.\n\nЯ могу ошибаться — точную информацию подтвердит администратор";
+
+  beforeEach(() => {
+    seen.tool = { name: "check_availability", args: JSON.stringify({ checkin: "2026-12-20", adults: 2 }) };
+    seen.quote = { ok: true, children_rules: "спроси про детей" };
+  });
+
+  it("«Хотим шале на 20 декабря» — модель не спросила: строка с ценами детей перед оговоркой", async () => {
+    seen.reply = priced;
+    const out = await ask("Хотим шале на 20 декабря");
+    expect(out.ok && out.reply).toMatch(
+      /^Шале на 20\.12 свободно[^\n]*\n\n👶 Будут ли с вами дети\? Подскажите их возраст: до 4 лет — бесплатно; 5–11 лет — бесплатно в пределах стандарта домика[^\n]*сум за ночь; с 12 лет — как взрослый\.\n\nЯ могу ошибаться/,
+    );
+  });
+
+  it("по-узбекски — по-узбекски, новыми буквами", async () => {
+    seen.reply = "20-dekabrga şale bor — 3 400 000 söm.";
+    const out = await answerConcierge([{ role: "user", content: "Assalomu alaykum, 20-dekabrga şale bormi?" }], "ru");
+    expect(out.ok && out.reply).toMatch(/\n\n👶 Siz bilan bolalar ham böladimi\? Yoşini ayting: 4 yoşgaça — bepul;/);
+  });
+
+  it("новогодние даты — детские цены пакета", async () => {
+    seen.quote = { ok: true, children_rules: "спроси", new_year: "пакет" };
+    seen.reply = "На Новый год — только пакет.";
+    const out = await ask("Шале на 31 декабря");
+    expect(out.ok && out.reply).toMatch(/👶 Будут ли с вами дети\? [^\n]*5–11 лет — 2 500 000 сум, с 12 лет — 4 000 000 сум за весь пакет\./);
+  });
+
+  it("модель спросила сама, гость сказал «без детей», дети уже учтены — строку не добавляем", async () => {
+    seen.reply = "Шале свободно. Сколько лет детям?";
+    const asked = await ask("Хотим шале на 20 декабря");
+    expect(asked.ok && asked.reply).toBe("Шале свободно. Сколько лет детям?");
+
+    seen.reply = priced;
+    const noKids = await ask("Нас двое, без детей, шале на 20 декабря");
+    expect(noKids.ok && noKids.reply).not.toMatch(/👶/);
+
+    seen.quote = { ok: true, guests: "2 взр., дети: 6 лет" };
+    const counted = await ask("Шале на 20 декабря, 2 взрослых и ребёнок");
+    expect(counted.ok && counted.reply).not.toMatch(/👶/);
+  });
+
+  it("«уточнить детали?» — не вопрос о детях", async () => {
+    seen.reply = "Шале свободно. Хотите уточнить детали?";
+    const out = await ask("Хотим шале на 20 декабря");
+    expect(out.ok && out.reply).toMatch(/👶 Будут ли с вами дети\?/);
   });
 });

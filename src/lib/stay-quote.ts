@@ -143,6 +143,37 @@ export function childrenRules(live: Pick<LivePricing, "extraGuest">): string {
   return `Если гость ещё не сказал, будут ли дети, — спроси, сколько им лет, и сразу назови детские цены: до ${extraGuestPricing.freeThroughAge} лет — бесплатно, без отдельного места; ${extraGuestPricing.chargedFromAge}–${extraGuestPricing.adultFromAge - 1} лет — бесплатно в пределах стандарта домика (глэмпинг и юрта — ${OCC.glamping.base} места, шале — ${OCC.cottage.base}), сверх стандарта — ${sum(live.extraGuest.child)} сум за ночь; с ${extraGuestPricing.adultFromAge} лет — как взрослый, сверх стандарта ${sum(live.extraGuest.adult)} сум за ночь.`;
 }
 
+/**
+ * Вопрос о детях с их ценами — гостю, на его языке.
+ *
+ * Владелец (08.12.2026): бот ВСЕГДА спрашивает, будут ли дети, и называет
+ * детские цены. children_rules просит об этом модель, но на «Хотим шале на 20
+ * декабря» она назвала цену и не спросила — concierge дописывает эту строку
+ * сам, если в ответе вопроса о детях нет.
+ */
+export function kidsQuestion(lang: "ru" | "uz" | "en", live: Pick<LivePricing, "extraGuest">, newYear = false): string {
+  const free = newYear ? NEW_YEAR_EXTRA_GUEST.freeThroughAge : extraGuestPricing.freeThroughAge;
+  const from = extraGuestPricing.chargedFromAge;
+  const adult = extraGuestPricing.adultFromAge;
+  const ny = { child: sum(NEW_YEAR_EXTRA_GUEST.child), adult: sum(NEW_YEAR_EXTRA_GUEST.adult) };
+  const night = sum(live.extraGuest.child);
+  const chalet = OCC.cottage.base;
+  const small = OCC.glamping.base;
+  if (lang === "uz") {
+    return newYear
+      ? `👶 Siz bilan bolalar ham böladimi? Yoşini ayting: yangi yil paketida ${free} yoşgaça — bepul, ${from}–${adult - 1} yoş — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm butun paket uçun.`
+      : `👶 Siz bilan bolalar ham böladimi? Yoşini ayting: ${free} yoşgaça — bepul; ${from}–${adult - 1} yoş — uyça standarti doirasida bepul (şale — ${chalet} örin, glemping va yurta — ${small}), undan ortiq — bir keça uçun ${night} söm; ${adult} yoşdan — kattalar kabi.`;
+  }
+  if (lang === "en") {
+    return newYear
+      ? `👶 Will any children be coming with you? Tell me their ages: in the New Year package up to ${free} — free, ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS for the whole package.`
+      : `👶 Will any children be coming with you? Tell me their ages: up to ${free} — free; ${from}–${adult - 1} — free within the cabin's standard places (chalet — ${chalet}, glamping and yurt — ${small}), beyond that ${night} UZS per night; from ${adult} — as an adult.`;
+  }
+  return newYear
+    ? `👶 Будут ли с вами дети? Подскажите их возраст: в новогоднем пакете до ${free} лет — бесплатно, ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум за весь пакет.`
+    : `👶 Будут ли с вами дети? Подскажите их возраст: до ${free} лет — бесплатно; ${from}–${adult - 1} лет — бесплатно в пределах стандарта домика (шале — ${chalet} места, глэмпинг и юрта — ${small}), сверх — ${night} сум за ночь; с ${adult} лет — как взрослый.`;
+}
+
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
 export function termsFor(checkin: string, today: string): string {
   const ahead = daysBetween(today, checkin);

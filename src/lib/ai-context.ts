@@ -27,12 +27,14 @@ const DISCLAIMER_START = {
  * заранее (replyLanguage по последнему сообщению гостя), поэтому чинится здесь,
  * а не ещё одним правилом в подсказке. Заменяется строка от начальных слов
  * оговорки до конца строки; другой язык (немецкий и т. п.) не трогаем.
+ *
+ * Оговорка на своём языке тоже приводится к сайтовой: 08.12.2026 модель брала
+ * её в кавычки «Я могу ошибаться — …» и меняла слова.
  */
 export function matchDisclaimerLanguage(reply: string, lang: ReplyLanguage): string {
   if (lang === "other") return reply;
   let out = reply;
   for (const other of ["ru", "uz", "en"] as const) {
-    if (other === lang) continue;
     const start = DISCLAIMER_START[other].source;
     out = out.replace(new RegExp(`(?:[«"][ \\t]*)?${start}[^\\n]*`, "gi"), DISCLAIMER[lang]);
   }
