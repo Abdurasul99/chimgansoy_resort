@@ -4,7 +4,7 @@ import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
 import { promoBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
-import { kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
+import { calendarHint, kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
 import { restaurantAnswer } from "@/lib/restaurant-brief";
@@ -313,6 +313,29 @@ function kidsCovered(reply: string): { askLine: number; priced: boolean } {
   return { askLine, priced };
 }
 
+const BOOK_SENTENCE = {
+  ru: (url: string) => `Забронировать можно на [странице бронирования](${url}).`,
+  uz: (url: string) => `Bron qilişingiz mumkin: [onlayn bron qiliş](${url}).`,
+  en: (url: string) => `You can book on the [booking page](${url}).`,
+};
+const BOOK_ONLY_LINE = /^[ \t]*(?:[•*-][ \t]*)?\[[^\]\n]+\]\(((?:https:\/\/chimgandarbaza\.uz)?\/(?:ru|uz|en)\/bron[^)\s]*)\)[ \t]*[.!]?[ \t]*$/gm;
+
+/**
+ * Ссылки — как пишет человек (прод, 08.12.2026):
+ * - строка из одной ссылки на бронь («[Бронирование](/ru/bron)») — фразой
+ *   «Забронировать можно на [странице бронирования](…)»;
+ * - «• Google Карты: [Google Карты](…)» — без повтора подписи;
+ * - по-английски «7 100 000 sum» — «UZS», как в остальных английских строках.
+ */
+export function tidyLinks(reply: string, lang: string): string {
+  let out = reply.replace(/^([ \t]*(?:[•*-][ \t]*)?)([^\n:[\]]{2,40}?):[ \t]*\[\2\]\(/gimu, "$1[$2](");
+  if (lang === "ru" || lang === "uz" || lang === "en") {
+    out = out.replace(BOOK_ONLY_LINE, (_, url: string) => BOOK_SENTENCE[lang](url));
+  }
+  if (lang === "en") out = out.replace(/(\d) (?:sum|soum|сум)(?![\p{L}'‘’ʻ])/gu, "$1 UZS");
+  return out;
+}
+
 const PAY_FIRST_LINE =
   /^\s*(бронь\s+(действительна|подтверждается)\s+только\s+после\s+(пред)?оплаты|bron\s+faqat\s+(oldindan\s+)?t(ö|o['‘’ʻ`]?)lov(dan)?\s+keyin|(the\s+|a\s+|your\s+)?booking\s+is\s+(only\s+)?(valid|confirmed|secured)\s+(only\s+)?(after|once|upon))/i;
 const PAY_QUESTION = /(оплат|предоплат|отмен|возврат|верн|перен|tölov|to'lov|bekor|qaytar|köçir|ko'chir|pay|cancel|refund|resched|deposit)/i;
@@ -402,6 +425,8 @@ export async function answerConcierge(
   // Вопрос про отмену проживания — ступень лестницы считает код (refund-hint):
   // на коротком рассуждении модель путала «6 дней ≥ 5 суток» (04.12.2026).
   const refund = refundHint(lastUser);
+  // «На выходные», «а на субботу?» — дни недели считает код, не модель (calendarHint).
+  const calendar = calendarHint(toOldUzbek(lastUser.toLowerCase()));
   const [pricing, facts] = await Promise.all([getPricing(), factsForQuestion(lastUser, menuLang)]);
   const factsMsg: GroqMsg | null = facts
     ? { role: "system", content: `СПРАВКА К ВОПРОСУ ГОСТЯ (из базы курорта; отвечай по ней, инструмент для этого вызывать не нужно):\n${facts}` }
@@ -411,6 +436,7 @@ export async function answerConcierge(
     ...history,
     ...(opts.note ? [{ role: "system" as const, content: opts.note }] : []),
     ...(refund ? [{ role: "system" as const, content: refund }] : []),
+    ...(calendar ? [{ role: "system" as const, content: calendar }] : []),
     ...(factsMsg ? [factsMsg] : []),
     langDirective,
   ];
@@ -627,6 +653,7 @@ export async function answerConcierge(
     reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"))
       // «перейдите на страницу [страница бронирования]» — «на [страницу бронирования]».
       .replace(/на страницу \[страниц[аеуы] бронирования\]/giu, "на [страницу бронирования]");
+    reply = tidyLinks(reply, lang);
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
       const { askLine, priced } = kidsCovered(reply);
       const part = askLine >= 0 ? (priced ? null : "prices") : priced ? "ask" : "full";

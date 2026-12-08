@@ -68,7 +68,7 @@ vi.mock("@/lib/restaurant/live", async () => {
   };
 });
 
-import { answerConcierge, respectfulGreeting } from "@/lib/concierge";
+import { answerConcierge, respectfulGreeting, tidyLinks } from "@/lib/concierge";
 import { DISCLAIMER } from "@/lib/ai-context";
 
 const ask = (q: string) => answerConcierge([{ role: "user", content: q }], "ru");
@@ -270,5 +270,35 @@ describe("вопрос о детях после шахматки — всегд�
     seen.reply = "Шале свободно. Хотите уточнить детали?";
     const out = await ask("Хотим шале на 20 декабря");
     expect(out.ok && out.reply).toMatch(/👶 С вами будут дети\?/);
+  });
+});
+
+describe("ссылки и даты — как у человека (прод, 08.12.2026)", () => {
+  it("строка из одной ссылки на бронь — фразой; «Google Карты: [Google Карты]» — без повтора", () => {
+    expect(tidyLinks("Глэмпинг свободен.\n\n[Бронирование](/ru/bron)  \n[Контакты](/ru/contact)", "ru")).toBe(
+      "Глэмпинг свободен.\n\nЗабронировать можно на [странице бронирования](/ru/bron).\n[Контакты](/ru/contact)",
+    );
+    expect(tidyLinks("Ertaga bor.\n[onlayn bron qiliş](/uz/bron)", "uz")).toBe("Ertaga bor.\nBron qilişingiz mumkin: [onlayn bron qiliş](/uz/bron).");
+    expect(tidyLinks("• Google Карты: [Google Карты](https://maps.google.com/x)\n• Яндекс Карты: [Яндекс Карты](https://yandex.uz/maps/x)", "ru")).toBe(
+      "• [Google Карты](https://maps.google.com/x)\n• [Яндекс Карты](https://yandex.uz/maps/x)",
+    );
+    // Ссылка внутри фразы — не трогаем.
+    const inline = "Забронировать можно на [странице бронирования](/ru/bron) 😊";
+    expect(tidyLinks(inline, "ru")).toBe(inline);
+  });
+
+  it("по-английски «sum» — «UZS»", () => {
+    expect(tidyLinks("Total for 2 nights: **7 100 000 sum** (pre-payment 3 550 000 sum).", "en")).toBe(
+      "Total for 2 nights: **7 100 000 UZS** (pre-payment 3 550 000 UZS).",
+    );
+  });
+
+  it("«а на выходные?» — в запросе календарь с днями недели; «на 15 декабря» — без него", async () => {
+    const calendar = () => seen.bodies[0].messages.find((m) => m.role === "system" && m.content?.startsWith("КАЛЕНДАРЬ"))?.content ?? "";
+    await ask("А на выходные есть шале?");
+    expect(calendar()).toMatch(/Ближайшие выходные — заезд сб \d\d\.\d\d/);
+    seen.bodies = [];
+    await ask("Шале на 15 декабря есть?");
+    expect(calendar()).toBe("");
   });
 });

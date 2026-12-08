@@ -39,6 +39,35 @@ function weekday(iso: string): string {
   return WD[new Date(`${iso}T12:00:00Z`).getUTCDay()];
 }
 
+function addDays(iso: string, n: number): string {
+  return new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+// «завтра», «на выходные», «а на субботу?», «this weekend», «ertaga», «shanbaga» —
+// гость назвал день словом, а не числом. Узбекский — старой латиницей (toOldUzbek).
+const DAY_WORDS =
+  /(завтра|сегодня|выходн|суббот|воскресен|пятниц|понедельник|вторник|сред[уыа](?![а-я])|четверг|недел|tomorrow|today|tonight|weekend|saturday|sunday|friday|monday|tuesday|wednesday|thursday|week\b|ertaga|indinga|bugun|shanba|juma\b|jumaga|dushanba|seshanba|chorshanba|payshanba|dam\s+olish|hafta)/i;
+
+/**
+ * Календарь к вопросу, где день назван словом.
+ *
+ * Прод 08.12.2026 (вторник): в подсказке была только дата, и дни недели модель
+ * считала сама — «this weekend» стало «Saturday 10 Dec – Monday 12 Dec» (10.12 —
+ * четверг), «а на субботу?» — 16 декабря (среда), и цены пришли не за те ночи.
+ * Дни недели и ближайшие выходные теперь считает код.
+ */
+export function calendarHint(question: string, today = todayTashkent()): string | null {
+  if (!DAY_WORDS.test(question)) return null;
+  const day = (iso: string) => `${weekday(iso)} ${ddmm(iso)}`;
+  const next = Array.from({ length: 21 }, (_, i) => day(addDays(today, i + 1))).join(", ");
+  const sat = addDays(today, (6 - new Date(`${today}T12:00:00Z`).getUTCDay() + 7) % 7);
+  return (
+    `КАЛЕНДАРЬ (дни недели бери только отсюда, сам не вычисляй): сегодня ${day(today)}.${today.slice(0, 4)}; дальше ${next}. ` +
+    `Ближайшие выходные — заезд ${day(sat)}, выезд ${day(addDays(sat, 1))} (с пятницы — заезд ${day(addDays(sat, -1))}). ` +
+    "«Суббота», «пятница» без числа — ближайшая, если из разговора не следует другая неделя."
+  );
+}
+
 /** 3 → «3 года», 6 → «6 лет»: модель повторяет подпись как есть. */
 function age(n: number): string {
   const d = n % 10;
@@ -259,7 +288,9 @@ function offerLine(
   const now = (o.early ? o.early.total : o.standard) + extra;
   const line: Record<string, string | number> = {
     room: o.name,
-    ...(o.free !== null ? { free_units: o.free } : {}),
+    // Сколько свободно — только когда мало: «осталось всего 2». «Свободно 8» и
+    // «free units: 6» администратор гостю не пишет (прод, 08.12.2026).
+    ...(o.free !== null && o.free <= 3 ? { free_units: o.free } : {}),
     price_total: `${sum(now)} сум за ${nightsRu(nights)}${o.early ? ` — раннее бронирование −${o.early.percent}%` : ""}`,
   };
   if (o.early) line.price_without_discount = `${sum(o.standard + extra)} сум`;

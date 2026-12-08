@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { checkStay, freeNights, resetExelyCache } from "@/lib/exely";
-import { childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
+import { calendarHint, childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
 import { resolvePricing } from "@/lib/pricing-resolve";
 
 /**
@@ -123,6 +123,27 @@ describe("условия отмены — по оферте, по сроку б�
   });
 });
 
+describe("календарь к вопросу — дни недели считает код", () => {
+  it("вторник 08.12.2026: «на выходные» — сб 12.12 → вс 13.12, с пятницы — пт 11.12", () => {
+    const h = calendarHint("а на выходные есть шале?", "2026-12-08")!;
+    expect(h).toMatch(/сегодня вт 08\.12\.2026; дальше ср 09\.12, чт 10\.12, пт 11\.12, сб 12\.12, вс 13\.12,/);
+    expect(h).toMatch(/Ближайшие выходные — заезд сб 12\.12, выезд вс 13\.12 \(с пятницы — заезд пт 11\.12\)/);
+    expect(h).toMatch(/вт 29\.12\. /); // три недели вперёд
+  });
+
+  it("в субботу выходные — сегодня; в воскресенье — следующие", () => {
+    expect(calendarHint("this weekend?", "2026-12-12")).toMatch(/заезд сб 12\.12, выезд вс 13\.12/);
+    expect(calendarHint("на субботу", "2026-12-13")).toMatch(/заезд сб 19\.12, выезд вс 20\.12/);
+  });
+
+  it("день словом на трёх языках — календарь есть; дата числом — нет", () => {
+    for (const q of ["а на субботу?", "завтра", "в пятницу", "this weekend", "ertaga", "shanbaga joy bormi", "dam olish kunlari"]) {
+      expect(calendarHint(q, "2026-12-08"), q).not.toBeNull();
+    }
+    for (const q of ["на 15 декабря", "шале на 19-20 декабря", "среди домиков есть юрта?"]) expect(calendarHint(q, "2026-12-08"), q).toBeNull();
+  });
+});
+
 describe("quoteStay — то, что читает модель", () => {
   beforeEach(() => {
     respond = () =>
@@ -146,6 +167,8 @@ describe("quoteStay — то, что читает модель", () => {
     expect(g.prepay_50).toBeUndefined();
     expect(q.prepay).toMatch(/^Чтобы закрепить домик, в течение от 1 до 24 часов после брони вносится предоплата 50%: Глэмпинг A-frame — 1 275 000 сум, /);
     expect(g.free_units).toBe(2);
+    // «Свободно 6» гостю не пишем — только «осталось всего N», когда мало.
+    expect(rooms.find((r) => r.room === "Шале")!.free_units).toBeUndefined();
     expect(g.per_night).toMatch(/12\.02 пт — 1 400 000; 13\.02 сб — 1 600 000/);
     expect(q.not_available).toEqual(["Юрта — на эти даты свободных нет"]);
     expect(String(q.terms)).toMatch(/раннее бронирование/);
