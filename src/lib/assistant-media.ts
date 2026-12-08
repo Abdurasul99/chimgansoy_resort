@@ -1,0 +1,195 @@
+import { rooms } from "@/content/rooms";
+import { resortImages } from "@/content/images";
+import { contacts } from "@/content/contacts";
+import { resolveRoom } from "@/lib/rooms-live";
+import type { OverrideData } from "@/lib/site-overrides";
+import { toOldUzbek } from "@/lib/uz-alphabet";
+
+/**
+ * Фото и локация для Telegram-консьержа @ChimganDarbazaChatBot.
+ *
+ * Гость в мессенджере спрашивает «скиньте фото шале» и «киньте локацию» чаще,
+ * чем про цены. Модели это не поручаем: она не умеет слать картинки, а фото
+ * юрты, которых ещё нет, могла бы и «найти». Поэтому намерение узнаёт код, а
+ * кадры берутся из той же библиотеки, что и страницы сайта: галерея домика —
+ * с правками оператора из /admin/nomera ([[room-gallery-admin-override]]),
+ * территория и горка — фотографии из content/images.ts. Только фото, без
+ * визуализаций.
+ */
+
+const SITE = "https://chimgandarbaza.uz";
+
+export type PhotoSet = "glamping" | "cottage" | "yurt" | "territory" | "tubing";
+export type Lang = "ru" | "uz" | "en";
+export type Photo = { url: string; caption: string };
+
+/** Территория и виды — снаружи, разные зоны, без бассейна и топчанов (закрыты до сезона). */
+const TERRITORY: (keyof typeof resortImages)[] = [
+  "galTerritoryPanorama",
+  "mountainRidge",
+  "aframeLawnPines",
+  "chaletRowMountains",
+  "chaletPathTrees",
+  "chaletDuskFacade",
+  "galMountainView",
+  "galKidsSwing",
+  "tubingDuskValley",
+];
+
+const TUBING: (keyof typeof resortImages)[] = [
+  "tubingTwoLanes",
+  "tubingTubeStart",
+  "tubingTrackTop",
+  "tubingDuskTrack",
+  "tubingDuskRider",
+  "tubingDuskFamily",
+  "tubingTubesStacked",
+  "tubingDuskCurve",
+];
+
+export const SET_TITLE: Record<PhotoSet, Record<Lang, string>> = {
+  glamping: { ru: "Глэмпинг A-frame", uz: "Glemping A-frame", en: "A-frame glamping" },
+  cottage: { ru: "Шале", uz: "Şale", en: "Chalet" },
+  yurt: { ru: "Юрта", uz: "Yurta", en: "Yurt" },
+  territory: { ru: "Территория", uz: "Hudud", en: "Grounds" },
+  tubing: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" },
+};
+
+const ALBUM_NOTE: Record<PhotoSet, Record<Lang, string>> = {
+  glamping: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
+  cottage: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
+  yurt: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
+  territory: { ru: "виды и прогулочные зоны", uz: "manzaralar va sayr zonalari", en: "views and walking areas" },
+  tubing: { ru: "днём и вечером в подсветке", uz: "kunduzi va keçqurun yoritilgan", en: "by day and lit up in the evening" },
+};
+
+const PAGE: Partial<Record<PhotoSet, string>> = {
+  glamping: "nomera/glamping",
+  cottage: "nomera/cottage",
+  yurt: "nomera/yurt",
+  tubing: "tubing",
+};
+
+function abs(src: string): string {
+  return src.startsWith("/") ? SITE + src : src;
+}
+
+/** Не больше 10 кадров (предел альбома Telegram) — равномерно по всей галерее, чтобы попали и фасады, и комнаты. */
+function spread<T>(list: T[], max = 10): T[] {
+  if (list.length <= max) return list;
+  const out: T[] = [];
+  for (let i = 0; i < max; i++) out.push(list[Math.floor((i * list.length) / max)]);
+  return out;
+}
+
+/**
+ * Кадры набора. Пусто — фото нет (юрта до съёмки): тогда бот так и говорит, а
+ * не шлёт чужой домик. Заглушка TEMP-YURT в рабочей копии — кадр глэмпинга,
+ * поэтому кадр, который уже стоит в галерее глэмпинга, юрте не отдаём.
+ */
+export function photosFor(set: PhotoSet, lang: Lang, data: OverrideData): Photo[] {
+  if (set === "territory" || set === "tubing") {
+    const keys = set === "territory" ? TERRITORY : TUBING;
+    return keys
+      .filter((k) => k in resortImages)
+      .map((k) => {
+        const img = resortImages[k] as { src: string; alt: Record<Lang, string> };
+        return { url: abs(img.src), caption: img.alt[lang] ?? img.alt.ru };
+      });
+  }
+  const room = rooms.find((r) => r.slug === set);
+  if (!room) return [];
+  let frames = resolveRoom(room, data).gallery;
+  if (set === "yurt") {
+    const glamping = rooms.find((r) => r.slug === "glamping");
+    const taken = new Set(glamping ? resolveRoom(glamping, data).gallery.map((f) => f.src) : []);
+    frames = frames.filter((f) => !taken.has(f.src) && !/aframe/.test(f.src));
+  }
+  return spread(frames).map((f) => ({ url: abs(f.src), caption: f.alt[lang] ?? f.alt.ru }));
+}
+
+/** Подпись под альбомом: что это и ссылка на страницу. */
+export function albumCaption(set: PhotoSet, lang: Lang): string {
+  const page = PAGE[set];
+  return `${SET_TITLE[set][lang]} — ${ALBUM_NOTE[set][lang]}${page ? `\n${SITE}/${lang}/${page}` : ""}`;
+}
+
+// ── что просит гость ──────────────────────────────────────────────────────────
+
+/** Нижний регистр, ё → е, апострофы — к одному, новая латиница — к старой. */
+function norm(text: string): string {
+  return toOldUzbek(text.toLowerCase().replace(/ё/g, "е").replace(/[‘’ʻ`]/g, "'"));
+}
+
+const PHOTO_RE =
+  /(фото|фотк|снимк|картинк|покажите|покажи|как выгляд|rasm|surat|ko'rsat|\bphotos?\b|\bpics?\b|\bpictures?\b|\bimages?\b|show me|look like)/;
+/** Не просьба прислать фото: «можно фотографироваться», «фотосессия». */
+const NOT_PHOTO_RE = /(фотографир|фотосесс|фотограф[ауе]?\b|photo ?shoot|photographer|suratga tush)/;
+
+const SET_RE: [PhotoSet, RegExp][] = [
+  ["glamping", /(глэмп|глемп|glamp|glemp|a-?frame|а-?фрейм|шалаш)/],
+  ["cottage", /(шале|chalet|shale|коттедж|cottage)/],
+  ["yurt", /(юрт|yurt|o'tov)/],
+  ["tubing", /(тюбинг|горк|tubing|tyubing|tepalik|slide)/],
+  ["territory", /(территори|снаружи|окрестн|природ|пейзаж|hudud|tashqari|manzara|territory|grounds|outside|outdoor|exterior|scenery|view)/],
+];
+
+/**
+ * Гость просит фото: какие наборы. [] — фото просит, но не сказал чего
+ * (тогда бот присылает подборку и кнопки выбора). null — фото не просит.
+ */
+export function photoRequest(text: string): PhotoSet[] | null {
+  const t = norm(text);
+  if (!PHOTO_RE.test(t) || NOT_PHOTO_RE.test(t)) return null;
+  return SET_RE.filter(([, re]) => re.test(t)).map(([set]) => set);
+}
+
+/** Гость просит локацию, адрес или маршрут. */
+export function locationRequest(text: string): boolean {
+  const t = norm(text);
+  return (
+    /(локаци|геолок|геопоз|координат|адрес|где (вы|находит|расположен|это)|как (до ?ехать|добраться|проехать|найти)|маршрут|навигатор|на карте|яндекс ?карт|гугл ?карт)/.test(t) ||
+    /(lokatsiya|lokasiya|lokatsiy|manzil|qayerda|qanday (borish|boriladi|boramiz|yetib)|xarita|joylashuv|geolokatsiya)/.test(t) ||
+    /(location|address|where are you|where is (it|the resort|chimgan darbaza)|how (do i|to|can i) get|directions|\broute\b|google maps|yandex|coordinates|\bgps\b|\bmap\b)/.test(t)
+  );
+}
+
+/**
+ * Только просьба о фото или локации, без вопроса о ценах и датах: тогда ИИ не
+ * нужен — квота общая с сайтом, а ответ «вот фото» модели ничего не добавит.
+ */
+export function onlyMediaRequest(text: string): boolean {
+  const t = norm(text);
+  if (t.length > 70 || /\d/.test(t)) return false;
+  return !/(цен|стоим|сколько|свобод|брон|дат[аыу]|ноч|можно ли|работает|narx|qancha|bo'sh|bron|sana|price|cost|how much|free|book|available|night|\?.+\?)/.test(t);
+}
+
+// ── локация ──────────────────────────────────────────────────────────────────
+
+export function coordinates(): { latitude: number; longitude: number } {
+  const [lat, lon] = contacts.mapCoordinates.split(",").map((s) => Number(s.trim()));
+  return { latitude: lat, longitude: lon };
+}
+
+export const LOCATION_TEXT: Record<Lang, string> = {
+  ru: "📍 CHIMGAN DARBAZA — около 1,5 часа на машине от центра Ташкента, направление Чарвак / Чимган, высота 1700 м. Точка на карте — выше, маршрут — кнопками ниже.",
+  uz: "📍 CHIMGAN DARBAZA — Toşkent markazidan maşinada taxminan 1,5 soat, Çorvoq / Çimyon yönalişi, 1700 m balandlikda. Xaritadagi nuqta — yuqorida, yönalişni quyidagi tugmalar oçadi.",
+  en: "📍 CHIMGAN DARBAZA — about 1.5 hours by car from central Tashkent, towards Charvak / Chimgan, at 1,700 m. The pin is above; the buttons below open the route.",
+};
+
+export const MAP_BUTTONS: Record<Lang, { yandex: string; google: string }> = {
+  ru: { yandex: "🗺 Яндекс Карты", google: "🗺 Google Карты" },
+  uz: { yandex: "🗺 Yandex xaritalar", google: "🗺 Google xaritalar" },
+  en: { yandex: "🗺 Yandex Maps", google: "🗺 Google Maps" },
+};
+
+export function mapKeyboard(lang: Lang) {
+  return {
+    inline_keyboard: [
+      [
+        { text: MAP_BUTTONS[lang].yandex, url: contacts.yandexMapsUrl },
+        { text: MAP_BUTTONS[lang].google, url: contacts.googleMapsUrl },
+      ],
+    ],
+  };
+}

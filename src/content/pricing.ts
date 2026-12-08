@@ -330,6 +330,9 @@ export function stayNightBand(iso: string): StayNightBand {
 export const cabinOccupancy = {
   glamping: { base: 2, max: 3 },
   cottage: { base: 4, max: 6 },
+  // Юрта (07.12.2026): «до 3 с доплатой» у владельца, максимум 3 в Exely —
+  // тариф на двоих, как у глэмпинга.
+  yurt: { base: 2, max: 3 },
 } as const;
 
 /**

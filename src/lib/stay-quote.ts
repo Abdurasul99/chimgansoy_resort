@@ -1,0 +1,281 @@
+import { accommodationCancellation, cabinOccupancy, extraGuestPricing, stayRules } from "@/content/pricing";
+import { NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
+import { checkStay, freeNights, type FreeNight, type StayOffer } from "@/lib/exely";
+import { nightsBetween, todayTashkent } from "@/lib/promo-nights";
+import type { LivePricing } from "@/lib/pricing-resolve";
+
+/**
+ * Ответ движка бронирования — в готовый расчёт для консьержа.
+ *
+ * Модель (gpt-oss-20b) путает разряды и проценты: «50 % от 5 100 000» и
+ * «400 000 × 2 ночи» она считает через раз. Поэтому всё, что гость получит
+ * цифрой, считает код: итог за все ночи, предоплату, доплату за детей, остаток
+ * домиков по шахматке и условия отмены для его срока. Модель только
+ * пересказывает.
+ *
+ * Условия отмены — по оферте ред. № 4 (п. 6.4), а не по тарифу Exely: в
+ * движке до сих пор старая лестница «бесплатно за 5 дней, 50 % до 48 часов»
+ * (сверено 08.12.2026), и гостю её называть нельзя.
+ */
+
+type Slug = "glamping" | "cottage" | "yurt";
+
+const NAME: Record<Slug, string> = { glamping: "Глэмпинг A-frame", cottage: "Шале", yurt: "Юрта" };
+const OCC: Record<Slug, { base: number; max: number }> = cabinOccupancy;
+
+/** 3000000 → «3 000 000». */
+export function sum(n: number): string {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+const WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+
+function ddmm(iso: string): string {
+  const [, m, d] = iso.split("-");
+  return `${d}.${m}`;
+}
+
+function weekday(iso: string): string {
+  return WD[new Date(`${iso}T12:00:00Z`).getUTCDay()];
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+}
+
+/** Ночь заезда d входит в бронь checkin…checkout (выезд не ночь). */
+function hasNight(checkin: string, checkout: string, night: string): boolean {
+  return checkin <= night && night < checkout;
+}
+
+/** Новогодние ночи 31.12 и 01.01 продаются только пакетом — онлайн движок их не даёт. */
+function newYearNights(checkin: string, checkout: string): boolean {
+  const y = Number(checkin.slice(0, 4));
+  return [`${y}-12-31`, `${y}-01-01`, `${y - 1}-12-31`].some((n) => hasNight(checkin, checkout, n));
+}
+
+export function newYearPackageLine(): string {
+  const ny = promotions.find((p) => p.slug === "new-year-package");
+  if (!ny?.packagePrices) return "";
+  const rows = [
+    ...ny.packagePrices.map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} — ${sum(r.amount)} сум`),
+    `юрта на ${NEW_YEAR_YURT_PACKAGE.guests} — ${sum(NEW_YEAR_YURT_PACKAGE.amount)} сум`,
+  ];
+  return `Ночи 31.12 и 01.01 продаются только новогодним пакетом: 2 ночи 31.12–02.01, цена за весь пакет — ${rows.join(", ")}. Без возврата и переноса. Онлайн пакет не бронируется — свободные домики и бронь через администратора (кнопка ниже / Telegram @chimgandarbaza).`;
+}
+
+/**
+ * Доплата за детей по правилам курорта, за одну ночь.
+ *
+ * Сначала дети занимают свободные места стандарта (старшие — первыми: так
+ * гостю выгоднее и так считает администратор), сверх стандарта ребёнок 5–11
+ * лет — детская ставка, 0–4 — бесплатно и места не занимает. 12+ сюда не
+ * попадают: они уже посчитаны взрослыми в запросе к движку.
+ */
+export function childExtraPerNight(
+  slug: Slug,
+  adults: number,
+  childAges: number[],
+  live: Pick<LivePricing, "extraGuest">,
+): { perNight: number; fits: boolean; charged: number[] } {
+  const occ = OCC[slug];
+  const kids = childAges.filter((a) => a < extraGuestPricing.adultFromAge).sort((a, b) => b - a);
+  const placed = kids.filter((a) => a >= extraGuestPricing.chargedFromAge);
+  let freeBase = Math.max(0, occ.base - adults);
+  const charged: number[] = [];
+  for (const age of placed) {
+    if (freeBase > 0) {
+      freeBase--;
+      continue;
+    }
+    charged.push(age);
+  }
+  const fits = adults + placed.length <= occ.max;
+  return { perNight: charged.length * live.extraGuest.child, fits, charged };
+}
+
+/** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
+export function termsFor(checkin: string, today: string): string {
+  const ahead = daysBetween(today, checkin);
+  const pct = Math.round(stayRules.prepayShare * 100);
+  if (ahead >= accommodationCancellation.earlyBookingDays) {
+    return `Бронь за ${ahead} дн. до заезда — это раннее бронирование (от ${accommodationCancellation.earlyBookingDays} дней): предоплата ${pct}% НЕ возвращается при отмене и неявке; можно один раз перенести даты (в пределах 3 месяцев), если написать не позднее чем за ${accommodationCancellation.fullRefundDays} суток до заезда.`;
+  }
+  return `Бронь менее чем за ${accommodationCancellation.earlyBookingDays} дней до заезда: отмена не позднее чем за ${accommodationCancellation.fullRefundDays} суток — предоплата ${pct}% возвращается полностью или переносится; позже или неявка — предоплата не возвращается.`;
+}
+
+export type QuoteInput = {
+  checkin?: string;
+  checkout?: string;
+  adults?: number;
+  children_ages?: unknown;
+};
+
+function ages(raw: unknown): number[] {
+  const list = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(/[^\d]+/) : [];
+  return list
+    .map((x) => Math.round(Number(x)))
+    .filter((n) => Number.isFinite(n) && n >= 0 && n <= 17)
+    .slice(0, 8);
+}
+
+function offerLine(
+  o: StayOffer,
+  nights: number,
+  kidsAges: number[],
+  adults: number,
+  live: Pick<LivePricing, "extraGuest">,
+): Record<string, string | number> {
+  const kids = childExtraPerNight(o.slug, adults, kidsAges, live);
+  const extra = kids.perNight * nights;
+  const now = (o.early ? o.early.total : o.standard) + extra;
+  const line: Record<string, string | number> = {
+    room: o.name,
+    ...(o.free !== null ? { free_units: o.free } : {}),
+    price_total: `${sum(now)} сум за ${nights} ${nights === 1 ? "ночь" : nights < 5 ? "ночи" : "ночей"}${o.early ? ` — раннее бронирование −${o.early.percent}%` : ""}`,
+  };
+  if (o.early) line.price_without_discount = `${sum(o.standard + extra)} сум`;
+  if (nights > 1 && nights <= 5 && new Set(o.nights.map((n) => n.price)).size > 1) {
+    line.per_night = o.nights.map((n) => `${ddmm(n.date)} ${weekday(n.date)} — ${sum(n.price)}`).join("; ");
+  }
+  if (kids.charged.length) {
+    line.children_extra = `в цене доплата за детей сверх стандарта (${kids.charged.join(", ")} лет): ${sum(kids.perNight)} сум × ${nights} ноч.`;
+  }
+  line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
+  return line;
+}
+
+/**
+ * Проверка проживания на даты — то, что увидит модель.
+ *
+ * Компактно и по-русски: результат инструмента занимает место из минутной
+ * квоты Groq, а второй проход пишет ответ на языке гостя сам.
+ */
+export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extraGuest">, today = todayTashkent()) {
+  const kidsAll = ages(input.children_ages);
+  const teens = kidsAll.filter((a) => a >= extraGuestPricing.adultFromAge).length;
+  const kids = kidsAll.filter((a) => a < extraGuestPricing.adultFromAge);
+  const adultsAsked = Math.min(Math.max(Math.round(Number(input.adults) || 2), 1), 30);
+  const adults = adultsAsked + teens;
+  const guests = adults + kids.filter((a) => a >= extraGuestPricing.chargedFromAge).length;
+
+  const checkin = String(input.checkin ?? "").trim();
+  if (checkin && checkin < today) return { ok: false, error: "date_in_past", today };
+
+  // Больше, чем помещается в самый большой домик, — считаем несколько шале.
+  const maxOne = OCC.cottage.max;
+  const houses = guests > maxOne ? Math.ceil(guests / maxOne) : 1;
+  const perHouseAdults = Math.ceil(adults / houses);
+  const perHouseKids = houses > 1 ? kids.filter((_, i) => i % houses === 0) : kids;
+
+  const res = await checkStay({ checkin, checkout: input.checkout, adults: Math.min(perHouseAdults, 8) });
+  if (!res.ok) return { ok: false, error: res.error };
+
+  const nights = nightsBetween(res.checkin, res.checkout);
+  const out: Record<string, unknown> = {
+    ok: true,
+    dates: `${ddmm(res.checkin)} ${weekday(res.checkin)} → ${ddmm(res.checkout)} ${weekday(res.checkout)} ${res.checkout.slice(0, 4)}, ${nights} ноч.`,
+    guests: `${adults} взр.${kids.length ? `, дети: ${kids.join(", ")} лет` : ""}`,
+    days_before_checkin: daysBetween(today, res.checkin),
+  };
+
+  if (newYearNights(res.checkin, res.checkout) && res.offers.length === 0) {
+    out.new_year = newYearPackageLine();
+    return out;
+  }
+  if (!res.quotas && res.offers.length === 0) {
+    out.closed = "На эти даты онлайн-продажа закрыта — свободные домики подтвердит администратор.";
+    return out;
+  }
+
+  if (houses > 1) {
+    const chalet = res.offers.find((o) => o.slug === "cottage");
+    out.group = `Группа ${guests} чел. в один домик не помещается: нужно ${houses} шале, примерно по ${perHouseAdults} взр. в каждом.${guests > 10 ? " Группа больше 10 человек — по отдельному договору, через администратора." : ""}`;
+    if (chalet) {
+      const one = offerLine(chalet, nights, perHouseKids, perHouseAdults, live);
+      out.rooms = [{ ...one, room: `Шале (одно, на ~${perHouseAdults} взр.)`, enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}` }];
+    } else {
+      out.rooms = [];
+      out.not_available = ["Шале — на эти даты свободных нет"];
+    }
+  } else {
+    const shown: Record<string, string | number>[] = [];
+    const missing: string[] = [];
+    for (const slug of ["glamping", "yurt", "cottage"] as Slug[]) {
+      const o = res.offers.find((x) => x.slug === slug);
+      const fits = childExtraPerNight(slug, adults, kids, live).fits && adults <= OCC[slug].max;
+      if (!fits) {
+        missing.push(`${NAME[slug]} — не помещается (максимум ${OCC[slug].max})`);
+        continue;
+      }
+      if (!o) {
+        missing.push(`${NAME[slug]} — на эти даты свободных нет`);
+        continue;
+      }
+      shown.push(offerLine(o, nights, kids, adults, live));
+    }
+    out.rooms = shown;
+    if (missing.length) out.not_available = missing;
+  }
+  out.terms = termsFor(res.checkin, today);
+  return out;
+}
+
+/**
+ * Свободные ночи за период — для «когда есть свободное шале в январе».
+ *
+ * Подряд идущие свободные ночи склеиваются в промежутки: «12–14.01 (2–8 шт.,
+ * от 3 000 000)». Распроданные ночи не перечисляются — их видно по разрыву.
+ */
+export async function quoteFreeNights(input: { from?: string; to?: string; room?: string }, today = todayTashkent()) {
+  const from = String(input.from ?? "").trim() || today;
+  if (from < today) return { ok: false, error: "date_in_past", today };
+  const res = await freeNights({ from, to: input.to });
+  if (!res.ok) return { ok: false, error: res.error };
+
+  const want = (["glamping", "yurt", "cottage"] as Slug[]).filter((s) => {
+    const r = String(input.room ?? "any").toLowerCase();
+    return r === "any" || r === s || (r === "chalet" && s === "cottage");
+  });
+
+  const ranges = (list: FreeNight[]): string => {
+    const free = list.filter((n) => (n.free ?? 1) > 0);
+    if (!free.length) return "свободных ночей нет";
+    const parts: string[] = [];
+    let start = free[0];
+    let prev = free[0];
+    let lo = free[0].free ?? 0;
+    let hi = lo;
+    let min = free[0].price;
+    const flush = () => {
+      const span = start.date === prev.date ? ddmm(start.date) : `${ddmm(start.date)}–${ddmm(prev.date)}`;
+      const qty = lo === hi ? `${lo} шт.` : `${lo}–${hi} шт.`;
+      parts.push(`${span} (${qty}, от ${sum(min)})`);
+    };
+    for (const n of free.slice(1)) {
+      if (daysBetween(prev.date, n.date) === 1) {
+        prev = n;
+        lo = Math.min(lo, n.free ?? 0);
+        hi = Math.max(hi, n.free ?? 0);
+        min = Math.min(min, n.price);
+        continue;
+      }
+      flush();
+      start = prev = n;
+      lo = hi = n.free ?? 0;
+      min = n.price;
+    }
+    flush();
+    return parts.join("; ");
+  };
+
+  const out: Record<string, unknown> = {
+    ok: true,
+    period: `ночи с ${ddmm(res.from)} по ${ddmm(new Date(Date.parse(`${res.to}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10))}`,
+    note: "Даты — ночи заезда; «шт.» — сколько домиков свободно по шахматке; цена за ночь на 2 гостей, стандартный тариф.",
+  };
+  for (const s of want) out[NAME[s]] = ranges(res.byType[s]);
+  if (res.closed.length) out.closed_online = `${res.closed.map(ddmm).join(", ")} — онлайн не продаётся${res.closed.some((d) => d.endsWith("-12-31") || d.endsWith("-01-01")) ? " (новогодний пакет — через администратора)" : ""}`;
+  if (res.failed.length) out.unknown = `${res.failed.map(ddmm).join(", ")} — движок не ответил`;
+  return out;
+}

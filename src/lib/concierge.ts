@@ -2,7 +2,7 @@ import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLan
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek } from "@/lib/uz-alphabet";
 import { getPricing } from "@/lib/pricing-live";
-import { checkAvailability } from "@/lib/exely";
+import { quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
 import { answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, reasoningEffort, type AiKind, type AiOutcome, type Effort } from "@/lib/ai-provider";
@@ -64,7 +64,7 @@ function logUsage(where: string, model: string, usage?: GroqUsage) {
   );
 }
 
-// The one tool the concierge can call: live availability + prices from Exely.
+// Инструменты консьержа: шахматка и цены Exely, справка по темам, погода.
 const TOOLS = [
   {
     type: "function",
@@ -73,16 +73,16 @@ const TOOLS = [
       // The description used to end "...стоимость услуг/бассейна", which sent
       // the model to Exely for the pool — and a tool description outweighs a
       // prose rule, so it went there despite three separate instructions not
-      // to. Exely returns one per-person figure the operator does not maintain
-      // for day passes, quietly replacing the four-band tariff.
+      // to. Дневные услуги здесь по-прежнему исключены прямо.
       description:
-        "Проверить РЕАЛЬНУЮ доступность и цены ПРОЖИВАНИЯ (Шале / Глэмпинг) на конкретные даты в системе бронирования (Exely). Вызывай, когда гость спрашивает про свободные номера, цену ночёвки или бронь на конкретную дату/период. НЕ вызывай для дневных услуг — бассейн, топчан, тюбинг, въезд и аренда имеют фиксированный прайс, он есть в знаниях выше. Даты — в формате YYYY-MM-DD.",
+        "Шахматка и цены ПРОЖИВАНИЯ (глэмпинг, шале, юрта) на конкретные даты из системы бронирования Exely: сколько домиков свободно, цена за все ночи (с ранним бронированием, если действует), предоплата 50% и условия отмены для этой брони. Вызывай на любой вопрос про свободные домики, цену ночёвки или бронь на дату. НЕ для дневных услуг (тюбинг, въезд) — их прайс в знаниях. Даты — YYYY-MM-DD.",
       parameters: {
         type: "object",
         properties: {
-          checkin: { type: "string", description: "Дата заезда, формат YYYY-MM-DD" },
-          checkout: { type: "string", description: "Дата выезда YYYY-MM-DD; если не указана — одна ночь" },
-          adults: { type: "integer", description: "Число гостей (взрослых), по умолчанию 2" },
+          checkin: { type: "string", description: "Дата заезда YYYY-MM-DD" },
+          checkout: { type: "string", description: "Дата выезда YYYY-MM-DD; не указана — одна ночь" },
+          adults: { type: "integer", description: "Взрослых (12 лет и старше), по умолчанию 2" },
+          children_ages: { type: "array", items: { type: "integer" }, description: "Возраст каждого ребёнка младше 12 лет, если гость их назвал" },
         },
         required: ["checkin"],
       },
@@ -91,9 +91,26 @@ const TOOLS = [
   {
     type: "function",
     function: {
+      name: "find_free_dates",
+      description:
+        "Свободные ночи по шахматке Exely за период до 31 ночи — когда гость спрашивает «когда есть места», «какие даты свободны в январе», «ближайшие свободные выходные». Даты — YYYY-MM-DD.",
+      parameters: {
+        type: "object",
+        properties: {
+          from: { type: "string", description: "Первая ночь периода YYYY-MM-DD" },
+          to: { type: "string", description: "День после последней ночи YYYY-MM-DD" },
+          room: { type: "string", enum: ["any", "glamping", "chalet", "yurt"], description: "Тип домика, по умолчанию any" },
+        },
+        required: ["from"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "lookup_facts",
       description:
-        "Подробности о курорте, которых нет в кратком брифинге: полный тариф бассейна с бунгало и полотенцами (pool), меню ресторана и правила своей еды (menu), дорога, координаты и ссылки на карты (directions), условия отмены, переноса, предоплаты, возврата и животных (policy), аренда мангала/казана, дрова, уголь, парковка (extras), подробный состав шале и глэмпинга (rooms), действующие акции — цены, сроки, условия (promo). Вызывай ВМЕСТО того, чтобы отвечать «уточните у администратора».",
+        "Подробности, которых нет в кратком брифинге: бассейн (pool), меню и своя еда (menu), дорога, карты и расстояния до Чимгана, Амирсоя, Бельдерсая (directions), отмена, перенос и возврат денег (policy), как забронировать и оплатить (booking), правила проживания — курение, закрытая дорога, претензии, группы, форс-мажор, животные (rules), правила тюбинга (tubing), мангал, дрова, парковка (extras), состав домиков (rooms), акции и новогодний пакет (promo). Вызывай ВМЕСТО «уточните у администратора».",
       parameters: {
         type: "object",
         properties: {
@@ -185,7 +202,7 @@ const callWithFallback = callModel;
  * — a mixed answer ("it's 22° and the chalet costs …") keeps the line.
  */
 function stripDisclaimer(reply: string, toolsUsed: Set<string>): string {
-  if (!toolsUsed.has("get_weather") || toolsUsed.has("check_availability")) return reply;
+  if (!toolsUsed.has("get_weather") || toolsUsed.has("check_availability") || toolsUsed.has("find_free_dates")) return reply;
   // Cut from the disclaimer to the end rather than dropping whole lines: the
   // model often puts it in the same paragraph as the forecast, so a line filter
   // would either miss it or take the weather with it. The prompt always places
@@ -252,8 +269,9 @@ export async function answerConcierge(
   // Вопрос про отмену проживания — ступень лестницы считает код (refund-hint):
   // на коротком рассуждении модель путала «6 дней ≥ 5 суток» (04.12.2026).
   const refund = refundHint(lastUser);
+  const pricing = await getPricing();
   const messages: GroqMsg[] = [
-    { role: "system", content: buildSystemPrompt(locale, await getPricing()) },
+    { role: "system", content: buildSystemPrompt(locale, pricing) },
     ...history,
     ...(opts.note ? [{ role: "system" as const, content: opts.note }] : []),
     ...(refund ? [{ role: "system" as const, content: refund }] : []),
@@ -313,7 +331,16 @@ export async function answerConcierge(
         answerBudget(passKind),
       );
       for (const tc of msg.tool_calls) {
-        let args: { checkin?: string; checkout?: string; adults?: number; topic?: string } = {};
+        let args: {
+          checkin?: string;
+          checkout?: string;
+          adults?: number;
+          children_ages?: unknown;
+          from?: string;
+          to?: string;
+          room?: string;
+          topic?: string;
+        } = {};
         try {
           args = JSON.parse(tc.function?.arguments || "{}");
         } catch {
@@ -322,15 +349,17 @@ export async function answerConcierge(
         const name = tc.function?.name;
         const result =
           name === "check_availability"
-            ? await checkAvailability(args)
-            : name === "get_weather"
+            ? await quoteStay(args, pricing)
+            : name === "find_free_dates"
+              ? await quoteFreeNights(args)
+              : name === "get_weather"
               ? await weatherForConcierge()
               : name === "lookup_facts"
                 ? {
                     ok: true,
                     topic: args.topic,
                     facts: clipFacts(
-                      venueTopic(TOPICS.includes(args.topic as Topic) ? (args.topic as Topic) : "policy"),
+                      venueTopic(TOPICS.includes(args.topic as Topic) ? (args.topic as Topic) : "policy", pricing),
                       room - 120, // обёртка JSON и экранирование переносов
                     ),
                   }

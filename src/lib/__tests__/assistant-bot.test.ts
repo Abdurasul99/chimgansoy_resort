@@ -5,6 +5,11 @@ vi.mock("@/lib/concierge", async (orig) => ({
   ...(await orig<typeof import("@/lib/concierge")>()),
   answerConcierge: (...args: unknown[]) => answerConcierge(...args),
 }));
+// Правки оператора (галереи домиков) — пустые: альбомы из кода.
+vi.mock("@/lib/site-overrides", async (orig) => {
+  const real = await orig<typeof import("@/lib/site-overrides")>();
+  return { ...real, readOverrides: async () => real.EMPTY };
+});
 
 import {
   adminLink,
@@ -35,7 +40,9 @@ function msg(text: string | undefined, extra: Record<string, unknown> = {}): Ass
 
 const sent = () => calls.filter((c) => c.method === "sendMessage");
 type Keyboard = { inline_keyboard: { text: string; url?: string; callback_data?: string }[][] };
-const button = (c: Call) => (c.body.reply_markup as Keyboard).inline_keyboard[0][0];
+/** Кнопка к администратору — единственная со ссылкой на t.me. */
+const button = (c: Call) => (c.body.reply_markup as Keyboard).inline_keyboard.flat().find((b) => b.url?.startsWith("https://t.me/"))!;
+const callbacks = (c: Call) => (c.body.reply_markup as Keyboard).inline_keyboard.flat().map((b) => b.callback_data).filter(Boolean);
 /** Черновик, который увидит администратор: из ?text= ссылки кнопки. */
 const draftOf = (url: string) => decodeURIComponent(url.split("?text=")[1]);
 
@@ -127,7 +134,7 @@ describe("кнопка к администратору @chimgandarbaza", () => {
   it("открывает официальный аккаунт с вопросом гостя в черновике", () => {
     const url = adminLink("ru", "Есть свободные шале на 20 декабря?");
     expect(url.startsWith("https://t.me/chimgandarbaza?text=")).toBe(true);
-    expect(draftOf(url)).toBe("Здравствуйте! Пишу из ИИ-помощника.\nВопрос: Есть свободные шале на 20 декабря?");
+    expect(draftOf(url)).toBe("Здравствуйте!\nВопрос: Есть свободные шале на 20 декабря?");
   });
 
   it("длинный вопрос обрезается по слову — ссылка кнопки не резиновая", () => {
@@ -148,8 +155,11 @@ describe("чат с ботом", () => {
   it("/start — приветствие и кнопка к администратору", async () => {
     await handleAssistantUpdate(msg("/start"));
     const [m] = sent();
-    expect(String(m.body.text)).toMatch(/^Здравствуйте! Я ИИ-помощник/);
+    expect(String(m.body.text)).toMatch(/^Здравствуйте! Это горный курорт CHIMGAN DARBAZA/);
+    // Владелец, 08.12.2026: бот не представляется ИИ-помощником.
+    expect(String(m.body.text)).not.toMatch(/ИИ|искусственн|нейросет|бот/i);
     expect(button(m).text).toBe("👤 Написать администратору");
+    expect(callbacks(m)).toEqual(["m:photos", "m:loc"]);
     expect(button(m).url).toMatch(/^https:\/\/t\.me\/chimgandarbaza\?text=/);
     expect(answerConcierge).not.toHaveBeenCalled();
   });
@@ -196,7 +206,7 @@ describe("чат с ботом", () => {
     answerConcierge.mockResolvedValue({ ok: false, error: "unavailable" });
     await handleAssistantUpdate(msg("Есть свободные домики на субботу?"));
     const m = sent()[0];
-    expect(String(m.body.text)).toMatch(/не получается ответить автоматически/);
+    expect(String(m.body.text)).toMatch(/не получается ответить/);
     expect(String(m.body.text)).toContain("+998 70 176 00 11");
     expect(draftOf(button(m).url!)).toContain("Есть свободные домики на субботу?");
   });
@@ -213,7 +223,7 @@ describe("чат с ботом", () => {
     expect(answerConcierge.mock.calls[0][1]).toBe("uz");
     const b = button(sent()[0]);
     expect(b.text).toBe("👤 Administratorga yoziş");
-    expect(draftOf(b.url!)).toMatch(/^Assalomu alaykum! Sun'iy intellekt yordamçisidan yozyapman\.\nSavol: /);
+    expect(draftOf(b.url!)).toMatch(/^Assalomu alaykum!\nSavol: /);
   });
 
   it("фото без подписи — одна подсказка писать текстом, без ИИ", async () => {
@@ -256,5 +266,89 @@ describe("чат с ботом", () => {
     });
     expect(calls).toHaveLength(0);
     expect(answerConcierge).not.toHaveBeenCalled();
+  });
+});
+
+describe("фото и локация (владелец, 08.12.2026)", () => {
+  const media = () => calls.filter((c) => c.method === "sendMediaGroup");
+
+  it("«скиньте фото шале» — альбом шале без ИИ, подпись со ссылкой на страницу", async () => {
+    await handleAssistantUpdate(msg("Скиньте фото шале"));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    const [album] = media();
+    const items = album.body.media as { type: string; media: string; caption?: string }[];
+    expect(items.length).toBeGreaterThan(3);
+    expect(items.length).toBeLessThanOrEqual(10);
+    expect(items.every((i) => i.type === "photo" && i.media.startsWith("https://chimgandarbaza.uz/images/"))).toBe(true);
+    expect(items[0].caption).toMatch(/^Шале — снаружи и внутри\nhttps:\/\/chimgandarbaza\.uz\/ru\/nomera\/cottage$/);
+    // Под альбомом — подсказка про даты и те же кнопки.
+    expect(String(sent().at(-1)!.body.text)).toMatch(/напишите даты/);
+  });
+
+  it("в альбоме шале есть и фасады, и комнаты", async () => {
+    await handleAssistantUpdate(msg("покажите фото шале"));
+    const urls = (media()[0].body.media as { media: string }[]).map((i) => i.media).join(" ");
+    expect(urls).toMatch(/2026-08\/chalet-/); // снаружи
+    expect(urls).toMatch(/chalet-2026-08\/|rooms\/chalet-(bedroom|kitchen|lounge|dining|bathroom)/); // внутри
+  });
+
+  it("фото без уточнения — подборка и кнопки выбора", async () => {
+    await handleAssistantUpdate(msg("Покажите фотографии"));
+    expect(media()).toHaveLength(1);
+    expect(callbacks(sent().at(-1)!)).toEqual(["ph:glamping", "ph:cottage", "ph:yurt", "ph:territory", "ph:tubing"]);
+  });
+
+  it("юрта без своих фото — честно говорит, а не шлёт чужой домик", async () => {
+    await handleAssistantUpdate(msg("фото юрты"));
+    const urls = media().flatMap((c) => (c.body.media as { media: string }[]).map((i) => i.media));
+    expect(urls.some((u) => /aframe/.test(u))).toBe(false);
+  });
+
+  it("«локация» — точка на карте и кнопки Яндекс и Google, без ИИ", async () => {
+    await handleAssistantUpdate(msg("Скиньте локацию"));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    const venue = calls.find((c) => c.method === "sendVenue")!;
+    expect(venue.body.latitude).toBeCloseTo(41.51888, 4);
+    expect(venue.body.longitude).toBeCloseTo(69.990573, 4);
+    const kb = (sent().at(-1)!.body.reply_markup as Keyboard).inline_keyboard.flat().map((b) => b.url);
+    expect(kb.some((u) => u?.startsWith("https://yandex."))).toBe(true);
+    expect(kb.some((u) => u?.startsWith("https://maps.google."))).toBe(true);
+  });
+
+  it("вопрос о цене с просьбой о фото — сначала ответ консьержа, потом альбом", async () => {
+    await handleAssistantUpdate(msg("Сколько стоит глэмпинг на 20 декабря и скиньте фото"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    const order = calls.map((c) => c.method).filter((m) => m === "sendMessage" || m === "sendMediaGroup");
+    expect(order[0]).toBe("sendMessage");
+    expect(order).toContain("sendMediaGroup");
+  });
+
+  it("кнопки: «📸 Фото» — выбор, «ph:glamping» — альбом, «📍 Локация» — точка", async () => {
+    const cb = (data: string): AssistantUpdate => ({
+      callback_query: { id: "q", from: { id: GUEST }, data, message: { message_id: 2, chat: { id: GUEST, type: "private" } } },
+    });
+    await handleAssistantUpdate(cb("m:photos"));
+    expect(calls.some((c) => c.method === "answerCallbackQuery")).toBe(true);
+    expect(callbacks(sent().at(-1)!)).toContain("ph:glamping");
+    await handleAssistantUpdate(cb("ph:glamping"));
+    expect(String((media()[0].body.media as { caption?: string }[])[0].caption)).toMatch(/^Глэмпинг A-frame/);
+    await handleAssistantUpdate(cb("m:loc"));
+    expect(calls.some((c) => c.method === "sendVenue")).toBe(true);
+    await handleAssistantUpdate(cb("ph:../../etc"));
+    expect(media()).toHaveLength(1);
+    expect(answerConcierge).not.toHaveBeenCalled();
+  });
+
+  it("«можно ли фотографироваться?» — это вопрос, а не просьба прислать фото", async () => {
+    await handleAssistantUpdate(msg("Можно ли у вас фотографироваться?"));
+    expect(media()).toHaveLength(0);
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+  });
+
+  it("узбекский и английский гость получают фото и локацию на своём языке", async () => {
+    await handleAssistantUpdate(msg("şale rasmlarini yuboring", { from: { id: GUEST, language_code: "uz" } }));
+    expect(String((media()[0].body.media as { caption?: string }[])[0].caption)).toMatch(/^Şale/);
+    await handleAssistantUpdate(msg("send me your location please", { from: { id: GUEST, language_code: "en" } }));
+    expect(String(sent().at(-1)!.body.text)).toMatch(/about 1\.5 hours/);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Вебхук и профиль бота @ChimganDarbazaChatBot — ИИ-помощника, который
+ * Вебхук и профиль бота @ChimganDarbazaChatBot — консьержа курорта, который
  * отвечает гостям в своём чате и передаёт их в официальный аккаунт
  * @chimgandarbaza (src/lib/assistant-bot.ts).
  *
@@ -94,11 +94,12 @@ switch (cmd) {
   case "meta": {
     const r1 = await api("setMyCommands", { commands: [{ command: "start", description: "Начать / Boşlaş / Start" }] });
     const r2 = await api("setMyShortDescription", {
-      short_description: "ИИ-помощник горного курорта CHIMGAN DARBAZA: домики, цены, свободные даты, бронирование 🏔",
+      // Без «ИИ-помощника» — владелец, 08.12.2026: гостю бот — консьерж курорта.
+      short_description: "Горный курорт CHIMGAN DARBAZA: домики, цены и свободные даты, фото, локация, бронирование 🏔",
     });
     const r3 = await api("setMyDescription", {
       description:
-        "ИИ-помощник CHIMGAN DARBAZA — горный курорт в 45 минутах от Ташкента, 1700 м 🏔\n\nОтвечает сразу, на русском, узбекском и английском: домики, цены и свободные даты, тюбинг, дорога, бронирование и отмена.\n\nЖивой администратор — кнопка под каждым ответом или t.me/chimgandarbaza",
+        "CHIMGAN DARBAZA — горный курорт в Чимгане, 1700 м, около 1,5 часа от центра Ташкента 🏔\n\nОтвечаем сразу, на русском, узбекском и английском: домики и свободные даты по шахматке, цены, фото, локация, тюбинг, бронирование и отмена.\n\nАдминистратор — кнопка под каждым ответом или t.me/chimgandarbaza",
     });
     console.log([r1, r2, r3].every((r) => r.ok) ? "✓ Описание и /start заданы" : JSON.stringify([r1, r2, r3]));
     break;

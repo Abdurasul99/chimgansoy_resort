@@ -3,6 +3,19 @@ import { replyLanguage } from "@/lib/ai-context";
 import { toOldUzbek } from "@/lib/uz-alphabet";
 import { contacts } from "@/content/contacts";
 import { esc } from "@/lib/telegram";
+import { readOverrides } from "@/lib/site-overrides";
+import {
+  albumCaption,
+  coordinates,
+  LOCATION_TEXT,
+  locationRequest,
+  mapKeyboard,
+  onlyMediaRequest,
+  photoRequest,
+  photosFor,
+  SET_TITLE,
+  type PhotoSet,
+} from "@/lib/assistant-media";
 
 /**
  * ИИ-помощник в Telegram — бот @ChimganDarbazaChatBot.
@@ -10,6 +23,14 @@ import { esc } from "@/lib/telegram";
  * Гость пишет боту и сразу получает ответы: домики, цены и свободные даты,
  * тюбинг, дорога, бронирование и отмена. Отвечает тот же консьерж, что и на
  * сайте (lib/concierge.ts): те же знания, правила отмены по оферте, три языка.
+ * Свободные домики и цены он смотрит в шахматке Exely (lib/stay-quote.ts).
+ *
+ * Фото домиков, территории и горки и локацию бот шлёт сам — по просьбе гостя
+ * или кнопками «📸 Фото» / «📍 Локация» под каждым ответом (lib/assistant-media.ts).
+ *
+ * ИИ-помощником бот себя не называет (владелец, 08.12.2026): гостю он —
+ * консьерж курорта. На прямой вопрос «вы человек?» честно отвечает, что он
+ * автоматический онлайн-консьерж (правило в ai-context.ts).
  *
  * К человеку гость переходит сам — кнопкой «Написать администратору» под
  * каждым ответом. Она открывает чат с официальным аккаунтом @chimgandarbaza, и
@@ -115,43 +136,61 @@ function isNight(now = Date.now()): boolean {
 const COPY = {
   ru: {
     button: "👤 Написать администратору",
-    start: `Здравствуйте! Я ИИ-помощник горного курорта CHIMGAN DARBAZA 🏔\nСпросите про домики, цены и свободные даты, тюбинг, дорогу, бронирование и отмену — отвечу сразу.\nЗахотите поговорить с администратором — нажмите кнопку под ответом, откроется чат ${HANDLE}.`,
+    start: `Здравствуйте! Это горный курорт CHIMGAN DARBAZA 🏔\nСпросите про домики, цены и свободные даты, тюбинг, дорогу, бронирование и отмену — отвечу сразу. Фото и локацию пришлю по кнопкам ниже.\nЗахотите поговорить с администратором — нажмите кнопку под ответом, откроется чат ${HANDLE}.`,
     handover: `Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
-    aiFailed: `Сейчас не получается ответить автоматически. Нажмите кнопку ниже — администратор ${HANDLE} ответит, ваш вопрос уже вписан.`,
+    aiFailed: `Сейчас не получается ответить. Нажмите кнопку ниже — администратор ${HANDLE} ответит, ваш вопрос уже вписан.`,
     limit: "Вопросов много — дальше лучше с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
     night: "Сейчас ночь — администратор ответит утром, после 08:00.",
     urgent: `Если срочно — позвоните: ${contacts.phone}`,
     nonText: "Я понимаю только текст — напишите вопрос словами. Фото или документ можно отправить администратору: кнопка ниже.",
+    photos: "📸 Фото",
+    location: "📍 Локация",
+    choose: "Какие фото показать?",
+    preview: "Коротко о курорте — домики, территория и горка. Больше фото — кнопками ниже.",
+    afterAlbum: "Цены и свободные даты — напишите даты заезда и выезда и сколько гостей.",
+    noPhotos: "Фото юрты скоро добавим. Пока могу показать глэмпинг, шале, территорию и горку — кнопки ниже.",
     cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен), в WhatsApp ${contacts.phone} или через форму на сайте: ${SITE}/ru/contact. Срок считается от момента отправки туда. Этот чат с ботом официальным каналом не является.`,
-    draft: "Здравствуйте! Пишу из ИИ-помощника.",
+    draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
   },
   uz: {
     button: "👤 Administratorga yoziş",
-    start: `Assalomu alaykum! Men CHIMGAN DARBAZA toğ kurortining sun'iy intellekt yordamçisiman 🏔\nUyçalar, narxlar va böş sanalar, tyubing, yöl, bron qiliş va bekor qiliş haqida sörang — darhol javob beraman.\nAdministrator bilan gaplaşmoqçi bölsangiz — javob ostidagi tugmani bosing, ${HANDLE} çati oçiladi.`,
+    start: `Assalomu alaykum! Bu CHIMGAN DARBAZA toğ kurorti 🏔\nUyçalar, narxlar va böş sanalar, tyubing, yöl, bron qiliş va bekor qiliş haqida sörang — darhol javob beraman. Rasmlar va lokatsiyani quyidagi tugmalar orqali yuboraman.\nAdministrator bilan gaplaşmoqçi bölsangiz — javob ostidagi tugmani bosing, ${HANDLE} çati oçiladi.`,
     handover: `Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
-    aiFailed: `Hozir avtomatik javob bera olmayapman. Quyidagi tugmani bosing — administrator ${HANDLE} javob beradi, savolingiz allaqaçon yozilgan.`,
+    aiFailed: `Hozir javob bera olmayapman. Quyidagi tugmani bosing — administrator ${HANDLE} javob beradi, savolingiz allaqaçon yozilgan.`,
     limit: "Savollar köp — davomini administrator bilan gaplaşgan ma'qul: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
     night: "Hozir tun — administrator ertalab, soat 08:00 dan keyin javob beradi.",
     urgent: `Şoşilinç bölsa, qönğiroq qiling: ${contacts.phone}`,
     nonText: "Men faqat matnni tuşunaman — savolingizni söz bilan yozing. Rasm yoki hujjatni administratorga yuborişingiz mumkin: quyidagi tugma.",
+    photos: "📸 Rasmlar",
+    location: "📍 Lokatsiya",
+    choose: "Qaysi rasmlarni körsatay?",
+    preview: "Kurort haqida qisqaça — uyçalar, hudud va tepalik. Köproq rasm — quyidagi tugmalarda.",
+    afterAlbum: "Narxlar va böş sanalar uçun kiriş va çiqiş sanalarini hamda mehmonlar sonini yozing.",
+    noPhotos: "Yurta rasmlarini tez orada qöşamiz. Hozirça glemping, şale, hudud va tepalikni körsata olaman — quyidagi tugmalar.",
     cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor), WhatsApp ${contacts.phone} ga yoki saytdagi forma orqali yozing: ${SITE}/uz/contact. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bot bilan bu çat rasmiy kanal emas.`,
-    draft: "Assalomu alaykum! Sun'iy intellekt yordamçisidan yozyapman.",
+    draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
   },
   en: {
     button: "👤 Message the administrator",
-    start: `Hello! I'm the AI assistant of the CHIMGAN DARBAZA mountain resort 🏔\nAsk about cabins, prices and free dates, tubing, directions, booking and cancellation — I'll answer right away.\nWhen you'd like to talk to the administrator, tap the button under my reply: the ${HANDLE} chat will open.`,
+    start: `Hello! This is the CHIMGAN DARBAZA mountain resort 🏔\nAsk about cabins, prices and free dates, tubing, directions, booking and cancellation — I'll answer right away. Photos and the location are on the buttons below.\nWhen you'd like to talk to the administrator, tap the button under my reply: the ${HANDLE} chat will open.`,
     handover: `Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
-    aiFailed: `I can't answer automatically right now. Tap the button below — our administrator ${HANDLE} will reply; your question is already typed in.`,
+    aiFailed: `I can't answer right now. Tap the button below — our administrator ${HANDLE} will reply; your question is already typed in.`,
     limit: "That's a lot of questions — it's best to continue with our administrator: tap the button below, your last question is already typed in.",
     night: "It's night now — the administrator will reply in the morning, after 08:00.",
     urgent: `If it's urgent, call ${contacts.phone}`,
     nonText: "I can only read text — please type your question. You can send photos or documents to the administrator: button below.",
+    photos: "📸 Photos",
+    location: "📍 Location",
+    choose: "Which photos would you like to see?",
+    preview: "The resort at a glance — cabins, grounds and the tubing hill. More photos on the buttons below.",
+    afterAlbum: "For prices and free dates, send your check-in and check-out dates and the number of guests.",
+    noPhotos: "Photos of the yurt are coming soon. For now I can show the glamping, chalet, grounds and tubing hill — buttons below.",
     cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready), to WhatsApp ${contacts.phone} or via the form on the website: ${SITE}/en/contact. The deadline counts from the moment you send it there. This chat with the bot is not an official channel.`,
-    draft: "Hello! I'm writing from the AI assistant.",
+    draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
   },
@@ -176,6 +215,31 @@ export function adminLink(lang: Lang, question?: string, opts: { cancel?: boolea
 
 function adminKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean } = {}) {
   return { inline_keyboard: [[{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }]] };
+}
+
+/** Под ответом: «Фото» и «Локация» одной строкой, ниже — администратор. */
+export function mainKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean } = {}) {
+  return {
+    inline_keyboard: [
+      [
+        { text: copy(lang, "photos"), callback_data: "m:photos" },
+        { text: copy(lang, "location"), callback_data: "m:loc" },
+      ],
+      [{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }],
+    ],
+  };
+}
+
+const PHOTO_SETS: PhotoSet[] = ["glamping", "cottage", "yurt", "territory", "tubing"];
+
+function photoKeyboard(lang: Lang) {
+  const btn = (set: PhotoSet) => ({ text: SET_TITLE[set][lang], callback_data: `ph:${set}` });
+  return {
+    inline_keyboard: [
+      [btn("glamping"), btn("cottage"), btn("yurt")],
+      [btn("territory"), btn("tubing")],
+    ],
+  };
 }
 
 // ── что просит гость ──────────────────────────────────────────────────────────
@@ -337,6 +401,64 @@ async function send(chatId: number, html: string, keyboard?: object): Promise<vo
   });
 }
 
+// ── фото и локация ────────────────────────────────────────────────────────────
+
+/** Альбом до 10 кадров; подпись — у первого, Telegram покажет её под альбомом. */
+async function sendAlbum(chatId: number, photos: { url: string }[], caption: string): Promise<boolean> {
+  if (!photos.length) return false;
+  if (photos.length === 1) {
+    return (await tg("sendPhoto", { chat_id: chatId, photo: photos[0].url, caption })) !== null;
+  }
+  const media = photos.slice(0, 10).map((p, i) => ({ type: "photo", media: p.url, ...(i === 0 ? { caption } : {}) }));
+  return (await tg("sendMediaGroup", { chat_id: chatId, media })) !== null;
+}
+
+/**
+ * Фото по просьбе гостя. Без названия, чего именно, — короткая подборка
+ * (по два кадра глэмпинга, шале, территории и горки) и кнопки выбора; с
+ * названием — альбом этого домика или места. Больше двух альбомов за раз не
+ * шлём: двадцать фотографий подряд — это уже спам.
+ */
+async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
+  const s = chat(chatId);
+  const data = await readOverrides();
+  void tg("sendChatAction", { chat_id: chatId, action: "upload_photo" });
+
+  if (sets.length === 0) {
+    const preview = (["glamping", "cottage", "territory", "tubing"] as PhotoSet[]).flatMap((set) =>
+      photosFor(set, s.lang, data).slice(0, 2),
+    );
+    await sendAlbum(chatId, preview, copy(s.lang, "preview"));
+    await send(chatId, esc(copy(s.lang, "choose")), photoKeyboard(s.lang));
+    return;
+  }
+
+  let sent = false;
+  for (const set of sets.slice(0, 2)) {
+    const photos = photosFor(set, s.lang, data);
+    if (!photos.length) {
+      await send(chatId, esc(copy(s.lang, "noPhotos")), photoKeyboard(s.lang));
+      continue;
+    }
+    sent = (await sendAlbum(chatId, photos, albumCaption(set, s.lang))) || sent;
+  }
+  if (sent) await send(chatId, esc(copy(s.lang, "afterAlbum")), mainKeyboard(s.lang, s.question));
+}
+
+/** Точка на карте (карточка места в Telegram) и маршрут в Яндекс и Google. */
+async function sendLocation(chatId: number): Promise<void> {
+  const s = chat(chatId);
+  const { latitude, longitude } = coordinates();
+  await tg("sendVenue", {
+    chat_id: chatId,
+    latitude,
+    longitude,
+    title: "CHIMGAN DARBAZA",
+    address: contacts.address[s.lang],
+  });
+  await send(chatId, esc(LOCATION_TEXT[s.lang]), mapKeyboard(s.lang));
+}
+
 /** Гостю — к администратору: короткое пояснение и кнопка с готовым черновиком. */
 async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): Promise<void> {
   const s = chat(chatId);
@@ -381,7 +503,7 @@ async function answer(chatId: number, text: string): Promise<void> {
   s.answers.push(s.at);
 
   const html = toTelegramHtml(out.reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "");
-  await send(chatId, html, adminKeyboard(s.lang, text, { cancel }));
+  await send(chatId, html, mainKeyboard(s.lang, text, { cancel }));
   console.log(`[assistant-bot] chat ${chatId}: Q ${text.slice(0, 80).replace(/\n/g, " ")} | A ${out.reply.slice(0, 120).replace(/\n/g, " ")}`);
 }
 
@@ -403,7 +525,7 @@ async function onMessage(m: TgMessage): Promise<void> {
 
   if (/^\/(start|help|menu)\b/.test(text)) {
     s.lang = guestLang("", m.from?.language_code);
-    await send(chatId, esc(copy(s.lang, "start")), adminKeyboard(s.lang));
+    await send(chatId, esc(copy(s.lang, "start")), mainKeyboard(s.lang));
     return;
   }
 
@@ -412,7 +534,35 @@ async function onMessage(m: TgMessage): Promise<void> {
     await toAdmin(chatId, "handover");
     return;
   }
+
+  // «Скиньте фото шале», «киньте локацию» — код, а не ИИ: модель картинки не
+  // шлёт. Если в том же сообщении есть вопрос о ценах или датах — сначала
+  // ответ консьержа, потом фото или точка на карте.
+  const photos = photoRequest(text);
+  const location = locationRequest(text);
+  if ((photos || location) && onlyMediaRequest(text)) {
+    s.question = text;
+    if (location) await sendLocation(chatId);
+    if (photos) await sendPhotos(chatId, photos);
+    return;
+  }
   await answer(chatId, text);
+  if (location) await sendLocation(chatId);
+  if (photos) await sendPhotos(chatId, photos);
+}
+
+/** Кнопки «📸 Фото», «📍 Локация» и выбор набора фото. */
+async function onButton(cq: NonNullable<AssistantUpdate["callback_query"]>): Promise<void> {
+  const chatId = cq.message?.chat.id;
+  if (!chatId) return;
+  const data = cq.data ?? "";
+  if (data === "m:photos") {
+    await send(chatId, esc(copy(chat(chatId).lang, "choose")), photoKeyboard(chat(chatId).lang));
+  } else if (data.startsWith("ph:") && PHOTO_SETS.includes(data.slice(3) as PhotoSet)) {
+    await sendPhotos(chatId, [data.slice(3) as PhotoSet]);
+  } else if (data === "m:loc") {
+    await sendLocation(chatId);
+  }
 }
 
 /**
@@ -426,8 +576,10 @@ export async function handleAssistantUpdate(update: AssistantUpdate): Promise<vo
     return;
   }
   if (update.callback_query) {
-    // Своих кнопок с callback у бота нет — только гасим «часики».
-    await tg("answerCallbackQuery", { callback_query_id: update.callback_query.id });
+    const cq = update.callback_query;
+    // «Часики» на кнопке гасим сразу, фото догрузятся следом.
+    await tg("answerCallbackQuery", { callback_query_id: cq.id });
+    if (cq.message?.chat.id) return enqueue(cq.message.chat.id, () => onButton(cq));
     return;
   }
   if (update.message) {

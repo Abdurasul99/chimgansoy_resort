@@ -1,0 +1,203 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { checkStay, freeNights, resetExelyCache } from "@/lib/exely";
+import { childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
+import { resolvePricing } from "@/lib/pricing-resolve";
+
+/**
+ * Ответ движка Exely в том виде, в каком он приходит (сверено 08.12.2026 на
+ * hotel_availability): квоты по шахматке отдельным списком, тарифы — по
+ * одному на room_stay, раннее бронирование — свои коды тарифов.
+ */
+type Plan = { type: string; plan: string; price: number; nights?: [string, number][] };
+function exelyResponse(plans: Plan[], quotas: Record<string, number>) {
+  return {
+    room_stays: plans.map((p) => ({
+      room_types: [{ code: p.type, room_type_quota_rph: `q${p.type}`, placements: [{ price_after_tax: p.price }] }],
+      rate_plans: [{ code: p.plan }],
+      placement_rates: p.nights
+        ? [{ room_type_code: p.type, rate_plan_code: p.plan, rates: p.nights.map(([date, price]) => ({ date, price_after_tax: price })) }]
+        : [],
+    })),
+    room_type_quotas: Object.entries(quotas).map(([type, quantity]) => ({ rph: `q${type}`, quantity })),
+  };
+}
+
+const GLAMP = "5075760";
+const CHALET = "5075761";
+const YURT = "5085311";
+const live = resolvePricing();
+
+let respond: (url: string) => unknown;
+beforeEach(() => {
+  resetExelyCache();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => new Response(JSON.stringify(respond(String(url))))),
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe("checkStay — шахматка и тарифы движка", () => {
+  it("свободные домики — из квот, раннее бронирование — отдельно от стандартного", async () => {
+    respond = () =>
+      exelyResponse(
+        [
+          { type: GLAMP, plan: "10181190", price: 2_550_000 },
+          { type: GLAMP, plan: "10181189", price: 2_700_000 },
+          { type: GLAMP, plan: "10162788", price: 3_000_000, nights: [["2027-02-12", 1_500_000], ["2027-02-13", 1_500_000]] },
+          { type: CHALET, plan: "10162790", price: 6_000_000 },
+        ],
+        { [GLAMP]: 7, [CHALET]: 1 },
+      );
+    const r = await checkStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2 });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const g = r.offers.find((o) => o.slug === "glamping")!;
+    expect(g).toMatchObject({ free: 7, standard: 3_000_000, early: { percent: 15, total: 2_550_000 } });
+    expect(g.nights).toHaveLength(2);
+    expect(r.offers.find((o) => o.slug === "cottage")).toMatchObject({ free: 1, standard: 6_000_000 });
+  });
+
+  it("«раннее» по той же цене — не скидка (так заведена юрта в Exely)", async () => {
+    respond = () =>
+      exelyResponse(
+        [
+          { type: YURT, plan: "10162788", price: 1_700_000 },
+          { type: YURT, plan: "10181190", price: 1_700_000 },
+        ],
+        { [YURT]: 2 },
+      );
+    const r = await checkStay({ checkin: "2027-02-10" });
+    expect(r.ok && r.offers[0].early).toBeUndefined();
+  });
+
+  it("пустой ответ без квот — даты закрыты для онлайн-продажи", async () => {
+    respond = () => exelyResponse([], {});
+    const r = await checkStay({ checkin: "2026-12-31", checkout: "2027-01-02" });
+    expect(r).toMatchObject({ ok: true, offers: [], quotas: false });
+  });
+
+  it("дети в движок не передаются — он считает их не по правилам курорта", async () => {
+    const urls: string[] = [];
+    respond = (url) => {
+      urls.push(url);
+      return exelyResponse([{ type: CHALET, plan: "10162790", price: 3_000_000 }], { [CHALET]: 5 });
+    };
+    await quoteStay({ checkin: "2027-02-10", adults: 2, children_ages: [6, 8] }, live, "2026-12-08");
+    expect(urls.every((u) => !u.includes("children"))).toBe(true);
+  });
+});
+
+describe("доплата за детей по правилам курорта", () => {
+  it("шале: 2 взрослых + дети 6 и 8 — в пределах стандарта 4, доплаты нет", () => {
+    expect(childExtraPerNight("cottage", 2, [6, 8], live)).toMatchObject({ perNight: 0, fits: true });
+  });
+
+  it("шале: 4 взрослых + ребёнок 6 лет — одно детское место", () => {
+    expect(childExtraPerNight("cottage", 4, [6], live)).toMatchObject({ perNight: live.extraGuest.child, charged: [6] });
+  });
+
+  it("глэмпинг: 2 взрослых + ребёнок 3 лет — бесплатно, места не занимает", () => {
+    expect(childExtraPerNight("glamping", 2, [3], live)).toMatchObject({ perNight: 0, fits: true });
+  });
+
+  it("глэмпинг: 2 взрослых + дети 6 и 7 — не помещается (максимум 3)", () => {
+    expect(childExtraPerNight("glamping", 2, [6, 7], live).fits).toBe(false);
+  });
+});
+
+describe("условия отмены — по оферте, по сроку брони", () => {
+  it("15+ дней до заезда — раннее бронирование, без возврата, только перенос", () => {
+    expect(termsFor("2027-02-12", "2026-12-08")).toMatch(/раннее бронирование.*НЕ возвращается.*перенести/);
+  });
+  it("меньше 15 дней — полный возврат при отмене за 5 суток", () => {
+    expect(termsFor("2026-12-18", "2026-12-08")).toMatch(/за 5 суток — предоплата 50% возвращается полностью/);
+  });
+  it("старой ступени «48 часов» нет ни в каком сроке", () => {
+    for (const d of ["2026-12-09", "2026-12-20", "2027-03-01"]) expect(termsFor(d, "2026-12-08")).not.toMatch(/48/);
+  });
+});
+
+describe("quoteStay — то, что читает модель", () => {
+  beforeEach(() => {
+    respond = () =>
+      exelyResponse(
+        [
+          { type: GLAMP, plan: "10181190", price: 2_550_000 },
+          { type: GLAMP, plan: "10162788", price: 3_000_000, nights: [["2027-02-12", 1_400_000], ["2027-02-13", 1_600_000]] },
+          { type: CHALET, plan: "10162790", price: 6_000_000 },
+        ],
+        { [GLAMP]: 2, [CHALET]: 6 },
+      );
+  });
+
+  it("готовые суммы: цена со скидкой, без скидки, предоплата, остаток домиков", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    const rooms = q.rooms as Record<string, string | number>[];
+    const g = rooms.find((r) => r.room === "Глэмпинг A-frame")!;
+    expect(g.price_total).toBe("2 550 000 сум за 2 ночи — раннее бронирование −15%");
+    expect(g.price_without_discount).toBe("3 000 000 сум");
+    expect(g.prepay_50).toBe("1 275 000 сум");
+    expect(g.free_units).toBe(2);
+    expect(g.per_night).toMatch(/12\.02 пт — 1 400 000; 13\.02 сб — 1 600 000/);
+    expect(q.not_available).toEqual(["Юрта — на эти даты свободных нет"]);
+    expect(String(q.terms)).toMatch(/раннее бронирование/);
+  });
+
+  it("шале на семью 4 взрослых + ребёнок 6 лет — доплата в цене и названа", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 4, children_ages: [6] }, live, "2026-12-08")) as Record<string, unknown>;
+    const c = (q.rooms as Record<string, string>[]).find((r) => r.room === "Шале")!;
+    expect(c.price_total).toBe("6 800 000 сум за 2 ночи");
+    expect(c.children_extra).toMatch(/400 000 сум × 2/);
+  });
+
+  it("подросток 12+ считается взрослым", async () => {
+    const urls: string[] = [];
+    const base = respond;
+    respond = (url) => {
+      urls.push(url);
+      return base(url);
+    };
+    await quoteStay({ checkin: "2027-02-12", adults: 2, children_ages: [13] }, live, "2026-12-08");
+    expect(urls[0]).toContain("criterions%5B0%5D.adults=3");
+  });
+
+  it("группа больше шести — несколько шале и договор от 10 человек", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 12 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(String(q.group)).toMatch(/нужно 2 шале/);
+    expect(String(q.group)).toMatch(/больше 10 человек — по отдельному договору/);
+  });
+
+  it("новогодние ночи — пакет, а не «мест нет»", async () => {
+    respond = () => exelyResponse([], {});
+    const q = (await quoteStay({ checkin: "2026-12-31", checkout: "2027-01-02" }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(String(q.new_year)).toMatch(/только новогодним пакетом/);
+    expect(String(q.new_year)).toMatch(/юрта на 2 — 14 000 000 сум/);
+    expect(q.rooms).toBeUndefined();
+  });
+
+  it("дата в прошлом — ошибка, а не пустая шахматка", async () => {
+    expect(await quoteStay({ checkin: "2026-12-01" }, live, "2026-12-08")).toMatchObject({ ok: false, error: "date_in_past" });
+  });
+});
+
+describe("свободные ночи за период", () => {
+  it("склеивает подряд идущие ночи и пропускает распроданные", async () => {
+    respond = (url) => {
+      const d = /dates=([\d-]+)/.exec(decodeURIComponent(url))![1];
+      // 14.01 шале распродано
+      return exelyResponse(
+        [
+          { type: GLAMP, plan: "10162788", price: 1_500_000 },
+          ...(d === "2027-01-14" ? [] : [{ type: CHALET, plan: "10162790", price: 3_000_000 }]),
+        ],
+        { [GLAMP]: 10, [CHALET]: d === "2027-01-13" ? 2 : 8 },
+      );
+    };
+    const r = await freeNights({ from: "2027-01-11", to: "2027-01-17" });
+    expect(r.ok && r.byType.cottage.map((n) => n.date)).toEqual(["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-15", "2027-01-16"]);
+    const q = (await quoteFreeNights({ from: "2027-01-11", to: "2027-01-17", room: "chalet" }, "2026-12-08")) as Record<string, string>;
+    expect(q["Шале"]).toBe("11.01–13.01 (2–8 шт., от 3 000 000); 15.01–16.01 (8 шт., от 3 000 000)");
+    expect(q["Глэмпинг A-frame"]).toBeUndefined();
+  });
+});
