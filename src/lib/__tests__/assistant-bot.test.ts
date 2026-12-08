@@ -282,23 +282,48 @@ describe("чат с ботом", () => {
     expect(String(sent()[0].body.text)).toMatch(/понимаю только текст/);
   });
 
-  it("сообщения одного чата обрабатываются по очереди", async () => {
+  // Владелец, 08.12.2026: три сообщения подряд — один ответ на все три.
+  it("три сообщения подряд — один вопрос к ИИ и один ответ", async () => {
+    await Promise.all([
+      handleAssistantUpdate(msg("на завтра есть свободные номера?")),
+      handleAssistantUpdate(msg("и по чем стоит")),
+      handleAssistantUpdate(msg("и опиши каждый номер дай коротко инфо")),
+    ]);
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(answerConcierge.mock.calls[0][0]).toEqual([
+      { role: "user", content: "на завтра есть свободные номера?\nи по чем стоит\nи опиши каждый номер дай коротко инфо" },
+    ]);
+    expect(sent()).toHaveLength(1);
+  });
+
+  it("гость дописал, пока ИИ думал, — первый ответ не уходит, ответ один на всё", async () => {
     let release!: () => void;
     answerConcierge.mockImplementationOnce(
-      () => new Promise((r) => (release = () => r({ ok: true, reply: "первый" }))),
+      () => new Promise((r) => (release = () => r({ ok: true, reply: "ответ только на первое" }))),
     );
-    const first = handleAssistantUpdate(msg("вопрос 1"));
-    const second = handleAssistantUpdate(msg("вопрос 2"));
+    answerConcierge.mockResolvedValueOnce({ ok: true, reply: "ответ на оба" });
+    const first = handleAssistantUpdate(msg("на завтра есть свободные номера?"));
     await new Promise((r) => setTimeout(r, 10));
     expect(answerConcierge).toHaveBeenCalledTimes(1);
+    const second = handleAssistantUpdate(msg("и опиши каждый номер"));
+    await new Promise((r) => setTimeout(r, 10));
     release();
     await Promise.all([first, second]);
     expect(answerConcierge).toHaveBeenCalledTimes(2);
+    expect(answerConcierge.mock.calls[1][0].at(-1).content).toBe("на завтра есть свободные номера?\nи опиши каждый номер");
+    expect(sent().map((m) => String(m.body.text))).toEqual(["ответ на оба"]);
+  });
+
+  it("новое сообщение после ответа — отдельный вопрос, с историей", async () => {
+    await handleAssistantUpdate(msg("вопрос 1"));
+    answerConcierge.mockResolvedValueOnce({ ok: true, reply: "второй" });
+    await handleAssistantUpdate(msg("вопрос 2"));
     expect(answerConcierge.mock.calls[1][0].map((m: { content: string }) => m.content)).toEqual([
       "вопрос 1",
-      "первый",
+      "Глэмпинг — [страница бронирования](/ru/bron)",
       "вопрос 2",
     ]);
+    expect(sent()).toHaveLength(2);
   });
 
   it("в группах молчит", async () => {

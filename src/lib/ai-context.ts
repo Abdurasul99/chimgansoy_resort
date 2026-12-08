@@ -6,18 +6,33 @@ import { toOldUzbek } from "@/lib/uz-alphabet";
 
 const PHONE_LINK = `[${contacts.phone}](tel:${contacts.phone.replaceAll(" ", "")})`;
 
-/** Оговорка про администратора — дословно, на трёх языках сайта. */
+/**
+ * Строка с телефоном под ценами и бронью — дословно, на трёх языках сайта.
+ *
+ * До 08.12.2026 — «Я могу ошибаться — точную информацию подтвердит
+ * администратор». Владелец заменил: без «ошибаться», просто куда позвонить.
+ */
 export const DISCLAIMER = {
-  ru: `Я могу ошибаться — точную информацию подтвердит администратор: ${PHONE_LINK}`,
-  uz: `Men xato qilişim mumkin — aniq ma’lumotni administrator tasdiqlaydi: ${PHONE_LINK}`,
-  en: `I may be wrong — the administrator will confirm the exact details: ${PHONE_LINK}`,
+  ru: `Для полного уточнения можете позвонить на номер ${PHONE_LINK}`,
+  uz: `Töliq ma’lumot uçun ${PHONE_LINK} raqamiga qönğiroq qilişingiz mumkin`,
+  en: `For full details, you can call ${PHONE_LINK}`,
 } as const;
 
+/** Начало строки — новой и прежней («могу ошибаться» ещё в истории чатов). */
 const DISCLAIMER_START = {
-  ru: /я\s+могу\s+ошибаться/i,
-  uz: /men\s+xato\s+qili(?:sh|ş)im/i, // старая и новая латиница
-  en: /i\s+may\s+be\s+wrong/i,
+  ru: /я\s+могу\s+ошибаться|для\s+(?:более\s+)?полного\s+уточнения[^\n]{0,40}?звон/i,
+  // старая и новая латиница
+  uz: /men\s+xato\s+qili(?:sh|ş)im|t(?:o['‘’ʻ`]|ö)liq\s+ma['‘’ʻ`]?lumot\s+u(?:ch|ç)un[^\n]{0,60}?q(?:o['‘’ʻ`]|ö)n/i,
+  en: /i\s+may\s+be\s+wrong|for\s+full\s+details[^\n]{0,30}?call/i,
 } as const;
+
+/** Любое начало оговорки, на любом из трёх языков. */
+export const DISCLAIMER_ANY = new RegExp(
+  Object.values(DISCLAIMER_START)
+    .map((r) => r.source)
+    .join("|"),
+  "i",
+);
 
 /**
  * Оговорка не на языке ответа — заменить на нужную.
@@ -36,7 +51,7 @@ export function matchDisclaimerLanguage(reply: string, lang: ReplyLanguage): str
   let out = reply;
   for (const other of ["ru", "uz", "en"] as const) {
     const start = DISCLAIMER_START[other].source;
-    out = out.replace(new RegExp(`(?:[«"][ \\t]*)?${start}[^\\n]*`, "gi"), DISCLAIMER[lang]);
+    out = out.replace(new RegExp(`(?:[«"][ \\t]*)?(?:${start})[^\\n]*`, "gi"), DISCLAIMER[lang]);
   }
   return out;
 }

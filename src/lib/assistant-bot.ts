@@ -368,6 +368,15 @@ type ChatState = {
   lang: Lang;
   /** Последний вопрос по существу — он уйдёт в черновик администратору. */
   question?: string;
+  /** Сообщения без ответа: гость пишет тремя подряд — ответ один, на все три. */
+  pending: string[];
+  /** Растёт с каждым сообщением: ответ на устаревшую пачку не отправляется. */
+  gen: number;
+  firstAt: number;
+  timer?: ReturnType<typeof setTimeout>;
+  waiters: (() => void)[];
+  restarts: number;
+  from?: TgUser;
 };
 
 const chats = new Map<number, ChatState>();
@@ -375,7 +384,7 @@ const chats = new Map<number, ChatState>();
 function chat(chatId: number): ChatState {
   let s = chats.get(chatId);
   if (!s) {
-    s = { history: [], at: 0, answers: [], nonTextAt: 0, lang: "ru" };
+    s = { history: [], at: 0, answers: [], nonTextAt: 0, lang: "ru", pending: [], gen: 0, firstAt: 0, waiters: [], restarts: 0 };
     chats.set(chatId, s);
     if (chats.size > 500) {
       const oldest = [...chats.entries()].sort((a, b) => a[1].at - b[1].at)[0];
@@ -402,8 +411,63 @@ function enqueue(chatId: number, task: () => Promise<void>): Promise<void> {
   return run;
 }
 
+/**
+ * Несколько сообщений подряд — один ответ на все (владелец, 08.12.2026).
+ *
+ * Гость пишет «на завтра есть свободные номера?», «и по чем стоит», «и опиши
+ * каждый номер» — тремя сообщениями за минуту. Раньше каждое шло к ИИ по
+ * очереди и гость получал три ответа, причём первый — без третьего вопроса.
+ *
+ * Теперь ответ начинается после QUIET_MS тишины (но не позже MAX_WAIT_MS от
+ * первого сообщения), и все накопленные сообщения идут к ИИ одним вопросом.
+ * Если гость дописал, пока ИИ думал, готовый ответ не отправляется — ИИ
+ * отвечает заново на всё сразу (не больше MAX_RESTARTS раз подряд, иначе
+ * гость, пишущий без остановки, не получил бы ответа вовсе).
+ */
+const QUIET_MS = process.env.VITEST ? 0 : 5_000;
+const MAX_WAIT_MS = 20_000;
+const MAX_RESTARTS = 2;
+
+function collect(m: TgMessage, text: string): Promise<void> {
+  const chatId = m.chat.id;
+  const s = chat(chatId);
+  const now = Date.now();
+  if (!s.pending.length) s.firstAt = now;
+  s.pending.push(text);
+  s.gen++;
+  s.from = m.from;
+  if (s.timer) clearTimeout(s.timer);
+  const wait = Math.max(0, Math.min(QUIET_MS, s.firstAt + MAX_WAIT_MS - now));
+  return new Promise((resolve) => {
+    s.waiters.push(resolve);
+    s.timer = setTimeout(() => {
+      s.timer = undefined;
+      const waiters = s.waiters.splice(0);
+      void enqueue(chatId, () => flush(chatId)).finally(() => waiters.forEach((r) => r()));
+    }, wait);
+  });
+}
+
+async function flush(chatId: number): Promise<void> {
+  const s = chat(chatId);
+  if (!s.pending.length) return;
+  const count = s.pending.length;
+  const gen = s.gen;
+  const current = () => s.gen === gen || s.restarts >= MAX_RESTARTS;
+  const done = await respond(chatId, s.pending.join("\n"), s.from, current);
+  if (!done) {
+    // Гость дописал — пачка остаётся, её подхватит flush нового сообщения.
+    s.restarts++;
+    return;
+  }
+  s.pending.splice(0, count);
+  s.restarts = 0;
+  if (s.pending.length) s.firstAt = Date.now();
+}
+
 /** Для тестов: забыть всё состояние модуля. */
 export function resetAssistantBotState(): void {
+  for (const s of chats.values()) if (s.timer) clearTimeout(s.timer);
   chats.clear();
   queues.clear();
 }
@@ -526,8 +590,11 @@ async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): 
   await send(chatId, esc(parts.filter(Boolean).join("\n")), adminKeyboard(s.lang, s.question));
 }
 
-/** Вопрос — консьержу, ответ — гостю, под ответом кнопка к администратору. */
-async function answer(chatId: number, text: string): Promise<void> {
+/**
+ * Вопрос — консьержу, ответ — гостю. false — гость дописал, пока ИИ думал:
+ * ответ не отправлен, на всё вместе ответит следующий flush.
+ */
+async function answer(chatId: number, text: string, current: () => boolean): Promise<boolean> {
   const s = chat(chatId);
   const now = Date.now();
   if (now - s.at > HISTORY_TTL_MS) s.history = [];
@@ -536,7 +603,7 @@ async function answer(chatId: number, text: string): Promise<void> {
   s.answers = s.answers.filter((t) => now - t < 3600_000);
   if (s.answers.length >= MAX_ANSWERS_PER_HOUR) {
     await toAdmin(chatId, "limit");
-    return;
+    return true;
   }
 
   // «Печатает…» гаснет у Telegram через ~5 секунд — повторяем, пока ИИ думает.
@@ -558,9 +625,13 @@ async function answer(chatId: number, text: string): Promise<void> {
     clearInterval(timer);
   }
 
+  if (!current()) {
+    console.log(`[assistant-bot] chat ${chatId}: гость дописал, пока ИИ думал — отвечаем на всё вместе`);
+    return false;
+  }
   if (!out.ok) {
     await toAdmin(chatId, "aiFailed");
-    return;
+    return true;
   }
 
   s.history = normalizeHistory([...history, { role: "assistant", content: out.reply }]);
@@ -570,11 +641,11 @@ async function answer(chatId: number, text: string): Promise<void> {
   const html = toTelegramHtml(out.reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "");
   await send(chatId, html, mainKeyboard(s.lang, text, { cancel }));
   console.log(`[assistant-bot] chat ${chatId}: Q ${text.slice(0, 80).replace(/\n/g, " ")} | A ${out.reply.slice(0, 120).replace(/\n/g, " ")}`);
+  return true;
 }
 
+/** Фото, голосовое, стикер и /start — сразу, без ожидания следующих сообщений. */
 async function onMessage(m: TgMessage): Promise<void> {
-  // Только личный чат с ботом: в группах бот молчит.
-  if ((m.chat.type ?? "private") !== "private" || m.from?.is_bot) return;
   const chatId = m.chat.id;
   const s = chat(chatId);
   const text = (m.text ?? m.caption ?? "").trim();
@@ -588,23 +659,27 @@ async function onMessage(m: TgMessage): Promise<void> {
     return;
   }
 
-  if (/^\/(start|help|menu)\b/.test(text)) {
-    s.lang = guestLang("", m.from?.language_code);
-    await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)), mainKeyboard(s.lang));
-    return;
-  }
+  s.lang = guestLang("", m.from?.language_code);
+  await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)), mainKeyboard(s.lang));
+}
 
-  s.lang = guestLang(text, m.from?.language_code);
+/**
+ * Текст гостя — одно сообщение или несколько подряд, склеенные через перенос.
+ * false — гость дописал, пока ИИ думал, ответ не отправлен.
+ */
+async function respond(chatId: number, text: string, from: TgUser | undefined, current: () => boolean): Promise<boolean> {
+  const s = chat(chatId);
+  s.lang = guestLang(text, from?.language_code);
   if (wantsHuman(text)) {
     await toAdmin(chatId, "handover");
-    return;
+    return true;
   }
 
   const talk = smallTalk(text);
   if (talk) {
-    const body = talk === "hello" ? withName(copy(s.lang, "hello"), m.from?.first_name) : copy(s.lang, talk);
+    const body = talk === "hello" ? withName(copy(s.lang, "hello"), from?.first_name) : copy(s.lang, talk);
     await send(chatId, esc(body), mainKeyboard(s.lang));
-    return;
+    return true;
   }
 
   // «Скиньте фото шале», «киньте локацию» — код, а не ИИ: модель картинки не
@@ -616,11 +691,12 @@ async function onMessage(m: TgMessage): Promise<void> {
     s.question = text;
     if (location) await sendLocation(chatId);
     if (photos) await sendPhotos(chatId, photos);
-    return;
+    return true;
   }
-  await answer(chatId, text);
+  if (!(await answer(chatId, text, current))) return false;
   if (location) await sendLocation(chatId);
   if (photos) await sendPhotos(chatId, photos);
+  return true;
 }
 
 /** Кнопки «📸 Фото», «📍 Локация» и выбор набора фото. */
@@ -656,6 +732,10 @@ export async function handleAssistantUpdate(update: AssistantUpdate): Promise<vo
   }
   if (update.message) {
     const m = update.message;
-    return enqueue(m.chat.id, () => onMessage(m));
+    // Только личный чат с ботом: в группах бот молчит.
+    if ((m.chat.type ?? "private") !== "private" || m.from?.is_bot) return;
+    const text = (m.text ?? m.caption ?? "").trim();
+    if (!text || /^\/(start|help|menu)\b/.test(text)) return enqueue(m.chat.id, () => onMessage(m));
+    return collect(m, text);
   }
 }

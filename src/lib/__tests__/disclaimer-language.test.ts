@@ -72,6 +72,23 @@ describe("оговорка — на языке ответа", () => {
     expect(languageDirective("Çiqiş vaqti qaçon?", "en")).toMatch(/O'ZBEK/);
   });
 
+  // 08.12.2026 владелец заменил «Я могу ошибаться…» на «Для полного уточнения
+  // можете позвонить на номер …». Старая фраза ещё в истории чатов и в
+  // привычках модели — она тоже заменяется новой.
+  it("новая строка с телефоном: старая фраза и чужой язык — заменяются новой", () => {
+    expect(DISCLAIMER.ru).toBe("Для полного уточнения можете позвонить на номер [+998 70 176 00 11](tel:+998701760011)");
+    expect(matchDisclaimerLanguage("Шале — 3 400 000 сум.\nЯ могу ошибаться — уточните у администратора.", "ru")).toBe(
+      `Шале — 3 400 000 сум.\n${DISCLAIMER.ru}`,
+    );
+    expect(matchDisclaimerLanguage(`Shale — 3 400 000 söm.\n${DISCLAIMER.ru}`, "uz")).toBe(`Shale — 3 400 000 söm.\n${DISCLAIMER.uz}`);
+    expect(matchDisclaimerLanguage("Chalet — 3,400,000 UZS.\nTo'liq ma'lumot uchun +998 70 176 00 11 raqamiga qo'ng'iroq qiling", "en")).toBe(
+      `Chalet — 3,400,000 UZS.\n${DISCLAIMER.en}`,
+    );
+    // «Для полного уточнения меню» без звонка — обычная фраза, не трогаем.
+    const menu = "Для полного уточнения меню загляните на страницу ресторана.";
+    expect(matchDisclaimerLanguage(menu, "ru")).toBe(menu);
+  });
+
   it("узбекскую оговорку в чужом ответе находит и в новом написании", () => {
     const reply = `The pool is closed.\nMen xato qilişim mumkin — aniq ma'lumotni administrator tasdiqlaydi`;
     expect(matchDisclaimerLanguage(reply, "en")).toBe(`The pool is closed.\n${DISCLAIMER.en}`);

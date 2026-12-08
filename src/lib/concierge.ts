@@ -1,4 +1,4 @@
-import { buildSystemPrompt, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
+import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
@@ -262,7 +262,7 @@ function stripDisclaimer(reply: string, toolsUsed: Set<string>, question = ""): 
   // would either miss it or take the weather with it. The prompt always places
   // it last, so everything after the opening words is safe to drop.
   const stripped = reply
-    .replace(/\s*[«"]?\s*(я\s+могу\s+ошибаться|i\s+may\s+be\s+wrong|men\s+xato\s+qili(?:sh|ş)im)[\s\S]*$/i, "")
+    .replace(new RegExp(`\\s*[«"]?\\s*(?:${DISCLAIMER_ANY.source})[\\s\\S]*$`, "i"), "")
     .trim();
   /**
    * "Always places it last" is a prompt instruction, not a guarantee. A model
@@ -277,7 +277,7 @@ function stripDisclaimer(reply: string, toolsUsed: Set<string>, question = ""): 
 // «дет» без окончания ловило бы «детали», «son» по-узбекски — «число».
 const KID_WORDS =
   /(дет(и|ей|ям|ьми|ях|ск|оч)|ребен|ребён|малыш|младен|(?<![а-я])сын|(?<![а-я])доч|bola|farzand|o'g'(i)?l|qiz(im|imiz)\b|child|kid|baby|daughter)/i;
-const DISCLAIMER_AT = /[«"]?[ \t]*(я\s+могу\s+ошибаться|i\s+may\s+be\s+wrong|men\s+xato\s+qili(?:sh|ş)im)/i;
+const DISCLAIMER_AT = new RegExp(`[«"]?[ \\t]*(?:${DISCLAIMER_ANY.source})`, "i");
 
 /** Гость уже говорил о детях — есть они или нет («без детей» тоже). */
 function guestMentionedKids(history: ChatMsg[]): boolean {
