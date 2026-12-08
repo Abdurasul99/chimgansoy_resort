@@ -202,6 +202,12 @@ export function termsFor(checkin: string, today: string): string {
   if (ahead >= accommodationCancellation.earlyBookingDays) {
     return `Бронь за ${ahead} дн. до заезда — это раннее бронирование (от ${accommodationCancellation.earlyBookingDays} дней): предоплата ${pct}% НЕ возвращается при отмене и неявке; можно один раз перенести даты (в пределах 3 месяцев), если написать не позднее чем за ${accommodationCancellation.fullRefundDays} суток до заезда.`;
   }
+  // До заезда меньше 5 суток — «отмена за 5 суток» уже невозможна. Раньше
+  // модель на «номера на завтра» пересказывала общее правило, да ещё и
+  // приплетала раннее бронирование (прод, 08.12.2026).
+  if (ahead < accommodationCancellation.fullRefundDays) {
+    return `До заезда меньше ${accommodationCancellation.fullRefundDays} суток: если бронь отменить или не приехать, предоплата не возвращается. Раннего бронирования здесь нет.`;
+  }
   return `Бронь менее чем за ${accommodationCancellation.earlyBookingDays} дней до заезда: отмена не позднее чем за ${accommodationCancellation.fullRefundDays} суток — предоплата ${pct}% возвращается полностью или переносится; позже или неявка — предоплата не возвращается.`;
 }
 
@@ -347,6 +353,13 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         continue;
       }
       shown.push(offerLine(o, nights, kids, adults, live).line);
+    }
+    // Предоплата — одной фразой на весь ответ, а не строкой под каждым
+    // домиком: с prepay_50 в каждой строке модель так и писала «…, предоплата
+    // 850 000 сум» трижды подряд (владелец: «отвечай как человек», 08.12.2026).
+    if (shown.length) {
+      out.prepay = `${Math.round(stayRules.prepayShare * 100)}% в течение ${stayRules.prepayWithin.ru} после брони: ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}`;
+      for (const r of shown) delete r.prepay_50;
     }
     out.rooms = shown;
     if (missing.length) out.not_available = missing;

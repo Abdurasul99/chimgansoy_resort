@@ -304,7 +304,9 @@ function kidsCovered(reply: string): { asked: boolean; priced: boolean } {
   const kid = (s: string) => KID_WORDS.test(toOldUzbek(s.toLowerCase())) || KID_AGES.test(s);
   const asked = reply
     .split(/(?<=[.!?\n])/)
-    .some((s) => kid(s) && /\?|подскажите|скажите|напишите|сообщите|уточните\s+(возраст|сколько)|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i.test(s));
+    // «Если планируете детей, уточните их возраст…» — тоже вопрос (прод, 08.12.2026:
+    // иначе строка про детей шла второй раз).
+    .some((s) => kid(s) && /\?|подскажите|скажите|напишите|сообщите|уточните|укажите|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i.test(s));
   const priced = reply.split("\n").some((l) => kid(l) && /\d{1,3}(?:\s\d{3})+|бесплатн|bepul|free/i.test(l));
   return { asked, priced };
 }
@@ -604,7 +606,9 @@ export async function answerConcierge(
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
     // «şale (shale)» после новой латиницы — «şale (şale)» (прод, 08.12.2026).
-    reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"));
+    reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"))
+      // «перейдите на страницу [страница бронирования]» — «на [страницу бронирования]».
+      .replace(/на страницу \[страниц[аеуы] бронирования\]/giu, "на [страницу бронирования]");
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
       const { asked, priced } = kidsCovered(reply);
       const part = asked ? (priced ? null : "prices") : priced ? "ask" : "full";
