@@ -136,7 +136,7 @@ function isNight(now = Date.now()): boolean {
 const COPY = {
   ru: {
     button: "👤 Написать администратору",
-    start: `Здравствуйте! Это горный курорт CHIMGAN DARBAZA 🏔\nСпросите про домики, цены и свободные даты, тюбинг, дорогу, бронирование и отмену — отвечу сразу. Фото и локацию пришлю по кнопкам ниже.\nЗахотите поговорить с администратором — нажмите кнопку под ответом, откроется чат ${HANDLE}.`,
+    start: `Здравствуйте! Это горный курорт CHIMGAN DARBAZA 🏔\nСпросите про домики, цены и свободные даты, тюбинг, дорогу, бронирование и отмену — отвечу сразу. Фото и локацию пришлю по кнопкам ниже.\nНужен администратор — напишите «позовите администратора» или сразу в ${HANDLE}.`,
     handover: `Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
     aiFailed: `Сейчас не получается ответить. Нажмите кнопку ниже — администратор ${HANDLE} ответит, ваш вопрос уже вписан.`,
     limit: "Вопросов много — дальше лучше с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
@@ -157,7 +157,7 @@ const COPY = {
   },
   uz: {
     button: "👤 Administratorga yoziş",
-    start: `Assalomu alaykum! Bu CHIMGAN DARBAZA toğ kurorti 🏔\nUyçalar, narxlar va böş sanalar, tyubing, yöl, bron qiliş va bekor qiliş haqida sörang — darhol javob beraman. Rasmlar va lokatsiyani quyidagi tugmalar orqali yuboraman.\nAdministrator bilan gaplaşmoqçi bölsangiz — javob ostidagi tugmani bosing, ${HANDLE} çati oçiladi.`,
+    start: `Assalomu alaykum! Bu CHIMGAN DARBAZA toğ kurorti 🏔\nUyçalar, narxlar va böş sanalar, tyubing, yöl, bron qiliş va bekor qiliş haqida sörang — darhol javob beraman. Rasmlar va lokatsiyani quyidagi tugmalar orqali yuboraman.\nAdministrator kerak bölsa — «administratorni çaqiring» deb yozing yoki töğridan-töğri ${HANDLE} ga yozing.`,
     handover: `Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
     aiFailed: `Hozir javob bera olmayapman. Quyidagi tugmani bosing — administrator ${HANDLE} javob beradi, savolingiz allaqaçon yozilgan.`,
     limit: "Savollar köp — davomini administrator bilan gaplaşgan ma'qul: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
@@ -178,7 +178,7 @@ const COPY = {
   },
   en: {
     button: "👤 Message the administrator",
-    start: `Hello! This is the CHIMGAN DARBAZA mountain resort 🏔\nAsk about cabins, prices and free dates, tubing, directions, booking and cancellation — I'll answer right away. Photos and the location are on the buttons below.\nWhen you'd like to talk to the administrator, tap the button under my reply: the ${HANDLE} chat will open.`,
+    start: `Hello! This is the CHIMGAN DARBAZA mountain resort 🏔\nAsk about cabins, prices and free dates, tubing, directions, booking and cancellation — I'll answer right away. Photos and the location are on the buttons below.\nNeed the administrator? Write “call the administrator” or message ${HANDLE} directly.`,
     handover: `Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
     aiFailed: `I can't answer right now. Tap the button below — our administrator ${HANDLE} will reply; your question is already typed in.`,
     limit: "That's a lot of questions — it's best to continue with our administrator: tap the button below, your last question is already typed in.",
@@ -221,6 +221,14 @@ function adminKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean }
 }
 
 /** Под ответом: «Фото» и «Локация» одной строкой, ниже — администратор. */
+/**
+ * Кнопки под приветствием и ответами: «📸 Фото» и «📍 Локация».
+ *
+ * Кнопки «Написать администратору» под каждым ответом нет (владелец,
+ * 08.12.2026: «убери»). Она остаётся там, где она и есть ответ: гость просит
+ * отменить или перенести бронь (здесь — с шаблоном), зовёт администратора,
+ * ИИ не ответил, прислал фото или голосовое (toAdmin, adminKeyboard).
+ */
 export function mainKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean } = {}) {
   return {
     inline_keyboard: [
@@ -228,7 +236,7 @@ export function mainKeyboard(lang: Lang, question?: string, opts: { cancel?: boo
         { text: copy(lang, "photos"), callback_data: "m:photos" },
         { text: copy(lang, "location"), callback_data: "m:loc" },
       ],
-      [{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }],
+      ...(opts.cancel ? [[{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }]] : []),
     ],
   };
 }

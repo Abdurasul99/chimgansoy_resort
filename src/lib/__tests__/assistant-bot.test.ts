@@ -152,19 +152,30 @@ describe("кнопка к администратору @chimgandarbaza", () => {
 });
 
 describe("чат с ботом", () => {
-  it("/start — приветствие и кнопка к администратору", async () => {
+  it("/start — приветствие, кнопки фото и локации, БЕЗ кнопки к администратору", async () => {
     await handleAssistantUpdate(msg("/start"));
     const [m] = sent();
     expect(String(m.body.text)).toMatch(/^Здравствуйте! Это горный курорт CHIMGAN DARBAZA/);
     // Владелец, 08.12.2026: бот не представляется ИИ-помощником.
     expect(String(m.body.text)).not.toMatch(/ИИ|искусственн|нейросет|бот/i);
-    expect(button(m).text).toBe("👤 Написать администратору");
+    // Владелец, 08.12.2026: кнопку «Написать администратору» — убрать.
+    expect(button(m)).toBeUndefined();
     expect(callbacks(m)).toEqual(["m:photos", "m:loc"]);
-    expect(button(m).url).toMatch(/^https:\/\/t\.me\/chimgandarbaza\?text=/);
+    expect(String(m.body.text)).toMatch(/напишите «позовите администратора» или сразу в @chimgandarbaza/);
     expect(answerConcierge).not.toHaveBeenCalled();
   });
 
-  it("вопрос — ответ консьержа с кнопкой, в черновике — этот вопрос", async () => {
+  it("/start по-английски и по-узбекски — тоже без кнопки, путь к администратору словами", async () => {
+    await handleAssistantUpdate(msg("/start", { from: { id: GUEST, language_code: "en" } }));
+    await handleAssistantUpdate(msg("/start", { from: { id: GUEST, language_code: "uz" } }));
+    const [en, uz] = sent();
+    expect(String(en.body.text)).toMatch(/Write “call the administrator” or message @chimgandarbaza directly/);
+    expect(String(uz.body.text)).toMatch(/«administratorni çaqiring» deb yozing/);
+    expect(button(en)).toBeUndefined();
+    expect(button(uz)).toBeUndefined();
+  });
+
+  it("вопрос — ответ консьержа, под ним фото и локация, без кнопки к администратору", async () => {
     await handleAssistantUpdate(msg("Сколько стоит глэмпинг?"));
     const [history, locale] = answerConcierge.mock.calls[0];
     expect(locale).toBe("ru");
@@ -175,7 +186,8 @@ describe("чат с ботом", () => {
     expect(m.body.parse_mode).toBe("HTML");
     expect(m.body.business_connection_id).toBeUndefined();
     expect(String(m.body.text)).toContain("https://chimgandarbaza.uz/ru/bron");
-    expect(draftOf(button(m).url!)).toContain("Вопрос: Сколько стоит глэмпинг?");
+    expect(button(m)).toBeUndefined();
+    expect(callbacks(m)).toEqual(["m:photos", "m:loc"]);
 
     // История разговора идёт в следующий вопрос.
     await handleAssistantUpdate(msg("А шале?"));
@@ -218,10 +230,11 @@ describe("чат с ботом", () => {
     expect(String(sent().at(-1)!.body.text)).toMatch(/Вопросов много/);
   });
 
-  it("узбекский гость — ответ на узбекском, кнопка и черновик новой латиницей", async () => {
+  it("узбекский гость — ответ на узбекском; позвал администратора — кнопка и черновик новой латиницей", async () => {
     await handleAssistantUpdate(msg("Glemping narxi qancha?", { from: { id: GUEST, language_code: "uz" } }));
     expect(answerConcierge.mock.calls[0][1]).toBe("uz");
-    const b = button(sent()[0]);
+    await handleAssistantUpdate(msg("Administrator bilan bog'lanmoqchiman", { from: { id: GUEST, language_code: "uz" } }));
+    const b = button(sent().at(-1)!);
     expect(b.text).toBe("👤 Administratorga yoziş");
     expect(draftOf(b.url!)).toMatch(/^Assalomu alaykum!\nSavol: /);
   });
