@@ -58,6 +58,9 @@ const HANDLE = "@chimgandarbaza";
 const HISTORY_TTL_MS = 3 * 3600_000;
 /** Больше ответов ИИ в чате за час — дальше лучше с человеком (и квота ИИ общая с сайтом). */
 const MAX_ANSWERS_PER_HOUR = 20;
+/** «Хотите, пришлю фото домиков?» — не чаще раза в 3 часа, «да» ждём 30 минут. */
+const PHOTO_OFFER_EVERY_MS = 3 * 3600_000;
+const PHOTO_OFFER_TTL_MS = 30 * 60_000;
 const NON_TEXT_NOTE_EVERY_MS = 6 * 3600_000;
 /** Сколько знаков вопроса вписывать в черновик для администратора: ссылка кнопки не резиновая. */
 const DRAFT_QUESTION_MAX = 200;
@@ -137,7 +140,7 @@ function isNight(now = Date.now()): boolean {
 const COPY = {
   ru: {
     button: "👤 Написать администратору",
-    start: `Здравствуйте{name}! 👋 Добро пожаловать в CHIMGAN DARBAZA — горный курорт в Чимгане, на высоте 1700 м 🏔\n\nС удовольствием помогу:\n🏡 свободные домики и цены на ваши даты\n👨‍👩‍👧 условия для детей\n🍽 ресторан «Сазанчик» и меню\n🛷 тюбинг-горка\n🚗 как к нам добраться\n\nПросто напишите вопрос, например: «Есть шале на 20–21 декабря? Нас 2 взрослых и ребёнок 6 лет».\nФото и локация — кнопками ниже 👇\nНужен администратор — напишите «позовите администратора» или сразу в ${HANDLE}.`,
+    start: `Здравствуйте{name}! 👋 Добро пожаловать в CHIMGAN DARBAZA — горный курорт в Чимгане, на высоте 1700 м 🏔\n\nС удовольствием помогу:\n🏡 свободные домики и цены на ваши даты\n👨‍👩‍👧 условия для детей\n🍽 ресторан «Сазанчик» и меню\n🛷 тюбинг-горка\n🚗 как к нам добраться\n\nПросто напишите вопрос, например: «Есть шале на 20–21 декабря? Нас 2 взрослых и ребёнок 6 лет».\nПришлю фото домиков и локацию — просто попросите 📸\nПишите на русском, узбекском или английском — отвечу на вашем языке.\nНужен администратор — напишите «позовите администратора» или сразу в ${HANDLE}.`,
     handover: `С радостью соединю 😊 Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
     aiFailed: `Извините, сейчас не получается ответить 🙏 Нажмите кнопку ниже — администратор ${HANDLE} ответит лично, ваш вопрос уже вписан.`,
     limit: "Спасибо за вопросы! 😊 Дальше удобнее с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
@@ -155,13 +158,16 @@ const COPY = {
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
-    hello: "Здравствуйте{name}! 😊 Чем могу помочь? Подскажу свободные домики и цены, расскажу про ресторан, тюбинг и дорогу. Фото и локация — кнопками ниже 👇",
+    hello: "Здравствуйте{name}! 😊 Чем могу помочь? Подскажу свободные домики и цены, расскажу про ресторан, тюбинг и дорогу. Могу прислать фото и локацию — просто попросите 📸",
     thanks: "Пожалуйста! 😊 Будем рады видеть вас в CHIMGAN DARBAZA 🏔 Появятся вопросы — пишите, я на связи.",
     ack: "Хорошо 😊 Появятся вопросы — пишите, я на связи.",
+    switched: "Конечно, пишу по-русски 😊",
+    offerCabins: "📸 Хотите, пришлю фото домиков? Просто напишите «да».",
+    offerRestaurant: "📸 Хотите, пришлю фото ресторана? Просто напишите «да».",
   },
   uz: {
     button: "👤 Administratorga yoziş",
-    start: `Assalomu alaykum{name}! 👋 CHIMGAN DARBAZA ga xuş kelibsiz — Çimyondagi 1700 m balandlikdagi toğ kurorti 🏔\n\nMamnuniyat bilan yordam beraman:\n🏡 böş uyçalar va sanalaringizga narxlar\n👨‍👩‍👧 bolalar uçun şartlar\n🍽 «Sazanchik» restorani va menyu\n🛷 tyubing tepaligi\n🚗 bizga qanday yetib keliş\n\nSavolingizni yozing, masalan: «20–21-dekabrga şale bormi? 2 katta va 6 yoşli bola».\nRasmlar va lokatsiya — quyidagi tugmalarda 👇\nAdministrator kerak bölsa — «administratorni çaqiring» deb yozing yoki töğridan-töğri ${HANDLE} ga yozing.`,
+    start: `Assalomu alaykum{name}! 👋 CHIMGAN DARBAZA ga xuş kelibsiz — Çimyondagi 1700 m balandlikdagi toğ kurorti 🏔\n\nMamnuniyat bilan yordam beraman:\n🏡 böş uyçalar va sanalaringizga narxlar\n👨‍👩‍👧 bolalar uçun şartlar\n🍽 «Sazanchik» restorani va menyu\n🛷 tyubing tepaligi\n🚗 bizga qanday yetib keliş\n\nSavolingizni yozing, masalan: «20–21-dekabrga şale bormi? 2 katta va 6 yoşli bola».\nUyçalar rasmlari va lokatsiyani yuboraman — faqat söreng 📸\nRus, özbek yoki ingliz tilida yozing — sizning tilingizda javob beraman.\nAdministrator kerak bölsa — «administratorni çaqiring» deb yozing yoki töğridan-töğri ${HANDLE} ga yozing.`,
     handover: `Mamnuniyat bilan ulayman 😊 Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
     aiFailed: `Keçirasiz, hozir javob bera olmayapman 🙏 Quyidagi tugmani bosing — administrator ${HANDLE} özi javob beradi, savolingiz allaqaçon yozilgan.`,
     limit: "Savollaringiz uçun rahmat! 😊 Davomini administrator bilan gaplaşgan qulayroq: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
@@ -179,13 +185,16 @@ const COPY = {
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
-    hello: "Assalomu alaykum{name}! 😊 Qanday yordam bera olaman? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman. Rasmlar va lokatsiya — quyidagi tugmalarda 👇",
+    hello: "Assalomu alaykum{name}! 😊 Qanday yordam bera olaman? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman. Rasmlar va lokatsiyani yuboraman — faqat söreng 📸",
     thanks: "Arzimaydi! 😊 Sizni CHIMGAN DARBAZA da kutamiz 🏔 Savollar bölsa — yozing, men aloqadaman.",
     ack: "Yaxşi 😊 Savollar bölsa — yozing, men aloqadaman.",
+    switched: "Albatta, özbekça yozaman 😊",
+    offerCabins: "📸 Uyçalar rasmlarini yuboraymi? «Ha» deb yozing.",
+    offerRestaurant: "📸 Restoran rasmlarini yuboraymi? «Ha» deb yozing.",
   },
   en: {
     button: "👤 Message the administrator",
-    start: `Hello{name}! 👋 Welcome to CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nHappy to help with:\n🏡 free cabins and prices for your dates\n👨‍👩‍👧 terms for children\n🍽 the Sazanchik restaurant and menu\n🛷 the tubing hill\n🚗 how to get here\n\nJust type your question, for example: “Is a chalet free on 20–21 December? 2 adults and a 6-year-old.”\nPhotos and the location are on the buttons below 👇\nNeed the administrator? Write “call the administrator” or message ${HANDLE} directly.`,
+    start: `Hello{name}! 👋 Welcome to CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nHappy to help with:\n🏡 free cabins and prices for your dates\n👨‍👩‍👧 terms for children\n🍽 the Sazanchik restaurant and menu\n🛷 the tubing hill\n🚗 how to get here\n\nJust type your question, for example: “Is a chalet free on 20–21 December? 2 adults and a 6-year-old.”\nI can send photos of the cabins and our location — just ask 📸\nWrite in English, Russian or Uzbek — I'll reply in your language.\nNeed the administrator? Write “call the administrator” or message ${HANDLE} directly.`,
     handover: `Happy to connect you 😊 Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
     aiFailed: `Sorry, I can't answer right now 🙏 Tap the button below — our administrator ${HANDLE} will reply personally; your question is already typed in.`,
     limit: "Thank you for all the questions! 😊 It's easier to continue with our administrator: tap the button below, your last question is already typed in.",
@@ -203,9 +212,12 @@ const COPY = {
     draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
-    hello: "Hello{name}! 😊 How can I help? I can check free cabins and prices and tell you about the restaurant, tubing and directions. Photos and the location are on the buttons below 👇",
+    hello: "Hello{name}! 😊 How can I help? I can check free cabins and prices and tell you about the restaurant, tubing and directions. I can send photos and our location — just ask 📸",
     thanks: "You're welcome! 😊 We'd love to see you at CHIMGAN DARBAZA 🏔 If anything else comes up, just write.",
     ack: "Great 😊 If anything comes up, just write.",
+    switched: "Of course, I'll write in English 😊",
+    offerCabins: "📸 Would you like me to send photos of the cabins? Just reply “yes”.",
+    offerRestaurant: "📸 Would you like me to send photos of the restaurant? Just reply “yes”.",
   },
 } as const;
 
@@ -231,6 +243,57 @@ const GREETING_RE =
 const THANKS_RE =
   /^((большое |огромное )?спасибо( большое| огромное| вам)?|спс|благодарю( вас)?|rahmat|katta rahmat|rahmat sizga|thanks|thank you|thank you very much|thanks a lot|thx)$/;
 const ACK_RE = /^(ок|окей|ok|okay|хорошо|понятно|ясно|понял|поняла|ладно|отлично|супер|договорились|yaxshi|tushunarli|xo'p|xop|mayli|got it|fine|great|cool|perfect)$/;
+
+/**
+ * «Пиши на русском», «özbekça yozing», «English please» — просьба сменить язык.
+ *
+ * 08.12.2026: гость с английским Telegram получил приветствие по-английски,
+ * написал «пиши на русском» — ИИ ответил голым «Привет! Чем могу помочь?».
+ * Теперь — полное приветствие на нужном языке, и язык запоминается. Просьбой
+ * считается только фраза о языке и служебные слова: «Есть меню на английском?»
+ * — это вопрос о меню.
+ */
+const LANG_PHRASE: [Lang, RegExp][] = [
+  ["ru", /по[- ]?русски|на русск(ом|ий)( язык[еа]?)?|русск(ий|ом) язык[еа]?|in russian|russian|ruscha|rus tilida/],
+  ["uz", /по[- ]?узбекски|на узбекск(ом|ий)( язык[еа]?)?|узбекск(ий|ом) язык[еа]?|in uzbek|uzbek|o'zbekcha|ozbekcha|uzbekcha|o'?zbek tilida/],
+  ["en", /по[- ]?английски|на английск(ом|ий)( язык[еа]?)?|английск(ий|ом) язык[еа]?|in english|english|inglizcha|ingliz tilida/],
+];
+const LANG_FILLER = new Set(
+  "пиши пишите напиши напишите говори говорите отвечай отвечайте общайся общайтесь переключись переключитесь перейди перейдите давай давайте можно пожалуйста лучше мне со мной please write speak answer reply to me can could you yoz yozing yozsangiz gapir gapiring javob bering iltimos menga men bilan ok ок".split(" "),
+);
+
+export function langRequest(text: string): Lang | null {
+  const t = normalize(text).replace(/[^\p{L}\p{N}' -]+/gu, " ").replace(/\s+/g, " ").trim();
+  if (!t || t.length > 50) return null;
+  for (const [lang, re] of LANG_PHRASE) {
+    if (!re.test(t)) continue;
+    const rest = t.replace(re, " ").split(/\s+/).filter((w) => w && !LANG_FILLER.has(w));
+    return rest.length ? null : lang;
+  }
+  return null;
+}
+
+/** «Да» на предложение прислать фото. */
+const YES_RE =
+  /^(да|ага|конечно|давайте|давай|хочу|можно|пришлите|присылайте|покажите|ок|окей|хорошо|ha|xa|albatta|mayli|yuboring|ko'rsating|yaxshi|yes|yeah|yep|sure|please|ok|okay)( (да|пожалуйста|давайте|хочу|конечно|please|iltimos|yuboring|albatta))*$/;
+
+export function saysYes(text: string): boolean {
+  const t = normalize(text).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+  return t.length <= 40 && YES_RE.test(t);
+}
+
+/** Что из фото предложить под ответом: домики, о которых шла речь, или ресторан. Юрты без фото — нет. */
+export function photoOffer(reply: string): PhotoSet[] {
+  const t = normalize(reply);
+  const cabins = ([
+    ["glamping", /глэмпинг|glemping|glamping|a-?frame/],
+    ["cottage", /шале|shale|chalet/],
+  ] as const)
+    .filter(([, re]) => re.test(t))
+    .map(([set]) => set as PhotoSet);
+  if (cabins.length) return cabins;
+  return /сазанчик|ресторан|restoran|restaurant|sazanchik/.test(t) ? ["restaurant"] : [];
+}
 
 export function smallTalk(text: string): "hello" | "thanks" | "ack" | null {
   const t = normalize(text).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
@@ -267,25 +330,19 @@ function adminKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean }
   return { inline_keyboard: [[{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }]] };
 }
 
-/** Под ответом: «Фото» и «Локация» одной строкой, ниже — администратор. */
 /**
- * Кнопки под приветствием и ответами: «📸 Фото» и «📍 Локация».
+ * Кнопки под приветствием и ответами — нет никаких (владелец, 08.12.2026).
  *
- * Кнопки «Написать администратору» под каждым ответом нет (владелец,
- * 08.12.2026: «убери»). Она остаётся там, где она и есть ответ: гость просит
- * отменить или перенести бронь (здесь — с шаблоном), зовёт администратора,
- * ИИ не ответил, прислал фото или голосовое (toAdmin, adminKeyboard).
+ * «Написать администратору» под каждым ответом убрана первой («убери»),
+ * следом — «📸 Фото» и «📍 Локация»: «только после того как попросят». Фото и
+ * локацию бот шлёт по просьбе словами, а фото домиков сам предлагает строкой
+ * под ответом (photoOffer). Кнопка к администратору остаётся там, где она и
+ * есть ответ: отмена или перенос брони (здесь — с шаблоном), зов
+ * администратора, ИИ не ответил, фото или голосовое (toAdmin, adminKeyboard).
+ * Старые сообщения с кнопками m:photos / m:loc по-прежнему работают (onButton).
  */
 export function mainKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean } = {}) {
-  return {
-    inline_keyboard: [
-      [
-        { text: copy(lang, "photos"), callback_data: "m:photos" },
-        { text: copy(lang, "location"), callback_data: "m:loc" },
-      ],
-      ...(opts.cancel ? [[{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }]] : []),
-    ],
-  };
+  return opts.cancel ? { inline_keyboard: [[{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }]] } : undefined;
 }
 
 const PHOTO_SETS: PhotoSet[] = ["glamping", "cottage", "yurt", "territory", "tubing", "restaurant"];
@@ -377,6 +434,12 @@ type ChatState = {
   waiters: (() => void)[];
   restarts: number;
   from?: TgUser;
+  /** Язык, который гость попросил сам («пиши на русском»), — для /start и текстов бота. */
+  prefLang?: Lang;
+  /** Предложение под последним ответом: «Хотите, пришлю фото домиков?» — ждём «да». */
+  offer?: { sets: PhotoSet[]; at: number };
+  offeredAt: number;
+  photosSent: boolean;
 };
 
 const chats = new Map<number, ChatState>();
@@ -384,7 +447,20 @@ const chats = new Map<number, ChatState>();
 function chat(chatId: number): ChatState {
   let s = chats.get(chatId);
   if (!s) {
-    s = { history: [], at: 0, answers: [], nonTextAt: 0, lang: "ru", pending: [], gen: 0, firstAt: 0, waiters: [], restarts: 0 };
+    s = {
+      history: [],
+      at: 0,
+      answers: [],
+      nonTextAt: 0,
+      lang: "ru",
+      pending: [],
+      gen: 0,
+      firstAt: 0,
+      waiters: [],
+      restarts: 0,
+      offeredAt: 0,
+      photosSent: false,
+    };
     chats.set(chatId, s);
     if (chats.size > 500) {
       const oldest = [...chats.entries()].sort((a, b) => a[1].at - b[1].at)[0];
@@ -566,7 +642,10 @@ async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
     sent = (await sendAlbum(chatId, photos, albumCaption(set, s.lang))) || sent;
   }
   const follow = sets.every((x) => x === "restaurant") ? "afterRestaurant" : "afterAlbum";
-  if (sent) await send(chatId, esc(copy(s.lang, follow)), mainKeyboard(s.lang, s.question));
+  if (sent) {
+    s.photosSent = true;
+    await send(chatId, esc(copy(s.lang, follow)));
+  }
 }
 
 /** Точка на карте (карточка места в Telegram) и маршрут в Яндекс и Google. */
@@ -594,7 +673,7 @@ async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): 
  * Вопрос — консьержу, ответ — гостю. false — гость дописал, пока ИИ думал:
  * ответ не отправлен, на всё вместе ответит следующий flush.
  */
-async function answer(chatId: number, text: string, current: () => boolean): Promise<boolean> {
+async function answer(chatId: number, text: string, current: () => boolean, opts: { offer?: boolean } = {}): Promise<boolean> {
   const s = chat(chatId);
   const now = Date.now();
   if (now - s.at > HISTORY_TTL_MS) s.history = [];
@@ -641,7 +720,17 @@ async function answer(chatId: number, text: string, current: () => boolean): Pro
   s.history = normalizeHistory([...history, { role: "assistant", content: out.reply }]);
   s.at = Date.now();
 
-  const html = toTelegramHtml(out.reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "");
+  // Фото не на кнопке, а словами (владелец, 08.12.2026: «он должен сам
+  // рекомендовать»): ответ про домики или ресторан — предложение прислать фото,
+  // раз в PHOTO_OFFER_EVERY_MS и пока фото в этом чате не отправлялись.
+  const offerSets = !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS ? photoOffer(out.reply) : [];
+  let offer = "";
+  if (offerSets.length) {
+    offer = `\n\n${esc(copy(s.lang, offerSets[0] === "restaurant" ? "offerRestaurant" : "offerCabins"))}`;
+    s.offer = { sets: offerSets, at: s.at };
+    s.offeredAt = s.at;
+  }
+  const html = toTelegramHtml(out.reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "") + offer;
   await send(chatId, html, mainKeyboard(s.lang, text, { cancel }));
   console.log(`[assistant-bot] chat ${chatId}: Q ${text.slice(0, 80).replace(/\n/g, " ")} | A ${out.reply.slice(0, 120).replace(/\n/g, " ")}`);
   return true;
@@ -662,8 +751,8 @@ async function onMessage(m: TgMessage): Promise<void> {
     return;
   }
 
-  s.lang = guestLang("", m.from?.language_code);
-  await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)), mainKeyboard(s.lang));
+  s.lang = s.prefLang ?? guestLang("", m.from?.language_code);
+  await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)));
 }
 
 /**
@@ -672,7 +761,22 @@ async function onMessage(m: TgMessage): Promise<void> {
  */
 async function respond(chatId: number, text: string, from: TgUser | undefined, current: () => boolean): Promise<boolean> {
   const s = chat(chatId);
-  s.lang = guestLang(text, from?.language_code);
+  // Предложение фото действует только на следующее сообщение гостя.
+  const offer = s.offer;
+  s.offer = undefined;
+
+  const asked = langRequest(text);
+  if (asked) {
+    s.lang = s.prefLang = asked;
+    await send(chatId, esc(`${copy(asked, "switched")}\n\n${withName(copy(asked, "start"), from?.first_name)}`));
+    return true;
+  }
+
+  s.lang = guestLang(text, s.prefLang ?? from?.language_code);
+  if (offer && Date.now() - offer.at < PHOTO_OFFER_TTL_MS && saysYes(text)) {
+    await sendPhotos(chatId, offer.sets);
+    return true;
+  }
   if (wantsHuman(text)) {
     await toAdmin(chatId, "handover");
     return true;
@@ -681,7 +785,7 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   const talk = smallTalk(text);
   if (talk) {
     const body = talk === "hello" ? withName(copy(s.lang, "hello"), from?.first_name) : copy(s.lang, talk);
-    await send(chatId, esc(body), mainKeyboard(s.lang));
+    await send(chatId, esc(body));
     return true;
   }
 
@@ -696,7 +800,8 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
     if (photos) await sendPhotos(chatId, photos);
     return true;
   }
-  if (!(await answer(chatId, text, current))) return false;
+  // Гость сам попросил фото — предлагать их под ответом незачем.
+  if (!(await answer(chatId, text, current, { offer: !photos }))) return false;
   if (location) await sendLocation(chatId);
   if (photos) await sendPhotos(chatId, photos);
   return true;

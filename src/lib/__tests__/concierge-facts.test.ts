@@ -68,7 +68,7 @@ vi.mock("@/lib/restaurant/live", async () => {
   };
 });
 
-import { answerConcierge } from "@/lib/concierge";
+import { answerConcierge, respectfulGreeting } from "@/lib/concierge";
 import { DISCLAIMER } from "@/lib/ai-context";
 
 const ask = (q: string) => answerConcierge([{ role: "user", content: q }], "ru");
@@ -137,6 +137,25 @@ describe("строка «Для полного уточнения можете �
     seen.reply = "Шале — 3 400 000 сум.\n\n«Я могу ошибаться — администратор подтвердит точные детали: +998 70 176 00 11».";
     const out = await ask("Сколько стоит шале?");
     expect(out.ok && out.reply).toBe(`Шале — 3 400 000 сум.\n\n${DISCLAIMER.ru}`);
+  });
+});
+
+describe("на «вы» и с уважением (владелец, 08.12.2026)", () => {
+  it("«Привет!», «Salom!», «Hi there!» в начале ответа — уважительное приветствие", async () => {
+    expect(respectfulGreeting("Привет! Чем могу помочь?")).toBe("Здравствуйте! Чем могу помочь?");
+    expect(respectfulGreeting("Привет, Азиз 😊")).toBe("Здравствуйте, Азиз 😊");
+    expect(respectfulGreeting("Salom! Qanday yordam bera olaman?")).toBe("Assalomu alaykum! Qanday yordam bera olaman?");
+    expect(respectfulGreeting("Salom aleykum!")).toBe("Assalomu alaykum!");
+    expect(respectfulGreeting("Hi there! How can I help?")).toBe("Hello! How can I help?");
+    expect(respectfulGreeting("Hey, sure.")).toBe("Hello, sure.");
+    // «Приветствую», «Хайкинг» и «привет» не в начале — не трогаем.
+    for (const ok of ["Приветствую вас!", "Хайкинг рядом есть.", "Передаём привет!"]) expect(respectfulGreeting(ok)).toBe(ok);
+  });
+
+  it("сквозь консьержа: ответ модели «Привет!» гость видит как «Здравствуйте!»", async () => {
+    seen.reply = "Привет! Чем могу помочь?";
+    const out = await ask("Здравствуйте");
+    expect(out.ok && out.reply).toBe("Здравствуйте! Чем могу помочь?");
   });
 });
 

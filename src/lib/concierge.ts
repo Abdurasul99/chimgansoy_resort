@@ -327,6 +327,18 @@ function answerFirst(reply: string, question: string): string {
   return rest ? beforeDisclaimer(rest, reply.slice(0, nl).trim()) : reply;
 }
 
+/**
+ * На «вы» и с уважением (владелец, 08.12.2026): на «пиши на русском» модель
+ * начала с «Привет! Чем могу помочь?». Приветствие в начале ответа — всегда
+ * уважительное: «Здравствуйте», «Assalomu alaykum», «Hello».
+ */
+export function respectfulGreeting(reply: string): string {
+  return reply
+    .replace(/^(\s*)(?:привет|здорово|хай)(?=[\s!,.)]|$)/iu, "$1Здравствуйте")
+    .replace(/^(\s*)salom(?:\s+a(?:lay|ley)kum)?(?=[\s!,.]|$)/iu, "$1Assalomu alaykum")
+    .replace(/^(\s*)(?:hey|hi)(?:\s+there)?(?=[\s!,.]|$)/iu, "$1Hello");
+}
+
 /** Строка перед оговоркой «Я могу ошибаться…», а без неё — в конце. */
 function beforeDisclaimer(reply: string, line: string): string {
   const at = reply.search(DISCLAIMER_AT);
@@ -592,7 +604,7 @@ export async function answerConcierge(
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
     // «şale (shale)» после новой латиницы — «şale (şale)» (прод, 08.12.2026).
-    reply = reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1");
+    reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"));
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
       const { asked, priced } = kidsCovered(reply);
       const part = asked ? (priced ? null : "prices") : priced ? "ask" : "full";
