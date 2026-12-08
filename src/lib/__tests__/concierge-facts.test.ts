@@ -68,7 +68,7 @@ vi.mock("@/lib/restaurant/live", async () => {
   };
 });
 
-import { answerConcierge, respectfulGreeting, tidyLinks } from "@/lib/concierge";
+import { answerConcierge, respectfulGreeting, tidyReply } from "@/lib/concierge";
 import { DISCLAIMER } from "@/lib/ai-context";
 
 const ask = (q: string) => answerConcierge([{ role: "user", content: q }], "ru");
@@ -275,22 +275,31 @@ describe("вопрос о детях после шахматки — всегд�
 
 describe("ссылки и даты — как у человека (прод, 08.12.2026)", () => {
   it("строка из одной ссылки на бронь — фразой; «Google Карты: [Google Карты]» — без повтора", () => {
-    expect(tidyLinks("Глэмпинг свободен.\n\n[Бронирование](/ru/bron)  \n[Контакты](/ru/contact)", "ru")).toBe(
+    expect(tidyReply("Глэмпинг свободен.\n\n[Бронирование](/ru/bron)  \n[Контакты](/ru/contact)", "ru")).toBe(
       "Глэмпинг свободен.\n\nЗабронировать можно на [странице бронирования](/ru/bron).\n[Контакты](/ru/contact)",
     );
-    expect(tidyLinks("Ertaga bor.\n[onlayn bron qiliş](/uz/bron)", "uz")).toBe("Ertaga bor.\nBron qilişingiz mumkin: [onlayn bron qiliş](/uz/bron).");
-    expect(tidyLinks("• Google Карты: [Google Карты](https://maps.google.com/x)\n• Яндекс Карты: [Яндекс Карты](https://yandex.uz/maps/x)", "ru")).toBe(
+    expect(tidyReply("Ertaga bor.\n[onlayn bron qiliş](/uz/bron)", "uz")).toBe("Ertaga bor.\nBron qilişingiz mumkin: [onlayn bron qiliş](/uz/bron).");
+    expect(tidyReply("• Google Карты: [Google Карты](https://maps.google.com/x)\n• Яндекс Карты: [Яндекс Карты](https://yandex.uz/maps/x)", "ru")).toBe(
       "• [Google Карты](https://maps.google.com/x)\n• [Яндекс Карты](https://yandex.uz/maps/x)",
     );
     // Ссылка внутри фразы — не трогаем.
     const inline = "Забронировать можно на [странице бронирования](/ru/bron) 😊";
-    expect(tidyLinks(inline, "ru")).toBe(inline);
+    expect(tidyReply(inline, "ru")).toBe(inline);
   });
 
   it("по-английски «sum» — «UZS»", () => {
-    expect(tidyLinks("Total for 2 nights: **7 100 000 sum** (pre-payment 3 550 000 sum).", "en")).toBe(
+    expect(tidyReply("Total for 2 nights: **7 100 000 sum** (pre-payment 3 550 000 sum).", "en")).toBe(
       "Total for 2 nights: **7 100 000 UZS** (pre-payment 3 550 000 UZS).",
     );
+    // Модель ставит неразрывные пробелы (прод, 08.12.2026) — их тоже.
+    expect(tidyReply("**4\u202f000\u202f000\u00a0sum**", "en")).toBe("**4\u202f000\u202f000\u00a0UZS**");
+  });
+
+  it("\u00abchalet (shale)\u00bb \u043f\u043e-\u0430\u043d\u0433\u043b\u0438\u0439\u0441\u043a\u0438 \u0438 \u00ab\u0448\u0430\u043b\u0435 (shale)\u00bb \u043f\u043e-\u0440\u0443\u0441\u0441\u043a\u0438 \u2014 \u0431\u0435\u0437 \u0443\u0437\u0431\u0435\u043a\u0441\u043a\u043e\u0433\u043e \u0442\u0435\u0440\u043c\u0438\u043d\u0430 \u0432 \u0441\u043a\u043e\u0431\u043a\u0430\u0445", () => {
+    expect(tidyReply("Yes, we have a chalet (shale) available.", "en")).toBe("Yes, we have a chalet available.");
+    expect(tidyReply("\u0428\u0430\u043b\u0435 (\u015fale) \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e.", "ru")).toBe("\u0428\u0430\u043b\u0435 \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e.");
+    // \u041f\u043e-\u0443\u0437\u0431\u0435\u043a\u0441\u043a\u0438 \u043d\u0435 \u0442\u0440\u043e\u0433\u0430\u0435\u043c.
+    expect(tidyReply("\u015eale (shale) bor.", "uz")).toBe("\u015eale (shale) bor.");
   });
 
   it("«а на выходные?» — в запросе календарь с днями недели; «на 15 декабря» — без него", async () => {

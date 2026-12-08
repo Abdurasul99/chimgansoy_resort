@@ -321,18 +321,21 @@ const BOOK_SENTENCE = {
 const BOOK_ONLY_LINE = /^[ \t]*(?:[•*-][ \t]*)?\[[^\]\n]+\]\(((?:https:\/\/chimgandarbaza\.uz)?\/(?:ru|uz|en)\/bron[^)\s]*)\)[ \t]*[.!]?[ \t]*$/gm;
 
 /**
- * Ссылки — как пишет человек (прод, 08.12.2026):
+ * Ответ — как пишет человек (прод, 08.12.2026):
  * - строка из одной ссылки на бронь («[Бронирование](/ru/bron)») — фразой
  *   «Забронировать можно на [странице бронирования](…)»;
  * - «• Google Карты: [Google Карты](…)» — без повтора подписи;
- * - по-английски «7 100 000 sum» — «UZS», как в остальных английских строках.
+ * - по-английски «7 100 000 sum» — «UZS», как в остальных английских строках;
+ * - «chalet (shale)», «шале (shale)» — узбекский термин из подсказки в скобках
+ *   в русском и английском ответе не нужен.
  */
-export function tidyLinks(reply: string, lang: string): string {
+export function tidyReply(reply: string, lang: string): string {
   let out = reply.replace(/^([ \t]*(?:[•*-][ \t]*)?)([^\n:[\]]{2,40}?):[ \t]*\[\2\]\(/gimu, "$1[$2](");
   if (lang === "ru" || lang === "uz" || lang === "en") {
     out = out.replace(BOOK_ONLY_LINE, (_, url: string) => BOOK_SENTENCE[lang](url));
   }
-  if (lang === "en") out = out.replace(/(\d) (?:sum|soum|сум)(?![\p{L}'‘’ʻ])/gu, "$1 UZS");
+  if (lang === "ru" || lang === "en") out = out.replace(/ \((?:shale|şale|glemping|yurta|uycha|uyça)\)/giu, "");
+  if (lang === "en") out = out.replace(/(\d)(\s+)(?:sum|soum|сум)(?![\p{L}'‘’ʻ])/gu, "$1$2UZS");
   return out;
 }
 
@@ -647,13 +650,13 @@ export async function answerConcierge(
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) {
       // «1 700 000 sum» — русское «сум» латиницей; по-узбекски «söm» (прод, 08.12.2026).
-      reply = toNewUzbek(reply).replace(/(\d) sum(?![\p{L}'‘’ʻ])/gu, "$1 söm");
+      reply = toNewUzbek(reply).replace(/(\d)(\s+)sum(?![\p{L}'‘’ʻ])/gu, "$1$2söm");
     }
     // «şale (shale)» после новой латиницы — «şale (şale)» (прод, 08.12.2026).
     reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"))
       // «перейдите на страницу [страница бронирования]» — «на [страницу бронирования]».
       .replace(/на страницу \[страниц[аеуы] бронирования\]/giu, "на [страницу бронирования]");
-    reply = tidyLinks(reply, lang);
+    reply = tidyReply(reply, lang);
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
       const { askLine, priced } = kidsCovered(reply);
       const part = askLine >= 0 ? (priced ? null : "prices") : priced ? "ask" : "full";
