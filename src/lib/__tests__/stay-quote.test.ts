@@ -168,12 +168,43 @@ describe("quoteStay — то, что читает модель", () => {
     expect(String(q.group)).toMatch(/больше 10 человек — по отдельному договору/);
   });
 
+  it("группа — итог за все шале посчитан кодом", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 12 }, live, "2026-12-08")) as Record<string, unknown>;
+    const [c] = q.rooms as Record<string, string>[];
+    expect(c.all_houses).toMatch(/^около \d[\d ]* сум за 2 шале, предоплата 50% — около/);
+  });
+
+  it("возраст ребёнка — по-русски: «3 года», «6 лет»", async () => {
+    const q = (await quoteStay({ checkin: "2027-02-12", adults: 2, children_ages: [3, 6] }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.guests).toBe("2 взр., дети: 3 года, 6 лет");
+  });
+
   it("новогодние ночи — пакет, а не «мест нет»", async () => {
     respond = () => exelyResponse([], {});
     const q = (await quoteStay({ checkin: "2026-12-31", checkout: "2027-01-02" }, live, "2026-12-08")) as Record<string, unknown>;
     expect(String(q.new_year)).toMatch(/только новогодним пакетом/);
     expect(String(q.new_year)).toMatch(/юрта на 2 — 14 000 000 сум/);
     expect(q.rooms).toBeUndefined();
+  });
+
+  it("ранняя дата с субботней ночью без скидки — объяснение, а не молчание", async () => {
+    respond = () =>
+      exelyResponse(
+        [
+          { type: GLAMP, plan: "10162788", price: 3_450_000 },
+          { type: CHALET, plan: "10162790", price: 6_900_000 },
+        ],
+        { [GLAMP]: 10, [CHALET]: 10 },
+      );
+    const sat = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(String(sat.early_booking)).toMatch(/ночь с субботы на воскресенье/);
+    expect(String(sat.early_booking)).not.toMatch(/скидк[аи] (будет|получите)/);
+    // Будни без скидки (например, движок её не завёл) — не про субботу, молчим.
+    const weekdays = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(weekdays.early_booking).toBeUndefined();
+    // Меньше 15 дней — раннего бронирования нет вообще, объяснять нечего.
+    const soon = (await quoteStay({ checkin: "2026-12-12", checkout: "2026-12-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(soon.early_booking).toBeUndefined();
   });
 
   it("дата в прошлом — ошибка, а не пустая шахматка", async () => {

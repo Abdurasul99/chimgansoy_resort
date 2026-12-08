@@ -39,6 +39,13 @@ function weekday(iso: string): string {
   return WD[new Date(`${iso}T12:00:00Z`).getUTCDay()];
 }
 
+/** 3 → «3 года», 6 → «6 лет»: модель повторяет подпись как есть. */
+function age(n: number): string {
+  const d = n % 10;
+  const word = n % 100 >= 11 && n % 100 <= 14 ? "лет" : d === 1 ? "год" : d >= 2 && d <= 4 ? "года" : "лет";
+  return `${n} ${word}`;
+}
+
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 }
@@ -104,6 +111,27 @@ export function termsFor(checkin: string, today: string): string {
   return `Бронь менее чем за ${accommodationCancellation.earlyBookingDays} дней до заезда: отмена не позднее чем за ${accommodationCancellation.fullRefundDays} суток — предоплата ${pct}% возвращается полностью или переносится; позже или неявка — предоплата не возвращается.`;
 }
 
+/**
+ * Почему в раннюю дату нет скидки.
+ *
+ * Exely не даёт тарифы раннего бронирования на проживание, в которое входит
+ * ночь с субботы на воскресенье (сверено 08.12.2026: 12–14.02 — только
+ * стандарт, 10–12.02 и 14–16.02 — −10/−15 %). Владелец говорил «нет скидки на
+ * эту ночь, на остальные есть» — как поделить, решает администратор, поэтому
+ * консьерж скидку на остальные ночи не обещает, а только объясняет.
+ */
+function earlyBookingNote(checkin: string, checkout: string, offers: StayOffer[], today: string): string | undefined {
+  if (daysBetween(today, checkin) < accommodationCancellation.earlyBookingDays) return undefined;
+  const mainTypes = offers.filter((o) => o.slug === "glamping" || o.slug === "cottage");
+  if (!mainTypes.length || mainTypes.some((o) => o.early)) return undefined;
+  let saturday = false;
+  for (let d = checkin; d < checkout; d = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)) {
+    if (weekday(d) === "сб") saturday = true;
+  }
+  if (!saturday) return undefined;
+  return "Скидка раннего бронирования не действует на ночь с субботы на воскресенье, поэтому онлайн на эти даты — стандартный тариф. Со скидкой (до −15%) бронируются даты без этой ночи, например заезд в воскресенье. Можно ли получить скидку на остальные ночи этой брони — уточнит администратор.";
+}
+
 export type QuoteInput = {
   checkin?: string;
   checkout?: string;
@@ -125,7 +153,7 @@ function offerLine(
   kidsAges: number[],
   adults: number,
   live: Pick<LivePricing, "extraGuest">,
-): Record<string, string | number> {
+): { line: Record<string, string | number>; total: number } {
   const kids = childExtraPerNight(o.slug, adults, kidsAges, live);
   const extra = kids.perNight * nights;
   const now = (o.early ? o.early.total : o.standard) + extra;
@@ -139,10 +167,10 @@ function offerLine(
     line.per_night = o.nights.map((n) => `${ddmm(n.date)} ${weekday(n.date)} — ${sum(n.price)}`).join("; ");
   }
   if (kids.charged.length) {
-    line.children_extra = `в цене доплата за детей сверх стандарта (${kids.charged.join(", ")} лет): ${sum(kids.perNight)} сум × ${nights} ноч.`;
+    line.children_extra = `в цене доплата за детей сверх стандарта (${kids.charged.map(age).join(", ")}): ${sum(kids.perNight)} сум × ${nights} ноч.`;
   }
   line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
-  return line;
+  return { line, total: now };
 }
 
 /**
@@ -175,7 +203,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   const out: Record<string, unknown> = {
     ok: true,
     dates: `${ddmm(res.checkin)} ${weekday(res.checkin)} → ${ddmm(res.checkout)} ${weekday(res.checkout)} ${res.checkout.slice(0, 4)}, ${nights} ноч.`,
-    guests: `${adults} взр.${kids.length ? `, дети: ${kids.join(", ")} лет` : ""}`,
+    guests: `${adults} взр.${kids.length ? `, дети: ${kids.map(age).join(", ")}` : ""}`,
     days_before_checkin: daysBetween(today, res.checkin),
   };
 
@@ -193,7 +221,15 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     out.group = `Группа ${guests} чел. в один домик не помещается: нужно ${houses} шале, примерно по ${perHouseAdults} взр. в каждом.${guests > 10 ? " Группа больше 10 человек — по отдельному договору, через администратора." : ""}`;
     if (chalet) {
       const one = offerLine(chalet, nights, perHouseKids, perHouseAdults, live);
-      out.rooms = [{ ...one, room: `Шале (одно, на ~${perHouseAdults} взр.)`, enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}` }];
+      // Итог за все домики — тоже кодом: умножение модель делает через раз.
+      out.rooms = [
+        {
+          ...one.line,
+          room: `Шале (одно, на ~${perHouseAdults} взр.)`,
+          all_houses: `около ${sum(one.total * houses)} сум за ${houses} шале, предоплата 50% — около ${sum(one.total * houses * stayRules.prepayShare)} сум`,
+          enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}`,
+        },
+      ];
     } else {
       out.rooms = [];
       out.not_available = ["Шале — на эти даты свободных нет"];
@@ -212,11 +248,13 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         missing.push(`${NAME[slug]} — на эти даты свободных нет`);
         continue;
       }
-      shown.push(offerLine(o, nights, kids, adults, live));
+      shown.push(offerLine(o, nights, kids, adults, live).line);
     }
     out.rooms = shown;
     if (missing.length) out.not_available = missing;
   }
+  const noEarly = earlyBookingNote(res.checkin, res.checkout, res.offers, today);
+  if (noEarly) out.early_booking = noEarly;
   out.terms = termsFor(res.checkin, today);
   return out;
 }
