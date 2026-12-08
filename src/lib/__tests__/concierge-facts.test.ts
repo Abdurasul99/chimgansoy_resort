@@ -174,10 +174,10 @@ describe("вопрос о детях после шахматки — всегд�
     );
   });
 
-  it("по-узбекски — по-узбекски, новыми буквами", async () => {
-    seen.reply = "20-dekabrga şale bor — 3 400 000 söm.";
+  it("по-узбекски — по-узбекски, новыми буквами; «şale (shale)» без повтора", async () => {
+    seen.reply = "20-dekabrga şale (shale) bor — 3 400 000 söm.";
     const out = await answerConcierge([{ role: "user", content: "Assalomu alaykum, 20-dekabrga şale bormi?" }], "ru");
-    expect(out.ok && out.reply).toMatch(/\n\n👶 Siz bilan bolalar ham böladimi\? Yoşini ayting: 4 yoşgaça — bepul;/);
+    expect(out.ok && out.reply).toMatch(/^20-dekabrga şale bor — 3 400 000 söm\.\n\n👶 Siz bilan bolalar ham böladimi\? Yoşini ayting: 4 yoşgaça — bepul;/);
   });
 
   it("новогодние даты — детские цены пакета", async () => {

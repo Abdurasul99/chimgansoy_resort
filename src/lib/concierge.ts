@@ -591,6 +591,8 @@ export async function answerConcierge(
     // букв не знает. «other» — гость написал «Assalomu alaykum» без признаков из
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
+    // «şale (shale)» после новой латиницы — «şale (şale)» (прод, 08.12.2026).
+    reply = reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1");
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
       const { asked, priced } = kidsCovered(reply);
       const part = asked ? (priced ? null : "prices") : priced ? "ask" : "full";
