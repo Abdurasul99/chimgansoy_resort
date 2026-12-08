@@ -178,6 +178,11 @@ export function restaurantAnswer(
     const { lines } = findDishes(m, q, lang);
     if (lines.length) {
       head.push(`НАЙДЕНО В МЕНЮ по «${q}» (цена в сумах, без ${SAZANCHIK_SERVICE_PERCENT}% обслуживания):\n${lines.join("\n")}`);
+      // Справка к сообщению гостя едет в первом же запросе, а он у Groq и так
+      // почти упирается в 8 000 токенов (узбекская подсказка ~6 400). Блюда
+      // нашлись — разделы (~800 знаков) и правило питания (оно есть в
+      // брифинге) не нужны (08.12.2026).
+      if (opts.fromMessage) return [...head, restaurantInfo(settings, lang)].join("\n");
     } else if (!opts.fromMessage) {
       // Меню сайта — не всё, что есть: бар и напитки в нём не опубликованы.
       // По всему сообщению гостя («шале на 20-е и есть ли ресторан?») блюдо

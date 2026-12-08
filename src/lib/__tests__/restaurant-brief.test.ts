@@ -92,6 +92,15 @@ describe("поиск по меню", () => {
     expect(restaurantAnswer(open, menu, "лагман", "ru").startsWith("НАЙДЕНО В МЕНЮ по «лагман»")).toBe(true);
   });
 
+  it("справка к сообщению гостя: блюда нашлись — без разделов меню и правила питания, телефон есть", () => {
+    const a = restaurantAnswer(open, menu, "Какие супы есть в ресторане?", "ru", { fromMessage: true });
+    expect(a.startsWith("НАЙДЕНО В МЕНЮ")).toBe(true);
+    expect(a).toMatch(/1206/);
+    expect(a).not.toMatch(/РАЗДЕЛЫ МЕНЮ|ТОЛЬКО завтрак/);
+    // Инструмент lookup_facts('menu') по-прежнему отдаёт и разделы.
+    expect(restaurantAnswer(open, menu, "супы", "ru")).toMatch(/РАЗДЕЛЫ МЕНЮ/);
+  });
+
   it("«обед включён?» — не поиск блюда, а правило о питании первым", () => {
     for (const q of ["обед включен?", "завтрак входит в стоимость", "is dinner included", "nonuşta kiritilganmi"]) {
       const a = restaurantAnswer(open, menu, q, "ru");
