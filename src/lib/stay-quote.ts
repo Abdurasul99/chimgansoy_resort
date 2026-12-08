@@ -358,7 +358,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     // домиком: с prepay_50 в каждой строке модель так и писала «…, предоплата
     // 850 000 сум» трижды подряд (владелец: «отвечай как человек», 08.12.2026).
     if (shown.length) {
-      out.prepay = `${Math.round(stayRules.prepayShare * 100)}% в течение ${stayRules.prepayWithin.ru} после брони: ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}`;
+      out.prepay = `Чтобы закрепить домик, в течение ${stayRules.prepayWithin.ru} после брони вносится предоплата ${Math.round(stayRules.prepayShare * 100)}%: ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}`;
       for (const r of shown) delete r.prepay_50;
     }
     out.rooms = shown;

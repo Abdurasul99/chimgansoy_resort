@@ -144,7 +144,7 @@ describe("quoteStay — то, что читает модель", () => {
     expect(g.price_without_discount).toBe("3 000 000 сум");
     // Предоплата — одной фразой на весь ответ, не строкой под каждым домиком.
     expect(g.prepay_50).toBeUndefined();
-    expect(q.prepay).toMatch(/^50% в течение от 1 до 24 часов после брони: Глэмпинг A-frame — 1 275 000 сум, /);
+    expect(q.prepay).toMatch(/^Чтобы закрепить домик, в течение от 1 до 24 часов после брони вносится предоплата 50%: Глэмпинг A-frame — 1 275 000 сум, /);
     expect(g.free_units).toBe(2);
     expect(g.per_night).toMatch(/12\.02 пт — 1 400 000; 13\.02 сб — 1 600 000/);
     expect(q.not_available).toEqual(["Юрта — на эти даты свободных нет"]);

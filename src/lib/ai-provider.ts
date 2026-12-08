@@ -179,8 +179,12 @@ export const GROQ_TPM = 8000;
  * o200k выходит ~3,05.
  */
 export function factsRoom(promptTokens: number, budget: number): number {
-  const tokens = GROQ_TPM - budget - promptTokens - 250;
-  return Math.max(0, Math.floor(tokens * 2.9));
+  return Math.max(0, spareChars(promptTokens, budget));
+}
+
+/** То же, но со знаком: минус — на столько знаков второй проход уже не влезает. */
+export function spareChars(promptTokens: number, budget: number): number {
+  return Math.floor((GROQ_TPM - budget - promptTokens - 250) * 2.9);
 }
 
 /**

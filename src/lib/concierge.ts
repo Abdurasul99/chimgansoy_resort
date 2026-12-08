@@ -8,7 +8,7 @@ import { kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
 import { restaurantAnswer } from "@/lib/restaurant-brief";
-import { answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, reasoningEffort, type AiKind, type AiOutcome, type Effort } from "@/lib/ai-provider";
+import { answerBudget, askAi, clipFacts, dropCutTail, factsRoom, htmlToChat, isHardQuestion, reasoningEffort, spareChars, type AiKind, type AiOutcome, type Effort } from "@/lib/ai-provider";
 
 /**
  * Консьерж сайта — один на два канала.
@@ -300,15 +300,17 @@ const KID_AGES = new RegExp(
   "i",
 );
 
-function kidsCovered(reply: string): { asked: boolean; priced: boolean } {
+// «Если планируете детей, уточните их возраст…» — тоже вопрос (прод, 08.12.2026:
+// иначе строка про детей шла второй раз).
+const KID_ASK = /\?|подскажите|скажите|напишите|сообщите|уточните|укажите|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i;
+
+/** askLine — строка ответа, где модель спросила про детей; -1 — не спросила. */
+function kidsCovered(reply: string): { askLine: number; priced: boolean } {
   const kid = (s: string) => KID_WORDS.test(toOldUzbek(s.toLowerCase())) || KID_AGES.test(s);
-  const asked = reply
-    .split(/(?<=[.!?\n])/)
-    // «Если планируете детей, уточните их возраст…» — тоже вопрос (прод, 08.12.2026:
-    // иначе строка про детей шла второй раз).
-    .some((s) => kid(s) && /\?|подскажите|скажите|напишите|сообщите|уточните|укажите|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i.test(s));
-  const priced = reply.split("\n").some((l) => kid(l) && /\d{1,3}(?:\s\d{3})+|бесплатн|bepul|free/i.test(l));
-  return { asked, priced };
+  const lines = reply.split("\n");
+  const askLine = lines.findIndex((l) => l.split(/(?<=[.!?])/).some((s) => kid(s) && KID_ASK.test(s)));
+  const priced = lines.some((l) => kid(l) && /\d{1,3}(?:\s\d{3})+|бесплатн|bepul|free/i.test(l));
+  return { askLine, priced };
 }
 
 const PAY_FIRST_LINE =
@@ -401,14 +403,15 @@ export async function answerConcierge(
   // на коротком рассуждении модель путала «6 дней ≥ 5 суток» (04.12.2026).
   const refund = refundHint(lastUser);
   const [pricing, facts] = await Promise.all([getPricing(), factsForQuestion(lastUser, menuLang)]);
+  const factsMsg: GroqMsg | null = facts
+    ? { role: "system", content: `СПРАВКА К ВОПРОСУ ГОСТЯ (из базы курорта; отвечай по ней, инструмент для этого вызывать не нужно):\n${facts}` }
+    : null;
   const messages: GroqMsg[] = [
     { role: "system", content: buildSystemPrompt(locale, pricing) },
     ...history,
     ...(opts.note ? [{ role: "system" as const, content: opts.note }] : []),
     ...(refund ? [{ role: "system" as const, content: refund }] : []),
-    ...(facts
-      ? [{ role: "system" as const, content: `СПРАВКА К ВОПРОСУ ГОСТЯ (из базы курорта; отвечай по ней, инструмент для этого вызывать не нужно):\n${facts}` }]
-      : []),
+    ...(factsMsg ? [factsMsg] : []),
     langDirective,
   ];
 
@@ -461,10 +464,10 @@ export async function answerConcierge(
        * rooms/policy/extras (1 600–3 000 токенов) не влезали НИКОГДА: 413, и
        * вопрос «Какие акции?» падал целиком.
        */
-      let room = factsRoom(
-        data.usage?.prompt_tokens ?? Math.ceil((JSON.stringify(messages).length + JSON.stringify(TOOLS).length) / 2.9),
-        answerBudget(passKind),
-      );
+      const promptTokens =
+        data.usage?.prompt_tokens ?? Math.ceil((JSON.stringify(messages).length + JSON.stringify(TOOLS).length) / 2.9);
+      let room = factsRoom(promptTokens, answerBudget(passKind));
+      let spare = spareChars(promptTokens, answerBudget(passKind));
       for (const tc of msg.tool_calls) {
         let args: {
           checkin?: string;
@@ -506,7 +509,19 @@ export async function answerConcierge(
         if (name === "check_availability" && "children_rules" in result) kidsAsk = "new_year" in result ? "new_year" : "stay";
         const content = JSON.stringify(result);
         room -= content.length;
+        spare -= content.length;
         messages.push({ role: "tool", tool_call_id: tc.id, content });
+      }
+      /*
+       * Справка к вопросу + шахматка не влезают во второй проход — режем
+       * справку, а не ответ. «Шале на 19–20 декабря? Завтрак включён? Можно с
+       * собакой?» (прод, 08.12.2026): меню ресторана и шахматка вместе дали 413
+       * у Groq даже после урезания истории, и гость получил «не могу ответить».
+       * Первая строка справки — правило («входит только завтрак»): она остаётся.
+       */
+      if (factsMsg?.content && spare < 0) {
+        const text = factsMsg.content;
+        factsMsg.content = clipFacts(text, text.length + spare) || text.split("\n").slice(0, 2).join("\n");
       }
       // Restate the language, because the tool results just displaced the copy
       // added before the first pass — and it is THIS pass that writes the text
@@ -604,15 +619,27 @@ export async function answerConcierge(
     // старой. Переводим ответ здесь, а не просьбой в подсказке: 20B-модель новых
     // букв не знает. «other» — гость написал «Assalomu alaykum» без признаков из
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
-    if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) reply = toNewUzbek(reply);
+    if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) {
+      // «1 700 000 sum» — русское «сум» латиницей; по-узбекски «söm» (прод, 08.12.2026).
+      reply = toNewUzbek(reply).replace(/(\d) sum(?![\p{L}'‘’ʻ])/gu, "$1 söm");
+    }
     // «şale (shale)» после новой латиницы — «şale (şale)» (прод, 08.12.2026).
     reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"))
       // «перейдите на страницу [страница бронирования]» — «на [страницу бронирования]».
       .replace(/на страницу \[страниц[аеуы] бронирования\]/giu, "на [страницу бронирования]");
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
-      const { asked, priced } = kidsCovered(reply);
-      const part = asked ? (priced ? null : "prices") : priced ? "ask" : "full";
-      if (part) reply = beforeDisclaimer(reply, kidsQuestion(lang, pricing, kidsAsk === "new_year", part));
+      const { askLine, priced } = kidsCovered(reply);
+      const part = askLine >= 0 ? (priced ? null : "prices") : priced ? "ask" : "full";
+      const line = part && kidsQuestion(lang, pricing, kidsAsk === "new_year", part);
+      if (part === "prices" && line) {
+        // Цены — сразу под вопросом модели о детях, одной мыслью, а не отдельным
+        // абзацем в конце (прод, 08.12.2026: «уточните их возраст» и цены
+        // детей разделяли предоплата и ссылка на бронь).
+        const lines = reply.split("\n");
+        lines[askLine] = lines[askLine].trimEnd();
+        lines.splice(askLine + 1, 0, line);
+        reply = lines.join("\n");
+      } else if (line) reply = beforeDisclaimer(reply, line);
     }
     return { ok: true, reply };
   } catch (err) {
