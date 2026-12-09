@@ -11,7 +11,7 @@ vi.mock("@/lib/site-overrides", async (orig) => {
   return { ...real, readOverrides: async () => real.EMPTY };
 });
 
-import { acceptsBookingOffer, asksLegalLink, dropSiteLinks, parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
+import { acceptsBookingOffer, asksLegalLink, dropSiteLinks, ordersChatIds, parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
 import {
   adminLink,
   asksWhoAnswers,
@@ -681,6 +681,14 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     const before = sent().length;
     await press("bk:send");
     expect(sent().length).toBe(before);
+  });
+
+  it("основной аккаунт написал боту что угодно (не /start) — чат запомнен, заявки идут туда", async () => {
+    expect(await ordersChatIds()).toEqual([]);
+    await handleAssistantUpdate({
+      message: { message_id: 1, chat: { id: ORDERS_CHAT, type: "private" }, from: { id: ORDERS_CHAT, username: "chimgandarbaza" }, text: "проверка бота" },
+    });
+    expect(await ordersChatIds()).toEqual([String(ORDERS_CHAT)]);
   });
 
   it("«отмена» посреди анкеты — выходим, дальше снова консьерж; «хочу забронировать» без расчёта — к консьержу", async () => {

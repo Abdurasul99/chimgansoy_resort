@@ -1181,6 +1181,13 @@ export async function handleAssistantUpdate(update: AssistantUpdate): Promise<vo
     const m = update.message;
     // Только личный чат с ботом: в группах бот молчит.
     if ((m.chat.type ?? "private") !== "private" || m.from?.is_bot) return;
+    // Основной аккаунт написал боту что угодно — запоминаем его чат для заявок.
+    // 09.12.2026: «Старт» он нажимал ещё до этой функции, и чат не был записан;
+    // Telegram по имени пользователя номер чата не выдаёт.
+    if (isOrdersAccount(m.from?.username) && !(await ordersChatIds()).includes(String(m.chat.id))) {
+      await linkOrdersChat(m.chat.id);
+      console.log(`[assistant-bot] основной аккаунт подключён для заявок: chat ${m.chat.id}`);
+    }
     const text = (m.text ?? m.caption ?? "").trim();
     if (m.contact || !text || /^\/(start|help|menu)\b/.test(text)) return enqueue(m.chat.id, () => onMessage(m));
     // Анкета заявки — сразу, без пятисекундной пачки: гость ждёт следующий вопрос.
