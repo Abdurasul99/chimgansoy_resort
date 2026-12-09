@@ -68,7 +68,7 @@ vi.mock("@/lib/restaurant/live", async () => {
   };
 });
 
-import { answerConcierge, respectfulGreeting, tidyReply } from "@/lib/concierge";
+import { answerConcierge, respectfulGreeting, restoreThousands, tidyReply } from "@/lib/concierge";
 import { DISCLAIMER } from "@/lib/ai-context";
 
 const ask = (q: string) => answerConcierge([{ role: "user", content: q }], "ru");
@@ -234,7 +234,11 @@ describe("вопрос о детях после шахматки — всегд�
     seen.quote = { ok: true, children_rules: "спроси", new_year: "пакет" };
     seen.reply = "На Новый год — только пакет.";
     const out = await ask("Шале на 31 декабря");
-    expect(out.ok && out.reply).toMatch(/👶 С вами будут дети\? [^\n]*В новогоднем пакете малыши до 4 лет — бесплатно, дети 5–11 лет — 2 500 000 сум, с 12 лет — 4 000 000 сум за весь пакет\./);
+    // Доплата пакета — только за гостя сверх 2 (глэмпинг, юрта) или 4 (шале):
+    // ребёнок с одним взрослым в глэмпинге в цену пакета входит (аудит 09.12.2026).
+    expect(out.ok && out.reply).toMatch(
+      /👶 С вами будут дети\? [^\n]*Новогодний пакет рассчитан на 2 гостей в глэмпинге и юрте и на 4 в шале; за каждого гостя сверх этого, за весь пакет: малыши до 4 лет — бесплатно, дети 5–11 лет — 2 500 000 сум, с 12 лет — 4 000 000 сум\./,
+    );
   });
 
   it("модель спросила, но цен детей не назвала — только цены; назвала, но не спросила — только вопрос", async () => {
@@ -341,5 +345,27 @@ describe("ссылки и даты — как у человека (прод, 08.
     seen.bodies = [];
     await ask("Шале на 15 декабря есть?");
     expect(calendar()).toBe("");
+  });
+});
+
+describe("суммы без тысяч — код возвращает нули (прод, 08.12.2026)", () => {
+  const before = "• Глэмпинг A-frame — 1 700 000 сум\n• Юрта — 1 900 000 сум\n• Шале — 3 400 000 сум";
+
+  it("«Юрта — 1 900 сум» после ответа с «1 900 000 сум» — 1 900 000", () => {
+    const reply = "• Глэмпинг A-frame – 1 700 000 сум за ночь\n• Юрта – 1 900 сум за ночь\n• Шале – 3 400 сум за ночь";
+    expect(restoreThousands(reply, [before])).toBe(
+      "• Глэмпинг A-frame – 1 700 000 сум за ночь\n• Юрта – 1 900 000 сум за ночь\n• Шале – 3 400 000 сум за ночь",
+    );
+    expect(restoreThousands("Şale — 3 400 söm", [before])).toBe("Şale — 3 400 000 söm");
+    expect(restoreThousands("Chalet — 3400 UZS", [before])).toBe("Chalet — 3 400 000 UZS");
+  });
+
+  it("настоящие небольшие суммы не трогает", () => {
+    const ctx = [before, "ТЮБИНГ: пакеты 2 спуска — 50 000 сум; сбор 61 800 сум; Лагман — 45 000 сум"];
+    for (const ok of ["Пакет 2 спуска — 50 000 сум", "Лагман — 45 000 сум", "Сбор — 61 800 сум", "Чай — 8 000 сум"]) {
+      expect(restoreThousands(ok, ctx)).toBe(ok);
+    }
+    // Числа без валюты — не цены.
+    expect(restoreThousands("Шале 1 900 м над морем", [before])).toBe("Шале 1 900 м над морем");
   });
 });

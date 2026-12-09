@@ -501,8 +501,13 @@ describe("бассейн вокруг проживания — распоряж�
   });
 
   it("оба брифинга ИИ знают про обе стороны условия", () => {
-    // Пока бассейн закрыт, условие есть только в полном брифинге (lookup_facts).
-    for (const text of poolClosure.closed ? [venueFacts()] : [venueFacts(), venueCore()]) {
+    // Пока бассейн закрыт, условия нет ни в одном брифинге: справка lookup_facts
+    // отдавала его как действующее — «купайтесь до заезда бесплатно» (аудит 09.12.2026).
+    if (poolClosure.closed) {
+      for (const text of [venueFacts(), venueCore()]) expect(text).not.toContain("БАССЕЙН ВОКРУГ ПРОЖИВАНИЯ");
+      return;
+    }
+    for (const text of [venueFacts(), venueCore()]) {
       expect(text).toMatch(/до заезда/i);
       expect(text).toMatch(/после выезда/i);
       expect(text).toContain(money(poolPricing.afterCheckOut));

@@ -1,3 +1,4 @@
+import { poolClosure } from "@/content/pool-closure";
 import { promoBrief, venueFacts } from "@/lib/venue-facts";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 
@@ -81,7 +82,10 @@ export function venueTopic(topic: Topic, live: LivePricing = resolvePricing()): 
 
   switch (topic) {
     case "pool":
-      return grab("БАССЕЙН — ПОЛНЫЙ ТАРИФ");
+      // Закрыт до сезона — тариф и ссылку на заявку не отдаём (аудит 09.12.2026).
+      return poolClosure.closed
+        ? `БАССЕЙН ЗАКРЫТ до летнего сезона (с ${poolClosure.since}): заявки не принимаются, цены и дату открытия не называй. Предложи тюбинг-горку и ресторан «Сазанчик» — они работают.`
+        : grab("БАССЕЙН — ПОЛНЫЙ ТАРИФ");
     case "menu":
       return grab("ДОП. УСЛУГИ");
     case "directions":

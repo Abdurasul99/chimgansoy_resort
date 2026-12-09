@@ -1,4 +1,5 @@
 import { accommodationCancellation, cabinOccupancy, extraGuestPricing, stayRules } from "@/content/pricing";
+import { contacts } from "@/content/contacts";
 import { NEW_YEAR_EXTRA_GUEST, NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
 import { checkStay, freeNights, type FreeNight, type StayOffer } from "@/lib/exely";
 import { nightsBetween, todayTashkent } from "@/lib/promo-nights";
@@ -105,7 +106,7 @@ export function newYearPackageLine(): string {
     `юрта на ${NEW_YEAR_YURT_PACKAGE.guests} — ${sum(NEW_YEAR_YURT_PACKAGE.amount)} сум`,
   ];
   const kids = `Доп. гость сверх пакета, за весь пакет: дети ${extraGuestPricing.chargedFromAge}–${extraGuestPricing.adultFromAge - 1} лет — ${sum(NEW_YEAR_EXTRA_GUEST.child)} сум, с ${extraGuestPricing.adultFromAge} лет — ${sum(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно.`;
-  return `Ночи 31.12 и 01.01 продаются только новогодним пакетом: 2 ночи 31.12–02.01, цена за весь пакет — ${rows.join(", ")}. ${kids} Без возврата и переноса. Онлайн пакет не бронируется — свободные домики и бронь через администратора (кнопка ниже / Telegram @chimgandarbaza).`;
+  return `Ночи 31.12 и 01.01 продаются только новогодним пакетом: 2 ночи 31.12–02.01, цена за весь пакет — ${rows.join(", ")}. ${kids} Без возврата и переноса. Онлайн пакет не бронируется — свободные домики и бронь через администратора: Telegram @chimgandarbaza или ${contacts.phone}.`;
 }
 
 /**
@@ -201,21 +202,21 @@ export function kidsQuestion(
       ask: "Siz bilan bolalar ham böladimi? Yoşini ayting — aniq hisoblab beraman.",
       head: "Bolalar uçun",
       prices: newYear
-        ? `yangi yil paketida ${free} yoşgaça kiçkintoylar — bepul, ${from}–${adult - 1} yoşli bolalar — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm butun paket uçun.`
+        ? `yangi yil paketi narxi glemping va yurtada ${small} kişi, şaleda ${chalet} kişi uçun; undan ortiq har bir mehmon uçun butun paketga: ${free} yoşgaça kiçkintoylar — bepul, ${from}–${adult - 1} yoşli bolalar — ${ny.child} söm, ${adult} yoşdan — ${ny.adult} söm.`
         : `${free} yoşgaça kiçkintoylar — bepul, ${from}–${adult - 1} yoşli bolalar ham bepul, agar uyça standartiga sığsangiz (şaleda ${chalet} örin, glemping va yurtada — ${small}), undan ortiq — bir keça uçun ${night} söm; ${adult} yoşdan — kattalar kabi.`,
     },
     en: {
       ask: "Will any children be joining you? Tell me their ages and I'll work out the exact price.",
       head: "For children",
       prices: newYear
-        ? `in the New Year package little ones up to ${free} stay free, children ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS for the whole package.`
+        ? `the New Year package price covers ${small} guests in glamping or a yurt and ${chalet} in a chalet; each guest beyond that, for the whole package: little ones up to ${free} — free, children ${from}–${adult - 1} — ${ny.child} UZS, from ${adult} — ${ny.adult} UZS.`
         : `little ones up to ${free} stay free, children ${from}–${adult - 1} are free too if you stay within the cabin's standard places (${chalet} in a chalet, ${small} in glamping or a yurt), beyond that — ${night} UZS per night; from ${adult} — as an adult.`,
     },
     ru: {
       ask: "С вами будут дети? Подскажите, сколько им лет, — посчитаю точно.",
       head: "Для детей",
       prices: newYear
-        ? `в новогоднем пакете малыши до ${free} лет — бесплатно, дети ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум за весь пакет.`
+        ? `новогодний пакет рассчитан на ${small} гостей в глэмпинге и юрте и на ${chalet} в шале; за каждого гостя сверх этого, за весь пакет: малыши до ${free} лет — бесплатно, дети ${from}–${adult - 1} лет — ${ny.child} сум, с ${adult} лет — ${ny.adult} сум.`
         : `малышам до ${free} лет — бесплатно, детям ${from}–${adult - 1} лет — тоже бесплатно, если вы укладываетесь в стандарт домика (в шале ${chalet} места, в глэмпинге и юрте — ${small}), а сверх него — ${night} сум за ночь; с ${adult} лет — как взрослый.`,
     },
   }[lang];
@@ -343,7 +344,7 @@ function offerLine(
   kidsAges: number[],
   adults: number,
   live: Pick<LivePricing, "extraGuest">,
-): { line: Record<string, string | number>; total: number } {
+): { line: Record<string, string | number>; total: number; full: number } {
   const kids = childExtraPerNight(o.slug, adults, kidsAges, live);
   const extra = kids.perNight * nights;
   const now = (o.early ? o.early.total : o.standard) + extra;
@@ -360,7 +361,30 @@ function offerLine(
   }
   if (kidsAges.length) line.children = childrenNote(o.slug, adults, kidsAges, live, nights);
   line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
-  return { line, total: now };
+  return { line, total: now, full: o.standard + extra };
+}
+
+type House = { adults: number; kids: number[] };
+
+/**
+ * Как группа делится по шале: взрослые — поровну, каждый ребёнок (старшие
+ * первыми) — в шале, где сейчас меньше занятых мест. Так дети чаще попадают в
+ * стандарт без доплаты — как рассадил бы администратор.
+ */
+function splitGroup(adults: number, kids: number[], houses: number): House[] {
+  const list: House[] = Array.from({ length: houses }, (_, i) => ({
+    adults: Math.floor(adults / houses) + (i < adults % houses ? 1 : 0),
+    kids: [],
+  }));
+  const taken = (h: House) => h.adults + h.kids.filter((a) => a >= extraGuestPricing.chargedFromAge).length;
+  for (const a of [...kids].sort((x, y) => y - x)) {
+    list.reduce((best, h) => (taken(h) < taken(best) ? h : best)).kids.push(a);
+  }
+  return list;
+}
+
+function houseWho(h: House): string {
+  return `${h.adults} взр.${h.kids.length ? ` + дети ${h.kids.map(age).join(", ")}` : ""}`;
 }
 
 /**
@@ -384,7 +408,6 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   const maxOne = OCC.cottage.max;
   const houses = guests > maxOne ? Math.ceil(guests / maxOne) : 1;
   const perHouseAdults = Math.ceil(adults / houses);
-  const perHouseKids = houses > 1 ? kids.filter((_, i) => i % houses === 0) : kids;
 
   const res = await checkStay({ checkin, checkout: input.checkout, adults: Math.min(perHouseAdults, 8) });
   if (!res.ok) return { ok: false, error: res.error };
@@ -425,15 +448,38 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
 
   if (houses > 1) {
     const chalet = res.offers.find((o) => o.slug === "cottage");
-    out.group = `Группа ${guests} чел. в один домик не помещается: нужно ${houses} шале, примерно по ${perHouseAdults} взр. в каждом.${guests > 10 ? " Группа больше 10 человек — по отдельному договору, через администратора." : ""}`;
+    const split = splitGroup(adults, kids, houses);
+    out.group = `Группа ${guests} чел. в один домик не помещается: нужно ${houses} шале (${split.map(houseWho).join("; ")}).${guests > 10 ? " Группа больше 10 человек — по отдельному договору, через администратора." : ""}`;
     if (chalet) {
-      const one = offerLine(chalet, nights, perHouseKids, perHouseAdults, live);
-      // Итог за все домики — тоже кодом: умножение модель делает через раз.
+      /*
+       * Итог — по каждому шале отдельно, тоже кодом: умножение модель делает
+       * через раз. 09.12.2026: 9 взрослых считались как 2 шале по 5 —
+       * «около 8 000 000» вместо 4 000 000 + 3 400 000 = 7 400 000, а из детей
+       * группы одни попадали в итог дважды, другие — ни разу.
+       */
+      const offers = new Map<number, StayOffer | undefined>([[perHouseAdults, chalet]]);
+      let approx = false;
+      for (const h of split) {
+        if (offers.has(h.adults)) continue;
+        const r = await checkStay({ checkin, checkout: input.checkout, adults: h.adults });
+        const o = r.ok ? r.offers.find((x) => x.slug === "cottage") : undefined;
+        if (!o) approx = true;
+        offers.set(h.adults, o);
+      }
+      const lines = split.map((h) => {
+        // Движок не ответил на этот состав — берём цену большего шале: итог
+        // тогда «около» и не меньше настоящего.
+        const o = offers.get(h.adults) ?? chalet;
+        return { h, ...offerLine(o, nights, h.kids, o === chalet ? perHouseAdults : h.adults, live) };
+      });
+      const total = lines.reduce((s, l) => s + l.total, 0);
+      const full = lines.reduce((s, l) => s + l.full, 0);
+      const about = approx ? "около " : "";
       out.rooms = [
         {
-          ...one.line,
-          room: `Шале (одно, на ~${perHouseAdults} взр.)`,
-          all_houses: `около ${sum(one.total * houses)} сум за ${houses} шале, предоплата 50% — около ${sum(one.total * houses * stayRules.prepayShare)} сум`,
+          room: `${houses} шале`,
+          houses: lines.map((l) => `${houseWho(l.h)} — ${l.line.price_total}`).join("; "),
+          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? ` (без скидки раннего бронирования — ${sum(full)} сум)` : ""}, предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
           enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}`,
         },
       ];

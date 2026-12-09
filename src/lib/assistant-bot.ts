@@ -154,7 +154,7 @@ const COPY = {
     afterRestaurant: "Приятного аппетита заранее 😊 Спросите про меню и цены, например: «сколько стоит плов?» или «какие есть супы?»",
     afterAlbum: "Хотите узнать цены? 😊 Просто напишите даты заезда и выезда, сколько взрослых и есть ли дети (сколько им лет) — проверю свободные домики.",
     noPhotos: "Фото юрты скоро добавим 🙏 Пока могу показать глэмпинг, шале, территорию, горку и ресторан — кнопки ниже.",
-    cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен), в WhatsApp ${contacts.phone} или через форму на сайте: ${SITE}/ru/contact. Срок считается от момента отправки туда. Этот чат с ботом официальным каналом не является.`,
+    cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен), в WhatsApp ${contacts.phone} или через форму на сайте: ${SITE}/ru/contact. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
@@ -181,7 +181,7 @@ const COPY = {
     afterRestaurant: "Yoqimli iştaha 😊 Menyu va taomlar narxini sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
     afterAlbum: "Narxlarni bilmoqçimisiz? 😊 Kiriş va çiqiş sanalarini, kattalar sonini va bolalar bölsa — ularning yoşini yozing, böş uyçalarni tekşirib beraman.",
     noPhotos: "Yurta rasmlarini tez orada qöşamiz 🙏 Hozirça glemping, şale, hudud, tepalik va restoranni körsata olaman — quyidagi tugmalar.",
-    cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor), WhatsApp ${contacts.phone} ga yoki saytdagi forma orqali yozing: ${SITE}/uz/contact. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bot bilan bu çat rasmiy kanal emas.`,
+    cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor), WhatsApp ${contacts.phone} ga yoki saytdagi forma orqali yozing: ${SITE}/uz/contact. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
@@ -208,7 +208,7 @@ const COPY = {
     afterRestaurant: "Enjoy your meal in advance 😊 Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
     afterAlbum: "Want to know the prices? 😊 Send your check-in and check-out dates, the number of adults and, if children are coming, their ages — I'll check free cabins.",
     noPhotos: "Photos of the yurt are coming soon 🙏 For now I can show the glamping, chalet, grounds, tubing hill and restaurant — buttons below.",
-    cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready), to WhatsApp ${contacts.phone} or via the form on the website: ${SITE}/en/contact. The deadline counts from the moment you send it there. This chat with the bot is not an official channel.`,
+    cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready), to WhatsApp ${contacts.phone} or via the form on the website: ${SITE}/en/contact. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
     draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
@@ -413,7 +413,7 @@ export function isCancelRequest(text: string): boolean {
 }
 
 const CANCEL_NOTE =
-  "ГОСТЬ ХОЧЕТ ОТМЕНИТЬ ИЛИ ПЕРЕНЕСТИ БРОНЬ. Ты бот: отменить или перенести бронь не можешь и отмену не подтверждаешь. Коротко назови, что положено по правилам отмены для его срока. Куда отправить отмену, скажет следующий абзац — сам каналы не перечисляй.";
+  "ГОСТЬ ХОЧЕТ ОТМЕНИТЬ ИЛИ ПЕРЕНЕСТИ БРОНЬ. Ты консьерж: отменить или перенести бронь не можешь и отмену не подтверждаешь. Коротко назови, что положено по правилам отмены для его срока. Куда отправить отмену, скажет следующий абзац — сам каналы не перечисляй.";
 
 // ── состояние чатов ───────────────────────────────────────────────────────────
 

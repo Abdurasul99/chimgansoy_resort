@@ -351,6 +351,30 @@ export function tidyReply(reply: string, lang: string): string {
   return out;
 }
 
+const AMOUNT = /\d{1,3}(?:[   ]\d{3})+|\d{4,}/g;
+const AMOUNT_WITH_CURRENCY = /(?<![\d\p{L}])(\d{1,3}(?:([   ])\d{3})+|\d+)(\s*)(сум|söm|so['‘’ʻ]?m|sum|soum|UZS)(?![\p{L}'‘’ʻ])/gu;
+
+/**
+ * Цена без тысяч: «Юрта — 1 900 сум, Шале — 3 400 сум» (прод, 08.12.2026, на
+ * «и по чём стоит?» после ответа с «1 900 000 сум»). Модель пересказывает
+ * суммы из прошлых ответов и роняет нули. Сумма меньше 100 000, которой нигде
+ * в разговоре нет, а та же ×1000 есть (ответ движка, прошлый ответ,
+ * подсказка), — возвращаем ей тысячи. Тюбинг «50 000», блюда меню, сбор
+ * «61 800» не трогаем: их ×1000 в разговоре не бывает.
+ */
+export function restoreThousands(reply: string, context: string[]): string {
+  const known = new Set<number>();
+  for (const text of context) {
+    for (const m of text.matchAll(AMOUNT)) known.add(Number(m[0].replace(/\D/g, "")));
+  }
+  return reply.replace(AMOUNT_WITH_CURRENCY, (all, num: string, sep: string | undefined, gap: string, cur: string) => {
+    const n = Number(num.replace(/\D/g, ""));
+    if (n >= 100_000 || known.has(n) || !known.has(n * 1000)) return all;
+    const s = sep ?? " ";
+    return `${(n * 1000).toString().replace(/\B(?=(\d{3})+(?!\d))/g, s)}${gap}${cur}`;
+  });
+}
+
 const PAY_FIRST_LINE =
   /^\s*(бронь\s+(действительна|подтверждается)\s+только\s+после\s+(пред)?оплаты|bron\s+faqat\s+(oldindan\s+)?t(ö|o['‘’ʻ`]?)lov(dan)?\s+keyin|(the\s+|a\s+|your\s+)?booking\s+is\s+(only\s+)?(valid|confirmed|secured)\s+(only\s+)?(after|once|upon))/i;
 const PAY_QUESTION = /(оплат|предоплат|отмен|возврат|верн|перен|tölov|to'lov|bekor|qaytar|köçir|ko'chir|pay|cancel|refund|resched|deposit)/i;
@@ -669,6 +693,10 @@ export async function answerConcierge(
       // «перейдите на страницу [страница бронирования]» — «на [страницу бронирования]».
       .replace(/на страницу \[страниц[аеуы] бронирования\]/giu, "на [страницу бронирования]");
     reply = tidyReply(reply, lang);
+    reply = restoreThousands(
+      reply,
+      messages.map((m) => (typeof m.content === "string" ? m.content : "")),
+    );
     if (kidsAsk && lang !== "other" && !guestMentionedKids(history)) {
       const { askLine, priced } = kidsCovered(reply);
       const part = askLine >= 0 ? (priced ? null : "prices") : priced ? "ask" : "full";

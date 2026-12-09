@@ -244,7 +244,7 @@ describe("чат с ботом", () => {
     expect(opts.note).toMatch(/отмену не подтверждаешь/);
     const m = sent()[0];
     expect(String(m.body.text)).toMatch(/официальный Telegram @chimgandarbaza/);
-    expect(String(m.body.text)).toMatch(/Этот чат с ботом официальным каналом не является/);
+    expect(String(m.body.text)).toMatch(/Этот чат для отмены и переноса официальным каналом не является/);
     expect(draftOf(button(m).url!)).toMatch(/^Здравствуйте! Хочу отменить или перенести бронь\./);
   });
 

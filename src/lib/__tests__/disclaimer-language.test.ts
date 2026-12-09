@@ -95,22 +95,17 @@ describe("оговорка — на языке ответа", () => {
   });
 });
 
-describe("по-узбекски — «ko'pi bilan 50 %», как на сайте", () => {
-  it("дописывает «ko'pi bilan» перед процентом удержания", () => {
-    // Живые ответы 04.12.2026.
-    expect(uzWithholdingWording("birinchi kechaning tarifidan 50 % ushlab qolinadi, qolgan summa qaytariladi.")).toBe(
-      "birinchi kechaning tarifidan ko'pi bilan 50 % ushlab qolinadi, qolgan summa qaytariladi.",
-    );
-    expect(uzWithholdingWording("(turistik yig‘im bo‘sh) 50 % ushlab qolinadi")).toBe(
-      "(turistik yig‘im bo‘sh) ko'pi bilan 50 % ushlab qolinadi",
-    );
+describe("по-узбекски — без «ko'pi bilan» (оферта ред. № 4: предоплата не возвращается целиком)", () => {
+  it("«ko'pi bilan 50 % ushlab qolinadi» — «не более» убрано (аудит 09.12.2026)", () => {
+    expect(uzWithholdingWording("ko'pi bilan 50 foizi ushlab qolinadi")).toBe("50 foizi ushlab qolinadi");
+    expect(uzWithholdingWording("ko‘pi bilan 50 % ushlab qolinadi")).toBe("50 % ushlab qolinadi");
+    expect(uzWithholdingWording("Kelinmasa, köpi bilan 50 % uşlab qolinadi.")).toBe("Kelinmasa, 50 % uşlab qolinadi.");
   });
 
-  it("где «ko'pi bilan» уже есть или процент не про удержание — не трогает", () => {
-    const site = "ko'pi bilan 50 foizi ushlab qolinadi, qolgani qaytariladi";
-    expect(uzWithholdingWording(site)).toBe(site);
-    expect(uzWithholdingWording("ko‘pi bilan 50 % ushlab qolinadi")).toBe("ko‘pi bilan 50 % ushlab qolinadi");
-    const discount = "Erta bron: 15 % chegirma. Oldindan to'lov 100 % qaytariladi.";
-    expect(uzWithholdingWording(discount)).toBe(discount);
+  it("сам ничего не дописывает; «ko'pi bilan» не про удержание — не трогает", () => {
+    const plain = "birinchi kechaning tarifidan 50 % ushlab qolinadi";
+    expect(uzWithholdingWording(plain)).toBe(plain);
+    const other = "Uyçada ko'pi bilan 3 mehmon. Erta bron: 15 % chegirma.";
+    expect(uzWithholdingWording(other)).toBe(other);
   });
 });

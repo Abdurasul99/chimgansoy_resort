@@ -222,7 +222,38 @@ describe("quoteStay — то, что читает модель", () => {
   it("группа — итог за все шале посчитан кодом", async () => {
     const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 12 }, live, "2026-12-08")) as Record<string, unknown>;
     const [c] = q.rooms as Record<string, string>[];
-    expect(c.all_houses).toMatch(/^около \d[\d ]* сум за 2 шале, предоплата 50% — около/);
+    expect(c.all_houses).toBe("12 000 000 сум за 2 шале, предоплата 50% — 6 000 000 сум");
+  });
+
+  // Шале по цене движка: 4 взрослых — 3 400 000, каждый следующий +600 000.
+  const chaletFor = (url: string) => {
+    const a = Number(/adults=(\d+)/.exec(url)?.[1] ?? 2);
+    return exelyResponse([{ type: CHALET, plan: "10162790", price: 3_400_000 + Math.max(0, a - 4) * 600_000 }], { [CHALET]: 6 });
+  };
+
+  it("9 взрослых — шале на 5 и на 4, а не два по 5 (09.12.2026)", async () => {
+    respond = chaletFor;
+    const q = (await quoteStay({ checkin: "2026-12-15", checkout: "2026-12-16", adults: 9 }, live, "2026-12-09")) as Record<string, unknown>;
+    expect(String(q.group)).toMatch(/нужно 2 шале \(5 взр\.; 4 взр\.\)/);
+    const [c] = q.rooms as Record<string, string>[];
+    expect(c.houses).toBe("5 взр. — 4 000 000 сум за 1 ночь; 4 взр. — 3 400 000 сум за 1 ночь");
+    expect(c.all_houses).toBe("7 400 000 сум за 2 шале, предоплата 50% — 3 700 000 сум");
+  });
+
+  it("дети группы — каждый посчитан один раз и туда, где есть место в стандарте", async () => {
+    respond = chaletFor;
+    const q = (await quoteStay({ checkin: "2026-12-15", checkout: "2026-12-16", adults: 4, children_ages: [7, 8, 9] }, live, "2026-12-09")) as Record<string, unknown>;
+    const [c] = q.rooms as Record<string, string>[];
+    // 2 взр. + 9 и 7 лет и 2 взр. + 8 лет — все в пределах стандарта 4 мест.
+    expect(c.houses).toBe("2 взр. + дети 9 лет, 7 лет — 3 400 000 сум за 1 ночь; 2 взр. + дети 8 лет — 3 400 000 сум за 1 ночь");
+    expect(c.all_houses).toBe("6 800 000 сум за 2 шале, предоплата 50% — 3 400 000 сум");
+  });
+
+  it("движок не ответил на второй состав — итог «около» и не меньше настоящего", async () => {
+    respond = (url) => (/adults=4/.test(url) ? exelyResponse([], {}) : chaletFor(url));
+    const q = (await quoteStay({ checkin: "2026-12-15", checkout: "2026-12-16", adults: 9 }, live, "2026-12-09")) as Record<string, unknown>;
+    const [c] = q.rooms as Record<string, string>[];
+    expect(c.all_houses).toBe("около 8 000 000 сум за 2 шале, предоплата 50% — около 4 000 000 сум");
   });
 
   it("возраст ребёнка — по-русски: «3 года», «6 лет»", async () => {
@@ -236,6 +267,9 @@ describe("quoteStay — то, что читает модель", () => {
     expect(String(q.new_year)).toMatch(/только новогодним пакетом/);
     expect(String(q.new_year)).toMatch(/юрта на 2 — 14 000 000 сум/);
     expect(String(q.new_year)).toMatch(/дети 5–11 лет — 2 500 000 сум, с 12 лет — 4 000 000 сум, до 4 лет — бесплатно/);
+    // Кнопок под ответами нет с 08.12.2026 — «кнопка ниже» вела в никуда.
+    expect(String(q.new_year)).not.toMatch(/кнопк/);
+    expect(String(q.new_year)).toMatch(/Telegram @chimgandarbaza или \+998 70 176 00 11\./);
     expect(String(q.children_rules)).toMatch(/спроси, сколько им лет/);
     expect(q.rooms).toBeUndefined();
   });
