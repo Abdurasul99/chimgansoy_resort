@@ -44,6 +44,19 @@ function addDays(iso: string, n: number): string {
   return new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }
 
+/** «2027-02-14» — да; «20 декабря», «2027-02-30» (JS молча делает 02.03) — нет. */
+function realDate(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const t = Date.parse(`${iso}T12:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso;
+}
+
+/** Та же дата через год: «2026-01-20» → «2027-01-20» (29.02 — на 28.02). */
+function nextYear(iso: string): string {
+  const d = `${Number(iso.slice(0, 4)) + 1}${iso.slice(4)}`;
+  return realDate(d) ? d : `${d.slice(0, 8)}28`;
+}
+
 // «завтра», «на выходные», «а на субботу?», «this weekend», «ertaga», «shanbaga» —
 // гость назвал день словом, а не числом. Узбекский — старой латиницей (toOldUzbek).
 const DAY_WORDS =
@@ -408,8 +421,29 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   const adults = adultsAsked + teens;
   const guests = adults + kids.filter((a) => a >= extraGuestPricing.chargedFromAge).length;
 
-  const checkin = String(input.checkin ?? "").trim();
-  if (checkin && checkin < today) return { ok: false, error: "date_in_past", today };
+  let checkin = String(input.checkin ?? "").trim();
+  let checkoutIn = typeof input.checkout === "string" ? input.checkout.trim() : undefined;
+  /*
+   * Проверка 09.12.2026: «20 декабря» вместо 2026-12-20 строкой меньше
+   * сегодняшней даты — и гость получал бы «дата уже прошла». Не дата — так и
+   * говорим модели, с форматом и сегодняшним днём.
+   */
+  if (!realDate(checkin)) return { ok: false, error: "bad_dates", hint: `Даты — строго ГГГГ-ММ-ДД, настоящие. Сегодня ${today}.` };
+  /*
+   * «20 января» в декабре — это январь следующего года, а модель иногда ставит
+   * текущий. Прошлого больше чем на неделю гость бронировать не может — берём
+   * тот же день через год и говорим об этом. Ближе недели — вероятно, ошибка в
+   * дне недели: честно «дата прошла».
+   */
+  let yearNote: string | undefined;
+  if (checkin < today && daysBetween(checkin, today) > 7) {
+    checkin = nextYear(checkin);
+    if (checkoutIn && realDate(checkoutIn)) checkoutIn = nextYear(checkoutIn);
+    yearNote = `Дата без года понята как ${ddmm(checkin)}.${checkin.slice(0, 4)} — ближайшая будущая.`;
+  }
+  if (checkin < today) return { ok: false, error: "date_in_past", today };
+  if (checkin > addDays(today, 400)) return { ok: false, error: "too_far", hint: "Бронь открыта примерно на год вперёд — уточни у гостя год." };
+  input = { ...input, checkin, checkout: checkoutIn };
 
   // Больше, чем помещается в самый большой домик, — считаем несколько шале.
   const maxOne = OCC.cottage.max;
@@ -436,6 +470,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     dates: `${ddmm(res.checkin)} ${weekday(res.checkin)} → ${ddmm(res.checkout)} ${weekday(res.checkout)} ${res.checkout.slice(0, 4)}, ${nightsRu(nights)}`,
     guests: `${adults} взр.${teens ? ` (в т.ч. ${kidsAll.filter((a) => a >= extraGuestPricing.adultFromAge).map(age).join(", ")} — с ${extraGuestPricing.adultFromAge} лет по взрослой цене)` : ""}${kids.length ? `, дети: ${kids.map(age).join(", ")}` : ""}`,
     days_before_checkin: daysBetween(today, res.checkin),
+    ...(yearNote ? { year: yearNote } : {}),
   };
 
   if (!kidsAll.length) {
@@ -446,6 +481,27 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
 
   if (newYearNights(res.checkin, res.checkout) && res.offers.length === 0) {
     out.new_year = newYearPackageLine();
+    /*
+     * «30 декабря – 2 января»: ночь 30.12 продаётся обычным тарифом, и
+     * администратор назвал бы её цену рядом с пакетом. Проверка 09.12.2026:
+     * консьерж отвечал одним пакетом, а про 30.12 молчал.
+     */
+    const y = Number(res.checkin.slice(0, 4));
+    const eve = hasNight(res.checkin, res.checkout, `${y}-12-31`) ? `${y}-12-31` : `${y - 1}-12-31`;
+    const after = addDays(eve, 2);
+    const outside: string[] = [];
+    for (const [from, to] of [[res.checkin, eve], [after, res.checkout]]) {
+      if (from >= to) continue;
+      const sub = (await quoteStay({ ...input, checkin: from, checkout: to }, live, today)) as Record<string, unknown>;
+      const rooms = (sub.rooms as Record<string, string | number>[] | undefined) ?? [];
+      const priced = rooms.map((r) => `${r.room} — ${r.all_houses ?? r.price_total}`);
+      const none = (sub.not_available as string[] | undefined) ?? [];
+      if (priced.length || none.length) outside.push(`${sub.dates}: ${[...priced, ...none].join("; ")}`);
+      else if (sub.closed) outside.push(`${ddmm(from)}–${ddmm(to)}: онлайн не продаётся, подтвердит администратор`);
+    }
+    if (outside.length) {
+      out.nights_outside_package = `Остальные ночи — по обычному тарифу, отдельно от пакета (всё вместе оформит администратор): ${outside.join(" | ")}`;
+    }
     return out;
   }
   if (!res.quotas && res.offers.length === 0 && !onlyFor2) {
@@ -544,9 +600,19 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
  * от 3 000 000)». Распроданные ночи не перечисляются — их видно по разрыву.
  */
 export async function quoteFreeNights(input: { from?: string; to?: string; room?: string }, today = todayTashkent()) {
-  const from = String(input.from ?? "").trim() || today;
-  if (from < today) return { ok: false, error: "date_in_past", today };
-  const res = await freeNights({ from, to: input.to });
+  let from = String(input.from ?? "").trim() || today;
+  let to = typeof input.to === "string" ? input.to.trim() : undefined;
+  if (!realDate(from)) return { ok: false, error: "bad_dates", hint: `Даты — строго ГГГГ-ММ-ДД, настоящие. Сегодня ${today}.` };
+  // «Свободно ли в январе?» в декабре — январь следующего года (как в quoteStay);
+  // «что свободно в декабре?» 09.12 — с сегодняшнего дня, а не декабрь через год.
+  if (from < today) {
+    const end = to && realDate(to) ? to : addDays(from, 31);
+    if (end <= today) {
+      from = nextYear(from);
+      if (to && realDate(to)) to = nextYear(to);
+    } else from = today;
+  }
+  const res = await freeNights({ from, to });
   if (!res.ok) return { ok: false, error: res.error };
 
   // «шале» по-русски раньше не узнавался — и ответ приходил без единого домика (09.12.2026).

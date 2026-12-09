@@ -303,7 +303,46 @@ describe("quoteStay — то, что читает модель", () => {
   });
 
   it("дата в прошлом — ошибка, а не пустая шахматка", async () => {
-    expect(await quoteStay({ checkin: "2026-12-01" }, live, "2026-12-08")).toMatchObject({ ok: false, error: "date_in_past" });
+    expect(await quoteStay({ checkin: "2026-12-05" }, live, "2026-12-08")).toMatchObject({ ok: false, error: "date_in_past" });
+  });
+
+  // Проверка 09.12.2026: «20 декабря» строкой меньше «2026-12-09» — гость получил бы «дата прошла».
+  it("дата не по формату или несуществующая — «не понял дату», а не «прошла»", async () => {
+    for (const checkin of ["20 декабря", "2027-02-30", "20.12.2026"]) {
+      expect(await quoteStay({ checkin }, live, "2026-12-08"), checkin).toMatchObject({ ok: false, error: "bad_dates" });
+    }
+  });
+
+  it("«20 января» в декабре с текущим годом — тот же день через год, и модель об этом знает", async () => {
+    respond = () => exelyResponse([{ type: GLAMP, plan: "10162788", price: 3_000_000 }], { [GLAMP]: 5 });
+    const q = (await quoteStay({ checkin: "2026-01-20", checkout: "2026-01-22" }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.dates).toBe("20.01 ср → 22.01 пт 2027, 2 ночи");
+    expect(q.year).toMatch(/20\.01\.2027/);
+  });
+
+  it("30.12–03.01: пакет на 31.12–02.01 и цены ночей 30.12 и 02.01 отдельно", async () => {
+    respond = (url) => {
+      const [from, to] = /dates=([\d-]+);([\d-]+)/.exec(decodeURIComponent(url))!.slice(1);
+      // Новогодние ночи онлайн не продаются: в диапазоне с ними — пусто.
+      if (from <= "2027-01-01" && to > "2026-12-31") return exelyResponse([], {});
+      return exelyResponse(
+        [
+          { type: GLAMP, plan: "10162788", price: 2_000_000 },
+          { type: CHALET, plan: "10162790", price: 4_000_000 },
+        ],
+        { [GLAMP]: 4, [CHALET]: 6 },
+      );
+    };
+    const q = (await quoteStay({ checkin: "2026-12-30", checkout: "2027-01-03", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(String(q.new_year)).toMatch(/только новогодним пакетом/);
+    expect(q.nights_outside_package).toBe(
+      "Остальные ночи — по обычному тарифу, отдельно от пакета (всё вместе оформит администратор): " +
+        "30.12 ср → 31.12 чт 2026, 1 ночь: Глэмпинг A-frame — 2 000 000 сум за 1 ночь; Шале — 4 000 000 сум за 1 ночь; Юрта — на эти даты свободных нет | " +
+        "02.01 сб → 03.01 вс 2027, 1 ночь: Глэмпинг A-frame — 2 000 000 сум за 1 ночь; Шале — 4 000 000 сум за 1 ночь; Юрта — на эти даты свободных нет",
+    );
+    // Только пакет — других ночей нет, и строки нет.
+    const only = (await quoteStay({ checkin: "2026-12-31", checkout: "2027-01-02" }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(only.nights_outside_package).toBeUndefined();
   });
 });
 
@@ -328,6 +367,13 @@ describe("свободные ночи за период", () => {
     // Модель передаёт тип по-русски — раньше ответ приходил без единого домика.
     const ru = (await quoteFreeNights({ from: "2027-01-11", to: "2027-01-17", room: "шале" }, "2026-12-08")) as Record<string, string>;
     expect(ru["Шале"]).toBe(q["Шале"]);
+    // «Что свободно в январе?» в декабре с текущим годом — январь следующего года.
+    const jan = (await quoteFreeNights({ from: "2026-01-11", to: "2026-01-17", room: "шале" }, "2026-12-08")) as Record<string, string>;
+    expect(jan["Шале"]).toBe(q["Шале"]);
+    // «Что свободно в декабре?» 08.12 — с сегодняшнего дня, а не декабрь через год.
+    const dec = (await quoteFreeNights({ from: "2026-12-01", to: "2026-12-12" }, "2026-12-08")) as Record<string, string>;
+    expect(dec.period).toBe("ночи с 08.12 по 11.12");
+    expect(await quoteFreeNights({ from: "в январе" }, "2026-12-08")).toMatchObject({ ok: false, error: "bad_dates" });
   });
 
   it("на даты гостя шале распроданы — не «онлайн закрыто», а «свободных нет» и ближайшие свободные ночи", async () => {
