@@ -101,8 +101,9 @@ export const BOOKING_COPY = {
   ru: {
     offer: "📝 Хотите, приму заявку на бронь? Наши коллеги свяжутся с вами, подтвердят бронь и получение оплаты. Просто напишите «да».",
     chooseRoom: "Какой домик бронируем? 👇",
-    consent: (lang: Lang) =>
-      `Для этого мне нужны ваши ФИО, email и номер телефона.\n\nНажимая «Согласен», вы даёте согласие на обработку персональных данных по [Политике конфиденциальности](${PRIVACY(lang)}) и принимаете [Публичную оферту](${OFFER(lang)}).`,
+    consent: () =>
+      "Для этого мне нужны ваши ФИО, email и номер телефона.\n\nНажимая «Согласен», вы даёте согласие на обработку персональных данных по Политике конфиденциальности и принимаете условия Публичной оферты. Хотите прочитать документы — напишите «документы», пришлю ссылки.",
+    legalIntro: "Документы курорта:",
     payment: (label: string, amount: string, prepay: string) =>
       `💳 Оплата: ${label} — ${amount}. Предоплата ${PCT}% — ${prepay} — вносится в течение ${stayRules.prepayWithin.ru} с момента оформления брони (точный срок назовёт администратор), остаток — при заселении. Бронь действительна только после оплаты.`,
     paymentPackage: (label: string, amount: string) =>
@@ -127,13 +128,14 @@ export const BOOKING_COPY = {
     badPhone: "Не похоже на номер телефона 🙏 Напишите, например: +998 90 123 45 67 — или нажмите «📱 Отправить номер».",
     badEmail: "Не похоже на почту 🙏 Напишите, например: name@mail.ru — или «нет», если почты нет.",
     finishFirst: "Давайте сначала закончим заявку 🙂",
-    expired: "Заявка устарела — давайте посчитаем заново: напишите даты и сколько вас.",
+    bookHint: "Чтобы забронировать, напишите даты заезда и выезда и сколько вас (если с детьми — их возраст): посчитаю цену и приму заявку на бронь 😊",
   },
   uz: {
     offer: "📝 Bronga arizangizni qabul qilaymi? Hamkasblarimiz siz bilan boğlanib, bron va tölov tuşganini tasdiqlaşadi. Faqat «ha» deb yozing.",
     chooseRoom: "Qaysi uyçani bron qilamiz? 👇",
-    consent: (lang: Lang) =>
-      `Buning uçun F.I.Ş., email va telefon raqamingiz kerak.\n\n«Roziman» tugmasini bosib, siz [Maxfiylik siyosati](${PRIVACY(lang)}) böyiça şaxsiy ma'lumotlaringizni qayta işlaşga rozilik berasiz va [Ommaviy oferta](${OFFER(lang)}) şartlarini qabul qilasiz.`,
+    consent: () =>
+      "Buning uçun F.I.Ş., email va telefon raqamingiz kerak.\n\n«Roziman» tugmasini bosib, siz Maxfiylik siyosati böyiça şaxsiy ma'lumotlaringizni qayta işlaşga rozilik berasiz va Ommaviy oferta şartlarini qabul qilasiz. Hujjatlarni öqimoqçi bölsangiz — «hujjatlar» deb yozing, havolalarni yuboraman.",
+    legalIntro: "Kurort hujjatlari:",
     payment: (label: string, amount: string, prepay: string) =>
       `💳 Tölov: ${label} — ${amount}. Oldindan tölov ${PCT}% — ${prepay} — bron rasmiylaştirilgandan keyin ${stayRules.prepayWithin.uz} kiritiladi (aniq muddatni administrator aytadi), qolgani — kiriş paytida. Bron faqat tölovdan keyin haqiqiy böladi.`,
     paymentPackage: (label: string, amount: string) =>
@@ -158,13 +160,14 @@ export const BOOKING_COPY = {
     badPhone: "Bu telefon raqamiga öxşamayapti 🙏 Masalan: +998 90 123 45 67 — yoki «📱 Raqamni yuboriş» tugmasini bosing.",
     badEmail: "Bu elektron poçtaga öxşamayapti 🙏 Masalan: name@mail.uz — yoki poçta bölmasa «yöq» deb yozing.",
     finishFirst: "Avval arizani tugataylik 🙂",
-    expired: "Ariza eskirdi — qaytadan hisoblaylik: sanalarni va neça kişi ekaningizni yozing.",
+    bookHint: "Bron qiliş uçun kiriş va çiqiş sanalarini hamda neça kişi ekaningizni yozing (bolalar bölsa — yoşini): narxini hisoblab, bronga arizangizni qabul qilaman 😊",
   },
   en: {
     offer: "📝 Shall I take a booking request for you? Our colleagues will contact you to confirm the booking and the payment. Just reply “yes”.",
     chooseRoom: "Which cabin shall we book? 👇",
-    consent: (lang: Lang) =>
-      `For this I'll need your full name, email and phone number.\n\nBy tapping “I agree” you consent to the processing of your personal data under our [Privacy Policy](${PRIVACY(lang)}) and accept the [Public Offer](${OFFER(lang)}).`,
+    consent: () =>
+      "For this I'll need your full name, email and phone number.\n\nBy tapping “I agree” you consent to the processing of your personal data under our Privacy Policy and accept the terms of the Public Offer. Want to read the documents? Write “documents” and I'll send the links.",
+    legalIntro: "The resort's documents:",
     payment: (label: string, amount: string, prepay: string) =>
       `💳 Payment: ${label} — ${amount}. A ${PCT}% prepayment — ${prepay} — is due within ${stayRules.prepayWithin.en} of booking (the administrator will give the exact deadline); the rest is paid at check-in. The booking is valid only after payment.`,
     paymentPackage: (label: string, amount: string) =>
@@ -189,7 +192,7 @@ export const BOOKING_COPY = {
     badPhone: "That doesn't look like a phone number 🙏 Type it like +998 90 123 45 67 — or tap “📱 Share my number”.",
     badEmail: "That doesn't look like an email 🙏 Type it like name@mail.com — or “no” if you don't have one.",
     finishFirst: "Let's finish the request first 🙂",
-    expired: "This request has expired — let's recalculate: send your dates and how many of you there are.",
+    bookHint: "To book, send your check-in and check-out dates and how many of you there are (children — their ages): I'll work out the price and take your booking request 😊",
   },
 } as const;
 
@@ -236,6 +239,22 @@ export function agrees(text: string): boolean {
   return /^(да|ага|согласен|согласна|согласны|конечно|ha|xa|roziman|rozimiz|albatta|yes|agree|i agree|agreed|ok|ок|окей)( (да|согласен|согласна|пожалуйста|iltimos|please))?$/.test(norm(text));
 }
 
+/**
+ * Ответ на «Хотите, приму заявку на бронь?». Прод 09.12.2026: «да примите
+ * заявку» не узнавалось (ждали голое «да»), ушло к ИИ — и тот отправил гостя на
+ * сайт. Теперь: короткое сообщение без «?», которое начинается с согласия или
+ * говорит о заявке/брони, и без отказа.
+ */
+export function acceptsBookingOffer(text: string): boolean {
+  if (text.includes("?") || text.length > 80) return false;
+  const t = norm(text);
+  if (/(^| )(нет|неа|не надо|не нужно|не хочу|не сейчас|пока нет|потом|позже|yo'q|yoq|kerak emas|keyin|no|nope|not now|later)( |$)/.test(t)) return false;
+  return (
+    /^(да|ага|угу|конечно|давайте|давай|хочу|хотим|можно|ок|окей|хорошо|отлично|согласен|согласна|принимайте|примите|прими|оформляйте|оформите|оформи|бронируйте|ha|xa|albatta|mayli|xop|xo'p|qabul qiling|yes|yeah|yep|sure|ok|okay|please|go ahead)( |$)/.test(t) ||
+    /(заявк|брон|оформ|bron|ariza|book|request|reserv)/.test(t)
+  );
+}
+
 /** «Отмена», «стоп», «bekor», «cancel» — выйти из анкеты. */
 export function cancelsBooking(text: string): boolean {
   return /^(отмена|отменить|отмени|стоп|выйти|выход|не надо|передумал|передумала|bekor|bekor qilish|bekor qiling|to'xtat|kerak emas|cancel|stop|exit|never mind)$/.test(norm(text));
@@ -251,7 +270,8 @@ export function wantsToBook(text: string): boolean {
   const t = norm(text);
   if (t.length > 60) return false;
   return (
-    /(хочу|хотим|хотел[аи]?|давайте|можно|готов[аы]?)( бы)? (за)?брониров|^(бронирую|бронируем|забронируйте|забронируй|оформите|оформляйте|оформляем|оформить заявку|оставить заявку|оставлю заявку|бронь оформите)/.test(t) ||
+    /(хочу|хотим|хотел[аи]?|давайте|можно|готов[аы]?)( бы)? (за)?брониров|^(бронирую|бронируем|бронируйте|забронируйте|забронируй|оформите|оформляйте|оформляем|оформить заявку|оставить заявку|оставлю заявку|бронь оформите)/.test(t) ||
+    /(примите|принимайте|прими|оформите|оформляйте|оставьте|возьмите|запишите)( пожалуйста)? (мою |нашу |нас |на )?(заявк|брон)|заявк[а-я]* на брон|(хочу|хотим|давайте) (оставить |оформить )?заявк/.test(t) ||
     /bron qil(moqchiman|moqchimiz|ing|amiz|aman|ib bering)|ariza qoldir/.test(t) ||
     /(i|we)('d| would) like to book|(i|we) want to book|^book (it|this|now)|^(let's|lets) book|make a (booking|reservation)/.test(t)
   );
@@ -381,6 +401,106 @@ export async function ordersChatIds(): Promise<string[]> {
     }
   }
   return [...new Set([...fromEnv, ...(linked?.ids ?? [])])];
+}
+
+// ── Telegram — справочная, а не путь на сайт ──────────────────────────────────
+
+/*
+ * Владелец, 09.12.2026: «Для бронирования перейдите на страницу
+ * онлайн-бронирования… — пусть так не пишет, убери»; «нужно, чтобы он принял
+ * заявку, а не отправлял на сайт»; «Telegram вообще не должен иметь отношение к
+ * сайту — он как информационная база»; «по правовым — давать ссылки, которые
+ * есть на сайте, только по запросу гостя».
+ *
+ * Поэтому из ответа консьержа в Telegram код вырезает фразы со ссылками на сайт
+ * и со словами «на сайте», «страница бронирования». Ссылки на правовые
+ * документы (/legal/…) остаются, только если гость сам попросил ссылку или
+ * документ. Правило в подсказке модель забывает — поэтому код. На сайте всё как
+ * было: там ссылки и есть путь.
+ */
+const SITE_MD_LINK = /\[[^\]\n]*\]\(((?:https?:\/\/(?:www\.)?chimgandarbaza\.uz)[^)\s]*|\/(?:ru|uz|en)(?:\/[^)\s]*)?)\)/giu;
+const SITE_URL = /(?:https?:\/\/)?(?:www\.)?chimgandarbaza\.uz[^\s)\]]*|(?<![\p{L}\d./])\/(?:ru|uz|en)\/[\p{L}\d/-]+/giu;
+const SITE_WORDS =
+  /(?:на|через)\s+(?:наш[\p{L}]*\s+)?сайт[\p{L}]*|страниц[\p{L}]*\s+(?:онлайн\p{Pd}?)?бронировани[\p{L}]*|онлайн\p{Pd}?бронировани[\p{L}]*|saytda|sayt\s+orqali|saytimiz|onlayn\s+bron|bron\s+qiliş\s+sahifa[\p{L}]*|(?:on|via|through)\s+(?:our|the)\s+(?:web)?site|booking\s+page|online\s+booking/iu;
+const PRICE = /\d{1,3}(?:\s\d{3})+/u;
+const AFTER_SITE_BOOKING =
+  /после\s+(?:оформления|бронирования)|инструкци[\p{L}]*\s+по\s+оплате|after\s+(?:booking|you\s+book)|rasmiylaştir[\p{L}]*\s+keyin/iu;
+/** «…сум, забронировать можно на [странице бронирования](…)» — хвост фразы со ссылкой или «на сайте». */
+const SITE_CLAUSE =
+  /\s*[,;:\p{Pd}]\s*[^,;.!?\n]*?(?:\[[^\]\n]*\]\([^)\s]*\)|(?:https?:\/\/)?(?:www\.)?chimgandarbaza\.uz[^\s)]*|(?:на|через)\s+(?:наш[\p{L}]*\s+)?сайт[\p{L}]*|страниц[\p{L}]*\s+(?:онлайн\p{Pd}?)?бронировани[\p{L}]*|booking\s+page|website)[^,;.!?\n]*/giu;
+
+/**
+ * Гость сам просит правовой документ или ссылку на правила: «пришлите оферту»,
+ * «где почитать правила отмены», «политика конфиденциальности», «link to the
+ * terms». Просто «какие правила отмены?» — не просьба о ссылке: бот объясняет сам.
+ */
+export function asksLegalLink(text: string): boolean {
+  const t = norm(text);
+  const doc = /(оферт|договор|политик|конфиденциальн|персональн[\p{L}]* данн|документы|oferta|shartnoma|maxfiylik|siyosat|hujjat|offer|privacy|policy|contract|terms and conditions|documents)/u.test(t);
+  const link = /(ссылк|почитать|прочитать|прочесть|полный текст|документ|havola|o'qi|link|read|full text|document)/u.test(t);
+  const rules = /(правил|отмен|возврат|услови|qoida|bekor|qaytar|shart|rule|cancel|refund|terms)/u.test(t);
+  return doc || (link && rules);
+}
+
+function siteLinks(s: string): string[] {
+  const urls: string[] = [];
+  for (const m of s.matchAll(SITE_MD_LINK)) urls.push(m[1]);
+  const bare = s.replace(SITE_MD_LINK, " ");
+  for (const m of bare.matchAll(SITE_URL)) urls.push(m[0]);
+  return urls;
+}
+
+const isLegal = (url: string) => /\/legal\//.test(url);
+
+/**
+ * Ответ консьержа для Telegram — без отсылок на сайт. Фраза целиком уходит,
+ * если в ней нет цены; с ценой — уходит только хвост со ссылкой. Правовые
+ * ссылки остаются, если allowLegal (гость сам попросил). booking — вырезанная
+ * фраза была про бронь: тогда бот сам подскажет, как оставить заявку здесь.
+ */
+export function dropSiteLinks(reply: string, allowLegal = false): { text: string; removed: boolean; booking: boolean } {
+  let removed = false;
+  let booking = false;
+  const lines = reply.split("\n").map((line) => {
+    const kept = line
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => {
+        const urls = siteLinks(sentence);
+        // «После оформления вы получите подтверждение и инструкцию по оплате» — хвост вырезанной брони через сайт.
+        if (booking && AFTER_SITE_BOOKING.test(sentence)) return "";
+        if (!urls.length && !SITE_WORDS.test(sentence)) return sentence;
+        if (allowLegal && urls.length && urls.every(isLegal)) return sentence;
+        removed = true;
+        if (/(брон|book|bron|заявк|ariza)/iu.test(sentence)) booking = true;
+        if (!PRICE.test(sentence)) return "";
+        const cut = sentence.replace(SITE_CLAUSE, "").replace(SITE_MD_LINK, "").trimEnd();
+        if (!cut.trim()) return "";
+        return /[.!?]$/.test(cut) ? cut : `${cut}.`;
+      })
+      .filter(Boolean)
+      .join(" ");
+    return kept.trim() || !line.trim() ? kept : null;
+  });
+  const text = lines
+    .filter((l): l is string => l !== null)
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return { text, removed, booking };
+}
+
+/** Ссылки на правовые документы — по просьбе гостя (анкета заявки, шаг согласия). */
+export function legalLinks(lang: Lang): string {
+  const doc = {
+    ru: ["Публичная оферта", "Политика конфиденциальности", "Правила отмены и возврата"],
+    uz: ["Ommaviy oferta", "Maxfiylik siyosati", "Bekor qiliş va qaytariş qoidalari"],
+    en: ["Public Offer", "Privacy Policy", "Cancellation and refund rules"],
+  }[lang];
+  return [
+    `📄 [${doc[0]}](${OFFER(lang)})`,
+    `📄 [${doc[1]}](${PRIVACY(lang)})`,
+    `📄 [${doc[2]}](${SITE}/${lang}/legal/payment-refund)`,
+  ].join("\n");
 }
 
 /** Для тестов. */

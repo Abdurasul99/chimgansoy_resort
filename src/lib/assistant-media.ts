@@ -83,14 +83,6 @@ const ALBUM_NOTE: Record<PhotoSet, Record<Lang, string>> = {
   restaurant: { ru: "зал, бар, завтрак и блюда", uz: "zal, bar, nonuşta va taomlar", en: "the hall, bar, breakfast and dishes" },
 };
 
-const PAGE: Partial<Record<PhotoSet, string>> = {
-  glamping: "nomera/glamping",
-  cottage: "nomera/cottage",
-  yurt: "nomera/yurt",
-  tubing: "tubing",
-  restaurant: "restaurant",
-};
-
 function abs(src: string): string {
   return src.startsWith("/") ? SITE + src : src;
 }
@@ -135,10 +127,12 @@ export function photosFor(set: PhotoSet, lang: Lang, data: OverrideData): Photo[
   return spread(frames).map((f) => ({ url: abs(f.src), caption: f.alt[lang] ?? f.alt.ru }));
 }
 
-/** Подпись под альбомом: что это и ссылка на страницу. */
+/**
+ * Подпись под альбомом: что это. Без ссылки на страницу сайта — бот в Telegram
+ * справочная, а не путь на сайт (владелец, 09.12.2026).
+ */
 export function albumCaption(set: PhotoSet, lang: Lang): string {
-  const page = PAGE[set];
-  return `${SET_TITLE[set][lang]} — ${ALBUM_NOTE[set][lang]}${page ? `\n${SITE}/${lang}/${page}` : ""}`;
+  return `${SET_TITLE[set][lang]} — ${ALBUM_NOTE[set][lang]}`;
 }
 
 // ── что просит гость ──────────────────────────────────────────────────────────

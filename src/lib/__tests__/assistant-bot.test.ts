@@ -11,7 +11,7 @@ vi.mock("@/lib/site-overrides", async (orig) => {
   return { ...real, readOverrides: async () => real.EMPTY };
 });
 
-import { parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
+import { acceptsBookingOffer, asksLegalLink, dropSiteLinks, parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
 import {
   adminLink,
   asksWhoAnswers,
@@ -55,7 +55,7 @@ beforeEach(() => {
   resetAssistantBotState();
   calls = [];
   answerConcierge.mockReset();
-  answerConcierge.mockResolvedValue({ ok: true, reply: "Глэмпинг — [страница бронирования](/ru/bron)" });
+  answerConcierge.mockResolvedValue({ ok: true, reply: "Глэмпинг A-frame — уютный домик на двоих 😊" });
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: { body: string }) => {
@@ -224,7 +224,7 @@ describe("чат с ботом", () => {
     expect(m.body.chat_id).toBe(GUEST);
     expect(m.body.parse_mode).toBe("HTML");
     expect(m.body.business_connection_id).toBeUndefined();
-    expect(String(m.body.text)).toContain("https://chimgandarbaza.uz/ru/bron");
+    expect(String(m.body.text)).toMatch(/^Глэмпинг A-frame — уютный домик на двоих 😊/);
     expect(m.body.reply_markup).toBeUndefined();
     expect(String(m.body.text)).toMatch(/\n\n📸 Хотите, пришлю фото домиков\? Просто напишите «да»\.$/);
 
@@ -415,7 +415,7 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("вопрос 2"));
     expect(answerConcierge.mock.calls[1][0].map((m: { content: string }) => m.content)).toEqual([
       "вопрос 1",
-      "Глэмпинг — [страница бронирования](/ru/bron)",
+      "Глэмпинг A-frame — уютный домик на двоих 😊",
       "вопрос 2",
     ]);
     expect(sent()).toHaveLength(2);
@@ -484,7 +484,7 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     expect(media().length).toBeGreaterThan(0);
   });
 
-  it("«скиньте фото шале» — альбом шале без ИИ, подпись со ссылкой на страницу", async () => {
+  it("«скиньте фото шале» — альбом шале без ИИ, подпись без ссылки на сайт", async () => {
     await handleAssistantUpdate(msg("Скиньте фото шале"));
     expect(answerConcierge).not.toHaveBeenCalled();
     const [album] = media();
@@ -492,7 +492,8 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     expect(items.length).toBeGreaterThan(3);
     expect(items.length).toBeLessThanOrEqual(10);
     expect(items.every((i) => i.type === "photo" && i.media.startsWith("https://chimgandarbaza.uz/images/"))).toBe(true);
-    expect(items[0].caption).toMatch(/^Шале — снаружи и внутри\nhttps:\/\/chimgandarbaza\.uz\/ru\/nomera\/cottage$/);
+    // Бот — справочная, а не путь на сайт (владелец, 09.12.2026): подпись без ссылки.
+    expect(items[0].caption).toBe("Шале — снаружи и внутри");
     // Под альбомом — подсказка про даты и те же кнопки.
     expect(String(sent().at(-1)!.body.text)).toMatch(/напишите даты/);
   });
@@ -510,13 +511,13 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     expect(callbacks(sent().at(-1)!)).toEqual(["ph:glamping", "ph:cottage", "ph:yurt", "ph:territory", "ph:tubing", "ph:restaurant"]);
   });
 
-  it("«покажите ресторан» — зал, завтрак и блюда «Сазанчика», ссылка на меню и подсказка про цены блюд", async () => {
+  it("«покажите ресторан» — зал, завтрак и блюда «Сазанчика» и подсказка про цены блюд", async () => {
     await handleAssistantUpdate(msg("Покажите ресторан"));
     expect(answerConcierge).not.toHaveBeenCalled();
     const items = media()[0].body.media as { media: string; caption?: string }[];
     expect(items.every((i) => i.media.startsWith("https://chimgandarbaza.uz/images/restaurant/story/"))).toBe(true);
     expect(items.map((i) => i.media).join(" ")).toMatch(/breakfast-.*lagman/);
-    expect(items[0].caption).toMatch(/^Ресторан «Сазанчик» — зал, бар, завтрак и блюда\nhttps:\/\/chimgandarbaza\.uz\/ru\/restaurant$/);
+    expect(items[0].caption).toBe("Ресторан «Сазанчик» — зал, бар, завтрак и блюда");
     expect(String(sent().at(-1)!.body.text)).toMatch(/сколько стоит плов/);
   });
 
@@ -640,7 +641,12 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум\. Предоплата 50% — 1 700 000 сум — вносится в течение от 1 до 24 часов/);
     expect(last()).toMatch(/остаток — при заселении\. Бронь действительна только после оплаты\./);
     expect(last()).toMatch(/Для этого мне нужны ваши ФИО, email и номер телефона\./);
-    expect(last()).toMatch(/<a href="https:\/\/chimgandarbaza\.uz\/ru\/legal\/privacy-policy">Политике конфиденциальности<\/a>/);
+    // Ссылки на документы — только по просьбе гостя (владелец, 09.12.2026).
+    expect(last()).not.toMatch(/chimgandarbaza\.uz/);
+    expect(last()).toMatch(/напишите «документы», пришлю ссылки/);
+    await handleAssistantUpdate(msg("документы"));
+    expect(String(sent().at(-2)!.body.text)).toMatch(/<a href="https:\/\/chimgandarbaza\.uz\/ru\/legal\/public-offer">Публичная оферта<\/a>/);
+    expect(last()).toMatch(/^💳 Оплата: Шале/);
     expect(callbacks(sent().at(-1)!)).toEqual(["bk:ok", "bk:x"]);
 
     await press("bk:ok");
@@ -747,5 +753,86 @@ describe("анкета заявки — что считается ответом
     for (const no of ["хочу забронировать на 25 декабря", "как забронировать?", "бронь действительна?"]) {
       expect(wantsToBook(no), no).toBe(false);
     }
+  });
+});
+
+describe("Telegram — справочная, а не путь на сайт (владелец, 09.12.2026)", () => {
+  const META = {
+    checkin: "2026-12-20",
+    checkout: "2026-12-21",
+    nights: 1,
+    adults: 2,
+    kids: [],
+    guestsRu: "2 взр.",
+    options: [{ slug: "cottage" as const, houses: 1, amount: 3_400_000, approx: false, package: false }],
+  };
+  const last = () => String(sent().at(-1)!.body.text);
+
+  it("прод: цены → «да примите заявку» — анкета, а не «оформите через наш сайт»; ссылки на бронь в ответе нет", async () => {
+    answerConcierge.mockResolvedValueOnce({
+      ok: true,
+      booking: META,
+      reply:
+        "Да, свободно 😊\n• Шале — 3 400 000 сум за 1 ночь\n\nДля бронирования перейдите на страницу онлайн‑бронирования: [страница бронирования](https://chimgandarbaza.uz/ru/bron).\n\nДля полного уточнения можете позвонить на номер [+998 70 176 00 11](tel:+998701760011)",
+    });
+    await handleAssistantUpdate(msg("Есть шале на 20 декабря?"));
+    expect(last()).not.toMatch(/бронирования|chimgandarbaza\.uz/);
+    expect(last()).toMatch(/^Да, свободно 😊\n• Шале — 3 400 000 сум за 1 ночь\n\nДля полного уточнения/);
+    expect(last()).toMatch(/Хотите, приму заявку на бронь\?/);
+    // Консьерж знает про канал: «заявку принимает этот чат».
+    expect(answerConcierge.mock.calls[0][2].note).toMatch(/КАНАЛ — TELEGRAM/);
+
+    await handleAssistantUpdate(msg("да примите заявку"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум/);
+  });
+
+  it("консьерж всё же отправил на сайт — фраза вырезана, вместо неё — как оставить заявку здесь", async () => {
+    answerConcierge.mockResolvedValueOnce({
+      ok: true,
+      reply:
+        "Бронирование можно оформить через наш сайт.\nПерейдите по ссылке: [страница бронирования](/ru/bron) и выберите нужный домик, даты и количество гостей. После оформления вы получите подтверждение.\n\nЕсли возникнут вопросы, пишите в чат или звоните: +998 70 176 00 11.",
+    });
+    await handleAssistantUpdate(msg("как забронировать?"));
+    expect(last()).not.toMatch(/сайт|ссылк|бронирования\b|chimgandarbaza|После оформления/);
+    expect(last()).toMatch(/Если возникнут вопросы, пишите в чат или звоните/);
+    expect(last()).toMatch(/Чтобы забронировать, напишите даты заезда и выезда и сколько вас/);
+  });
+
+  it("ссылки на правовые документы — только если гость сам попросил", async () => {
+    const reply = "Предоплата не возвращается. Полный текст — [правила отмены и возврата](/ru/legal/payment-refund).";
+    expect(dropSiteLinks(reply).text).toBe("Предоплата не возвращается.");
+    expect(dropSiteLinks(reply, true).text).toBe(reply);
+    expect(asksLegalLink("Пришлите ссылку на правила отмены")).toBe(true);
+    expect(asksLegalLink("Где почитать оферту?")).toBe(true);
+    expect(asksLegalLink("send me the privacy policy")).toBe(true);
+    expect(asksLegalLink("Какие правила отмены?")).toBe(false);
+    // Сайт, не правовой документ, — нет и по просьбе.
+    expect(dropSiteLinks("Меню — на [странице ресторана](/ru/restaurant).", true).text).toBe("");
+  });
+
+  it("фраза с ценой и ссылкой — уходит только хвост со ссылкой; карты и телефон не трогаем", () => {
+    expect(dropSiteLinks("Шале — 3 400 000 сум, забронировать можно на [странице бронирования](/ru/bron).").text).toBe("Шале — 3 400 000 сум.");
+    const maps = "Маршрут: [Яндекс Карты](https://yandex.uz/maps/?pt=69.99,41.51) · [Google Карты](https://maps.google.com/?q=41.51,69.99)";
+    expect(dropSiteLinks(maps)).toEqual({ text: maps, removed: false, booking: false });
+    expect(dropSiteLinks("Звоните: [+998 70 176 00 11](tel:+998701760011)").removed).toBe(false);
+    expect(dropSiteLinks("Bron qilişingiz mumkin: [onlayn bron qiliş](/uz/bron).").text).toBe("");
+    expect(dropSiteLinks("You can book on the [booking page](/en/bron).").text).toBe("");
+  });
+
+  it("«да» на предложение заявки — в любой форме; «нет» и вопрос — нет", () => {
+    for (const yes of ["да", "да примите заявку", "Да, оформляйте", "давайте", "хочу", "примите заявку", "ha", "ha, qabul qiling", "yes please", "ok"]) {
+      expect(acceptsBookingOffer(yes), yes).toBe(true);
+    }
+    for (const no of ["нет", "нет, спасибо", "пока не надо", "а завтрак входит?", "yo'q", "no thanks", "не сейчас"]) {
+      expect(acceptsBookingOffer(no), no).toBe(false);
+    }
+  });
+
+  it("отмена брони — официальные каналы без формы на сайте", async () => {
+    answerConcierge.mockResolvedValueOnce({ ok: true, reply: "По правилам предоплата не возвращается." });
+    await handleAssistantUpdate(msg("Хочу отменить бронь на 20 декабря"));
+    expect(last()).toMatch(/в официальный Telegram @chimgandarbaza \(кнопка ниже — текст уже подготовлен\) или в WhatsApp \+998 70 176 00 11\./);
+    expect(last()).not.toMatch(/сайт|chimgandarbaza\.uz/);
   });
 });

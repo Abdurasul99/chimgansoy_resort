@@ -26,6 +26,10 @@ import {
   roomLabel,
   tashkentStamp,
   wantsToBook,
+  acceptsBookingOffer,
+  asksLegalLink,
+  dropSiteLinks,
+  legalLinks,
   type BookingDraft,
 } from "@/lib/assistant-booking";
 import {
@@ -186,7 +190,7 @@ const COPY = {
     afterRestaurant: "Приятного аппетита заранее 😊 Спросите про меню и цены, например: «сколько стоит плов?» или «какие есть супы?»",
     afterAlbum: "Хотите узнать цены? 😊 Просто напишите даты заезда и выезда, сколько взрослых и есть ли дети (сколько им лет) — проверю свободные домики.",
     noPhotos: "Фото юрты скоро добавим 🙏 Пока могу показать глэмпинг, шале, территорию, горку и ресторан — кнопки ниже.",
-    cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен), в WhatsApp ${contacts.phone} или через форму на сайте: ${SITE}/ru/contact. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
+    cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен) или в WhatsApp ${contacts.phone}. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
@@ -196,6 +200,7 @@ const COPY = {
     switched: "Конечно, пишу по-русски 😊",
     offerCabins: "📸 Хотите, пришлю фото домиков? Просто напишите «да».",
     offerRestaurant: "📸 Хотите, пришлю фото ресторана? Просто напишите «да».",
+    askAgain: "Отвечу здесь, в чате 😊 Уточните, пожалуйста, что именно вас интересует.",
     whoAmI: "Я автоматический онлайн-консьерж курорта CHIMGAN DARBAZA 😊 Отвечаю сразу и в любое время: свободные домики и цены, ресторан, тюбинг, дорога. Хотите пообщаться с администратором — нажмите кнопку ниже.",
   },
   uz: {
@@ -214,7 +219,7 @@ const COPY = {
     afterRestaurant: "Yoqimli iştaha 😊 Menyu va taomlar narxini sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
     afterAlbum: "Narxlarni bilmoqçimisiz? 😊 Kiriş va çiqiş sanalarini, kattalar sonini va bolalar bölsa — ularning yoşini yozing, böş uyçalarni tekşirib beraman.",
     noPhotos: "Yurta rasmlarini tez orada qöşamiz 🙏 Hozirça glemping, şale, hudud, tepalik va restoranni körsata olaman — quyidagi tugmalar.",
-    cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor), WhatsApp ${contacts.phone} ga yoki saytdagi forma orqali yozing: ${SITE}/uz/contact. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
+    cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor) yoki WhatsApp ${contacts.phone} ga yozing. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
@@ -224,6 +229,7 @@ const COPY = {
     switched: "Albatta, özbekça yozaman 😊",
     offerCabins: "📸 Uyçalar rasmlarini yuboraymi? «Ha» deb yozing.",
     offerRestaurant: "📸 Restoran rasmlarini yuboraymi? «Ha» deb yozing.",
+    askAgain: "Şu yerda, çatda javob beraman 😊 Iltimos, aniq nima qiziqtirayotganini yozing.",
     whoAmI: "Men CHIMGAN DARBAZA kurortining avtomatik onlayn-konsyerjiman 😊 Istalgan vaqtda darhol javob beraman: böş uyçalar va narxlar, restoran, tyubing, yöl. Administrator bilan gaplaşmoqçi bölsangiz — quyidagi tugmani bosing.",
   },
   en: {
@@ -242,7 +248,7 @@ const COPY = {
     afterRestaurant: "Enjoy your meal in advance 😊 Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
     afterAlbum: "Want to know the prices? 😊 Send your check-in and check-out dates, the number of adults and, if children are coming, their ages — I'll check free cabins.",
     noPhotos: "Photos of the yurt are coming soon 🙏 For now I can show the glamping, chalet, grounds, tubing hill and restaurant — buttons below.",
-    cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready), to WhatsApp ${contacts.phone} or via the form on the website: ${SITE}/en/contact. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
+    cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready) or to WhatsApp ${contacts.phone}. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
     draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
@@ -252,6 +258,7 @@ const COPY = {
     switched: "Of course, I'll write in English 😊",
     offerCabins: "📸 Would you like me to send photos of the cabins? Just reply “yes”.",
     offerRestaurant: "📸 Would you like me to send photos of the restaurant? Just reply “yes”.",
+    askAgain: "I'll answer right here in the chat 😊 Could you tell me what exactly you'd like to know?",
     whoAmI: "I'm the automated online concierge of CHIMGAN DARBAZA 😊 I reply right away, any time: free cabins and prices, the restaurant, tubing, directions. If you'd like to talk to our administrator, tap the button below.",
   },
 } as const;
@@ -484,6 +491,15 @@ export function isCancelRequest(text: string): boolean {
     /(want|need|would like|have) to (cancel|reschedule|change the date|move)|please (cancel|reschedule)|cancel my (booking|reservation)/.test(t)
   );
 }
+
+/**
+ * Канал — Telegram: бот — справочная курорта, а не путь на сайт (владелец,
+ * 09.12.2026). Прод: на «да примите заявку» консьерж ответил «оформите через
+ * наш сайт, перейдите по ссылке». Заявку на бронь принимает сам бот (анкета);
+ * ссылки на сайт вырезает код (dropSiteLinks), правовые — только по просьбе.
+ */
+const TELEGRAM_NOTE =
+  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.";
 
 const CANCEL_NOTE =
   "ГОСТЬ ХОЧЕТ ОТМЕНИТЬ ИЛИ ПЕРЕНЕСТИ БРОНЬ. Ты консьерж: отменить или перенести бронь не можешь и отмену не подтверждаешь. Коротко назови, что положено по правилам отмены для его срока. Куда отправить отмену, скажет следующий абзац — сам каналы не перечисляй.";
@@ -782,7 +798,7 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   let out;
   try {
     const greeted = now - s.greetedAt < HISTORY_TTL_MS;
-    const askOpts = { greeted, ...(cancel ? { note: CANCEL_NOTE } : {}) };
+    const askOpts = { greeted, note: cancel ? `${TELEGRAM_NOTE}\n${CANCEL_NOTE}` : TELEGRAM_NOTE };
     out = await answerConcierge(history, s.lang, askOpts);
     // Гость уже дописал — повтор не нужен, ответ всё равно будет заново.
     if (!out.ok && out.error !== "bad_request" && out.error !== "no_keys" && current()) {
@@ -803,7 +819,11 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
     return true;
   }
 
-  s.history = normalizeHistory([...history, { role: "assistant", content: out.reply }]);
+  // Без отсылок на сайт: бот — справочная, заявку принимает сам (владелец, 09.12.2026).
+  const page = dropSiteLinks(out.reply, asksLegalLink(text));
+  const reply = page.text || (page.booking ? BOOKING_COPY[s.lang].bookHint : copy(s.lang, "askAgain"));
+  if (page.removed) console.log(`[assistant-bot] chat ${chatId}: из ответа убрана отсылка на сайт`);
+  s.history = normalizeHistory([...history, { role: "assistant", content: reply }]);
   s.at = Date.now();
 
   // Фото не на кнопке, а словами (владелец, 08.12.2026: «он должен сам
@@ -815,16 +835,18 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   const bookOffer = !cancel && Boolean(out.booking);
   if (bookOffer) s.bookOfferAt = s.at;
   const offerSets =
-    !bookOffer && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS ? photoOffer(out.reply) : [];
-  let offer = bookOffer ? `\n\n${esc(BOOKING_COPY[s.lang].offer)}` : "";
+    !bookOffer && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS ? photoOffer(reply) : [];
+  // Вырезали «бронируйте на сайте», а цен в ответе нет — как оставить заявку здесь.
+  const hint = !bookOffer && !cancel && page.booking && page.text ? `\n\n${esc(BOOKING_COPY[s.lang].bookHint)}` : "";
+  let offer = bookOffer ? `\n\n${esc(BOOKING_COPY[s.lang].offer)}` : hint;
   if (offerSets.length) {
     offer = `\n\n${esc(copy(s.lang, offerSets[0] === "restaurant" ? "offerRestaurant" : "offerCabins"))}`;
     s.offer = { sets: offerSets, at: s.at };
     s.offeredAt = s.at;
   }
-  const html = toTelegramHtml(out.reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "") + offer;
+  const html = toTelegramHtml(reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "") + offer;
   await send(chatId, html, mainKeyboard(s.lang, text, { cancel }));
-  console.log(`[assistant-bot] chat ${chatId}: Q ${text.slice(0, 80).replace(/\n/g, " ")} | A ${out.reply.slice(0, 120).replace(/\n/g, " ")}`);
+  console.log(`[assistant-bot] chat ${chatId}: Q ${text.slice(0, 80).replace(/\n/g, " ")} | A ${reply.slice(0, 120).replace(/\n/g, " ")}`);
   return true;
 }
 
@@ -884,7 +906,7 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   // расчёта — анкета заявки (код, без ИИ). Без свежего расчёта — к консьержу:
   // он спросит даты и посчитает.
   const quoteFresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
-  const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && saysYes(text);
+  const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && acceptsBookingOffer(text);
   if (quoteFresh && (yesToBooking || wantsToBook(text))) {
     await startBooking(chatId);
     return true;
@@ -964,7 +986,7 @@ async function askStep(chatId: number): Promise<void> {
   }
   if (d.step === "consent") {
     // Сначала оплата и согласие — потом данные (владелец: «дать информацию об оплате в этот момент»).
-    return send(chatId, toTelegramHtml(`${paymentInfo(d.option!, s.lang)}\n\n${c.consent(s.lang)}`), {
+    return send(chatId, toTelegramHtml(`${paymentInfo(d.option!, s.lang)}\n\n${c.consent()}`), {
       inline_keyboard: [[{ text: c.agree, callback_data: "bk:ok" }], [{ text: c.cancelBtn, callback_data: "bk:x" }]],
     });
   }
@@ -1011,6 +1033,11 @@ async function bookingInput(chatId: number, text: string, from?: TgUser): Promis
   const c = BOOKING_COPY[s.lang];
   if (cancelsBooking(text)) return cancelBooking(chatId);
   d.at = Date.now();
+  // «Документы», «пришлите оферту» — ссылки на правовые документы, и тот же шаг заново.
+  if (d.step !== "name" && asksLegalLink(text)) {
+    await send(chatId, toTelegramHtml(`${c.legalIntro}\n${legalLinks(s.lang)}`));
+    return askStep(chatId);
+  }
   if (d.step === "name") {
     const name = parseName(text);
     if (!name) return send(chatId, esc(c.badName));
