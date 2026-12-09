@@ -11,7 +11,7 @@ vi.mock("@/lib/site-overrides", async (orig) => {
   return { ...real, readOverrides: async () => real.EMPTY };
 });
 
-import { acceptsBookingOffer, asksLegalLink, dropSiteLinks, ordersChatIds, parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
+import { acceptsBookingOffer, asksLegalLink, dropContactRedirects, dropSiteLinks, ordersChatIds, parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
 import {
   adminLink,
   asksWhoAnswers,
@@ -803,7 +803,8 @@ describe("Telegram — справочная, а не путь на сайт (в�
     });
     await handleAssistantUpdate(msg("как забронировать?"));
     expect(last()).not.toMatch(/сайт|ссылк|бронирования\b|chimgandarbaza|После оформления/);
-    expect(last()).toMatch(/Если возникнут вопросы, пишите в чат или звоните/);
+    // «Пишите или звоните» ради вопросов — тоже лишнее: бот отвечает здесь.
+    expect(last()).not.toMatch(/Если возникнут вопросы/);
     expect(last()).toMatch(/Чтобы забронировать, напишите даты заезда и выезда и сколько вас/);
   });
 
@@ -842,5 +843,46 @@ describe("Telegram — справочная, а не путь на сайт (в�
     await handleAssistantUpdate(msg("Хочу отменить бронь на 20 декабря"));
     expect(last()).toMatch(/в официальный Telegram @chimgandarbaza \(кнопка ниже — текст уже подготовлен\) или в WhatsApp \+998 70 176 00 11\./);
     expect(last()).not.toMatch(/сайт|chimgandarbaza\.uz/);
+  });
+});
+
+describe("без «оформите заявку у @chimgandarbaza / звоните» и без второго телефона (владелец, 09.12.2026)", () => {
+  const OWNER = "Для полного уточнения можете позвонить на номер [+998 70 176 00 11](tel:+998701760011)";
+
+  it("прод: «Для уточнения деталей и оформления заявки можете написать в Telegram @chimgandarbaza или позвонить» — вырезано, строка владельца одна", () => {
+    const reply = `Шале — 3 400 000 сум за 1 ночь.\n\nДля уточнения деталей и оформления заявки можете написать в Telegram @chimgandarbaza или позвонить по номеру +998 70 176 00 11.\n\n${OWNER}`;
+    expect(dropContactRedirects(reply)).toEqual({ text: `Шале — 3 400 000 сум за 1 ночь.\n\n${OWNER}`, removed: true, booking: true });
+  });
+
+  it("строка владельца дважды — остаётся одна", () => {
+    expect(dropContactRedirects(`Да, есть.\n\n${OWNER}\n\n${OWNER}`).text).toBe(`Да, есть.\n\n${OWNER}`);
+  });
+
+  it("отмена — каналы остаются; «как с вами связаться» — контакты остаются", () => {
+    const cancel = "Отмену направьте письменно в Telegram @chimgandarbaza или WhatsApp +998 70 176 00 11.";
+    expect(dropContactRedirects(cancel).text).toBe(cancel);
+    const contactsList = "• Telegram: @chimgandarbaza\n• Телефон и WhatsApp: +998 70 176 00 11";
+    expect(dropContactRedirects(contactsList).text).toBe(contactsList);
+  });
+
+  it("в чате: ответ с ценой — без «напишите @chimgandarbaza для заявки», с предложением принять заявку здесь", async () => {
+    answerConcierge.mockResolvedValueOnce({
+      ok: true,
+      booking: {
+        checkin: "2026-12-20",
+        checkout: "2026-12-21",
+        nights: 1,
+        adults: 2,
+        kids: [],
+        guestsRu: "2 взр.",
+        options: [{ slug: "cottage" as const, houses: 1, amount: 3_400_000, approx: false, package: false }],
+      },
+      reply: `Шале — 3 400 000 сум за 1 ночь.\n\nДля уточнения деталей и оформления заявки можете написать в Telegram @chimgandarbaza или позвонить по номеру +998 70 176 00 11.\n\n${OWNER}`,
+    });
+    await handleAssistantUpdate(msg("Шале на 20 декабря?"));
+    const text = String(sent().at(-1)!.body.text);
+    expect(text).not.toMatch(/оформления заявки|@chimgandarbaza/);
+    expect(text.match(/176 00 11/g)).toHaveLength(1);
+    expect(text).toMatch(/Хотите, приму заявку на бронь\?/);
   });
 });

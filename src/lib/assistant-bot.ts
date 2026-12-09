@@ -28,6 +28,7 @@ import {
   wantsToBook,
   acceptsBookingOffer,
   asksLegalLink,
+  dropContactRedirects,
   dropSiteLinks,
   legalLinks,
   type BookingDraft,
@@ -499,7 +500,7 @@ export function isCancelRequest(text: string): boolean {
  * ссылки на сайт вырезает код (dropSiteLinks), правовые — только по просьбе.
  */
 const TELEGRAM_NOTE =
-  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.";
+  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма; оформлять заявку или уточнять детали в @chimgandarbaza или по телефону не отправляй, телефон — только строкой «Для полного уточнения…» в конце. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.";
 
 const CANCEL_NOTE =
   "ГОСТЬ ХОЧЕТ ОТМЕНИТЬ ИЛИ ПЕРЕНЕСТИ БРОНЬ. Ты консьерж: отменить или перенести бронь не можешь и отмену не подтверждаешь. Коротко назови, что положено по правилам отмены для его срока. Куда отправить отмену, скажет следующий абзац — сам каналы не перечисляй.";
@@ -820,9 +821,12 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   }
 
   // Без отсылок на сайт: бот — справочная, заявку принимает сам (владелец, 09.12.2026).
-  const page = dropSiteLinks(out.reply, asksLegalLink(text));
+  // И без «для оформления заявки пишите @chimgandarbaza / звоните» — заявку принимает этот чат, телефон — одной строкой.
+  const site = dropSiteLinks(out.reply, asksLegalLink(text));
+  const redirects = dropContactRedirects(site.text);
+  const page = { text: redirects.text, removed: site.removed || redirects.removed, booking: site.booking || redirects.booking };
   const reply = page.text || (page.booking ? BOOKING_COPY[s.lang].bookHint : copy(s.lang, "askAgain"));
-  if (page.removed) console.log(`[assistant-bot] chat ${chatId}: из ответа убрана отсылка на сайт`);
+  if (page.removed) console.log(`[assistant-bot] chat ${chatId}: из ответа убрана отсылка на сайт или к контактам`);
   s.history = normalizeHistory([...history, { role: "assistant", content: reply }]);
   s.at = Date.now();
 

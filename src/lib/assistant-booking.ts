@@ -489,6 +489,54 @@ export function dropSiteLinks(reply: string, allowLegal = false): { text: string
   return { text, removed, booking };
 }
 
+/*
+ * «Для уточнения деталей и оформления заявки можете написать в Telegram
+ * @chimgandarbaza или позвонить…» и следом «Для полного уточнения можете
+ * позвонить на номер…» (прод, 09.12.2026, владелец: «исправь, он пишет так»).
+ * Заявку принимает сам бот, а телефон дважды — лишнее. Код вырезает фразы, где
+ * гостя отправляют к контактам ради брони, заявки, уточнения или вопросов;
+ * строка владельца «Для полного уточнения…» остаётся одна. Про отмену и перенос
+ * не трогаем: там письменные каналы и есть ответ.
+ */
+const CONTACT = /@chimgandarbaza|whatsapp|telegram|телеграм|\+?998[\s\d()-]{9,}|позвон|звоните|звонок|напишите\s+(?:нам|администратор)|qo'ng'iroq|qönğiroq|\bcall\b|message\s+us/iu;
+const REDIRECT_FOR =
+  /(оформ|заявк|брониров|забронир|уточн|подробн|детал|вопрос|bron|ariza|aniql|batafsil|savol|book|request|reserv|details|question|clarif)/iu;
+const CANCEL_TOPIC = /(отмен|перенос|перенест|возврат|bekor|köçir|ko'chir|qaytar|cancel|refund|resched)/iu;
+const OWNER_LINE = /^\s*[«"]?\s*(?:для\s+полного\s+уточнения|töliq\s+ma['’]lumot\s+uçun|to'liq\s+ma['’]lumot\s+uchun|for\s+full\s+details)/iu;
+
+export function dropContactRedirects(reply: string): { text: string; removed: boolean; booking: boolean } {
+  let removed = false;
+  let booking = false;
+  let ownerSeen = false;
+  const lines = reply.split("\n").map((line) => {
+    const kept = line
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => {
+        if (OWNER_LINE.test(sentence)) {
+          if (ownerSeen) {
+            removed = true;
+            return "";
+          }
+          ownerSeen = true;
+          return sentence;
+        }
+        if (!CONTACT.test(sentence) || !REDIRECT_FOR.test(sentence) || CANCEL_TOPIC.test(sentence)) return sentence;
+        removed = true;
+        if (/(оформ|заявк|брон|bron|ariza|book|reserv|request)/iu.test(sentence)) booking = true;
+        return "";
+      })
+      .filter(Boolean)
+      .join(" ");
+    return kept.trim() || !line.trim() ? kept : null;
+  });
+  const text = lines
+    .filter((l): l is string => l !== null)
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return { text, removed, booking };
+}
+
 /** Ссылки на правовые документы — по просьбе гостя (анкета заявки, шаг согласия). */
 export function legalLinks(lang: Lang): string {
   const doc = {
