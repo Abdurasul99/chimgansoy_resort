@@ -4,6 +4,30 @@ import { toOldUzbek } from "@/lib/uz-alphabet";
 import { contacts } from "@/content/contacts";
 import { esc } from "@/lib/telegram";
 import { readOverrides } from "@/lib/site-overrides";
+import { extraGuestPricing } from "@/content/pricing";
+import { deliverRequest } from "@/lib/request-delivery";
+import type { BookingMeta } from "@/lib/stay-quote";
+import {
+  adminOrderHtml,
+  agrees,
+  amountText,
+  BOOKING_COPY,
+  cancelsBooking,
+  datesText,
+  guestSummary,
+  isOrdersAccount,
+  linkOrdersChat,
+  ordersChatIds,
+  parseEmail,
+  parseName,
+  parsePhone,
+  paymentInfo,
+  resetOrdersLink,
+  roomLabel,
+  tashkentStamp,
+  wantsToBook,
+  type BookingDraft,
+} from "@/lib/assistant-booking";
 import {
   albumCaption,
   coordinates,
@@ -45,6 +69,12 @@ import {
  * @chimgandarbaza, WhatsApp и форма на сайте. Чат с ботом к ним не относится,
  * поэтому бот отмену не принимает, а объясняет правила и даёт кнопку в
  * официальный чат с готовым шаблоном.
+ *
+ * Заявка на бронь (владелец, 09.12.2026): после ответа с ценами бот
+ * предлагает «приму заявку на бронь», даёт информацию об оплате, берёт
+ * согласие на обработку данных, ФИО, телефон и email — анкету ведёт код, без ИИ
+ * (lib/assistant-booking.ts) — и шлёт заявку с суммой в основной аккаунт
+ * @chimgandarbaza (он один раз жмёт /start в боте), в группу заявок и в журнал.
  *
  * Токен — TELEGRAM_ASSISTANT_BOT_TOKEN. Это не бот заявок @chimgandarbaza_bot
  * (lib/telegram.ts, TELEGRAM_STAFF_BOT_TOKEN).
@@ -108,6 +138,8 @@ type TgMessage = {
   from?: TgUser;
   text?: string;
   caption?: string;
+  /** Кнопка «📱 Отправить номер» в анкете заявки. */
+  contact?: { phone_number: string; user_id?: number };
 };
 
 export type AssistantUpdate = {
@@ -483,6 +515,12 @@ type ChatState = {
   photosSent: boolean;
   /** Бот уже поздоровался (/start, «привет») — ИИ второй раз не здоровается. */
   greetedAt: number;
+  /** Последний расчёт с ценами — по нему гость оставляет заявку. */
+  quote?: { meta: BookingMeta; at: number };
+  /** Под последним ответом было «Хотите, приму заявку на бронь?» — ждём «да». */
+  bookOfferAt: number;
+  /** Анкета заявки: пока она открыта, сообщения гостя не идут к ИИ. */
+  booking?: BookingDraft;
 };
 
 const chats = new Map<number, ChatState>();
@@ -504,6 +542,7 @@ function chat(chatId: number): ChatState {
       offeredAt: 0,
       photosSent: false,
       greetedAt: 0,
+      bookOfferAt: 0,
     };
     chats.set(chatId, s);
     if (chats.size > 500) {
@@ -590,6 +629,7 @@ export function resetAssistantBotState(): void {
   for (const s of chats.values()) if (s.timer) clearTimeout(s.timer);
   chats.clear();
   queues.clear();
+  resetOrdersLink();
 }
 
 // ── разметка ответа ───────────────────────────────────────────────────────────
@@ -769,8 +809,14 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   // Фото не на кнопке, а словами (владелец, 08.12.2026: «он должен сам
   // рекомендовать»): ответ про домики или ресторан — предложение прислать фото,
   // раз в PHOTO_OFFER_EVERY_MS и пока фото в этом чате не отправлялись.
-  const offerSets = !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS ? photoOffer(out.reply) : [];
-  let offer = "";
+  // Ответ с ценами — предложение заявки на бронь (владелец, 09.12.2026); оно
+  // главнее предложения фото: «да» в ответ одно.
+  if (out.booking) s.quote = { meta: out.booking, at: s.at };
+  const bookOffer = !cancel && Boolean(out.booking);
+  if (bookOffer) s.bookOfferAt = s.at;
+  const offerSets =
+    !bookOffer && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS ? photoOffer(out.reply) : [];
+  let offer = bookOffer ? `\n\n${esc(BOOKING_COPY[s.lang].offer)}` : "";
   if (offerSets.length) {
     offer = `\n\n${esc(copy(s.lang, offerSets[0] === "restaurant" ? "offerRestaurant" : "offerCabins"))}`;
     s.offer = { sets: offerSets, at: s.at };
@@ -788,6 +834,10 @@ async function onMessage(m: TgMessage): Promise<void> {
   const s = chat(chatId);
   const text = (m.text ?? m.caption ?? "").trim();
 
+  if (m.contact) {
+    // «📱 Отправить номер» в анкете; контакт вне анкеты — как прочие вложения.
+    if (bookingActive(s) && s.booking!.step === "phone") return bookingInput(chatId, m.contact.phone_number, m.from);
+  }
   if (!text) {
     // Фото, голосовое, стикер: ИИ их не прочтёт — подсказка и кнопка к администратору.
     if (Date.now() - s.nonTextAt > NON_TEXT_NOTE_EVERY_MS) {
@@ -797,6 +847,14 @@ async function onMessage(m: TgMessage): Promise<void> {
     return;
   }
 
+  // Основной аккаунт открыл бота — сюда пойдут заявки на бронь.
+  if (isOrdersAccount(m.from?.username)) {
+    await linkOrdersChat(chatId);
+    console.log(`[assistant-bot] основной аккаунт подключён для заявок: chat ${chatId}`);
+    await send(chatId, esc(ORDERS_LINKED));
+    return;
+  }
+  s.booking = undefined;
   s.lang = s.prefLang ?? guestLang("", m.from?.language_code);
   s.greetedAt = Date.now();
   await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)));
@@ -808,9 +866,11 @@ async function onMessage(m: TgMessage): Promise<void> {
  */
 async function respond(chatId: number, text: string, from: TgUser | undefined, current: () => boolean): Promise<boolean> {
   const s = chat(chatId);
-  // Предложение фото действует только на следующее сообщение гостя.
+  // Предложения фото и заявки действуют только на следующее сообщение гостя.
   const offer = s.offer;
   s.offer = undefined;
+  const bookOfferAt = s.bookOfferAt;
+  s.bookOfferAt = 0;
 
   const asked = langRequest(text);
   if (asked) {
@@ -820,6 +880,15 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   }
 
   s.lang = guestLang(text, s.prefLang ?? from?.language_code);
+  // «Да» на «Хотите, приму заявку на бронь?» или «хочу забронировать» после
+  // расчёта — анкета заявки (код, без ИИ). Без свежего расчёта — к консьержу:
+  // он спросит даты и посчитает.
+  const quoteFresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
+  const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && saysYes(text);
+  if (quoteFresh && (yesToBooking || wantsToBook(text))) {
+    await startBooking(chatId);
+    return true;
+  }
   if (offer && Date.now() - offer.at < PHOTO_OFFER_TTL_MS && saysYes(text)) {
     await sendPhotos(chatId, offer.sets);
     return true;
@@ -859,6 +928,195 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   return true;
 }
 
+// ── заявка на бронь (владелец, 09.12.2026) ────────────────────────────────────
+
+/** Анкета без движения дольше — закрывается, сообщения снова идут консьержу. */
+const BOOKING_TTL_MS = 30 * 60_000;
+const REMOVE_KEYBOARD = { remove_keyboard: true };
+const ORDERS_LINKED =
+  "✅ Аккаунт @chimgandarbaza подключён: сюда будут приходить заявки на бронь из бота — ФИО, телефон и email гостя, домик, даты и сумма к оплате. Проверить бота как гость — с другого аккаунта.";
+
+function bookingActive(s: ChatState): boolean {
+  if (s.booking && Date.now() - s.booking.at > BOOKING_TTL_MS) s.booking = undefined;
+  return Boolean(s.booking);
+}
+
+async function startBooking(chatId: number): Promise<void> {
+  const s = chat(chatId);
+  const meta = s.quote!.meta;
+  const one = meta.options.length === 1 ? meta.options[0] : undefined;
+  s.booking = { step: one ? "consent" : "room", meta, option: one, at: Date.now() };
+  await askStep(chatId);
+}
+
+/** Вопрос текущего шага анкеты. */
+async function askStep(chatId: number): Promise<void> {
+  const s = chat(chatId);
+  const d = s.booking!;
+  const c = BOOKING_COPY[s.lang];
+  if (d.step === "room") {
+    return send(chatId, esc(c.chooseRoom), {
+      inline_keyboard: [
+        ...d.meta.options.map((o, i) => [{ text: `${roomLabel(o, s.lang)} — ${amountText(o, s.lang)}`, callback_data: `bk:o:${i}` }]),
+        [{ text: c.cancelBtn, callback_data: "bk:x" }],
+      ],
+    });
+  }
+  if (d.step === "consent") {
+    // Сначала оплата и согласие — потом данные (владелец: «дать информацию об оплате в этот момент»).
+    return send(chatId, toTelegramHtml(`${paymentInfo(d.option!, s.lang)}\n\n${c.consent(s.lang)}`), {
+      inline_keyboard: [[{ text: c.agree, callback_data: "bk:ok" }], [{ text: c.cancelBtn, callback_data: "bk:x" }]],
+    });
+  }
+  if (d.step === "name") return send(chatId, esc(c.name), REMOVE_KEYBOARD);
+  if (d.step === "phone") {
+    return send(chatId, esc(c.phone), {
+      keyboard: [[{ text: c.shareContact, request_contact: true }]],
+      resize_keyboard: true,
+      one_time_keyboard: true,
+    });
+  }
+  if (d.step === "email") return send(chatId, esc(c.email), REMOVE_KEYBOARD);
+  return send(chatId, esc(guestSummary(d, s.lang)), {
+    inline_keyboard: [
+      [{ text: c.send, callback_data: "bk:send" }],
+      [
+        { text: c.edit, callback_data: "bk:edit" },
+        { text: c.cancelBtn, callback_data: "bk:x" },
+      ],
+    ],
+  });
+}
+
+async function cancelBooking(chatId: number): Promise<void> {
+  const s = chat(chatId);
+  s.booking = undefined;
+  await send(chatId, esc(BOOKING_COPY[s.lang].cancelled), REMOVE_KEYBOARD);
+}
+
+async function agree(chatId: number): Promise<void> {
+  const d = chat(chatId).booking!;
+  d.consentAt = tashkentStamp();
+  d.step = "name";
+  await askStep(chatId);
+}
+
+/**
+ * Ответ гостя на шаг анкеты — текстом или контактом. Без ИИ, без истории
+ * разговора и без строки «Q … | A …» в журнале: здесь его личные данные.
+ */
+async function bookingInput(chatId: number, text: string, from?: TgUser): Promise<void> {
+  const s = chat(chatId);
+  const d = s.booking!;
+  const c = BOOKING_COPY[s.lang];
+  if (cancelsBooking(text)) return cancelBooking(chatId);
+  d.at = Date.now();
+  if (d.step === "name") {
+    const name = parseName(text);
+    if (!name) return send(chatId, esc(c.badName));
+    d.name = name;
+    d.step = "phone";
+  } else if (d.step === "phone") {
+    const phone = parsePhone(text);
+    if (!phone) return send(chatId, esc(c.badPhone));
+    d.phone = phone;
+    d.step = "email";
+  } else if (d.step === "email") {
+    const email = parseEmail(text);
+    if (email === null) return send(chatId, esc(c.badEmail));
+    d.email = email;
+    d.step = "confirm";
+  } else if (d.step === "consent" && agrees(text)) {
+    return agree(chatId);
+  } else if (d.step === "confirm" && agrees(text)) {
+    return submitBooking(chatId, from);
+  } else {
+    await send(chatId, esc(c.finishFirst));
+  }
+  await askStep(chatId);
+}
+
+/**
+ * Заявка — в основной аккаунт @chimgandarbaza (напрямую, ботом), в группу
+ * заявок и в журнал /zayavki (deliverRequest, как все заявки сайта). Хватает
+ * одного канала; не дошло никуда — гость получает кнопку к администратору и
+ * анкету обратно, чтобы нажать «Отправить» ещё раз.
+ */
+async function submitBooking(chatId: number, from?: TgUser): Promise<void> {
+  const s = chat(chatId);
+  const d = s.booking;
+  if (!d || d.step !== "confirm" || !d.option || !d.name || !d.phone || !d.consentAt) return;
+  // Второе нажатие «Отправить», пока идёт первое, ничего не шлёт.
+  s.booking = undefined;
+  const lang = s.lang;
+  const room = roomLabel(d.option, "ru");
+  const html = adminOrderHtml(d, lang, from ?? {});
+  const ids = await ordersChatIds();
+  const [direct, group] = await Promise.all([
+    Promise.all(
+      ids.map((id) => tg("sendMessage", { chat_id: id, text: html, parse_mode: "HTML", link_preview_options: { is_disabled: true } })),
+    ),
+    deliverRequest({
+      telegramHtml: html,
+      emailSubject: `Заявка из Telegram-бота: ${room}, ${datesText(d.meta, "ru")}`,
+      emailHtml: html.replace(/\n/g, "<br>"),
+      record: {
+        service: "booking",
+        date: d.meta.checkin,
+        name: d.name,
+        phone: d.phone,
+        ...(d.email ? { email: d.email } : {}),
+        adults: d.meta.adults,
+        kids: d.meta.kids.filter((a) => a >= extraGuestPricing.chargedFromAge).length,
+        toddlers: d.meta.kids.filter((a) => a < extraGuestPricing.chargedFromAge).length,
+        extras: [],
+        total: d.option.approx ? 0 : d.option.amount,
+        tariff: room,
+        message: `Заявка из Telegram-бота @ChimganDarbazaChatBot. Согласие на обработку персональных данных и с офертой: ${d.consentAt}.${d.meta.note ? ` ${d.meta.note}` : ""}`,
+        locale: lang,
+        checkin: d.meta.checkin,
+        checkout: d.meta.checkout,
+        room,
+      },
+    }),
+  ]);
+  const directOk = direct.some((r) => r !== null);
+  console.log(
+    `[assistant-bot] chat ${chatId}: заявка на бронь — основной аккаунт ${directOk ? "да" : ids.length ? "НЕТ" : "не подключён"}, группа ${group.telegramOk ? "да" : "НЕТ"}`,
+  );
+  const c = BOOKING_COPY[lang];
+  if (!directOk && !group.telegramOk) {
+    s.booking = d;
+    await send(chatId, esc(c.failed), adminKeyboard(lang, s.question));
+    return;
+  }
+  s.quote = undefined;
+  await send(chatId, esc([c.sent(d.phone), isNight() ? c.night : ""].filter(Boolean).join("\n")), REMOVE_KEYBOARD);
+}
+
+async function bookingButton(chatId: number, data: string, from: TgUser): Promise<void> {
+  const s = chat(chatId);
+  // Старая кнопка после отправки или отмены — молча.
+  if (!bookingActive(s)) return;
+  const d = s.booking!;
+  d.at = Date.now();
+  if (data === "bk:x") return cancelBooking(chatId);
+  if (data.startsWith("bk:o:") && d.step === "room") {
+    const o = d.meta.options[Number(data.slice(5))];
+    if (!o) return;
+    d.option = o;
+    d.step = "consent";
+    return askStep(chatId);
+  }
+  if (data === "bk:ok" && d.step === "consent") return agree(chatId);
+  if (data === "bk:edit" && d.step === "confirm") {
+    d.name = d.phone = d.email = undefined;
+    d.step = "name";
+    return askStep(chatId);
+  }
+  if (data === "bk:send" && d.step === "confirm") return submitBooking(chatId, from);
+}
+
 /** Кнопки «📸 Фото», «📍 Локация» и выбор набора фото. */
 async function onButton(cq: NonNullable<AssistantUpdate["callback_query"]>): Promise<void> {
   const chatId = cq.message?.chat.id;
@@ -870,6 +1128,8 @@ async function onButton(cq: NonNullable<AssistantUpdate["callback_query"]>): Pro
     await sendPhotos(chatId, [data.slice(3) as PhotoSet]);
   } else if (data === "m:loc") {
     await sendLocation(chatId);
+  } else if (data.startsWith("bk:")) {
+    await bookingButton(chatId, data, cq.from);
   }
 }
 
@@ -895,7 +1155,9 @@ export async function handleAssistantUpdate(update: AssistantUpdate): Promise<vo
     // Только личный чат с ботом: в группах бот молчит.
     if ((m.chat.type ?? "private") !== "private" || m.from?.is_bot) return;
     const text = (m.text ?? m.caption ?? "").trim();
-    if (!text || /^\/(start|help|menu)\b/.test(text)) return enqueue(m.chat.id, () => onMessage(m));
+    if (m.contact || !text || /^\/(start|help|menu)\b/.test(text)) return enqueue(m.chat.id, () => onMessage(m));
+    // Анкета заявки — сразу, без пятисекундной пачки: гость ждёт следующий вопрос.
+    if (bookingActive(chat(m.chat.id))) return enqueue(m.chat.id, () => bookingInput(m.chat.id, text, m.from));
     return collect(m, text);
   }
 }

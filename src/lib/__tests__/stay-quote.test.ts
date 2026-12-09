@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { checkStay, freeNights, resetExelyCache } from "@/lib/exely";
-import { calendarHint, childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
+import { bookingMeta, calendarHint, childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
 import { resolvePricing } from "@/lib/pricing-resolve";
 
 /**
@@ -170,6 +170,11 @@ describe("quoteStay — то, что читает модель", () => {
     const g = rooms.find((r) => r.room === "Глэмпинг A-frame")!;
     expect(g.price_total).toBe("2 550 000 сум за 2 ночи — раннее бронирование −15%");
     expect(g.price_without_discount).toBe("3 000 000 сум");
+    // Заявка в боте — с той же суммой, что видел гость; модели эти данные не уходят.
+    expect(JSON.stringify(q)).not.toMatch(/booking|options/);
+    const meta = bookingMeta(q)!;
+    expect(meta).toMatchObject({ checkin: "2027-02-12", checkout: "2027-02-14", nights: 2, adults: 2 });
+    expect(meta.options.find((o) => o.slug === "glamping")).toEqual({ slug: "glamping", houses: 1, amount: 2_550_000, approx: false, package: false });
     // Предоплата — одной фразой на весь ответ, не строкой под каждым домиком.
     expect(g.prepay_50).toBeUndefined();
     // Онлайн на /bron списывается вся сумма (владелец, 09.12.2026) — 50 % только через администратора.
@@ -280,6 +285,12 @@ describe("quoteStay — то, что читает модель", () => {
     expect(String(q.new_year)).toMatch(/Telegram @chimgandarbaza или \+998 70 176 00 11\./);
     expect(String(q.children_rules)).toMatch(/спроси, сколько им лет/);
     expect(q.rooms).toBeUndefined();
+    // Заявка на пакет — цены пакета на двоих.
+    expect(bookingMeta(q)!.options.map((o) => [o.slug, o.amount, o.package])).toEqual([
+      ["glamping", 14_000_000, true],
+      ["cottage", 28_000_000, true],
+      ["yurt", 14_000_000, true],
+    ]);
   });
 
   it("ранняя дата с субботней ночью без скидки — объяснение, а не молчание", async () => {

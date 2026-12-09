@@ -4,7 +4,7 @@ import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
 import { amenitiesBrief, promoBrief, tubingBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
-import { calendarHint, kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
+import { bookingMeta, calendarHint, kidsQuestion, quoteFreeNights, quoteStay, type BookingMeta } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
 import { TOPICS, venueTopic, type Topic } from "@/lib/venue-topics";
 import { restaurantAnswer } from "@/lib/restaurant-brief";
@@ -93,7 +93,8 @@ async function weatherForConcierge() {
 
 export type ChatMsg = { role: "user" | "assistant"; content: string };
 export type ConciergeLocale = "ru" | "uz" | "en";
-export type ConciergeResult = { ok: true; reply: string } | { ok: false; error: string };
+/** booking — что можно забронировать по расчёту этого ответа (заявка в Telegram-боте). */
+export type ConciergeResult = { ok: true; reply: string; booking?: BookingMeta } | { ok: false; error: string };
 
 type ToolCall = { id: string; function: { name: string; arguments: string } };
 type GroqMsg = {
@@ -540,6 +541,7 @@ export async function answerConcierge(
     }
 
     const toolsUsed = new Set<string>();
+    let booking: BookingMeta | undefined;
     let kidsAsk: "stay" | "new_year" | null = null;
     if (msg?.tool_calls?.length) {
       msg.tool_calls.forEach((tc) => tc.function?.name && toolsUsed.add(tc.function.name));
@@ -592,6 +594,7 @@ export async function answerConcierge(
                   }
                 : { ok: false, error: "unknown_tool" };
         // Шахматка посчитана без детей — гость о них ещё не сказал.
+        if (name === "check_availability") booking = bookingMeta(result) ?? booking;
         if (name === "check_availability" && "children_rules" in result) kidsAsk = "new_year" in result ? "new_year" : "stay";
         const content = JSON.stringify(result);
         room -= content.length;
@@ -733,7 +736,7 @@ export async function answerConcierge(
         reply = lines.join("\n");
       } else if (line) reply = beforeDisclaimer(reply, line);
     }
-    return { ok: true, reply };
+    return { ok: true, reply, ...(booking ? { booking } : {}) };
   } catch (err) {
     console.error("[chat] request threw:", err);
     return { ok: false, error: "ai_failed" };

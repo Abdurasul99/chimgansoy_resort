@@ -384,6 +384,37 @@ function offerLine(
   return { line, total: now, full: o.standard + extra };
 }
 
+/**
+ * Что гость может забронировать по этому расчёту — для заявки в Telegram-боте
+ * (владелец, 09.12.2026: «бот берёт заявку и передаёт в основной аккаунт на
+ * такую-то сумму»). Сумма — та же, что видел гость, посчитанная кодом.
+ *
+ * Свойство неперечисляемое: JSON.stringify его не видит, модели оно не уходит
+ * и места в минутной квоте Groq не занимает.
+ */
+export type BookingOption = { slug: Slug; houses: number; amount: number; approx: boolean; package: boolean };
+export type BookingMeta = {
+  checkin: string;
+  checkout: string;
+  nights: number;
+  adults: number;
+  kids: number[];
+  /** «2 взр., дети: 6 лет» — как в расчёте, для заявки администратору. */
+  guestsRu: string;
+  options: BookingOption[];
+  /** Ночи вокруг новогоднего пакета — обычным тарифом, текстом расчёта. */
+  note?: string;
+};
+
+function attachBooking(out: Record<string, unknown>, meta: BookingMeta): void {
+  if (meta.options.length) Object.defineProperty(out, "booking", { value: meta, enumerable: false });
+}
+
+/** Данные для заявки из результата check_availability, если там есть что бронировать. */
+export function bookingMeta(result: unknown): BookingMeta | undefined {
+  return result && typeof result === "object" ? (result as { booking?: BookingMeta }).booking : undefined;
+}
+
 type House = { adults: number; kids: number[] };
 
 /**
@@ -472,6 +503,15 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     days_before_checkin: daysBetween(today, res.checkin),
     ...(yearNote ? { year: yearNote } : {}),
   };
+  const booking: BookingMeta = {
+    checkin: res.checkin,
+    checkout: res.checkout,
+    nights,
+    adults,
+    kids,
+    guestsRu: String(out.guests),
+    options: [],
+  };
 
   if (!kidsAll.length) {
     out.children_rules = newYearNights(res.checkin, res.checkout) && res.offers.length === 0
@@ -502,6 +542,24 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     if (outside.length) {
       out.nights_outside_package = `Остальные ночи — по обычному тарифу, отдельно от пакета (всё вместе оформит администратор): ${outside.join(" | ")}`;
     }
+    // Заявка на пакет: цена пакета на базовое число гостей; доп. гостей и ночи
+    // вокруг пакета досчитает администратор — они в заявке текстом.
+    const ny = promotions.find((p) => p.slug === "new-year-package");
+    const pkg: [Slug, number][] = [
+      ["glamping", ny?.packagePrices?.[0]?.amount ?? 0],
+      ["cottage", ny?.packagePrices?.[1]?.amount ?? 0],
+      ["yurt", NEW_YEAR_YURT_PACKAGE.amount],
+    ];
+    booking.options = pkg
+      .filter(([slug, amount]) => amount > 0 && guests <= OCC[slug].max)
+      .map(([slug, amount]) => ({ slug, houses: 1, amount, approx: false, package: true }));
+    booking.note = [
+      `Новогодний пакет 31.12–02.01; доплата за гостей сверх пакета — по условиям пакета.`,
+      typeof out.nights_outside_package === "string" ? out.nights_outside_package : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    attachBooking(out, booking);
     return out;
   }
   if (!res.quotas && res.offers.length === 0 && !onlyFor2) {
@@ -538,6 +596,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
       const total = lines.reduce((s, l) => s + l.total, 0);
       const full = lines.reduce((s, l) => s + l.full, 0);
       const about = approx ? "около " : "";
+      booking.options = [{ slug: "cottage", houses, amount: total, approx, package: false }];
       out.rooms = [
         {
           room: `${houses} шале`,
@@ -568,7 +627,9 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         missing.push(`${NAME[slug]} — ${onlyFor2?.has(slug) ? ASK_ADMIN : "на эти даты свободных нет"}`);
         continue;
       }
-      shown.push(offerLine(o, nights, kids, adults, live).line);
+      const priced = offerLine(o, nights, kids, adults, live);
+      shown.push(priced.line);
+      booking.options.push({ slug, houses: 1, amount: priced.total, approx: false, package: false });
     }
     // Предоплата — одной фразой на весь ответ, а не строкой под каждым
     // домиком: с prepay_50 в каждой строке модель так и писала «…, предоплата
@@ -590,6 +651,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   const noEarly = earlyBookingNote(res.checkin, res.checkout, res.offers, today);
   if (noEarly) out.early_booking = noEarly;
   out.terms = termsFor(res.checkin, today);
+  attachBooking(out, booking);
   return out;
 }
 

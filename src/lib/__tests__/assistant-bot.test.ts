@@ -11,6 +11,7 @@ vi.mock("@/lib/site-overrides", async (orig) => {
   return { ...real, readOverrides: async () => real.EMPTY };
 });
 
+import { parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
 import {
   adminLink,
   asksWhoAnswers,
@@ -577,5 +578,174 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     expect(String((media()[0].body.media as { caption?: string }[])[0].caption)).toMatch(/^Şale/);
     await handleAssistantUpdate(msg("send me your location please", { from: { id: GUEST, language_code: "en" } }));
     expect(String(sent().at(-1)!.body.text)).toMatch(/45 minutes to 1\.5 hours by car from central Tashkent, depending on traffic/);
+  });
+});
+
+describe("заявка на бронь (владелец, 09.12.2026)", () => {
+  const META = {
+    checkin: "2026-12-20",
+    checkout: "2026-12-21",
+    nights: 1,
+    adults: 2,
+    kids: [6],
+    guestsRu: "2 взр., дети: 6 лет",
+    options: [
+      { slug: "glamping" as const, houses: 1, amount: 1_700_000, approx: false, package: false },
+      { slug: "cottage" as const, houses: 1, amount: 3_400_000, approx: false, package: false },
+    ],
+  };
+  const ORDERS_CHAT = 7770001;
+  const GROUP = "-1001234567890";
+  const press = (data: string) =>
+    handleAssistantUpdate({
+      callback_query: {
+        id: "q",
+        from: { id: GUEST, username: "aziz_k", first_name: "Азиз" },
+        data,
+        message: { message_id: 2, chat: { id: GUEST, type: "private" } },
+      },
+    });
+  const last = () => String(sent().at(-1)!.body.text);
+  const to = (chatId: number | string) => sent().filter((c) => String(c.body.chat_id) === String(chatId));
+
+  beforeEach(() => {
+    process.env.TELEGRAM_STAFF_BOT_TOKEN = "456:staff";
+    process.env.TELEGRAM_ADMIN_CHAT_ID = GROUP;
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Свободны глэмпинг — 1 700 000 сум и шале — 3 400 000 сум.", booking: META });
+  });
+  afterEach(() => {
+    delete process.env.TELEGRAM_STAFF_BOT_TOKEN;
+    delete process.env.TELEGRAM_ADMIN_CHAT_ID;
+  });
+
+  it("от «да» до заявки в основном аккаунте: оплата, согласие, ФИО, телефон, email — без ИИ", async () => {
+    // Основной аккаунт один раз открыл бота — бот запомнил его чат.
+    await handleAssistantUpdate({
+      message: { message_id: 1, chat: { id: ORDERS_CHAT, type: "private" }, from: { id: ORDERS_CHAT, username: "ChimganDarbaza" }, text: "/start" },
+    });
+    expect(String(to(ORDERS_CHAT)[0].body.text)).toMatch(/^✅ Аккаунт @chimgandarbaza подключён/);
+
+    await handleAssistantUpdate(msg("Есть домик на 20 декабря? Нас двое и ребёнок 6 лет"));
+    expect(last()).toMatch(/📝 Хотите, приму заявку на бронь\? Наши коллеги свяжутся с вами, подтвердят бронь и получение оплаты\./);
+    // Предложение заявки вместо предложения фото — «да» в ответ одно.
+    expect(last()).not.toMatch(/пришлю фото/);
+
+    await handleAssistantUpdate(msg("да"));
+    expect(last()).toBe("Какой домик бронируем? 👇");
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:o:0", "bk:o:1", "bk:x"]);
+    expect(keys(sent().at(-1)!)[1].text).toBe("Шале — 3 400 000 сум");
+
+    await press("bk:o:1");
+    // Информация об оплате — до данных гостя.
+    expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум\. Предоплата 50% — 1 700 000 сум — вносится в течение от 1 до 24 часов/);
+    expect(last()).toMatch(/остаток — при заселении\. Бронь действительна только после оплаты\./);
+    expect(last()).toMatch(/Для этого мне нужны ваши ФИО, email и номер телефона\./);
+    expect(last()).toMatch(/<a href="https:\/\/chimgandarbaza\.uz\/ru\/legal\/privacy-policy">Политике конфиденциальности<\/a>/);
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:ok", "bk:x"]);
+
+    await press("bk:ok");
+    expect(last()).toBe("Напишите, пожалуйста, ФИО — как в паспорте.");
+    await handleAssistantUpdate(msg("123"));
+    expect(last()).toMatch(/^Пожалуйста, напишите фамилию и имя буквами/);
+    await handleAssistantUpdate(msg("Каримов Азиз Бахтиёрович"));
+    expect(last()).toMatch(/^Ваш номер телефона\?/);
+    expect(sent().at(-1)!.body.reply_markup).toMatchObject({ keyboard: [[{ text: "📱 Отправить номер", request_contact: true }]] });
+    await handleAssistantUpdate(msg(undefined, { contact: { phone_number: "998901234567", user_id: GUEST } }));
+    expect(last()).toMatch(/^Ваша электронная почта\?/);
+    await handleAssistantUpdate(msg("не знаю"));
+    expect(last()).toMatch(/^Не похоже на почту/);
+    await handleAssistantUpdate(msg("Aziz@Mail.uz"));
+    expect(last()).toBe(
+      "Проверьте заявку:\n🏡 Шале — 3 400 000 сум\n📅 20.12.2026 → 21.12.2026, 1 ночь\n👥 2 взр., дети: 6 лет\n👤 Каримов Азиз Бахтиёрович\n📞 +998901234567\n✉️ aziz@mail.uz\n\nВсё верно?",
+    );
+
+    await press("bk:send");
+    const order = String(to(ORDERS_CHAT).at(-1)!.body.text);
+    expect(order).toMatch(/^📝 <b>Заявка на бронь — из Telegram-бота<\/b>\nПросим подтвердить бронь и получение оплаты на сумму <b>3 400 000 сум<\/b>/);
+    expect(order).toMatch(/💳 К оплате: 3 400 000 сум, предоплата 50% — 1 700 000 сум, остаток при заселении/);
+    expect(order).toMatch(/👤 Каримов Азиз Бахтиёрович\n📞 \+998901234567\n✉️ aziz@mail\.uz\n💬 Telegram: @aziz_k/);
+    expect(order).toMatch(/✅ Согласие на обработку персональных данных и с офертой: \d\d\.\d\d\.\d{4} \d\d:\d\d \(Ташкент\)/);
+    // Копия — в группу заявок, как все заявки сайта.
+    expect(String(to(GROUP).at(-1)!.body.text)).toBe(order);
+    expect(last()).toMatch(/^✅ Заявка отправлена! Администратор позвонит вам на \+998901234567/);
+
+    // Данные гостя к ИИ не уходили: консьерж вызывался один раз — на вопрос о домике.
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    // Второе нажатие «Отправить» — ничего не шлёт.
+    const before = sent().length;
+    await press("bk:send");
+    expect(sent().length).toBe(before);
+  });
+
+  it("«отмена» посреди анкеты — выходим, дальше снова консьерж; «хочу забронировать» без расчёта — к консьержу", async () => {
+    await handleAssistantUpdate(msg("хочу забронировать"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    await handleAssistantUpdate(msg("хочу забронировать"));
+    expect(last()).toBe("Какой домик бронируем? 👇");
+    await press("bk:o:0");
+    await press("bk:ok");
+    await handleAssistantUpdate(msg("отмена"));
+    expect(last()).toMatch(/^Хорошо, заявку не отправляю/);
+    await handleAssistantUpdate(msg("а завтрак включён?"));
+    expect(answerConcierge).toHaveBeenCalledTimes(2);
+  });
+
+  it("основной аккаунт не подключён и группы нет — гость не остаётся с «отправлено»", async () => {
+    delete process.env.TELEGRAM_ADMIN_CHAT_ID;
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум.", booking: { ...META, options: [META.options[1]] } });
+    await handleAssistantUpdate(msg("шале на 20 декабря?"));
+    await handleAssistantUpdate(msg("да"));
+    // Один вариант — сразу оплата и согласие, без выбора домика.
+    expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум/);
+    await press("bk:ok");
+    await handleAssistantUpdate(msg("Каримов Азиз"));
+    await handleAssistantUpdate(msg("90 123 45 67"));
+    await handleAssistantUpdate(msg("нет"));
+    expect(last()).not.toMatch(/✉️/);
+    await press("bk:send");
+    expect(last()).toMatch(/^Не получилось отправить заявку/);
+    expect(button(sent().at(-1)!).text).toBe("👤 Написать администратору");
+  });
+
+  it("узбекский гость — анкета новой латиницей", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: { ...META, options: [META.options[1]] } });
+    const uz = (text: string) => handleAssistantUpdate(msg(text, { from: { id: GUEST, language_code: "uz" } }));
+    await uz("20-dekabrga şale bormi?");
+    expect(last()).toMatch(/📝 Bronga arizangizni qabul qilaymi\?/);
+    await uz("ha");
+    expect(last()).toMatch(/^💳 Tölov: Şale — 3 400 000 söm\. Oldindan tölov 50% — 1 700 000 söm/);
+    expect(last()).toMatch(/F\.I\.Ş\., email va telefon raqamingiz kerak/);
+  });
+});
+
+describe("анкета заявки — что считается ответом", () => {
+  it.each([
+    ["Каримов Азиз", "Каримов Азиз"],
+    ["  Karimov   Aziz Baxtiyorovich ", "Karimov Aziz Baxtiyorovich"],
+    ["O'tkir Hoshimov", "O'tkir Hoshimov"],
+  ])("ФИО: %s", (text, name) => expect(parseName(text)).toBe(name));
+  it.each(["Азиз", "123", "а сколько стоит?", "aziz@mail.uz"])("не ФИО: %s", (text) => expect(parseName(text)).toBeNull());
+
+  it.each([
+    ["+998 90 123-45-67", "+998901234567"],
+    ["90 123 45 67", "+998901234567"],
+    ["998901234567", "+998901234567"],
+    ["+7 916 123 45 67", "+79161234567"],
+  ])("телефон: %s", (text, phone) => expect(parsePhone(text)).toBe(phone));
+  it.each(["123", "позвоните мне", "+998 90 12"])("не телефон: %s", (text) => expect(parsePhone(text)).toBeNull());
+
+  it("почта и «нет почты»", () => {
+    expect(parseEmail("Aziz@Mail.uz")).toBe("aziz@mail.uz");
+    for (const none of ["нет", "yöq", "yo'q", "no", "-"]) expect(parseEmail(none), none).toBe("");
+    for (const bad of ["aziz@", "mail.uz", "не знаю"]) expect(parseEmail(bad), bad).toBeNull();
+  });
+
+  it("«хочу забронировать» — да; с датами — новый расчёт; вопрос про бронь — нет", () => {
+    for (const yes of ["Хочу забронировать", "бронирую", "оформите", "bron qilmoqchiman", "I want to book", "book it"]) {
+      expect(wantsToBook(yes), yes).toBe(true);
+    }
+    for (const no of ["хочу забронировать на 25 декабря", "как забронировать?", "бронь действительна?"]) {
+      expect(wantsToBook(no), no).toBe(false);
+    }
   });
 });
