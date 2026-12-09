@@ -75,15 +75,15 @@ async function StayLevyNote({ locale }: { locale: Locale }) {
   const copy = {
     ru: {
       title: "Туристский сбор — с иностранных гостей, отдельно от проживания",
-      body: `Сбор взимается с иностранных граждан и лиц без гражданства при заселении в глэмпинг и шале — ${money(live.touristTax.nonResident)} сум за ночь с человека по ставке, действующей на дату заезда. Он не входит в стоимость проживания и не оплачивается онлайн: его вносят на ресепшене. С граждан и резидентов Узбекистана сбор не взимается.`,
+      body: `Сбор взимается с иностранных граждан и лиц без гражданства при заселении — ${money(live.touristTax.nonResident)} сум за ночь с человека по ставке, действующей на дату заезда. Он не входит в стоимость проживания и не оплачивается онлайн: его вносят на ресепшене. С граждан и резидентов Узбекистана сбор не взимается.`,
     },
     uz: {
       title: "Turistik yiğim — çet ellik mehmonlardan, yaşaş narxidan alohida",
-      body: `Yiğim glemping va şalega joylaşayotgan çet el fuqarolari hamda fuqaroligi bölmagan şaxslardan olinadi — kiriş sanasida amal qiluvçi stavka böyiça bir keça uçun har bir mehmondan ${money(live.touristTax.nonResident)} söm. U yaşaş narxiga kirmaydi va onlayn tölanmaydi: qabulxonada tölanadi. Özbekiston fuqarolari va rezidentlaridan yiğim olinmaydi.`,
+      body: `Yiğim joylaşayotgan çet el fuqarolari hamda fuqaroligi bölmagan şaxslardan olinadi — kiriş sanasida amal qiluvçi stavka böyiça bir keça uçun har bir mehmondan ${money(live.touristTax.nonResident)} söm. U yaşaş narxiga kirmaydi va onlayn tölanmaydi: qabulxonada tölanadi. Özbekiston fuqarolari va rezidentlaridan yiğim olinmaydi.`,
     },
     en: {
       title: "The tourist levy — foreign guests only, paid separately",
-      body: `The levy is charged to foreign nationals and stateless persons checking into the glamping cabins and chalets — ${money(live.touristTax.nonResident)} UZS per person per night, at the rate in force on the arrival date. It is not part of the room rate and is not paid online: it is collected at reception. Uzbek citizens and residents are not charged.`,
+      body: `The levy is charged to foreign nationals and stateless persons at check-in — ${money(live.touristTax.nonResident)} UZS per person per night, at the rate in force on the arrival date. It is not part of the room rate and is not paid online: it is collected at reception. Uzbek citizens and residents are not charged.`,
     },
   }[locale];
 

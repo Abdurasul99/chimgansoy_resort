@@ -173,11 +173,11 @@ export default async function RoomDetailPage({ params }: PageProps) {
   // Resolved once: either the operator's selection or the code's gallery,
   // already turned into renderable frames by lib/rooms-live.ts.
   const galleryFrames = live?.gallery ?? [];
-  const isCabin = room.slug === "glamping" || room.slug === "cottage";
+  const isCabin = room.slug === "glamping" || room.slug === "cottage" || room.slug === "yurt";
   const { adult, childFrom, childTo, adultFromAge, freeThroughAge, guestVisitCottage } = extraGuestPricing;
   // Base occupancy leads the list, because it is the number the rate covers —
   // the one a guest needs before they can work out whether they owe anything.
-  const occ = isCabin ? cabinOccupancy[room.slug as "glamping" | "cottage"] : null;
+  const occ = isCabin ? cabinOccupancy[room.slug as keyof typeof cabinOccupancy] : null;
   const stayNotes: string[] = !isCabin || !occ
     ? []
     : {

@@ -3,7 +3,7 @@ import { poolClosure } from "./pool-closure";
 import { poolPricing, stayRules } from "./pricing";
 import type { LocalizedList, LocalizedString } from "./types";
 
-export type RoomCategory = "glamping" | "cottage" | "pool";
+export type RoomCategory = "glamping" | "cottage" | "yurt" | "pool";
 
 /** A perk covered by the room rate, shown as a chip on the card and room page. */
 export type RoomPerk = {
@@ -283,6 +283,85 @@ export const rooms: Room[] = [
     relatedServices: ["restaurant", "outdoor-cooking", "experience"],
   },
   {
+    /**
+     * Юрта — добавлена 07.12.2026 по тексту владельца (карточка «Юрта · отдых
+     * на природе»). До этого её не упоминали нигде (владелец, 01.12.2026: «юрту
+     * не упоминать» — фото не было). В Exely она тип 5085311.
+     *
+     * Площадь — 27,8 м² из текста владельца; в кабинете Exely стоит 28 м², это
+     * то же самое число, округлённое. Вместимость — как у глэмпинга: тариф на
+     * двоих, третье место за доплату (в Exely максимум 3).
+     *
+     * Бассейна в «включено» нет: владелец прислал список без него. Когда бассейн
+     * откроется (pool-closure.ts), спросить, входит ли он для юрты, — у
+     * глэмпинга и шале он входит.
+     */
+    slug: "yurt",
+    category: "yurt",
+    image: "yurtExterior",
+    gallery: ["yurtExterior"],
+    title: { ru: "Юрта", uz: "Yurta", en: "Yurt" },
+    eyebrow: {
+      ru: "Юрта · отдых на природе",
+      uz: "Yurta · tabiat qöynida dam oliş",
+      en: "Yurt · a stay in nature",
+    },
+    shortDescription: {
+      ru: "Современный комфорт в традиционной юрте: собственная терраса, вид на горы и прямой вид на закат.",
+      uz: "An'anaviy yurtada zamonaviy qulaylik: xususiy terrasa, toğ manzarasi va quyoş botişiga töğridan-töğri qaraş.",
+      en: "Modern comfort in a traditional yurt: a private terrace, mountain views and a clear view of the sunset.",
+    },
+    description: {
+      // Сбор — как в оферте ред. № 4 (п. 5.1.5): только иностранцы. У глэмпинга
+      // и шале в описании ещё «с каждого гостя» — это старая формулировка.
+      ru: "Современный комфорт в традиционной юрте. Отдельная юрта с собственной террасой, видом на горы и прямым видом на закат. Рядом места для отдыха на открытом воздухе. Туристский сбор платят только иностранные гости — при заселении, отдельно от стоимости проживания.",
+      uz: "An'anaviy yurtada zamonaviy qulaylik. Xususiy terrasali, toğ manzarali va quyoş botişi töğridan-töğri körinadigan alohida yurta. Yaqinida oçiq havoda dam oliş uçun joylar bor. Turistik yiğimni faqat çet ellik mehmonlar tölaydi — joylaşiş paytida, yaşaş narxidan alohida.",
+      en: "Modern comfort in a traditional yurt. A standalone yurt with its own terrace, mountain views and a clear view of the sunset. Outdoor seating areas are right nearby. The tourist levy applies to foreign guests only and is paid at check-in, separately from the room rate.",
+    },
+    priceFrom: { ru: "Цена при бронировании", uz: "Bron qilişda narx", en: "Price at booking" },
+    capacity: { ru: "2 гостя, до 3 с доплатой", uz: "2 mehmon, qöşimça tölov bilan 3 tagaça", en: "2 guests, up to 3 with a surcharge" },
+    size: { ru: "27,8 м²", uz: "27,8 m²", en: "27.8 m²" },
+    // «В номере» из текста владельца, в его порядке: карточка показывает
+    // первые четыре строки.
+    amenities: {
+      ru: ["Двуспальная кровать 180×200", "Зона отдыха с диваном", "Большая душевая комната", "Тёплый пол", "Кондиционер", "Телевизор", "Мини-бар", "Частная терраса с видом на горы и закат"],
+      uz: ["Ikki kişilik karavot 180×200", "Divanli dam oliş zonasi", "Katta duş xonasi", "Issiq pol", "Konditsioner", "Televizor", "Mini-bar", "Toğ va quyoş botişi manzarali xususiy terrasa"],
+      en: ["Double bed 180×200", "Lounge area with a sofa", "Large shower room", "Heated floor", "Air conditioning", "TV", "Minibar", "Private terrace with mountain and sunset views"],
+    },
+    features: {
+      ru: ["Стандартно 2 гостя, максимум 3 — третье место за доплату", "Юрта 27,8 м²", "Частная терраса с видом на горы и закат", "Рядом места для отдыха на открытом воздухе", "Заезд с 15:00, выезд до 12:00"],
+      uz: ["Standart 2 mehmon, maksimum 3 — uçinçi örin qöşimça tölov evaziga", "Yurta 27,8 m²", "Toğ va quyoş botişi manzarali xususiy terrasa", "Yaqinida oçiq havoda dam oliş joylari", "Kiriş 15:00 dan, çiqiş 12:00 gaça"],
+      en: ["2 guests as standard, 3 maximum — the third place is charged", "Yurt 27.8 m²", "Private terrace facing the mountains and the sunset", "Outdoor seating areas nearby", "Check-in from 15:00, check-out by 12:00"],
+    },
+    // «Входит в тариф» — список владельца, слово в слово.
+    included: [
+      {
+        label: {
+          ru: `Завтрак ${stayRules.breakfast}`,
+          uz: `Nonuşta ${stayRules.breakfast}`,
+          en: `Breakfast ${stayRules.breakfast}`,
+        },
+        highlight: true,
+      },
+      {
+        label: {
+          ru: "Тюбинг: спуск каждому гостю",
+          uz: "Tyubing: bir marta uçiş",
+          en: "Tubing: a ride for every guest",
+        },
+        highlight: true,
+      },
+      { label: { ru: "Частная терраса", uz: "Xususiy terrasa", en: "Private terrace" } },
+      { label: { ru: "Кондиционер", uz: "Konditsioner", en: "Air conditioning" } },
+      { label: { ru: "Тёплый пол", uz: "Issiq pol", en: "Heated floor" } },
+      { label: { ru: "Телевизор", uz: "Televizor", en: "TV" } },
+      { label: { ru: "Душевая комната", uz: "Duş xonasi", en: "Shower room" } },
+      { label: { ru: "Бесплатная парковка", uz: "Bepul avtoturargoh", en: "Free parking" } },
+      { label: { ru: "Wi-Fi", uz: "Wi-Fi", en: "Wi-Fi" } },
+    ],
+    relatedServices: ["restaurant", "picnic-zone", "experience"],
+  },
+  {
     slug: "pool",
     category: "pool",
     // Photographs of this pool, taken in August 2026. Until then every frame
@@ -357,6 +436,9 @@ export const EXELY_ROOM_TYPE: Record<string, string> = {
   // no longer offers it.
   glamping: "5075760",
   cottage: "5075761",
+  // Юрта — тип «Юрта» / «The Yurt» в кабинете Exely (проверено по
+  // hotel_info 07.12.2026: 28 м², максимум 3).
+  yurt: "5085311",
 };
 
 export const roomCategories = [
@@ -371,6 +453,10 @@ export const roomCategories = [
   {
     id: "cottage",
     label: { ru: "Шале", uz: "Şale", en: "Chalet" },
+  },
+  {
+    id: "yurt",
+    label: { ru: "Юрта", uz: "Yurta", en: "Yurt" },
   },
   {
     id: "pool",

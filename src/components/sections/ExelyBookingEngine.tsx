@@ -18,7 +18,7 @@ import { localizePath } from "@/i18n/routing";
  * а с 15.11 модуль не грузился ни у кого (у CDN Exely истёк сертификат), и
  * объяснение было неправдой. Текст теперь без причины: её мы честно не знаем.
  */
-const COPY: Record<Locale, { call: string; loading: string; failedHeading: string; failedSub: string; glamping: string; chalet: string }> = {
+const COPY: Record<Locale, { call: string; loading: string; failedHeading: string; failedSub: string; glamping: string; chalet: string; yurt: string }> = {
   ru: {
     call: "Позвонить",
     loading: "Загружаем модуль бронирования…",
@@ -26,6 +26,7 @@ const COPY: Record<Locale, { call: string; loading: string; failedHeading: strin
     failedSub: "Онлайн-бронирование сейчас недоступно. Оставьте заявку на странице домика или свяжитесь с нами — ответим быстро:",
     glamping: "Заявка на глэмпинг",
     chalet: "Заявка на шале",
+    yurt: "Заявка на юрту",
   },
   uz: {
     call: "Qönğiroq qiliş",
@@ -34,6 +35,7 @@ const COPY: Record<Locale, { call: string; loading: string; failedHeading: strin
     failedSub: "Onlayn bron hozirça işlamayapti. Uyça sahifasida ariza qoldiring yoki biz bilan boğlaning — tez javob beramiz:",
     glamping: "Glempingga ariza",
     chalet: "Şalega ariza",
+    yurt: "Yurtaga ariza",
   },
   en: {
     call: "Call",
@@ -42,6 +44,7 @@ const COPY: Record<Locale, { call: string; loading: string; failedHeading: strin
     failedSub: "Online booking is unavailable right now. Leave a request on a cabin page or contact us — we reply fast:",
     glamping: "Request glamping",
     chalet: "Request the chalet",
+    yurt: "Request the yurt",
   },
 };
 
@@ -59,6 +62,7 @@ export function ExelyBookingEngine({ locale }: { locale: Locale }) {
             alternatives: [
               { href: localizePath(locale, "/nomera/glamping"), label: c.glamping },
               { href: localizePath(locale, "/nomera/cottage"), label: c.chalet },
+              { href: localizePath(locale, "/nomera/yurt"), label: c.yurt },
             ],
           }}
         />

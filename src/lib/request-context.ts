@@ -32,6 +32,7 @@ export function pageLabel(path: string): string {
     [/^\/nomera\/pool/, "бассейн"],
     [/^\/nomera\/glamping/, "глэмпинг"],
     [/^\/nomera\/cottage/, "шале"],
+    [/^\/nomera\/yurt/, "юрта"],
     [/^\/nomera/, "номера"],
     [/^\/topchan/, "топчан"],
     [/^\/tubing/, "тюбинг"],

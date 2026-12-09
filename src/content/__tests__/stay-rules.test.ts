@@ -159,7 +159,7 @@ describe("stay rules — occupancy", () => {
   it("states BOTH numbers on the room cards, in all three languages", () => {
     // The capacity chip used to carry only the maximum, which is the number a
     // guest plans around and the wrong one: the rate covers the base.
-    for (const slug of ["glamping", "cottage"] as const) {
+    for (const slug of ["glamping", "cottage", "yurt"] as const) {
       const room = rooms.find((r) => r.slug === slug);
       expect(room, slug).toBeDefined();
       const occ = cabinOccupancy[slug];

@@ -74,6 +74,7 @@ const stats = [
 const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
   { href: "/nomera/glamping", label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" } },
   { href: "/nomera/cottage", label: { ru: "Шале", uz: "Şale", en: "Chalet" } },
+  { href: "/nomera/yurt", label: { ru: "Юрта", uz: "Yurta", en: "Yurt" } },
   { href: "/tubing", label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } },
   // The topchan keeps its own page and its own hero button; here the row names
   // the place rather than the product, which is what a guest scanning this

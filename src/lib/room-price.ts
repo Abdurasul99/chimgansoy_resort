@@ -24,6 +24,7 @@ import { checkAvailability } from "@/lib/exely";
 const SLUG_BY_EXELY_NAME: Record<string, string> = {
   "Глэмпинг A-frame": "glamping",
   Шале: "cottage",
+  Юрта: "yurt",
 };
 
 /** Days ahead to probe. Spread so a booked-out fortnight cannot hide the rate. */

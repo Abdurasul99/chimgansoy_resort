@@ -116,9 +116,9 @@ export const menuCopy = {
   // already paid for by anyone staying the night — worth saying above the
   // dish list, because a guest who reads only the menu never learns it.
   breakfastNote: {
-    ru: `Завтрак — ежедневно ${stayRules.breakfast}. Гостям глэмпинга и шале он включён в стоимость проживания.`,
-    uz: `Nonuşta — har kuni ${stayRules.breakfast}. Glemping va şale mehmonlari uçun u yaşaş narxiga kiritilgan.`,
-    en: `Breakfast is served daily ${stayRules.breakfast} — included in the rate for glamping and chalet guests.`,
+    ru: `Завтрак — ежедневно ${stayRules.breakfast}. Всем проживающим — в глэмпинге, шале и юрте — он включён в стоимость проживания.`,
+    uz: `Nonuşta — har kuni ${stayRules.breakfast}. Glemping, şale va yurtada yaşovçi barça mehmonlar uçun u yaşaş narxiga kiritilgan.`,
+    en: `Breakfast is served daily ${stayRules.breakfast} — included in the rate for every staying guest — glamping, chalet and yurt.`,
   },
   priceNote: {
     ru: "Цены не публикуем на сайте, чтобы они всегда были актуальными — уточните их на месте или по телефону.",

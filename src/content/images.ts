@@ -1052,6 +1052,13 @@ export const resortImages = {
       en: "Horse riding in the mountains",
     },
   },
+  // TEMP-YURT: заглушка для локального просмотра, заменить фото юрты до коммита
+  yurtExterior: {
+    src: "/images/resort/rooms/aframe-room.jpg",
+    localSrc: "/images/resort/rooms/aframe-room.jpg",
+    position: "center",
+    alt: { ru: "Юрта", uz: "Yurta", en: "Yurt" },
+  },
 } satisfies Record<string, ImageAsset>;
 
 /**
