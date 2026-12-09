@@ -2,7 +2,7 @@ import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, matchDisclaimerLa
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
-import { promoBrief } from "@/lib/venue-facts";
+import { promoBrief, tubingBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
 import { calendarHint, kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -57,11 +57,15 @@ const PROMO_Q = /(нов(ый|ого|ом|ым)\s+год|новогод|31\s*д�
 const FOOD_Q =
   /(ресторан|сазанчик|меню|блюд|суп(?!р)|шашлык|плов|пицц|салат|десерт|рыб(а|ы|у|ой|ное)(?![а-я])|поесть|покушать|перекус|обед|ужин|завтрак|питани|(?<![а-я])ед[ауы](?![а-я])|напит|пиво|вино|кофе|restoran|sazanchik|menyu|taom|ovqat|tushlik|nonushta|ichimlik|restaurant|menu|food|dish\b|lunch|dinner|breakfast|meal|drink)/;
 
+// Тюбинг: цена — за пакет, итог на компанию не считать, ребёнок — в паре со взрослым.
+const TUBING_Q = /(тюбинг|ватрушк|спуск|tubing|tyubing|uchish)/;
+
 async function factsForQuestion(question: string, lang: ConciergeLocale): Promise<string> {
   const q = toOldUzbek(question.toLowerCase().replace(/ё/g, "е"));
   try {
     if (PROMO_Q.test(q)) return promoBrief();
     if (FOOD_Q.test(q)) return await restaurantFacts(question, lang, { fromMessage: true });
+    if (TUBING_Q.test(q)) return tubingBrief(await getPricing(), lang);
   } catch (e) {
     console.error("[chat] справка к вопросу не собрана:", e instanceof Error ? e.message : e);
   }
