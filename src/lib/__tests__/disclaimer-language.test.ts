@@ -25,6 +25,11 @@ describe("оговорка — на языке ответа", () => {
     expect(matchDisclaimerLanguage("Заезд с 15:00.", "ru")).toBe("Заезд с 15:00.");
   });
 
+  it("«Для уточнения можно позвонить: [номер]» своими словами — точная строка владельца (прод, 09.12.2026)", () => {
+    const reply = "Шале — 3 400 000 сум за ночь.\nДля уточнения можно позвонить: [+998 70 176 00 11](tel:+998701760011)";
+    expect(matchDisclaimerLanguage(reply, "ru")).toBe(`Шале — 3 400 000 сум за ночь.\n${DISCLAIMER.ru}`);
+  });
+
   it("на немецком и прочих не трогаем — перевода у нас нет", () => {
     const de = `Check-in ab 15 Uhr.\n${DISCLAIMER.en}`;
     expect(matchDisclaimerLanguage(de, "other")).toBe(de);

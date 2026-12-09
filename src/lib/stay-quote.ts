@@ -229,8 +229,15 @@ export function kidsQuestion(
 export function termsFor(checkin: string, today: string): string {
   const ahead = daysBetween(today, checkin);
   const pct = Math.round(stayRules.prepayShare * 100);
+  /*
+   * Крайний срок — готовой датой и временем (отсчёт от 15:00 дня заезда).
+   * 09.12.2026 на «Бронь менее чем за 15 дней до заезда: отмена не позднее чем
+   * за 5 суток — возвращается» модель склеила числа и ответила «при отмене
+   * менее 5 суток до заезда предоплата возвращается полностью» — наоборот.
+   */
+  const deadline = `${ddmm(addDays(checkin, -accommodationCancellation.fullRefundDays))} 15:00`;
   if (ahead >= accommodationCancellation.earlyBookingDays) {
-    return `Бронь за ${ahead} дн. до заезда — это раннее бронирование (от ${accommodationCancellation.earlyBookingDays} дней): предоплата ${pct}% НЕ возвращается при отмене и неявке; можно один раз перенести даты (в пределах 3 месяцев), если написать не позднее чем за ${accommodationCancellation.fullRefundDays} суток до заезда.`;
+    return `Это раннее бронирование (бронь за ${accommodationCancellation.earlyBookingDays}+ дней до заезда): предоплата ${pct}% НЕ возвращается ни при отмене, ни при неявке. Даты можно один раз перенести (в пределах 3 месяцев), если написать до ${deadline}.`;
   }
   // До заезда меньше 5 суток — «отмена за 5 суток» уже невозможна. Раньше
   // модель на «номера на завтра» пересказывала общее правило, да ещё и
@@ -238,7 +245,7 @@ export function termsFor(checkin: string, today: string): string {
   if (ahead < accommodationCancellation.fullRefundDays) {
     return `До заезда меньше ${accommodationCancellation.fullRefundDays} суток: если бронь отменить или не приехать, предоплата не возвращается. Раннего бронирования здесь нет.`;
   }
-  return `Бронь менее чем за ${accommodationCancellation.earlyBookingDays} дней до заезда: отмена не позднее чем за ${accommodationCancellation.fullRefundDays} суток — предоплата ${pct}% возвращается полностью или переносится; позже или неявка — предоплата не возвращается.`;
+  return `Отмена до ${deadline} (за ${accommodationCancellation.fullRefundDays} суток до заезда) — предоплата ${pct}% возвращается полностью или переносится на другие даты. Отмена после ${deadline} или неявка — предоплата не возвращается.`;
 }
 
 /**
