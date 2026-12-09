@@ -335,6 +335,9 @@ export function tidyReply(reply: string, lang: string): string {
     out = out.replace(BOOK_ONLY_LINE, (_, url: string) => BOOK_SENTENCE[lang](url));
   }
   if (lang === "ru" || lang === "en") out = out.replace(/ \((?:shale|şale|glemping|yurta|uycha|uyça)\)/giu, "");
+  // «[Позвонить](+998 70 176 00 11)» — номер вместо адреса: на сайте ссылка
+  // битая, в Telegram от неё оставалось одно «Позвонить» (прод, 09.12.2026).
+  out = out.replace(/\[[^\]\n]+\]\((\+?\d[\d\s()-]{7,}\d)\)/g, (_, phone: string) => `[${phone.trim()}](tel:+${phone.replace(/\D/g, "")})`);
   if (lang === "en") out = out.replace(/(\d)(\s+)(?:sum|soum|сум)(?![\p{L}'‘’ʻ])/gu, "$1$2UZS");
   return out;
 }

@@ -261,6 +261,67 @@ function earlyBookingNote(checkin: string, checkout: string, offers: StayOffer[]
   return "Скидка раннего бронирования не действует на ночь с субботы на воскресенье, поэтому онлайн на эти даты — стандартный тариф. Со скидкой (до −15%) бронируются даты без этой ночи, например заезд в воскресенье. Можно ли получить скидку на остальные ночи этой брони — уточнит администратор.";
 }
 
+const ASK_ADMIN = "на такую компанию онлайн не продаётся, свободно ли — подтвердит администратор";
+
+/** Свободные ночи подряд — «27.12–30.12 (от 3 800 000)»; counts — с числом домиков. */
+function freeRanges(list: FreeNight[], counts = true): string {
+  const free = list.filter((n) => (n.free ?? 1) > 0);
+  if (!free.length) return "свободных ночей нет";
+  const parts: string[] = [];
+  let start = free[0];
+  let prev = free[0];
+  let lo = free[0].free ?? 0;
+  let hi = lo;
+  let min = free[0].price;
+  const flush = () => {
+    const span = start.date === prev.date ? ddmm(start.date) : `${ddmm(start.date)}–${ddmm(prev.date)}`;
+    const qty = lo === hi ? `${lo} шт.` : `${lo}–${hi} шт.`;
+    parts.push(counts ? `${span} (${qty}, от ${sum(min)})` : `${span} (от ${sum(min)})`);
+  };
+  for (const n of free.slice(1)) {
+    if (daysBetween(prev.date, n.date) === 1) {
+      prev = n;
+      lo = Math.min(lo, n.free ?? 0);
+      hi = Math.max(hi, n.free ?? 0);
+      min = Math.min(min, n.price);
+      continue;
+    }
+    flush();
+    start = prev = n;
+    lo = hi = n.free ?? 0;
+    min = n.price;
+  }
+  flush();
+  return parts.join("; ");
+}
+
+/**
+ * На даты гостя подходящего домика нет — свободные ночи рядом (за 4 дня до
+ * и неделю после), чтобы предложить их сразу. 09.12.2026: на «26–27 декабря,
+ * нас 4 и ребёнок» консьерж ответил «свободных нет» и дал контакты, а шале с
+ * 27.12 свободны.
+ */
+async function nearbyFree(checkin: string, slugs: Slug[], today: string): Promise<string | null> {
+  const back = addDays(checkin, -4);
+  const res = await freeNights({ from: back < today ? today : back, to: addDays(checkin, 8) });
+  if (!res.ok) return null;
+  const lines = slugs
+    .map((s) => ({ s, text: freeRanges(res.byType[s], false) }))
+    .filter(({ text }) => text !== "свободных ночей нет")
+    .map(({ s, text }) => `${NAME[s]} — ${text}`);
+  if (!lines.length) return null;
+  return `Рядом свободно (ночи заезда, цена за ночь на 2 гостей) — предложи гостю: ${lines.join("; ")}`;
+}
+
+/** «шале», «chalet», «şale», «глэмпинг», «юрта» — к типу движка. */
+function roomSlug(room: string): Slug | "any" {
+  const r = room.toLowerCase();
+  if (/шале|chalet|cottage|[sş]h?ale/.test(r)) return "cottage";
+  if (/гл[эе]мп|glamp|glemp|a-?frame/.test(r)) return "glamping";
+  if (/юрт|yurt/.test(r)) return "yurt";
+  return "any";
+}
+
 export type QuoteInput = {
   checkin?: string;
   checkout?: string;
@@ -327,6 +388,17 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
 
   const res = await checkStay({ checkin, checkout: input.checkout, adults: Math.min(perHouseAdults, 8) });
   if (!res.ok) return { ok: false, error: res.error };
+  /*
+   * Пустой ответ без квот — это «онлайн закрыто» ИЛИ «на такую компанию
+   * свободного нет». 09.12.2026: на 26.12 для 4 взрослых движок ответил пусто,
+   * модель сказала «продажа закрыта», а на деле заняты только шале — глэмпинг
+   * на двоих свободен. Сверяем по двум взрослым.
+   */
+  let onlyFor2: Set<Slug> | null = null;
+  if (!res.quotas && !res.offers.length && perHouseAdults > 2) {
+    const two = await checkStay({ checkin, checkout: input.checkout, adults: 2 });
+    if (two.ok && (two.quotas || two.offers.length)) onlyFor2 = new Set(two.offers.map((o) => o.slug));
+  }
 
   const nights = nightsBetween(res.checkin, res.checkout);
   const out: Record<string, unknown> = {
@@ -346,7 +418,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     out.new_year = newYearPackageLine();
     return out;
   }
-  if (!res.quotas && res.offers.length === 0) {
+  if (!res.quotas && res.offers.length === 0 && !onlyFor2) {
     out.closed = "На эти даты онлайн-продажа закрыта — свободные домики подтвердит администратор.";
     return out;
   }
@@ -367,11 +439,14 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
       ];
     } else {
       out.rooms = [];
-      out.not_available = ["Шале — на эти даты свободных нет"];
+      out.not_available = [onlyFor2?.has("cottage") ? `Шале — ${ASK_ADMIN}` : "Шале — на эти даты свободных нет"];
+      const near = await nearbyFree(res.checkin, ["cottage"], today);
+      if (near) out.nearby_free = near;
     }
   } else {
     const shown: Record<string, string | number>[] = [];
     const missing: string[] = [];
+    const fitting: Slug[] = [];
     for (const slug of ["glamping", "yurt", "cottage"] as Slug[]) {
       const o = res.offers.find((x) => x.slug === slug);
       const fits = childExtraPerNight(slug, adults, kids, live).fits && adults <= OCC[slug].max;
@@ -379,8 +454,9 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         missing.push(`${NAME[slug]} — не помещается (максимум ${OCC[slug].max})`);
         continue;
       }
+      fitting.push(slug);
       if (!o) {
-        missing.push(`${NAME[slug]} — на эти даты свободных нет`);
+        missing.push(`${NAME[slug]} — ${onlyFor2?.has(slug) ? ASK_ADMIN : "на эти даты свободных нет"}`);
         continue;
       }
       shown.push(offerLine(o, nights, kids, adults, live).line);
@@ -394,6 +470,11 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     }
     out.rooms = shown;
     if (missing.length) out.not_available = missing;
+    // Ничего подходящего — ближайшие свободные даты, как предложил бы администратор.
+    if (!shown.length && fitting.length) {
+      const near = await nearbyFree(res.checkin, fitting, today);
+      if (near) out.nearby_free = near;
+    }
   }
   const noEarly = earlyBookingNote(res.checkin, res.checkout, res.offers, today);
   if (noEarly) out.early_booking = noEarly;
@@ -413,48 +494,16 @@ export async function quoteFreeNights(input: { from?: string; to?: string; room?
   const res = await freeNights({ from, to: input.to });
   if (!res.ok) return { ok: false, error: res.error };
 
-  const want = (["glamping", "yurt", "cottage"] as Slug[]).filter((s) => {
-    const r = String(input.room ?? "any").toLowerCase();
-    return r === "any" || r === s || (r === "chalet" && s === "cottage");
-  });
-
-  const ranges = (list: FreeNight[]): string => {
-    const free = list.filter((n) => (n.free ?? 1) > 0);
-    if (!free.length) return "свободных ночей нет";
-    const parts: string[] = [];
-    let start = free[0];
-    let prev = free[0];
-    let lo = free[0].free ?? 0;
-    let hi = lo;
-    let min = free[0].price;
-    const flush = () => {
-      const span = start.date === prev.date ? ddmm(start.date) : `${ddmm(start.date)}–${ddmm(prev.date)}`;
-      const qty = lo === hi ? `${lo} шт.` : `${lo}–${hi} шт.`;
-      parts.push(`${span} (${qty}, от ${sum(min)})`);
-    };
-    for (const n of free.slice(1)) {
-      if (daysBetween(prev.date, n.date) === 1) {
-        prev = n;
-        lo = Math.min(lo, n.free ?? 0);
-        hi = Math.max(hi, n.free ?? 0);
-        min = Math.min(min, n.price);
-        continue;
-      }
-      flush();
-      start = prev = n;
-      lo = hi = n.free ?? 0;
-      min = n.price;
-    }
-    flush();
-    return parts.join("; ");
-  };
+  // «шале» по-русски раньше не узнавался — и ответ приходил без единого домика (09.12.2026).
+  const one = roomSlug(String(input.room ?? "any"));
+  const want = (["glamping", "yurt", "cottage"] as Slug[]).filter((s) => one === "any" || one === s);
 
   const out: Record<string, unknown> = {
     ok: true,
     period: `ночи с ${ddmm(res.from)} по ${ddmm(new Date(Date.parse(`${res.to}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10))}`,
     note: "Даты — ночи заезда; «шт.» — сколько домиков свободно по шахматке; цена за ночь на 2 гостей, стандартный тариф. Цену с детьми и доп. гостями даст check_availability — спроси, сколько взрослых и есть ли дети (возраст).",
   };
-  for (const s of want) out[NAME[s]] = ranges(res.byType[s]);
+  for (const s of want) out[NAME[s]] = freeRanges(res.byType[s]);
   if (res.closed.length) out.closed_online = `${res.closed.map(ddmm).join(", ")} — онлайн не продаётся${res.closed.some((d) => d.endsWith("-12-31") || d.endsWith("-01-01")) ? " (новогодний пакет — через администратора)" : ""}`;
   if (res.failed.length) out.unknown = `${res.failed.map(ddmm).join(", ")} — движок не ответил`;
   return out;

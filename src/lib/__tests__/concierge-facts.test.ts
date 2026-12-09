@@ -295,11 +295,18 @@ describe("ссылки и даты — как у человека (прод, 08.
     expect(tidyReply("**4\u202f000\u202f000\u00a0sum**", "en")).toBe("**4\u202f000\u202f000\u00a0UZS**");
   });
 
-  it("\u00abchalet (shale)\u00bb \u043f\u043e-\u0430\u043d\u0433\u043b\u0438\u0439\u0441\u043a\u0438 \u0438 \u00ab\u0448\u0430\u043b\u0435 (shale)\u00bb \u043f\u043e-\u0440\u0443\u0441\u0441\u043a\u0438 \u2014 \u0431\u0435\u0437 \u0443\u0437\u0431\u0435\u043a\u0441\u043a\u043e\u0433\u043e \u0442\u0435\u0440\u043c\u0438\u043d\u0430 \u0432 \u0441\u043a\u043e\u0431\u043a\u0430\u0445", () => {
+  it("«[Позвонить](+998 70 176 00 11)» — рабочая ссылка tel:", () => {
+    expect(tidyReply("Свяжитесь с нами:\n[Позвонить](+998 70 176 00 11)", "ru")).toBe("Свяжитесь с нами:\n[+998 70 176 00 11](tel:+998701760011)");
+    // Обычные ссылки не трогаем.
+    const ok = "[+998 70 176 00 11](tel:+998701760011) и [карта](https://yandex.uz/maps/?pt=69.99,41.51)";
+    expect(tidyReply(ok, "ru")).toBe(ok);
+  });
+
+  it("«chalet (shale)» по-английски и «шале (shale)» по-русски — без узбекского термина в скобках", () => {
     expect(tidyReply("Yes, we have a chalet (shale) available.", "en")).toBe("Yes, we have a chalet available.");
-    expect(tidyReply("\u0428\u0430\u043b\u0435 (\u015fale) \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e.", "ru")).toBe("\u0428\u0430\u043b\u0435 \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e.");
-    // \u041f\u043e-\u0443\u0437\u0431\u0435\u043a\u0441\u043a\u0438 \u043d\u0435 \u0442\u0440\u043e\u0433\u0430\u0435\u043c.
-    expect(tidyReply("\u015eale (shale) bor.", "uz")).toBe("\u015eale (shale) bor.");
+    expect(tidyReply("Шале (şale) свободно.", "ru")).toBe("Шале свободно.");
+    // По-узбекски не трогаем.
+    expect(tidyReply("Şale (shale) bor.", "uz")).toBe("Şale (shale) bor.");
   });
 
   it("«а на выходные?» — в запросе календарь с днями недели; «на 15 декабря» — без него", async () => {

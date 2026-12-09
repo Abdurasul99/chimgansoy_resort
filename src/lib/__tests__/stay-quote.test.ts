@@ -283,5 +283,40 @@ describe("свободные ночи за период", () => {
     const q = (await quoteFreeNights({ from: "2027-01-11", to: "2027-01-17", room: "chalet" }, "2026-12-08")) as Record<string, string>;
     expect(q["Шале"]).toBe("11.01–13.01 (2–8 шт., от 3 000 000); 15.01–16.01 (8 шт., от 3 000 000)");
     expect(q["Глэмпинг A-frame"]).toBeUndefined();
+    // Модель передаёт тип по-русски — раньше ответ приходил без единого домика.
+    const ru = (await quoteFreeNights({ from: "2027-01-11", to: "2027-01-17", room: "шале" }, "2026-12-08")) as Record<string, string>;
+    expect(ru["Шале"]).toBe(q["Шале"]);
+  });
+
+  it("на даты гостя шале распроданы — не «онлайн закрыто», а «свободных нет» и ближайшие свободные ночи", async () => {
+    // 26.12 сб: на 4 взрослых движок отвечает пусто; на двоих — только глэмпинг.
+    respond = (url) => {
+      const u = decodeURIComponent(url);
+      const d = /dates=([\d-]+)/.exec(u)![1];
+      const adults = Number(/adults=(\d+)/.exec(u)![1]);
+      const chalet = d !== "2026-12-26";
+      if (adults > 3 && !chalet) return {};
+      return exelyResponse(
+        [
+          { type: GLAMP, plan: "10162788", price: 2_200_000 },
+          ...(chalet ? [{ type: CHALET, plan: "10162790", price: 3_800_000 }] : []),
+        ],
+        { [GLAMP]: 6, ...(chalet ? { [CHALET]: 7 } : {}) },
+      );
+    };
+    const q = (await quoteStay({ checkin: "2026-12-26", checkout: "2026-12-27", adults: 4, children_ages: [7] }, live, "2026-12-09")) as Record<string, unknown>;
+    expect(q.closed).toBeUndefined();
+    expect(q.rooms).toEqual([]);
+    expect(q.not_available).toContain("Шале — на эти даты свободных нет");
+    expect(q.nearby_free).toBe(
+      "Рядом свободно (ночи заезда, цена за ночь на 2 гостей) — предложи гостю: Шале — 22.12–25.12 (от 3 800 000); 27.12–02.01 (от 3 800 000)",
+    );
+  });
+
+  it("всё закрыто и на двоих — по-прежнему «онлайн-продажа закрыта»", async () => {
+    respond = () => ({});
+    const q = (await quoteStay({ checkin: "2026-12-26", checkout: "2026-12-27", adults: 4 }, live, "2026-12-09")) as Record<string, unknown>;
+    expect(String(q.closed)).toMatch(/онлайн-продажа закрыта/);
+    expect(q.nearby_free).toBeUndefined();
   });
 });
