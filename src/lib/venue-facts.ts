@@ -2,6 +2,7 @@ import { contacts } from "@/content/contacts";
 import { bookingTermsCopy } from "@/content/booking-terms";
 import { cabinOccupancy, earlyLateCheck, extraGuestPricing, stayRules, poolPricing, priceList, topchanPricing, tubingPricing } from "@/content/pricing";
 import { ridesRu } from "@/lib/tariff";
+import { rooms } from "@/content/rooms";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
@@ -191,6 +192,35 @@ export function tubingBrief(live: LivePricing = resolvePricing(), locale: "ru" |
     `- Спуск только парами: двое, каждый на своём тюбинге, до 95 кг. Дети — с 5 лет и ростом от 110 см, ТОЛЬКО в паре со взрослым; двое детей парой не катаются; младше 5 лет — нельзя. Про детей говори это всегда.`,
     `- Горка круглый год, ${tubingPricing.hours}, с инструктором. Парковка у тюбинга — ${money(live.parking)} сум за машину, отдельно. Проживающим — ${tubingPricing.includedRidesPerGuest} спуск на гостя в сутки бесплатно.`,
     `- Заявка: /${locale}/tubing`,
+  ].join("\n");
+}
+
+/**
+ * Справка к вопросу про удобства — из тех же списков, что на страницах
+ * домиков (rooms.ts), а не по памяти модели.
+ *
+ * 09.12.2026 на «Wifi bormi? Uyçada oşxona bormi?» консьерж пообещал «маленькую
+ * кухню с газовой плитой» в глэмпинге и юрте и газовую плиту в шале. На сайте:
+ * в глэмпинге кухни нет, в шале плита электрическая. Домик, которого нет в
+ * rooms.ts (юрта, пока её страница не выложена), — «уточнит администратор».
+ */
+export function amenitiesBrief(): string {
+  const stay: [string, string][] = [
+    ["glamping", "Глэмпинг A-frame"],
+    ["cottage", "Шале"],
+    ["yurt", "Юрта"],
+  ];
+  const lines = stay.map(([slug, name]) => {
+    const room = rooms.find((r) => (r.slug as string) === slug && r.available !== false);
+    if (!room) return `- ${name}: список удобств на сайте ещё не опубликован — уточнит администратор, сам не перечисляй.`;
+    const list = room.amenities.ru;
+    const kitchen = list.some((a) => /кухн|плит/i.test(a));
+    return `- ${name}: ${list.join(", ")}.${kitchen ? "" : " Кухни и плиты в списке нет — не обещай."}`;
+  });
+  return [
+    "УДОБСТВА В ДОМИКАХ (как на сайте; чего здесь нет — не выдумывай, скажи, что уточнит администратор):",
+    ...lines,
+    "- Ванн нет нигде — во всех домиках душ.",
   ].join("\n");
 }
 

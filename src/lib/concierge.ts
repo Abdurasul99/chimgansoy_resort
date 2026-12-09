@@ -2,7 +2,7 @@ import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, matchDisclaimerLa
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
-import { promoBrief, tubingBrief } from "@/lib/venue-facts";
+import { amenitiesBrief, promoBrief, tubingBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
 import { calendarHint, kidsQuestion, quoteFreeNights, quoteStay } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -60,12 +60,17 @@ const FOOD_Q =
 // Тюбинг: цена — за пакет, итог на компанию не считать, ребёнок — в паре со взрослым.
 const TUBING_Q = /(тюбинг|ватрушк|спуск|tubing|tyubing|uchish)/;
 
+// Удобства в домике: кухня, плита, холодильник, Wi-Fi, ванна — по списку с сайта.
+const AMENITY_Q =
+  /(кухн|плит[аеуы]|холодильн|микроволн|чайник|посуд|удобств|телевизор|кондиционер|ванн|фен(?![а-я])|wi-?fi|вай-?фай|oshxona|muzlatgich|choynak|idish|kitchen|stove|fridge|kettle|microwave|amenit|bathtub|hair\s*dryer)/;
+
 async function factsForQuestion(question: string, lang: ConciergeLocale): Promise<string> {
   const q = toOldUzbek(question.toLowerCase().replace(/ё/g, "е"));
   try {
     if (PROMO_Q.test(q)) return promoBrief();
     if (FOOD_Q.test(q)) return await restaurantFacts(question, lang, { fromMessage: true });
     if (TUBING_Q.test(q)) return tubingBrief(await getPricing(), lang);
+    if (AMENITY_Q.test(q)) return amenitiesBrief();
   } catch (e) {
     console.error("[chat] справка к вопросу не собрана:", e instanceof Error ? e.message : e);
   }
