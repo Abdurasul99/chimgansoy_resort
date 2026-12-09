@@ -200,9 +200,9 @@ export function coordinates(): { latitude: number; longitude: number } {
 }
 
 export const LOCATION_TEXT: Record<Lang, string> = {
-  ru: "📍 CHIMGAN DARBAZA — около 1,5 часа на машине от центра Ташкента, направление Чарвак / Чимган, высота 1700 м. Точка на карте — выше, маршрут — кнопками ниже.",
-  uz: "📍 CHIMGAN DARBAZA — Toşkent markazidan maşinada taxminan 1,5 soat, Çorvoq / Çimyon yönalişi, 1700 m balandlikda. Xaritadagi nuqta — yuqorida, yönalişni quyidagi tugmalar oçadi.",
-  en: "📍 CHIMGAN DARBAZA — about 1.5 hours by car from central Tashkent, towards Charvak / Chimgan, at 1,700 m. The pin is above; the buttons below open the route.",
+  ru: "📍 CHIMGAN DARBAZA — от центра Ташкента на машине 45 минут – 1,5 часа, смотря по пробкам; направление Чарвак / Чимган, высота 1700 м. Точка на карте — выше, маршрут — кнопками ниже.",
+  uz: "📍 CHIMGAN DARBAZA — Toşkent markazidan maşinada 45 daqiqadan 1,5 soatgaça, yöldagi tirbandlikka qarab; Çorvoq / Çimyon yönalişi, 1700 m balandlikda. Xaritadagi nuqta — yuqorida, yönalişni quyidagi tugmalar oçadi.",
+  en: "📍 CHIMGAN DARBAZA — 45 minutes to 1.5 hours by car from central Tashkent, depending on traffic; towards Charvak / Chimgan, at 1,700 m. The pin is above; the buttons below open the route.",
 };
 
 export const MAP_BUTTONS: Record<Lang, { yandex: string; google: string }> = {

@@ -67,6 +67,12 @@ describe("оговорка — на языке ответа", () => {
       ["Çiqiş vaqti qaçon?", "en", "uz"],
       ["Şalening narxi qança?", "ru", "uz"],
       ["Tömorqa bormi?", "en", "uz"],
+      // 09.12.2026: не узнавались — служебные ответы бота шли по-английски.
+      ["bronni köçirmoqçiman", "ru", "uz"],
+      ["rasm yuboring", "ru", "uz"],
+      ["administratorni chaqiring", "ru", "uz"],
+      ["qayerdasizlar", "ru", "uz"],
+      ["manzil", "ru", "uz"],
       ["Oda fiyatı ne kadar? Çok güzel görünüyor", "uz", "other"],
       ["Ist das Zimmer schön?", "uz", "other"],
       ["Ça coûte combien?", "uz", "other"],

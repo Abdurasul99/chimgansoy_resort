@@ -405,6 +405,27 @@ export function respectfulGreeting(reply: string): string {
     .replace(/^(\s*)(?:hey|hi)(?:\s+there)?(?=[\s!,.]|$)/iu, "$1Hello");
 }
 
+/**
+ * «Здравствуйте!» второй раз за разговор (живая проверка 09.12.2026: бот уже
+ * поздоровался на /start или «привет», а ИИ снова начинал с приветствия). В
+ * подсказке — «здоровайся, только если гость поздоровался», но модель на low
+ * это забывает. Срезаем приветствие в начале ответа, если в разговоре уже был
+ * ответ (или бот поздоровался сам) и гость в этом сообщении не здоровался.
+ */
+const GUEST_GREETS =
+  /(привет|здравств|здрасте|добр(ый|ое|ого)\s+(день|вечер|утр|дня|вечера|времени)|салам|салом|ассалом|ассалам|assalom|salom|hello|\bhi\b|\bhey\b|good\s+(morning|afternoon|evening))/i;
+const LEAD_GREETING =
+  /^\s*(?:здравствуйте|добрый\s+(?:день|вечер)|доброе\s+утро|доброго\s+(?:дня|вечера|времени\s+суток)|assalomu\s+alaykum|hello|good\s+(?:morning|afternoon|evening))(?:,\s*[^\n!.?]{1,40})?\s*[!.]?[ \t]*(?:[\p{Extended_Pictographic}\u200d\ufe0f]+[ \t]*)*\n*/iu;
+
+export function dropRepeatGreeting(reply: string, lastUser: string): string {
+  if (GUEST_GREETS.test(toOldUzbek(lastUser.toLowerCase()))) return reply;
+  const m = reply.match(LEAD_GREETING);
+  if (!m) return reply;
+  const rest = reply.slice(m[0].length).trimStart();
+  if (!rest) return reply;
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
 /** Строка перед оговоркой «Я могу ошибаться…», а без неё — в конце. */
 function beforeDisclaimer(reply: string, line: string): string {
   const at = reply.search(DISCLAIMER_AT);
@@ -447,7 +468,7 @@ export function normalizeHistory(raw: unknown): ChatMsg[] {
 export async function answerConcierge(
   history: ChatMsg[],
   locale: ConciergeLocale,
-  opts: { note?: string } = {},
+  opts: { note?: string; greeted?: boolean } = {},
 ): Promise<ConciergeResult> {
   const lastUser = history[history.length - 1].content;
   // Названия блюд — на языке, которым пишет гость (иначе — языком страницы).
@@ -692,6 +713,7 @@ export async function answerConcierge(
     reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"))
       // «перейдите на страницу [страница бронирования]» — «на [страницу бронирования]».
       .replace(/на страницу \[страниц[аеуы] бронирования\]/giu, "на [страницу бронирования]");
+    if (opts.greeted || history.slice(0, -1).some((m) => m.role === "assistant")) reply = dropRepeatGreeting(reply, lastUser);
     reply = tidyReply(reply, lang);
     reply = restoreThousands(
       reply,

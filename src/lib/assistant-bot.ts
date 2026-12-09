@@ -164,6 +164,7 @@ const COPY = {
     switched: "Конечно, пишу по-русски 😊",
     offerCabins: "📸 Хотите, пришлю фото домиков? Просто напишите «да».",
     offerRestaurant: "📸 Хотите, пришлю фото ресторана? Просто напишите «да».",
+    whoAmI: "Я автоматический онлайн-консьерж курорта CHIMGAN DARBAZA 😊 Отвечаю сразу и в любое время: свободные домики и цены, ресторан, тюбинг, дорога. Хотите пообщаться с администратором — нажмите кнопку ниже.",
   },
   uz: {
     button: "👤 Administratorga yoziş",
@@ -191,6 +192,7 @@ const COPY = {
     switched: "Albatta, özbekça yozaman 😊",
     offerCabins: "📸 Uyçalar rasmlarini yuboraymi? «Ha» deb yozing.",
     offerRestaurant: "📸 Restoran rasmlarini yuboraymi? «Ha» deb yozing.",
+    whoAmI: "Men CHIMGAN DARBAZA kurortining avtomatik onlayn-konsyerjiman 😊 Istalgan vaqtda darhol javob beraman: böş uyçalar va narxlar, restoran, tyubing, yöl. Administrator bilan gaplaşmoqçi bölsangiz — quyidagi tugmani bosing.",
   },
   en: {
     button: "👤 Message the administrator",
@@ -218,6 +220,7 @@ const COPY = {
     switched: "Of course, I'll write in English 😊",
     offerCabins: "📸 Would you like me to send photos of the cabins? Just reply “yes”.",
     offerRestaurant: "📸 Would you like me to send photos of the restaurant? Just reply “yes”.",
+    whoAmI: "I'm the automated online concierge of CHIMGAN DARBAZA 😊 I reply right away, any time: free cabins and prices, the restaurant, tubing, directions. If you'd like to talk to our administrator, tap the button below.",
   },
 } as const;
 
@@ -239,7 +242,7 @@ function withName(text: string, name?: string): string {
  * шале на субботу?» идёт к консьержу.
  */
 const GREETING_RE =
-  /^(привет|приветствую|здравствуй|здравствуйте|здрасте|добрый (день|вечер)|доброе утро|доброго (дня|вечера|утра|времени суток)|салам|салам алейкум|ассалому алайкум|assalomu alaykum|assalomu aleykum|assalom|salom|salom aleykum|hi|hello|hey|good (morning|afternoon|evening))( (всем|друзья|there|everyone))?$/;
+  /^(привет|приветствую|здравствуй|здравствуйте|здрасте|добрый (день|вечер)|доброе утро|доброго (дня|вечера|утра|времени суток)|салам|салам алейкум|ассалому алайкум|assalomu alaykum|assalomu aleykum|assalom|salom|salom aleykum|ассалому алайкум|ассалому алейкум|ассаламу алейкум|ассалам алейкум|ассалом|салом|салом алейкум|hi|hello|hey|good (morning|afternoon|evening))( (всем|друзья|there|everyone))?$/;
 const THANKS_RE =
   /^((большое |огромное )?спасибо( большое| огромное| вам)?|спс|благодарю( вас)?|rahmat|katta rahmat|rahmat sizga|thanks|thank you|thank you very much|thanks a lot|thx)$/;
 const ACK_RE = /^(ок|окей|ok|okay|хорошо|понятно|ясно|понял|поняла|ладно|отлично|супер|договорились|yaxshi|tushunarli|xo'p|xop|mayli|got it|fine|great|cool|perfect)$/;
@@ -278,6 +281,7 @@ const YES_RE =
   /^(да|ага|конечно|давайте|давай|хочу|можно|пришлите|присылайте|покажите|ок|окей|хорошо|ha|xa|albatta|mayli|yuboring|ko'rsating|yaxshi|yes|yeah|yep|sure|please|ok|okay)( (да|пожалуйста|давайте|хочу|конечно|please|iltimos|yuboring|albatta))*$/;
 
 export function saysYes(text: string): boolean {
+  if (/^(?:👍|👌|✅)[\u{1F3FB}-\u{1F3FF}]?$/u.test(text.trim())) return true;
   const t = normalize(text).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
   return t.length <= 40 && YES_RE.test(t);
 }
@@ -295,13 +299,47 @@ export function photoOffer(reply: string): PhotoSet[] {
   return /сазанчик|ресторан|restoran|restaurant|sazanchik/.test(t) ? ["restaurant"] : [];
 }
 
+/**
+ * «Ок, спасибо», «Хорошо, спасибо за информацию», «Спасибо, понятно» — тоже
+ * благодарность: проверка 09.12.2026 — такие сообщения уходили к ИИ и тратили
+ * ~6 500 токенов общей квоты на «Пожалуйста!». Сообщение целиком из этих слов;
+ * «спасибо, а завтрак есть?» — уже вопрос.
+ */
+const THANKS_WORDS = new Set("спасибо спс благодарю благодарим рахмат rahmat thanks thank thx".split(" "));
+const ACK_WORDS = new Set("ок окей ok okay хорошо понятно ясно понял поняла поняли ладно отлично супер договорились yaxshi tushunarli xo'p xop mayli got it fine great cool perfect".split(" "));
+const POLITE_FILL = new Set("большое огромное вам за информацию ответ ответы помощь подсказку все katta sizga you very much a lot so for the info information help".split(" "));
+// Одни эмодзи и знаки (👍, ❤️, 🙏) без вопроса — как «ок».
+const ONLY_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\s.!)]+$/u;
+
 export function smallTalk(text: string): "hello" | "thanks" | "ack" | null {
+  if (ONLY_EMOJI.test(text.trim()) && /\p{Extended_Pictographic}/u.test(text)) return "ack";
   const t = normalize(text).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
-  if (!t || t.length > 40) return null;
-  if (GREETING_RE.test(t)) return "hello";
-  if (THANKS_RE.test(t)) return "thanks";
-  if (ACK_RE.test(t)) return "ack";
+  if (!t || t.length > 60) return null;
+  if (t.length <= 40 && GREETING_RE.test(t)) return "hello";
+  if (t.length <= 40 && THANKS_RE.test(t)) return "thanks";
+  if (t.length <= 40 && ACK_RE.test(t)) return "ack";
+  const words = t.split(" ");
+  const known = (w: string) => THANKS_WORDS.has(w) || ACK_WORDS.has(w) || POLITE_FILL.has(w);
+  if (words.every(known) && words.some((w) => THANKS_WORDS.has(w))) return "thanks";
+  if (words.every((w) => ACK_WORDS.has(w) || w === "все") && words.some((w) => ACK_WORDS.has(w))) return "ack";
   return null;
+}
+
+/**
+ * «Вы бот?», «Ты живой человек?», «siz botmisiz?», «are you a bot?» — вопрос,
+ * а не просьба позвать человека. Владелец 08.12.2026: честно — «автоматический
+ * онлайн-консьерж», и предложить администратора. Раньше «вы живой человек?»
+ * ловил wantsHuman и гость получал «С радостью соединю» без ответа (09.12.2026).
+ */
+const WHO_RU =
+  /^(а |скажите |извините |простите )?(вы|ты|это)( (вообще|сейчас|правда|случайно|точно))? (живой |настоящий |реальный )?(человек|бот|робот|ии|нейросеть|искусственный интеллект|программа|автоответчик|чат бот|чатбот)( или (живой )?(бот|робот|человек|ии|программа|автоответчик))?$|^я (общаюсь|переписываюсь|говорю) с (ботом|роботом|человеком|ии|программой)$|^я с (ботом|роботом|человеком|ии|программой) (общаюсь|переписываюсь|говорю)$|^с кем я (общаюсь|переписываюсь|говорю)$/;
+const WHO_UZ = /^(siz |bu )?(jonli |haqiqiy )?(bot|robot|odam|inson)(misiz|mi|misan)$/;
+const WHO_EN =
+  /^(are you|r u|is this|am i (talking|chatting|speaking) (to|with))( a| an)? (real |live )?(bot|robot|human|person|ai|machine|chatbot|real person)( or (a |an )?(bot|human|person|ai|robot))?$|^are you real$/;
+
+export function asksWhoAnswers(text: string): boolean {
+  const t = normalize(text).replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+  return t.length > 0 && t.length <= 60 && (WHO_RU.test(t) || WHO_UZ.test(t) || WHO_EN.test(t));
 }
 
 /**
@@ -383,6 +421,7 @@ export function wantsHuman(text: string): boolean {
   return (
     // ru
     /(позов|позвать|соедин|переключ|переведите|свяжите|связаться|поговорить|пообщаться|дайте|нужен|нужна|хочу)[^.?!\n]{0,30}(оператор|администратор|админ|менеджер|сотрудник)/.test(t) ||
+    /(с|со) (живым )?(оператором|администратором|админом|менеджером|сотрудником)[^.?!\n]{0,20}(поговорить|связаться|пообщаться|соедин)/.test(t) ||
     /(^|\s)со? (живым |настоящим |реальным )?человеком/.test(t) ||
     /(живо(й|го|му)|настоящ(ий|его|ему)|реальн(ый|ого|ому)) человек/.test(t) ||
     /(позовите|позвать|дайте|переключите на|переведите на) (живого |настоящего )?человека/.test(t) ||
@@ -404,6 +443,8 @@ export function wantsHuman(text: string): boolean {
 export function isCancelRequest(text: string): boolean {
   const t = normalize(text);
   if (/(услови|правил|можно ли|какие|сколько вернут|что будет|qoida|shart|rules|policy|terms)/.test(t)) return false;
+  // «Перенести заезд на час позже» — про время заезда, а не про перенос брони.
+  if (/перен[а-я]*\s+(заезд|выезд|приезд)[^.?!\n]{0,25}(час|утр|вечер|обед)/.test(t)) return false;
   return (
     /(хочу|хотим|хотел|хотела|хотели|прошу|просим|нужно|надо|придется|вынужден[аы]?|давайте)[^.?!\n]{0,30}(отмен|перенес|перенос|аннулир|вернуть (деньги|предоплат))/.test(t) ||
     /(^|[^\p{L}])(отмените|перенесите|аннулируйте|отменяю|отменяем|переносим)([^\p{L}]|$)/u.test(t) ||
@@ -440,6 +481,8 @@ type ChatState = {
   offer?: { sets: PhotoSet[]; at: number };
   offeredAt: number;
   photosSent: boolean;
+  /** Бот уже поздоровался (/start, «привет») — ИИ второй раз не здоровается. */
+  greetedAt: number;
 };
 
 const chats = new Map<number, ChatState>();
@@ -460,6 +503,7 @@ function chat(chatId: number): ChatState {
       restarts: 0,
       offeredAt: 0,
       photosSent: false,
+      greetedAt: 0,
     };
     chats.set(chatId, s);
     if (chats.size > 500) {
@@ -697,12 +741,14 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   const history = normalizeHistory([...s.history, { role: "user", content: text }]);
   let out;
   try {
-    out = await answerConcierge(history, s.lang, cancel ? { note: CANCEL_NOTE } : {});
+    const greeted = now - s.greetedAt < HISTORY_TTL_MS;
+    const askOpts = { greeted, ...(cancel ? { note: CANCEL_NOTE } : {}) };
+    out = await answerConcierge(history, s.lang, askOpts);
     // Гость уже дописал — повтор не нужен, ответ всё равно будет заново.
     if (!out.ok && out.error !== "bad_request" && out.error !== "no_keys" && current()) {
       console.warn(`[assistant-bot] chat ${chatId}: ИИ не ответил (${out.error}), повтор через ${AI_RETRY_MS} мс`);
       await pause(AI_RETRY_MS);
-      out = await answerConcierge(history, s.lang, cancel ? { note: CANCEL_NOTE } : {});
+      out = await answerConcierge(history, s.lang, askOpts);
     }
   } finally {
     clearInterval(timer);
@@ -752,6 +798,7 @@ async function onMessage(m: TgMessage): Promise<void> {
   }
 
   s.lang = s.prefLang ?? guestLang("", m.from?.language_code);
+  s.greetedAt = Date.now();
   await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)));
 }
 
@@ -777,6 +824,10 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
     await sendPhotos(chatId, offer.sets);
     return true;
   }
+  if (asksWhoAnswers(text)) {
+    await send(chatId, esc(copy(s.lang, "whoAmI")), adminKeyboard(s.lang, s.question));
+    return true;
+  }
   if (wantsHuman(text)) {
     await toAdmin(chatId, "handover");
     return true;
@@ -785,6 +836,7 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   const talk = smallTalk(text);
   if (talk) {
     const body = talk === "hello" ? withName(copy(s.lang, "hello"), from?.first_name) : copy(s.lang, talk);
+    if (talk === "hello") s.greetedAt = Date.now();
     await send(chatId, esc(body));
     return true;
   }

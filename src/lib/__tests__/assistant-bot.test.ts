@@ -13,9 +13,11 @@ vi.mock("@/lib/site-overrides", async (orig) => {
 
 import {
   adminLink,
+  asksWhoAnswers,
   handleAssistantUpdate,
   isCancelRequest,
   resetAssistantBotState,
+  smallTalk,
   toTelegramHtml,
   wantsHuman,
   type AssistantUpdate,
@@ -81,6 +83,7 @@ describe("кого звать: человека или ИИ", () => {
     "Can I talk to a human?",
     "real person please",
     "connect me to the manager",
+    "Можно с администратором поговорить?",
   ])("человек: %s", (text) => expect(wantsHuman(text)).toBe(true));
 
   it.each([
@@ -109,6 +112,7 @@ describe("просьба отменить бронь — не вопрос о п
     "Хочу узнать правила переноса",
     "Сколько вернут, если отменить за 3 дня?",
     "What is your cancellation policy?",
+    "Надо перенести заезд на час позже",
   ])("вопрос: %s", (text) => expect(isCancelRequest(text)).toBe(false));
 });
 
@@ -295,6 +299,49 @@ describe("чат с ботом", () => {
   it("приветствие с вопросом — к консьержу, а не шаблон", async () => {
     await handleAssistantUpdate(msg("Здравствуйте, есть шале на субботу?"));
     expect(answerConcierge).toHaveBeenCalledTimes(1);
+  });
+
+  // Проверка 09.12.2026: такие сообщения уходили к ИИ и тратили ~6 500 токенов общей квоты.
+  it.each([
+    ["ок спасибо", "thanks"],
+    ["Хорошо, спасибо!", "thanks"],
+    ["спасибо за информацию", "thanks"],
+    ["Спасибо, понятно", "thanks"],
+    ["Всё понятно, спасибо большое", "thanks"],
+    ["Рахмат", "thanks"],
+    ["Ассалому алайкум", "hello"],
+    ["Салом", "hello"],
+    ["👍", "ack"],
+    ["🙏🏻", "ack"],
+    ["ок понятно", "ack"],
+  ])("«%s» — без ИИ (%s)", (text, kind) => expect(smallTalk(text)).toBe(kind));
+
+  it.each(["спасибо, а завтрак есть?", "ок, а на 2 ночи?", "?", "спасибо, забронируйте шале"])(
+    "«%s» — уже вопрос, к консьержу",
+    (text) => expect(smallTalk(text)).toBeNull(),
+  );
+
+  it("«Вы живой человек?» — честный ответ без ИИ и кнопка к администратору (не «соединю»)", async () => {
+    for (const q of ["Вы живой человек?", "ты бот?", "Это бот или человек?", "я с ботом переписываюсь?"]) {
+      expect(asksWhoAnswers(q)).toBe(true);
+    }
+    expect(asksWhoAnswers("бот может забронировать?")).toBe(false);
+    expect(asksWhoAnswers("человек 5 поместится?")).toBe(false);
+    await handleAssistantUpdate(msg("Вы живой человек?"));
+    await handleAssistantUpdate(msg("Siz botmisiz?", { from: { id: GUEST, language_code: "uz" } }));
+    await handleAssistantUpdate(msg("are you a bot?", { from: { id: GUEST, language_code: "en" } }));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    const [ru, uz, en] = sent();
+    expect(String(ru.body.text)).toMatch(/^Я автоматический онлайн-консьерж курорта CHIMGAN DARBAZA/);
+    expect(button(ru).text).toBe("👤 Написать администратору");
+    expect(String(uz.body.text)).toMatch(/avtomatik onlayn-konsyerjiman/);
+    expect(String(en.body.text)).toMatch(/^I'm the automated online concierge/);
+  });
+
+  it("бот уже поздоровался — консьерж знает об этом и второй раз не здоровается", async () => {
+    await handleAssistantUpdate(msg("Привет"));
+    await handleAssistantUpdate(msg("есть шале на субботу?"));
+    expect(answerConcierge.mock.calls[0][2]).toMatchObject({ greeted: true });
   });
 
   it("по-узбекски и по-английски — приветствие и благодарность на языке гостя", async () => {
@@ -529,6 +576,6 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     await handleAssistantUpdate(msg("şale rasmlarini yuboring", { from: { id: GUEST, language_code: "uz" } }));
     expect(String((media()[0].body.media as { caption?: string }[])[0].caption)).toMatch(/^Şale/);
     await handleAssistantUpdate(msg("send me your location please", { from: { id: GUEST, language_code: "en" } }));
-    expect(String(sent().at(-1)!.body.text)).toMatch(/about 1\.5 hours/);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/45 minutes to 1\.5 hours by car from central Tashkent, depending on traffic/);
   });
 });

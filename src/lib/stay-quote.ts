@@ -486,7 +486,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         {
           room: `${houses} шале`,
           houses: lines.map((l) => `${houseWho(l.h)} — ${l.line.price_total}`).join("; "),
-          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? ` (без скидки раннего бронирования — ${sum(full)} сум)` : ""}, предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
+          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? ` (без скидки раннего бронирования — ${sum(full)} сум)` : ""}, при брони через администратора предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
           enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}`,
         },
       ];
@@ -518,7 +518,9 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     // домиком: с prepay_50 в каждой строке модель так и писала «…, предоплата
     // 850 000 сум» трижды подряд (владелец: «отвечай как человек», 08.12.2026).
     if (shown.length) {
-      out.prepay = `Чтобы закрепить домик, в течение ${stayRules.prepayWithin.ru} после брони вносится предоплата ${Math.round(stayRules.prepayShare * 100)}%: ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}`;
+      // Онлайн на /bron модуль Exely списывает всю сумму — так задумано
+      // (владелец, 09.12.2026); 50 % по оферте — бронь через администратора.
+      out.prepay = `Онлайн на странице бронирования сразу оплачивается вся сумма. Через администратора домик закрепляет предоплата ${Math.round(stayRules.prepayShare * 100)}% (вносится в течение ${stayRules.prepayWithin.ru} после брони): ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}`;
       for (const r of shown) delete r.prepay_50;
     }
     out.rooms = shown;

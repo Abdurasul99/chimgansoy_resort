@@ -58,7 +58,8 @@ describe("concierge — the promise it must never make", () => {
     expect(prompt).not.toMatch(/гость назвал бронь с субботы на воскресенье/);
     expect(prompt).not.toMatch(/ПЕРВОЙ НОЧИ|первой ночи/);
     expect(prompt).toContain("«50 % qaytariladi» — ошибка");
-    expect(prompt).toContain("«köpi bilan … uşlab qolinadi» — тоже");
+    // «ko'pi bilan» срезает код (uzWithholdingWording) — место в подсказке не тратим (09.12.2026).
+    expect(prompt).not.toContain("köpi bilan");
     expect(prompt).toContain("şanbadan yakşanbaga ötar keça");
     // Узбекская сводка — только узбекской странице: ключ Groq даёт 8000
     // токенов в минуту, лишние знаки на ru/en — это 413 и повтор.

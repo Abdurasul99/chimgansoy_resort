@@ -68,7 +68,7 @@ vi.mock("@/lib/restaurant/live", async () => {
   };
 });
 
-import { answerConcierge, respectfulGreeting, restoreThousands, tidyReply } from "@/lib/concierge";
+import { answerConcierge, dropRepeatGreeting, respectfulGreeting, restoreThousands, tidyReply } from "@/lib/concierge";
 import { DISCLAIMER } from "@/lib/ai-context";
 
 const ask = (q: string) => answerConcierge([{ role: "user", content: q }], "ru");
@@ -175,6 +175,31 @@ describe("на «вы» и с уважением (владелец, 08.12.2026)"
     expect(respectfulGreeting("Hey, sure.")).toBe("Hello, sure.");
     // «Приветствую», «Хайкинг» и «привет» не в начале — не трогаем.
     for (const ok of ["Приветствую вас!", "Хайкинг рядом есть.", "Передаём привет!"]) expect(respectfulGreeting(ok)).toBe(ok);
+  });
+
+  it("второй раз за разговор не здоровается, если гость не здоровался (живая проверка 09.12.2026)", async () => {
+    expect(dropRepeatGreeting("Здравствуйте! 😊 Да, на субботу есть шале.", "а на субботу?")).toBe("Да, на субботу есть шале.");
+    expect(dropRepeatGreeting("Здравствуйте, Азиз!\n\nДа, есть.", "а цена?")).toBe("Да, есть.");
+    expect(dropRepeatGreeting("Assalomu alaykum! Ha, bor.", "ertaga joy bormi?")).toBe("Ha, bor.");
+    expect(dropRepeatGreeting("Hello! Yes, we do.", "a chalet?")).toBe("Yes, we do.");
+    // Гость поздоровался — отвечаем тем же; от ответа без приветствия ничего не остаётся — не трогаем.
+    expect(dropRepeatGreeting("Добрый день! Шале свободно.", "Добрый день, шале есть?")).toBe("Добрый день! Шале свободно.");
+    expect(dropRepeatGreeting("Здравствуйте!", "ок")).toBe("Здравствуйте!");
+
+    seen.reply = "Здравствуйте! 😊 Да, свободно.";
+    const first = await ask("Шале есть?");
+    expect(first.ok && first.reply).toBe("Здравствуйте! 😊 Да, свободно.");
+    const again = await answerConcierge(
+      [
+        { role: "user", content: "Шале есть?" },
+        { role: "assistant", content: "Да, свободно." },
+        { role: "user", content: "А глэмпинг?" },
+      ],
+      "ru",
+    );
+    expect(again.ok && again.reply).toBe("Да, свободно.");
+    const greeted = await answerConcierge([{ role: "user", content: "Шале есть?" }], "ru", { greeted: true });
+    expect(greeted.ok && greeted.reply).toBe("Да, свободно.");
   });
 
   it("«на страницу [страница бронирования]» — «на [страницу бронирования]»", async () => {
