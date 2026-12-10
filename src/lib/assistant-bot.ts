@@ -614,6 +614,9 @@ function collect(m: TgMessage, text: string): Promise<void> {
   s.from = m.from;
   if (s.timer) clearTimeout(s.timer);
   const wait = Math.max(0, Math.min(QUIET_MS, s.firstAt + MAX_WAIT_MS - now));
+  // «Печатает…» сразу, а не после окна тишины: 5 секунд без признаков жизни
+  // гость принимает за «бот завис» (владелец, 10.12.2026: «отвечает долго»).
+  if (wait > 0) void tg("sendChatAction", { chat_id: chatId, action: "typing" });
   return new Promise((resolve) => {
     s.waiters.push(resolve);
     s.timer = setTimeout(() => {

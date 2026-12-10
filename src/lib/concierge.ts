@@ -103,7 +103,13 @@ type GroqMsg = {
   tool_calls?: ToolCall[];
   tool_call_id?: string;
 };
-type GroqUsage = { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+type GroqUsage = {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  /** Groq кэширует общее начало подсказки; закэшированное не считается в минутный лимит. */
+  prompt_tokens_details?: { cached_tokens?: number };
+};
 type GroqResponse = { choices?: Array<{ message?: GroqMsg; finish_reason?: string }>; usage?: GroqUsage };
 
 /**
@@ -112,11 +118,15 @@ type GroqResponse = { choices?: Array<{ message?: GroqMsg; finish_reason?: strin
  * The quota header gives a total; billing everywhere charges input and output
  * at different rates — often by an order of magnitude — so a total cannot
  * answer "what would this cost elsewhere". This can.
+ *
+ * cached — сколько входа Groq взял из кэша (10.12.2026): по документации
+ * Groq такие токены в минутную квоту не идут. Ноль в каждой строке — кэш не
+ * срабатывает, и каждый вопрос стоит ~6 900 из 8 000 токенов минуты.
  */
 function logUsage(where: string, model: string, usage?: GroqUsage) {
   if (!usage) return;
   console.log(
-    `[chat] usage ${where} ${model}: in=${usage.prompt_tokens ?? "?"} out=${usage.completion_tokens ?? "?"} total=${usage.total_tokens ?? "?"}`,
+    `[chat] usage ${where} ${model}: in=${usage.prompt_tokens ?? "?"} cached=${usage.prompt_tokens_details?.cached_tokens ?? 0} out=${usage.completion_tokens ?? "?"} total=${usage.total_tokens ?? "?"}`,
   );
 }
 
