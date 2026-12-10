@@ -159,7 +159,7 @@ describe("stay rules — occupancy", () => {
   it("states BOTH numbers on the room cards, in all three languages", () => {
     // The capacity chip used to carry only the maximum, which is the number a
     // guest plans around and the wrong one: the rate covers the base.
-    for (const slug of ["glamping", "cottage"] as const) {
+    for (const slug of ["glamping", "cottage", "yurt"] as const) {
       const room = rooms.find((r) => r.slug === slug);
       expect(room, slug).toBeDefined();
       const occ = cabinOccupancy[slug];
@@ -772,8 +772,11 @@ describe("площади домиков — владелец, 12.11.2026", () =>
   it("размера террасы и старых площадей нет ни в карточках, ни в ответах ИИ", () => {
     const texts = [JSON.stringify(rooms), venueFacts(), venueCore()];
     for (const t of texts) {
-      expect(t).not.toMatch(/(91|42|35|15)s*(м²|m²)/);
-      expect(t).not.toMatch(/террас[аы]s*d|d+s*(м²|m²)s*(lis*)?terras|terraces*d|d+s*m²s*terrace/i);
+      // Обратные слэши здесь однажды потерялись при правке через heredoc
+      // (`s*d` вместо `\s*\d`) — проверка искала буквы «s» и «d» и ловила
+      // имя кадра yurtBedTerraceDoor. Регулярка восстановлена 10.12.2026.
+      expect(t).not.toMatch(/(91|42|35|15)\s*(м²|m²)/);
+      expect(t).not.toMatch(/террас[аы]\s*\d|\d+\s*(м²|m²)\s*(li\s*)?terras|terrace\s*\d|\d+\s*m²\s*terrace/i);
     }
   });
 

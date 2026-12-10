@@ -77,7 +77,9 @@ export const SET_TITLE: Record<PhotoSet, Record<Lang, string>> = {
 const ALBUM_NOTE: Record<PhotoSet, Record<Lang, string>> = {
   glamping: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
   cottage: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
-  yurt: { ru: "снаружи и внутри", uz: "taşqaridan va içkaridan", en: "outside and inside" },
+  // Снимка юрты снаружи нет (фото владельца 10.12.2026 — интерьер и вид с
+  // террасы), поэтому не «снаружи и внутри».
+  yurt: { ru: "внутри и вид с террасы", uz: "içkaridan va terrasadan manzara", en: "inside and the view from the terrace" },
   territory: { ru: "виды и прогулочные зоны", uz: "manzaralar va sayr zonalari", en: "views and walking areas" },
   tubing: { ru: "днём и вечером в подсветке", uz: "kunduzi va keçqurun yoritilgan", en: "by day and lit up in the evening" },
   restaurant: { ru: "зал, бар, завтрак и блюда", uz: "zal, bar, nonuşta va taomlar", en: "the hall, bar, breakfast and dishes" },
@@ -96,9 +98,12 @@ function spread<T>(list: T[], max = 10): T[] {
 }
 
 /**
- * Кадры набора. Пусто — фото нет (юрта до съёмки): тогда бот так и говорит, а
- * не шлёт чужой домик. Заглушка TEMP-YURT в рабочей копии — кадр глэмпинга,
- * поэтому кадр, который уже стоит в галерее глэмпинга, юрте не отдаём.
+ * Кадры набора. Пусто — фото нет: тогда бот так и говорит, а не шлёт чужой
+ * домик. Кадр глэмпинга юрте не отдаём никогда — даже если его выберут в
+ * панели: гость спросил юрту.
+ *
+ * Юрте первым идёт кадр карточки (кровать под куполом): снимка снаружи нет,
+ * и купол — то, по чему её узнают; в галерее страницы его нет, он в шапке.
  */
 export function photosFor(set: PhotoSet, lang: Lang, data: OverrideData): Photo[] {
   if (set === "restaurant") {
@@ -123,6 +128,8 @@ export function photosFor(set: PhotoSet, lang: Lang, data: OverrideData): Photo[
     const glamping = rooms.find((r) => r.slug === "glamping");
     const taken = new Set(glamping ? resolveRoom(glamping, data).gallery.map((f) => f.src) : []);
     frames = frames.filter((f) => !taken.has(f.src) && !/aframe/.test(f.src));
+    const card = resortImages[room.image];
+    if (frames.length && !frames.some((f) => f.src === card.src)) frames = [card, ...frames];
   }
   return spread(frames).map((f) => ({ url: abs(f.src), caption: f.alt[lang] ?? f.alt.ru }));
 }

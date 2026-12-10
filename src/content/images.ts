@@ -1052,6 +1052,124 @@ export const resortImages = {
       en: "Horse riding in the mountains",
     },
   },
+
+  /* ── Юрта, фото владельца 10.12.2026 (scripts/import-yurt.js) ─────────────
+   * Двенадцать снимков с телефона, все вертикальные 9:16, все изнутри плюс
+   * один вид с террасы; опубликованы десять (почему не два — в импортёре).
+   * Снимка юрты СНАРУЖИ нет — когда придёт, ему место первым в карточке.
+   *
+   * На экране телевизора в кадрах — видео с огнём: это не камин, и в
+   * подписях его камином не называть.
+   *
+   * position подобраны по пробным обрезкам: карточка и шапка страницы режут
+   * 9:16 до 4:3 и 2:1, центр съедает то, ради чего кадр снят.
+   * ────────────────────────────────────────────────────────────────────── */
+  yurtBedCrown: {
+    src: "/images/resort/yurt-2026-12/yurt-bed-crown.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-bed-crown.jpg",
+    // Карточка и шапка /nomera/yurt. Выше центра: низ кадра всё равно уходит
+    // под затемнение с заголовком, а в верхней половине — купол и жерди,
+    // то, по чему юрту узнают.
+    position: "center 30%",
+    alt: {
+      ru: "Кровать под деревянным куполом юрты",
+      uz: "Yurtaning yoğoç gumbazi ostidagi karavot",
+      en: "The bed beneath the yurt's timber crown",
+    },
+  },
+  yurtBedTerraceDoor: {
+    src: "/images/resort/yurt-2026-12/yurt-bed-terrace-door.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-bed-terrace-door.jpg",
+    position: "center",
+    alt: {
+      ru: "Кровать и стеклянная дверь на террасу с видом на заснеженные холмы",
+      uz: "Karavot va qorli tepaliklarga qaragan terrasaga çiqiladigan şişa eşik",
+      en: "The bed and a glass door onto the terrace, snowy hills beyond",
+    },
+  },
+  yurtBedCurtains: {
+    src: "/images/resort/yurt-2026-12/yurt-bed-curtains.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-bed-curtains.jpg",
+    position: "center",
+    alt: {
+      ru: "Кровать, торшер и шторы у выхода на террасу",
+      uz: "Karavot, torşer va terrasa eşigidagi pardalar",
+      en: "The bed, a floor lamp and curtains over the terrace doors",
+    },
+  },
+  yurtBedTv: {
+    src: "/images/resort/yurt-2026-12/yurt-bed-tv.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-bed-tv.jpg",
+    position: "center",
+    alt: {
+      ru: "Кровать, телевизор и кресло у окна в юрте",
+      uz: "Yurtadagi karavot, televizor va deraza yonidagi kreslo",
+      en: "The bed, the wall TV and an armchair by the window",
+    },
+  },
+  yurtArmchairsTv: {
+    src: "/images/resort/yurt-2026-12/yurt-armchairs-tv.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-armchairs-tv.jpg",
+    position: "center",
+    alt: {
+      ru: "Зона отдыха в юрте: два кресла, столик и телевизор",
+      uz: "Yurtadagi dam oliş zonasi: ikkita kreslo, stolça va televizor",
+      en: "Yurt seating area: two armchairs, a side table and the TV",
+    },
+  },
+  yurtSofaLattice: {
+    src: "/images/resort/yurt-2026-12/yurt-sofa-lattice.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-sofa-lattice.jpg",
+    position: "center",
+    alt: {
+      ru: "Диван у решётчатой стены юрты рядом с кроватью",
+      uz: "Yurtaning panjarali devori yonidagi divan va karavot",
+      en: "A sofa against the yurt's lattice wall, beside the bed",
+    },
+  },
+  yurtMinibar: {
+    src: "/images/resort/yurt-2026-12/yurt-minibar.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-minibar.jpg",
+    position: "center",
+    alt: {
+      ru: "Мини-бар с холодильником, чайник, телефон и шкаф в юрте",
+      uz: "Yurtadagi muzlatgiçli mini-bar, çoynak, telefon va şkaf",
+      en: "Minibar fridge, kettle, phone and wardrobe in the yurt",
+    },
+  },
+  yurtSinkMirror: {
+    src: "/images/resort/yurt-2026-12/yurt-sink-mirror.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-sink-mirror.jpg",
+    // Чуть ниже центра — чтобы в обрезку вошла раковина, а не только зеркало.
+    position: "center 55%",
+    alt: {
+      ru: "Раковина и зеркало с подсветкой в санузле юрты",
+      uz: "Yurta hammomidagi qöl yuvgiç va yoritilgan oyna",
+      en: "Washbasin and a lit mirror in the yurt's bathroom",
+    },
+  },
+  yurtShower: {
+    src: "/images/resort/yurt-2026-12/yurt-shower.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-shower.jpg",
+    // Выше центра: по центру обрезка — пустая стена, лейка душа уходит за край.
+    position: "center 35%",
+    alt: {
+      ru: "Душ с тропической лейкой за стеклянной перегородкой",
+      uz: "Şişa tösiq ortidagi tropik duş",
+      en: "Rain shower behind a glass screen",
+    },
+  },
+  yurtTerraceView: {
+    src: "/images/resort/yurt-2026-12/yurt-terrace-view.jpg",
+    localSrc: "/images/resort/yurt-2026-12/yurt-terrace-view.jpg",
+    // Выше центра: иначе солнце и линия гор уходят за верхний край.
+    position: "center 35%",
+    alt: {
+      ru: "Вид с террасы юрты: заснеженный луг и горы",
+      uz: "Yurta terrasasidan manzara: qorli yaylov va toğlar",
+      en: "The view from the yurt terrace: a snowy meadow and the mountains",
+    },
+  },
 } satisfies Record<string, ImageAsset>;
 
 /**

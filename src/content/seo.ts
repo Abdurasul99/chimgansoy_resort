@@ -29,14 +29,14 @@ export const pageSeo = {
   },
   rooms: {
     title: {
-      ru: "Номера: глэмпинг и шале в горах",
-      uz: "Xonalar: toğlardagi glemping va şale",
-      en: "Rooms: glamping and chalets in the mountains",
+      ru: "Номера: глэмпинг, шале и юрта в горах",
+      uz: "Xonalar: toğlardagi glemping, şale va yurta",
+      en: "Rooms: glamping, chalets and a yurt in the mountains",
     },
     description: {
-      ru: "Глэмпинг на природе или просторное шале для компании — выберите формат и забронируйте ночь в горах Чимгана.",
-      uz: "Tabiat qöynidagi glemping yoki döstlar davrasi uçun keng şale — formatni tanlang va Çimyon toğlarida tunni bron qiling.",
-      en: "Glamping in nature or a spacious chalet for your group — pick a format and book a night in the Chimgan mountains.",
+      ru: "Глэмпинг на природе, просторное шале для компании или юрта с террасой на закат — выберите формат и забронируйте ночь в горах Чимгана.",
+      uz: "Tabiat qöynidagi glemping, döstlar davrasi uçun keng şale yoki quyoş botişiga qaragan terrasali yurta — formatni tanlang va Çimyon toğlarida tunni bron qiling.",
+      en: "Glamping in nature, a spacious chalet for your group or a yurt with a sunset terrace — pick a format and book a night in the Chimgan mountains.",
     },
   },
   services: {

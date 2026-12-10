@@ -114,10 +114,8 @@ function newYearNights(checkin: string, checkout: string): boolean {
 export function newYearPackageLine(): string {
   const ny = promotions.find((p) => p.slug === "new-year-package");
   if (!ny?.packagePrices) return "";
-  const rows = [
-    ...ny.packagePrices.map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} — ${sum(r.amount)} сум`),
-    `юрта на ${NEW_YEAR_YURT_PACKAGE.guests} — ${sum(NEW_YEAR_YURT_PACKAGE.amount)} сум`,
-  ];
+  // Юрта — третья строка packagePrices (с 10.12.2026, когда вышла её страница).
+  const rows = ny.packagePrices.map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} — ${sum(r.amount)} сум`);
   const kids = `Доп. гость сверх пакета, за весь пакет: дети ${extraGuestPricing.chargedFromAge}–${extraGuestPricing.adultFromAge - 1} лет — ${sum(NEW_YEAR_EXTRA_GUEST.child)} сум, с ${extraGuestPricing.adultFromAge} лет — ${sum(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно.`;
   return `Ночи 31.12 и 01.01 продаются только новогодним пакетом: 2 ночи 31.12–02.01, цена за весь пакет — ${rows.join(", ")}. ${kids} Без возврата и переноса. Онлайн пакет не бронируется — свободные домики и бронь через администратора: Telegram @chimgandarbaza или ${contacts.phone}.`;
 }

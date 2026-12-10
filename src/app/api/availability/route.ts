@@ -29,6 +29,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const EXELY_NAME: Record<string, string> = {
   glamping: "Глэмпинг A-frame",
   cottage: "Шале",
+  yurt: "Юрта",
 };
 
 export async function GET(req: Request) {

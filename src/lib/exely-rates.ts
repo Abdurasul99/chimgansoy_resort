@@ -17,6 +17,7 @@ import { checkAvailability } from "@/lib/exely";
 const EXELY_NAME: Record<string, string> = {
   glamping: "Глэмпинг A-frame",
   cottage: "Шале",
+  yurt: "Юрта",
 };
 
 function nextDay(iso: string): string {

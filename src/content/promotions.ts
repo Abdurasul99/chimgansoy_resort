@@ -109,9 +109,10 @@ export const NEW_YEAR_EXTRA_GUEST = { child: 2_500_000, adult: 4_000_000, freeTh
 
 /**
  * Новогодний пакет в юрте — «рабочий контекст» владельца (Роман, 05.12.2026):
- * юрта на 2 гостей, 14 000 000 за весь пакет. Пока только для ИИ-консьержа:
- * карточка пакета на сайте показывает глэмпинг и шале, а юрты на сайте ещё нет
- * (ждёт фото). Когда страница юрты выйдет — перенести строку в packagePrices.
+ * юрта на 2 гостей, 14 000 000 за весь пакет. До 10.12.2026 цену знал только
+ * ИИ-консьерж: страницы юрты не было (ждала фото). С фото юрта вышла на сайт,
+ * и строка стоит в packagePrices карточки — третьей, после глэмпинга и шале
+ * (stay-quote берёт цены пакета по этому порядку).
  */
 export const NEW_YEAR_YURT_PACKAGE = { amount: 14_000_000, guests: 2 } as const;
 const [glampingGuests, chaletGuests] = TWO_PLUS_ONE_SAVINGS.map((s) => s.guests);
@@ -121,10 +122,10 @@ export const promotions: Promotion[] = [
     // Зимний прайс курорта «Декабрь 2026 – март 2027», присланный владельцем
     // 01.12.2026 («залей акции, которых нет на сайте»). Цифры и состав — из
     // прайса, без правок по смыслу. Юрты в прайсе две строки; 01.12.2026
-    // владелец велел её не упоминать, и пакет собран из глэмпинга и шале.
-    // Цена пакета в юрте (05.12.2026) — в NEW_YEAR_YURT_PACKAGE выше; на
-    // карточку — когда выйдет страница юрты. Срок — последний день заезда, 31.12: после него
-    // карточка гаснет сама.
+    // владелец велел её не упоминать (не было фото), и пакет собрали из
+    // глэмпинга и шале. Цена пакета в юрте — от Романа 05.12.2026, на
+    // карточке с 10.12.2026, когда вышла страница юрты. Срок — последний
+    // день заезда, 31.12: после него карточка гаснет сама.
     slug: "new-year-package",
     until: "2026-12-31",
     badge: { ru: "31.12 – 02.01 · 2 ночи", uz: "31.12 – 02.01 · 2 keça", en: "Dec 31 – Jan 2 · 2 nights" },
@@ -142,6 +143,7 @@ export const promotions: Promotion[] = [
     packagePrices: [
       { label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" }, amount: 14_000_000, guests: 2 },
       { label: { ru: "Шале", uz: "Şale", en: "Chalet" }, amount: 28_000_000, guests: 4 },
+      { label: { ru: "Юрта", uz: "Yurta", en: "Yurt" }, ...NEW_YEAR_YURT_PACKAGE },
     ],
     howItWorks: {
       title: { ru: "Программа", uz: "Dastur", en: "The programme" },
@@ -166,21 +168,21 @@ export const promotions: Promotion[] = [
     terms: {
       ru: [
         "Цена — за весь пакет: 2 ночи, программа и завтраки 1 и 2 января",
-        "Глэмпинг — на 2 гостей, шале — на 4 гостей",
+        "Глэмпинг и юрта — на 2 гостей, шале — на 4 гостей",
         `Дополнительный гость за весь пакет: дети 5–11 лет — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно`,
         "Обычные посуточные доплаты и скидки на пакет не действуют",
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
         "Narx — butun paket uçun: 2 keça, dastur va 1- hamda 2-yanvar nonuştalari",
-        "Glemping — 2 mehmon uçun, şale — 4 mehmon uçun",
+        "Glemping va yurta — 2 mehmon uçun, şale — 4 mehmon uçun",
         `Butun paket uçun qöşimça mehmon: 5–11 yoşli bolalar — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} söm, 12 yoşdan — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} söm, ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} yoşgaça — bepul`,
         "Odatdagi kunlik qöşimça tölovlar va çegirmalar paketga amal qilmaydi",
         "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
       ],
       en: [
         "The price is for the whole package: 2 nights, the programme and breakfasts on January 1 and 2",
-        "Glamping for 2 guests, chalet for 4 guests",
+        "Glamping and the yurt for 2 guests, chalet for 4 guests",
         `Extra guest for the whole package: children 5–11 — ${fmt(NEW_YEAR_EXTRA_GUEST.child)} UZS, 12 and over — ${fmt(NEW_YEAR_EXTRA_GUEST.adult)} UZS, aged ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} and under — free`,
         "The usual per-night surcharges and discounts do not apply to the package",
         "Does not combine with other offers or special deals",

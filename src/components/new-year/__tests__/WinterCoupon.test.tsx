@@ -66,9 +66,12 @@ describe("карточки акций на главной", () => {
   it("новогодний пакет: цена за весь пакет и с гостя, программа; 01.01 карточки уже нет", () => {
     at("2026-12-10");
     render(<OffersSection locale="ru" />);
-    expect(screen.getByText("14 000 000")).toBeInTheDocument();
+    // Глэмпинг и юрта (с 10.12.2026, когда вышла страница юрты) — по
+    // 14 000 000 на двоих, шале — 28 000 000 на четверых: с гостя у всех 7 млн.
+    expect(screen.getAllByText("14 000 000")).toHaveLength(2);
     expect(screen.getByText("28 000 000")).toBeInTheDocument();
-    expect(screen.getAllByText("7 000 000")).toHaveLength(2);
+    expect(screen.getAllByText("7 000 000")).toHaveLength(3);
+    expect(screen.getByText("Юрта")).toBeInTheDocument();
     expect(screen.getByText(/в 14:00 праздничный плов на открытом огне/)).toBeInTheDocument();
     expect(screen.getAllByText(/дети 5–11 лет — 2 500 000 сум, от 12 лет — 4 000 000 сум/).length).toBeGreaterThan(0);
     expect(screen.getByText("−10%")).toBeInTheDocument();

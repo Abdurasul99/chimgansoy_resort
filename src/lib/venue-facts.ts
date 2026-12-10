@@ -6,7 +6,7 @@ import { rooms } from "@/content/rooms";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
-import { NEW_YEAR_EXTRA_GUEST, NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
+import { NEW_YEAR_EXTRA_GUEST, promotions } from "@/content/promotions";
 import {
   promoActive,
   promoBookable,
@@ -150,7 +150,7 @@ function promoBlock(today = todayTashkent()): string {
       .map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} гостей — ${money(r.amount)} сум (${money(Math.round(r.amount / r.guests))} сум с гостя)`)
       .join("; ");
     lines.push(
-      `  • «${nyPackage.title.ru}» — 2 ночи с 31.12.2026 по 02.01.2027, цена за ВЕСЬ пакет: ${prices}. Юрта на ${NEW_YEAR_YURT_PACKAGE.guests} гостей — ${money(NEW_YEAR_YURT_PACKAGE.amount)} сум за весь пакет. Входит: проживание 2 ночи; 31.12 с 20:00 гала-ужин, ведущий, DJ, шоу с Дедом Морозом и Снегурочкой, в 23:50 обратный отсчёт и салют, вечеринка после полуночи; 1.01 поздний завтрак, зимние развлечения (тюбинг, санки, снежная горка), в 14:00 праздничный плов на открытом огне; завтраки 1 и 2 января. Заезд 31.12 с 15:00, выезд 02.01 до 12:00. Марки напитков гала-ужина не называй. БЕЗ ВОЗВРАТА И ПЕРЕНОСА (праздничное предложение). Онлайн на эти даты не бронируется — только через администратора. Доп. гость за весь пакет: дети 5–11 лет — ${money(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${money(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно. Обычные посуточные доплаты и скидки (в том числе день рождения и раннее бронирование) на пакет НЕ действуют. Не суммируется с другими акциями. Свободные домики на эти даты подтверждает администратор.`,
+      `  • «${nyPackage.title.ru}» — 2 ночи с 31.12.2026 по 02.01.2027, цена за ВЕСЬ пакет: ${prices}. Входит: проживание 2 ночи; 31.12 с 20:00 гала-ужин, ведущий, DJ, шоу с Дедом Морозом и Снегурочкой, в 23:50 обратный отсчёт и салют, вечеринка после полуночи; 1.01 поздний завтрак, зимние развлечения (тюбинг, санки, снежная горка), в 14:00 праздничный плов на открытом огне; завтраки 1 и 2 января. Заезд 31.12 с 15:00, выезд 02.01 до 12:00. Марки напитков гала-ужина не называй. БЕЗ ВОЗВРАТА И ПЕРЕНОСА (праздничное предложение). Онлайн на эти даты не бронируется — только через администратора. Доп. гость за весь пакет: дети 5–11 лет — ${money(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${money(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет — бесплатно. Обычные посуточные доплаты и скидки (в том числе день рождения и раннее бронирование) на пакет НЕ действуют. Не суммируется с другими акциями. Свободные домики на эти даты подтверждает администратор.`,
     );
   }
   if (promotions.some((p) => p.slug === "early-booking")) {
@@ -271,7 +271,7 @@ export function promoBrief(today = todayTashkent()): string {
       .map((r) => `${r.label.ru.toLowerCase()} на ${r.guests} — ${money(r.amount)} сум`)
       .join(", ");
     lines.push(
-      `• «${ny.title.ru}»: 2 ночи с 31.12 по 02.01, цена за весь пакет: ${prices}. юрта на ${NEW_YEAR_YURT_PACKAGE.guests} — ${money(NEW_YEAR_YURT_PACKAGE.amount)} сум. 31.12 с 20:00 гала-ужин, ведущий, DJ, Дед Мороз и Снегурочка, в 23:50 обратный отсчёт и салют; 1.01 поздний завтрак, тюбинг, санки, снежная горка, в 14:00 плов; завтраки 1 и 2 января. Без возврата и переноса; бронь только через администратора, онлайн нельзя. Доп. гость за пакет: 5–11 лет — ${money(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${money(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет бесплатно. Скидки на пакет не действуют.`,
+      `• «${ny.title.ru}»: 2 ночи с 31.12 по 02.01, цена за весь пакет: ${prices}. 31.12 с 20:00 гала-ужин, ведущий, DJ, Дед Мороз и Снегурочка, в 23:50 обратный отсчёт и салют; 1.01 поздний завтрак, тюбинг, санки, снежная горка, в 14:00 плов; завтраки 1 и 2 января. Без возврата и переноса; бронь только через администратора, онлайн нельзя. Доп. гость за пакет: 5–11 лет — ${money(NEW_YEAR_EXTRA_GUEST.child)} сум, от 12 лет — ${money(NEW_YEAR_EXTRA_GUEST.adult)} сум, до ${NEW_YEAR_EXTRA_GUEST.freeThroughAge} лет бесплатно. Скидки на пакет не действуют.`,
     );
   }
   if (promotions.some((p) => p.slug === "early-booking")) {

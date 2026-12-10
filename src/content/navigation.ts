@@ -59,6 +59,7 @@ const ALL_FOOTER = [
       { href: "/nomera", label: { ru: "Номера", uz: "Xonalar", en: "Rooms" } },
       { href: "/nomera/glamping", label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" } },
       { href: "/nomera/cottage", label: { ru: "Шале", uz: "Şale", en: "Chalet" } },
+      { href: "/nomera/yurt", label: { ru: "Юрта", uz: "Yurta", en: "Yurt" } },
       { href: "/nomera/pool", label: { ru: "Бассейн", uz: "Basseyn", en: "Pool" } },
       { href: "/bron", label: { ru: "Забронировать", uz: "Bron qiliş", en: "Book now" } },
       { href: "/novosti", label: { ru: "Новости", uz: "Yangiliklar", en: "News" } },
