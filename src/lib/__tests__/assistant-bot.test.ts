@@ -11,7 +11,20 @@ vi.mock("@/lib/site-overrides", async (orig) => {
   return { ...real, readOverrides: async () => real.EMPTY };
 });
 
-import { acceptsBookingOffer, asksLegalLink, dropContactRedirects, dropSiteLinks, ordersChatIds, parseEmail, parseName, parsePhone, wantsToBook } from "@/lib/assistant-booking";
+import {
+  acceptsBookingOffer,
+  asksLegalLink,
+  chosenOption,
+  dropContactRedirects,
+  dropModelBookingOffer,
+  dropSiteLinks,
+  offersBooking,
+  ordersChatIds,
+  parseEmail,
+  parseName,
+  parsePhone,
+  wantsToBook,
+} from "@/lib/assistant-booking";
 import {
   adminLink,
   asksWhoAnswers,
@@ -721,6 +734,72 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     expect(button(sent().at(-1)!).text).toBe("👤 Написать администратору");
   });
 
+  describe("домик гость уже выбрал — «Какой домик бронируем?» не спрашиваем (владелец, 10.12.2026)", () => {
+    const THREE = {
+      ...META,
+      kids: [],
+      guestsRu: "2 взр.",
+      options: [
+        { slug: "glamping" as const, houses: 1, amount: 1_850_000, approx: false, package: false },
+        { slug: "yurt" as const, houses: 1, amount: 2_050_000, approx: false, package: false },
+        { slug: "cottage" as const, houses: 1, amount: 3_700_000, approx: false, package: false },
+      ],
+    };
+    beforeEach(() => {
+      answerConcierge.mockResolvedValue({ ok: true, reply: "Юрта на завтра свободна — 2 050 000 сум за ночь.", booking: THREE });
+    });
+
+    it("прод: «бронь на юрту на завтра» → «2 взрослых и всё» → «да» — сразу оплата юрты", async () => {
+      await handleAssistantUpdate(msg("нужно оформить бронь на юрту на завтра"));
+      await handleAssistantUpdate(msg("2 взрослых и всё"));
+      await handleAssistantUpdate(msg("да"));
+      expect(last()).toMatch(/^💳 Оплата: Юрта — 2 050 000 сум\. Предоплата 50% — 1 025 000 сум/);
+      expect(sent().map((c) => String(c.body.text))).not.toContain("Какой домик бронируем? 👇");
+    });
+
+    it("домик назван в самом «да» — «да, давайте шале»", async () => {
+      await handleAssistantUpdate(msg("что свободно на 20 декабря?"));
+      await handleAssistantUpdate(msg("да, давайте шале"));
+      expect(last()).toMatch(/^💳 Оплата: Шале — 3 700 000 сум/);
+    });
+
+    it("последний названный домик главнее: спросил юрту, потом «а глэмпинг?»", async () => {
+      await handleAssistantUpdate(msg("юрта на 20 декабря"));
+      await handleAssistantUpdate(msg("а глэмпинг сколько?"));
+      await handleAssistantUpdate(msg("да"));
+      expect(last()).toMatch(/^💳 Оплата: Глэмпинг A-frame — 1 850 000 сум/);
+    });
+
+    it("назвал два домика или ни одного — выбор кнопками", async () => {
+      await handleAssistantUpdate(msg("юрта или шале — что лучше на 20 декабря?"));
+      await handleAssistantUpdate(msg("да"));
+      expect(last()).toBe("Какой домик бронируем? 👇");
+      expect(callbacks(sent().at(-1)!)).toEqual(["bk:o:0", "bk:o:1", "bk:o:2", "bk:x"]);
+    });
+
+    it("модель сама спросила «Готовы оформить бронь?» под ценой — у гостя одно предложение заявки, от бота", async () => {
+      answerConcierge.mockResolvedValue({
+        ok: true,
+        reply:
+          "Юрта — 2 050 000 сум за ночь.\n\nПредоплата 50% — 1 025 000 сум.\n\nГотовы оформить бронь? Сейчас откроется форма для внесения ваших данных.",
+        booking: THREE,
+      });
+      await handleAssistantUpdate(msg("юрта на 20 декабря"));
+      expect(last()).toBe(
+        "Юрта — 2 050 000 сум за ночь.\n\nПредоплата 50% — 1 025 000 сум.\n\n📝 Хотите, приму заявку на бронь? Наши коллеги свяжутся с вами, подтвердят бронь и получение оплаты. Просто напишите «да».",
+      );
+    });
+
+    it("цена была раньше, модель без нового расчёта спросила «Готовы подтвердить бронирование?» — «да» ведёт в заявку", async () => {
+      await handleAssistantUpdate(msg("юрта на 20 декабря"));
+      answerConcierge.mockResolvedValue({ ok: true, reply: "Для двоих взрослых юрта подходит. Готовы подтвердить бронирование?" });
+      await handleAssistantUpdate(msg("2 взрослых и всё"));
+      await handleAssistantUpdate(msg("да"));
+      expect(last()).toMatch(/^💳 Оплата: Юрта — 2 050 000 сум/);
+      expect(answerConcierge).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it("узбекский гость — анкета новой латиницей", async () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: { ...META, options: [META.options[1]] } });
     const uz = (text: string) => handleAssistantUpdate(msg(text, { from: { id: GUEST, language_code: "uz" } }));
@@ -761,6 +840,45 @@ describe("анкета заявки — что считается ответом
     for (const no of ["хочу забронировать на 25 декабря", "как забронировать?", "бронь действительна?"]) {
       expect(wantsToBook(no), no).toBe(false);
     }
+  });
+});
+
+describe("предложение заявки и выбор домика — по словам, без ИИ (10.12.2026)", () => {
+  const opt = (slug: "glamping" | "cottage" | "yurt") => ({ slug, houses: 1, amount: 1, approx: false, package: false });
+  const ALL = [opt("glamping"), opt("yurt"), opt("cottage")];
+
+  it("домик — из последнего сообщения, где назван ровно один", () => {
+    expect(chosenOption(["да", "2 взрослых и всё", "нужно оформить бронь на юрту на завтра"], ALL)?.slug).toBe("yurt");
+    expect(chosenOption(["ha", "ertaga yurtani bron qilmoqçiman"], ALL)?.slug).toBe("yurt");
+    expect(chosenOption(["yes", "the A-frame for 18 December"], ALL)?.slug).toBe("glamping");
+    expect(chosenOption(["да", "а шале?", "юрта на 20 декабря"], ALL)?.slug).toBe("cottage");
+    // Два домика в одном сообщении, домика нет в расчёте, домик не назван — спросим.
+    expect(chosenOption(["да", "юрта или шале?"], ALL)).toBeUndefined();
+    expect(chosenOption(["да", "хочу юрту"], [opt("glamping"), opt("cottage")])).toBeUndefined();
+    expect(chosenOption(["да", "что свободно на завтра?"], ALL)).toBeUndefined();
+  });
+
+  it("модель предложила бронь — да; «есть вопросы по бронированию?» — нет", () => {
+    for (const yes of ["Готовы подтвердить бронирование?", "Оформить заявку?", "Bron qilish uchun arizani shu yerda rasmiylashtirishni istaysizmi?", "Would you like to proceed with the booking?"]) {
+      expect(offersBooking(`Юрта — 2 050 000 сум. ${yes}`), yes).toBe(true);
+    }
+    for (const no of ["Юрта — 2 050 000 сум.", "Есть вопросы по бронированию?", "Сколько вас будет?", "Бронь действительна только после оплаты."]) {
+      expect(offersBooking(no), no).toBe(false);
+    }
+  });
+
+  it("своё предложение модели под ценой убираем, суммы и вопрос о гостях оставляем", () => {
+    expect(dropModelBookingOffer("Юрта — 2 050 000 сум.\n\nЕсли хотите забронировать, напишите, и мы оформим заявку прямо здесь 😊")).toBe(
+      "Юрта — 2 050 000 сум.",
+    );
+    expect(
+      dropModelBookingOffer("Yurt — 2 050 000 UZS.\n\nWould you like to proceed with the booking? Please let us know how many guests will be staying."),
+    ).toBe("Yurt — 2 050 000 UZS.\n\nPlease let us know how many guests will be staying.");
+    expect(dropModelBookingOffer("Yurta — 2 050 000 söm.\n\nAgar ma'qul bölsa, bron qiliş uçun arizani hoziroq rasmiylaştirişimiz mumkin!")).toBe(
+      "Yurta — 2 050 000 söm.",
+    );
+    const kept = "Для подтверждения брони вносится предоплата 50% (1 025 000 сум).\nБронь действительна только после оплаты.\nСколько вас будет и будут ли дети?";
+    expect(dropModelBookingOffer(kept)).toBe(kept);
   });
 });
 

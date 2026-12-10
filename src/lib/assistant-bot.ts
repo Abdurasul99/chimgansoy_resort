@@ -12,6 +12,7 @@ import {
   adminOrderHtml,
   agrees,
   amountText,
+  chosenOption,
   BOOKING_COPY,
   cancelsBooking,
   datesText,
@@ -30,8 +31,10 @@ import {
   acceptsBookingOffer,
   asksLegalLink,
   dropContactRedirects,
+  dropModelBookingOffer,
   dropSiteLinks,
   legalLinks,
+  offersBooking,
   type BookingDraft,
 } from "@/lib/assistant-booking";
 import {
@@ -832,7 +835,11 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   const site = dropSiteLinks(out.reply, asksLegalLink(text));
   const redirects = dropContactRedirects(site.text);
   const page = { text: redirects.text, removed: site.removed || redirects.removed, booking: site.booking || redirects.booking };
-  const reply = page.text || (page.booking ? BOOKING_COPY[s.lang].bookHint : copy(s.lang, "askAgain"));
+  // Ответ с ценой — под ним предложение заявки от бота; такое же предложение
+  // модели над ним — повтор (проверка 10.12.2026), его убираем.
+  const bookOffer = !cancel && Boolean(out.booking);
+  const body = page.text || (page.booking ? BOOKING_COPY[s.lang].bookHint : copy(s.lang, "askAgain"));
+  const reply = bookOffer ? dropModelBookingOffer(body) : body;
   if (page.removed) console.log(`[assistant-bot] chat ${chatId}: из ответа убрана отсылка на сайт или к контактам`);
   s.history = normalizeHistory([...history, { role: "assistant", content: reply }]);
   s.at = Date.now();
@@ -843,12 +850,18 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   // Ответ с ценами — предложение заявки на бронь (владелец, 09.12.2026); оно
   // главнее предложения фото: «да» в ответ одно.
   if (out.booking) s.quote = { meta: out.booking, at: s.at };
-  const bookOffer = !cancel && Boolean(out.booking);
-  if (bookOffer) s.bookOfferAt = s.at;
+  // Цена посчитана раньше, а модель сама спросила «Готовы подтвердить
+  // бронирование?» — «да» на это тоже ведёт в заявку (проверка 10.12.2026:
+  // уходило консьержу). Своё предложение заявки не дописываем — вопрос уже есть.
+  const quoteFresh = Boolean(s.quote) && s.at - s.quote!.at < HISTORY_TTL_MS;
+  const modelOffer = !cancel && !bookOffer && quoteFresh && offersBooking(reply);
+  if (bookOffer || modelOffer) s.bookOfferAt = s.at;
   const offerSets =
-    !bookOffer && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS ? photoOffer(reply) : [];
+    !bookOffer && !modelOffer && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS
+      ? photoOffer(reply)
+      : [];
   // Вырезали «бронируйте на сайте», а цен в ответе нет — как оставить заявку здесь.
-  const hint = !bookOffer && !cancel && page.booking && page.text ? `\n\n${esc(BOOKING_COPY[s.lang].bookHint)}` : "";
+  const hint = !bookOffer && !modelOffer && !cancel && page.booking && page.text ? `\n\n${esc(BOOKING_COPY[s.lang].bookHint)}` : "";
   let offer = bookOffer ? `\n\n${esc(BOOKING_COPY[s.lang].offer)}` : hint;
   if (offerSets.length) {
     offer = `\n\n${esc(copy(s.lang, offerSets[0] === "restaurant" ? "offerRestaurant" : "offerCabins"))}`;
@@ -919,7 +932,7 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   const quoteFresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
   const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && acceptsBookingOffer(text);
   if (quoteFresh && (yesToBooking || wantsToBook(text))) {
-    await startBooking(chatId);
+    await startBooking(chatId, text);
     return true;
   }
   if (offer && Date.now() - offer.at < PHOTO_OFFER_TTL_MS && saysYes(text)) {
@@ -974,10 +987,13 @@ function bookingActive(s: ChatState): boolean {
   return Boolean(s.booking);
 }
 
-async function startBooking(chatId: number): Promise<void> {
+/** text — «да» / «хочу забронировать юрту»: в нём тоже может быть выбор домика. */
+async function startBooking(chatId: number, text: string): Promise<void> {
   const s = chat(chatId);
   const meta = s.quote!.meta;
-  const one = meta.options.length === 1 ? meta.options[0] : undefined;
+  // Гость сам назвал домик («бронь на юрту») — «Какой домик бронируем?» не спрашиваем.
+  const said = [text, ...s.history.filter((m) => m.role === "user").map((m) => m.content).reverse()];
+  const one = meta.options.length === 1 ? meta.options[0] : chosenOption(said, meta.options);
   s.booking = { step: one ? "consent" : "room", meta, option: one, at: Date.now() };
   await askStep(chatId);
 }

@@ -304,6 +304,43 @@ function guestMentionedKids(history: ChatMsg[]): boolean {
   return history.some((m) => m.role === "user" && KID_WORDS.test(toOldUzbek(m.content.toLowerCase())));
 }
 
+/*
+ * Гость сам сказал, кто едет. Владелец, 10.12.2026: «если у нас только два
+ * взрослых — не спрашивай, есть ли дети». Прод: «2 взрослых и всё» — и под
+ * ценой снова «Будут ли с вами дети?», потому что слова «дети» гость не писал.
+ */
+const PARTY = new RegExp(
+  [
+    // «2 взрослых», «3 чел», «2-х взрослых», «2 katta», «2 ta kishi», «2 adults»
+    String.raw`\d+\s*(-?х\s*)?(взросл|взр\b|чел\b|человек|гост|персон|старш|мужчин|женщин|katta|kishi|nafar|odam|mehmon|adults?\b|people|persons?\b|guests?\b|pax\b|grown)`,
+    String.raw`(один|одна|двое|двух|два|две|трое|троих|трех|три|четверо|четыре|пятеро|пять|шестеро|шесть)\s+(взросл|человек|гост|персон|старш)`,
+    String.raw`(bir|ikki|uch|to'rt|besh|olti)\s+(ta\s+)?(katta|kishi|nafar|odam|mehmon)`,
+    String.raw`(one|two|three|four|five|six)\s+(adults?|people|persons|guests|grown)`,
+    String.raw`вдвоем|втроем|вчетвером|впятером|вшестером|нас\s+(двое|трое|четверо|пятеро|шестеро|\d+)|на\s+(двоих|троих|четверых|пятерых|одного)|я\s+(один|одна)\b|только\s+(взрослые|мы\b)`,
+    String.raw`ikkimiz|uchimiz|to'rtimiz|beshimiz|faqat\s+kattalar`,
+    String.raw`two of us|for (two|2)\b|just us|only us|a couple\b|adults only|only adults|just (me|myself)\b`,
+  ].join("|"),
+  "i",
+);
+const NO_KIDS =
+  /без\s+(детей|ребен|ребён)|детей\s+(нет|не\s+будет)|нет\s+детей|дети\s+не\s+(едут|будут|поедут)|bolalarsiz|bolasiz|bola(lar)?\s+(yo'q|yoq|bo'lmaydi)|no\s+(kids|children|child)\b|without\s+(kids|children)/i;
+
+function guestText(m: ChatMsg): string {
+  return toOldUzbek(m.content.toLowerCase().replace(/ё/g, "е").replace(/[‘’ʻ`]/g, "'"));
+}
+
+/**
+ * Состав уже известен — про детей не спрашиваем: гость сказал «без детей» или
+ * назвал, сколько их едет («2 взрослых и всё», «нас двое», «на двоих»), не
+ * упомянув детей. «2 взрослых и 2 детей» без возраста — не известен: нужен
+ * возраст.
+ */
+export function partyKnown(history: ChatMsg[]): boolean {
+  const said = history.filter((m) => m.role === "user").map(guestText);
+  if (said.some((t) => NO_KIDS.test(t))) return true;
+  return said.some((t) => PARTY.test(t)) && !guestMentionedKids(history);
+}
+
 /**
  * Что из «спроси о детях и назови их цены» модель уже сделала.
  *
@@ -322,7 +359,10 @@ const KID_AGES = new RegExp(
 
 // «Если планируете детей, уточните их возраст…» — тоже вопрос (прод, 08.12.2026:
 // иначе строка про детей шла второй раз).
-const KID_ASK = /\?|подскажите|скажите|напишите|сообщите|уточните|укажите|ayting|aytib\s+bering|yozing|tell\s+me|let\s+me\s+know/i;
+// «please let us know their ages» (проверка 10.12.2026: под ним шёл второй
+// вопрос о детях от кода), «yoşini aytsangiz».
+const KID_ASK =
+  /\?|подскажите|скажите|напишите|сообщите|уточните|укажите|ayting|aytsangiz|aytib\s+bering|yozing|tell\s+(me|us)|let\s+(me|us)\s+know/i;
 
 /** askLine — строка ответа, где модель спросила про детей; -1 — не спросила. */
 function kidsCovered(reply: string): { askLine: number; priced: boolean } {
@@ -553,6 +593,7 @@ export async function answerConcierge(
     const toolsUsed = new Set<string>();
     let booking: BookingMeta | undefined;
     let kidsAsk: "stay" | "new_year" | null = null;
+    const party = partyKnown(history);
     if (msg?.tool_calls?.length) {
       msg.tool_calls.forEach((tc) => tc.function?.name && toolsUsed.add(tc.function.name));
       messages.push(msg);
@@ -603,9 +644,13 @@ export async function answerConcierge(
                     ),
                   }
                 : { ok: false, error: "unknown_tool" };
-        // Шахматка посчитана без детей — гость о них ещё не сказал.
+        // Шахматка посчитана без детей — гость о них ещё не сказал. Сказал, кто
+        // едет («2 взрослых и всё»), — правило «спроси про детей» модели не даём.
         if (name === "check_availability") booking = bookingMeta(result) ?? booking;
-        if (name === "check_availability" && "children_rules" in result) kidsAsk = "new_year" in result ? "new_year" : "stay";
+        if (name === "check_availability" && "children_rules" in result) {
+          if (party) delete (result as Record<string, unknown>).children_rules;
+          else kidsAsk = "new_year" in result ? "new_year" : "stay";
+        }
         const content = JSON.stringify(result);
         room -= content.length;
         spare -= content.length;

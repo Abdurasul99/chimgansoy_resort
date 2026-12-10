@@ -277,6 +277,82 @@ export function wantsToBook(text: string): boolean {
   );
 }
 
+const ROOM_WORDS: [BookingOption["slug"], RegExp][] = [
+  ["glamping", /(глэмп|глемп|glamp|glemp|a ?frame|а ?фрейм|шалаш)/],
+  ["cottage", /(шале|chalet|shale|коттедж|cottage)/],
+  ["yurt", /(юрт|yurt|o'tov)/],
+];
+
+/**
+ * Домик, который гость уже выбрал сам. Владелец, 10.12.2026: «если он
+ * подтвердил, что хочет юрту, нельзя переспрашивать, какой домик бронируем».
+ * Расчёт Exely всегда приносит все свободные домики, поэтому выбор — по словам
+ * гостя: последнее его сообщение, где назван ровно один домик из расчёта.
+ * Названо два («юрта или шале?») или домика нет в расчёте — спросим кнопками.
+ *
+ * texts — сообщения гостя, от последнего к первому.
+ */
+export function chosenOption(texts: string[], options: BookingOption[]): BookingOption | undefined {
+  for (const text of texts) {
+    const t = norm(text);
+    const named = ROOM_WORDS.filter(([, re]) => re.test(t)).map(([slug]) => slug);
+    if (!named.length) continue;
+    const hits = named.length === 1 ? options.filter((o) => o.slug === named[0]) : [];
+    return hits.length === 1 ? hits[0] : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Модель сама предложила бронь: «Готовы подтвердить бронирование?», «Оформить
+ * заявку?» (проверка 10.12.2026). Тогда «да» гостя — тоже согласие на заявку,
+ * а не новый вопрос консьержу.
+ */
+export function offersBooking(reply: string): boolean {
+  return reply
+    .split(/(?<=[.!?])\s+|\n+/)
+    .some(
+      (s) =>
+        s.includes("?") &&
+        /(заявк|заброниру|бронируем|оформ\p{L}*\s+брон|подтверд\p{L}*\s+брон|bron\s*qil|ariza|\bbook\b|booking|reserv)/iu.test(toOldUzbek(s)) &&
+        // «Есть вопросы по бронированию?» — «да» на него не согласие на заявку.
+        !/(вопрос|savol|question)/iu.test(s),
+    );
+}
+
+const OFFER_TOPIC =
+  /(заявк|заброниру|бронируем|оформ\p{L}*\s+(бронь|брони|бронирование)|подтверд\p{L}*\s+(бронь|брони|бронирование)|bron\s*qil|ariza|\bbook\b|make a (booking|reservation)|(the|your) (booking|reservation)\b|\breserve\b)/iu;
+const OFFER_INVITE =
+  /(\?|напиши|дайте знать|сообщите|готов|хотите|можем|оформим|примем|продолжим|istaysiz|mumkin|yozing|xabar bering|would you like|shall|let (me|us) know|ready|want to|reply|write)/iu;
+/** «Сейчас откроется форма для внесения ваших данных» — формы нет, есть вопрос бота. */
+const FORM_PROMISE = /(откро\p{L}*\s+форм|форм[аеуы]\s+для\s+(внесени|заполнени|ввода)|forma\s+oçil|form will open)/iu;
+
+/**
+ * Под ответом с ценой бот сам пишет «📝 Хотите, приму заявку на бронь?». Своё
+ * предложение модели («Готовы оформить бронь? Сейчас откроется форма…», «Если
+ * хотите забронировать, напишите…») стояло прямо над ним — гость читал одно и
+ * то же дважды (проверка 10.12.2026). Убираем фразы-приглашения без цифр;
+ * фразы с суммами и сроками (предоплата, отмена) остаются.
+ */
+export function dropModelBookingOffer(reply: string): string {
+  const keep = (s: string) =>
+    !(
+      FORM_PROMISE.test(s) ||
+      (!/\d/.test(s) && OFFER_TOPIC.test(toOldUzbek(s)) && OFFER_INVITE.test(s) && !/(вопрос|savol|question)/iu.test(s))
+    );
+  const lines = reply.split("\n").map((line) => {
+    if (!line.trim()) return line;
+    const kept = line.split(/(?<=[.!?…])\s+/).filter(keep).join(" ");
+    return kept.trim() ? kept : null;
+  });
+  const out = lines
+    .filter((l): l is string => l !== null)
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return out || reply;
+}
+
 /** ФИО: буквы, от двух слов. */
 export function parseName(text: string): string | null {
   const t = text.trim().replace(/\s+/g, " ");

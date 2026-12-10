@@ -297,6 +297,47 @@ describe("вопрос о детях после шахматки — всегд�
     expect(counted.ok && counted.reply).not.toMatch(/👶/);
   });
 
+  it("гость сказал, кто едет, — «2 взрослых и всё»: ни строки от кода, ни правила «спроси про детей» модели (владелец, 10.12.2026)", async () => {
+    const toolResult = () => seen.bodies.at(-1)!.messages.find((m) => m.role === "tool")?.content ?? "";
+    seen.reply = priced;
+    // Прод 10.12.2026: юрта на завтра → «2 взрослых и всё» → под ценой снова «Будут ли с вами дети?».
+    const dialog = await answerConcierge(
+      [
+        { role: "user", content: "нужно оформить бронь на юрту на завтра" },
+        { role: "assistant", content: "Юрта свободна. Сколько вас будет?" },
+        { role: "user", content: "2 взрослых и всё" },
+      ],
+      "ru",
+    );
+    expect(dialog.ok && dialog.reply).not.toMatch(/👶/);
+    expect(toolResult()).not.toMatch(/children_rules/);
+
+    for (const [q, lang] of [
+      ["Сколько стоит шале на 20-21 декабря на двоих?", "ru"],
+      ["Нас трое взрослых, шале на 20 декабря", "ru"],
+      ["20-dekabrga şale, 2 katta, boşqa hech kim", "uz"],
+      ["Chalet for 20 December, just 2 adults", "en"],
+    ] as const) {
+      seen.quote = { ok: true, children_rules: "спроси про детей" };
+      const out = await answerConcierge([{ role: "user", content: q }], lang);
+      expect(out.ok && out.reply, q).not.toMatch(/👶/);
+      expect(toolResult(), q).not.toMatch(/children_rules/);
+    }
+  });
+
+  it("«2 взрослых и 2 детей» без возраста — правило модели остаётся: нужен возраст", async () => {
+    seen.reply = priced;
+    await ask("Шале на 20 декабря, 2 взрослых и 2 детей");
+    expect(seen.bodies.at(-1)!.messages.find((m) => m.role === "tool")?.content).toMatch(/children_rules/);
+  });
+
+  it("«please let us know their ages» — модель уже спросила о детях, второго вопроса нет", async () => {
+    seen.reply =
+      "The chalet is free — 3 400 000 UZS.\n\nIf you are traveling with children, please let us know their ages: children aged 0–4 stay free; 5–11 — 400 000 UZS per night for an extra bed.";
+    const out = await answerConcierge([{ role: "user", content: "I want to book the chalet for 20 December" }], "en");
+    expect(out.ok && out.reply).not.toMatch(/👶/);
+  });
+
   it("«Если планируете детей, уточните их возраст» — это вопрос: второго не добавляем, только цены", async () => {
     // Прод 08.12.2026 («номера на завтра»): вопрос о детях шёл дважды.
     seen.reply = `Шале свободно — 3 400 000 сум.\n\nЕсли планируете детей, уточните их возраст — посчитаю точно.  \n\nЗабронировать можно на [странице бронирования](/ru/bron).\n\n${DISCLAIMER.ru}`;
