@@ -70,8 +70,13 @@ function fileFor(key) {
     const dst = path.join(OUT, name);
 
     before += fs.statSync(src).size;
+    // Кадр с телефона (9:16, юрта 10.12.2026) на высоте ленты — полоска
+    // в 140 px шириной среди карточек 3:4 и 3:2. Такие обрезаются до 3:4
+    // по центру, как остальные вертикальные кадры ленты.
+    const { width: w0, height: h0 } = await sharp(src).metadata();
+    const narrow = w0 && h0 && w0 / h0 < 0.7;
     await sharp(src)
-      .resize({ height: 560, withoutEnlargement: true })
+      .resize(narrow ? { width: 420, height: 560, fit: "cover", position: "centre" } : { height: 560, withoutEnlargement: true })
       .jpeg({ quality: 76, progressive: true, mozjpeg: true })
       .toFile(dst);
     const meta = await sharp(dst).metadata();

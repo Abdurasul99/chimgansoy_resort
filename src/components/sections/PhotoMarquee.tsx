@@ -31,10 +31,19 @@ import { text } from "@/lib/localize";
  * tower crane in the sky, which nobody had caught while it sat in a strip
  * that never stops moving.
  */
+/*
+ * 10.12.2026, владелец по скриншоту ленты: убрать терраса шале крупным планом
+ * (chaletDuskFacade), голую вершину без курорта (mountainRidge) и пустую
+ * дорогу между домиками (galPathway) — «заменить их на юрту». На их места —
+ * три интерьера юрты, каждый между двумя наружными кадрами, чтобы ряд не
+ * слипся в бежевое пятно (см. выше). Кровать под куполом (yurtBedCrown) —
+ * карточка юрты в «Проживании», вид с террасы и стену-решётку забрала
+ * «Фотогалерея»: один кадр — одна зона.
+ */
 const ROW_A = [
-  "chaletDuskFacade",
+  "yurtBedCurtains",
   "chaletLawn",
-  "mountainRidge",
+  "yurtArmchairsTv",
   "chaletRowTall",
   "aframeTwoPeaks",
   "chaletExterior",
@@ -45,7 +54,7 @@ const ROW_B = [
   "chaletDining",
   "galTopchanRidge",
   "aframeLounge",
-  "galPathway",
+  "yurtBedTv",
   "galTopchanRow",
 ] as const;
 

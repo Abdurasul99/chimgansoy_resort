@@ -225,7 +225,9 @@ export default async function HomePage({ params }: PageProps) {
             </ButtonLink>
           </div>
 
-          <RoomCatalog locale={locale} limit={2} priceChips={priceChips} />
+          {/* Три домика в ряд: глэмпинг, шале и юрта (владелец, 10.12.2026 —
+              «добавить третью, как юрта»). */}
+          <RoomCatalog locale={locale} limit={3} priceChips={priceChips} />
 
           {/* Ресторан, пикник-зона и тюбинг — под домиками, тем же видом
               карточек (оператор, 30.09.2026). Ресторан — крупным баннером:

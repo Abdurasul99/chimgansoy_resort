@@ -63,13 +63,14 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
     [bookableRooms],
   );
   // No filter on a truncated list (the homepage passes `limit`): filtering a
-  // grid that is already cut to two cards reads as broken — "Все" shows fewer
+  // grid that is already cut short reads as broken — "Все" shows fewer
   // rooms than there are, and one filter shows one card. /nomera keeps them.
   const showFilter = limit === undefined && new Set(bookableRooms.map((room) => room.category)).size > 1;
   const visibleRooms = useMemo(() => {
     const filtered = filter === "all" ? bookableRooms : bookableRooms.filter((room) => room.category === filter);
     return typeof limit === "number" ? filtered.slice(0, limit) : filtered;
   }, [filter, limit, bookableRooms]);
+  const three = visibleRooms.length === 3;
 
   return (
     <div>
@@ -93,7 +94,10 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
         </div>
       )}
 
-      <div className="grid gap-5 sm:gap-8 lg:grid-cols-2">
+      {/* Три карточки — в один ряд (глэмпинг, шале, юрта; владелец 10.12.2026),
+          иначе третья висела бы одна под двумя. В узкой колонке карточка
+          собраннее: ниже кадр, мельче заголовок, кнопки друг под другом. */}
+      <div className={`grid gap-5 sm:gap-8 ${three ? "lg:grid-cols-3 lg:gap-6" : "lg:grid-cols-2"}`}>
         {visibleRooms.map((room) => {
           const photos = roomGalleryOf(room);
           const perks = includedPerks(room);
@@ -101,7 +105,7 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
           return (
             <article
               key={room.slug}
-              className="editorial-card group relative overflow-hidden rounded-3xl bg-[var(--mountain)] shadow-[var(--shadow-card)]"
+              className="editorial-card group relative flex flex-col overflow-hidden rounded-3xl bg-[var(--mountain)] shadow-[var(--shadow-card)]"
             >
               {/* Вся съёмка домика — лентой, листается свайпом влево-вправо
                   (оператор, 30.09.2026: «чтобы через свайп лево-право галерея
@@ -113,6 +117,7 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
                 title={text(room.title, locale)}
                 locale={locale}
                 onOpen={(index) => setGallery({ slug: room.slug, index })}
+                compact={three}
               >
 
                 {/* Floating price badge */}
@@ -127,14 +132,14 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
                     area) instead of floating over the roofline. */}
 
                 {/* Room title overlay */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+                <div className={`pointer-events-none absolute inset-x-0 bottom-0 p-6 text-white sm:p-8 ${three ? "lg:p-6" : ""}`}>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">{text(room.eyebrow, locale)}</p>
-                  <h3 className="mt-2 font-serif text-4xl font-bold leading-tight sm:text-5xl">{text(room.title, locale)}</h3>
+                  <h3 className={`mt-2 font-serif text-4xl font-bold leading-tight sm:text-5xl ${three ? "lg:text-4xl xl:text-[2.6rem]" : ""}`}>{text(room.title, locale)}</h3>
                 </div>
               </SwipeGallery>
 
               {/* Info block */}
-              <div className="room-info-block bg-[var(--paper)] px-6 pb-6 pt-5 sm:px-8 sm:pb-8">
+              <div className={`room-info-block flex flex-1 flex-col bg-[var(--paper)] px-6 pb-6 pt-5 sm:px-8 sm:pb-8 ${three ? "lg:px-6 lg:pb-6" : ""}`}>
                 <p className="text-sm leading-7 text-[var(--muted)]">{text(room.shortDescription, locale)}</p>
 
                 {/* Capacity + size pills */}
@@ -160,7 +165,7 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
                 </div>
 
                 {/* Amenities */}
-                <ul className="mt-5 grid gap-1.5 text-sm text-[var(--muted)] sm:grid-cols-2">
+                <ul className={`mt-5 grid gap-1.5 text-sm text-[var(--muted)] sm:grid-cols-2 ${three ? "lg:grid-cols-1" : ""}`}>
                   {list(room.amenities, locale).slice(0, 4).map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <Icon name="check" className="h-3.5 w-3.5 shrink-0 text-[var(--green)]" />
@@ -197,8 +202,9 @@ export function RoomCatalog({ locale, limit, priceChips = {} }: RoomCatalogProps
                   </div>
                 )}
 
-                {/* CTAs */}
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                {/* CTAs — прижаты к низу: в ряду карточки одной высоты, и кнопки
+                    стоят на одной линии, сколько бы строк ни было выше. */}
+                <div className={`mt-auto flex flex-col gap-3 pt-6 sm:flex-row ${three ? "lg:flex-col" : ""}`}>
                   <ButtonLink href={localizePath(locale, `/nomera/${room.slug}`)} variant="secondary" className="btn-press">
                     {dict.details}
                   </ButtonLink>
@@ -255,12 +261,15 @@ function SwipeGallery({
   title,
   locale,
   onOpen,
+  compact = false,
   children,
 }: {
   photos: ImageAsset[];
   title: string;
   locale: Locale;
   onOpen: (index: number) => void;
+  /** Карточка в ряду из трёх: кадр ниже, чтобы узкая колонка не стала башней. */
+  compact?: boolean;
   children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -281,7 +290,7 @@ function SwipeGallery({
   };
 
   return (
-    <div className="relative h-[65vw] max-h-[500px] min-h-[260px] overflow-hidden sm:min-h-[320px]">
+    <div className={`relative h-[65vw] max-h-[500px] min-h-[260px] overflow-hidden sm:min-h-[320px] ${compact ? "lg:max-h-[420px]" : ""}`}>
       <div
         ref={track}
         onScroll={onScroll}

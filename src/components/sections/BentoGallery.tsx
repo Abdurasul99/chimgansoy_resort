@@ -20,57 +20,58 @@ type Cell = {
 /**
  * Curated for impact, not for inventory. The full archive sits directly below
  * this mosaic on the homepage — these are the frames that have to earn the
- * scroll, not a complete set. Five since 30.09.2026 (the A-frame railing
- * close-up was removed by the owner).
+ * scroll, not a complete set. None of them appears anywhere else on the
+ * homepage (2026-08-04; scripts/check-home-photos.js).
  *
- * Five of the six are the August-2026 shoot: the bungalows against the sky, a
- * chalet up close, the mosaic on the pool floor, the bungalows at the water,
- * the chalet terrace. The sixth is the A-frame interior, which stays because
- * the silhouette IS the product and no exterior frame conveys it.
+ * Fewer cells, bigger cells: seven small tiles competed with each other.
+ */
+/*
+ * 10.12.2026 владелец: «убрать бессмысленные фото и добавить фотки юрт». Ушли
+ * три кадра, где не видно, что это за место: перила террасы шале крупно
+ * (chaletTerraceRail), дверь с номером 105 (aframeVerticalPeak) и забор
+ * террасы во всю ширину (chaletTerrace). Вместо них — юрта.
  *
- * None of the six appears anywhere else on the homepage (2026-08-04) — the two
- * that did were the hero's own first slide and the chalet room card.
+ * Все кадры юрты сняты вертикально (9:16), поэтому сетка теперь другая:
+ * юрта по краям — две высокие клетки во всю высоту галереи, между ними шале
+ * и газон, и квадрат с видом с террасы юрты. На компьютере места заданы
+ * явно (col-start/row-start), на телефоне — порядком в списке: две высокие
+ * юрты и два кадра шале столбиком рядом с первой.
  *
- * Fewer cells, bigger cells. Seven small tiles competed with each other; six
- * with a dominant hero gives the eye somewhere to land.
+ * Кровать под куполом (yurtBedCrown) — не здесь: это карточка юрты в
+ * «Проживании» выше по странице.
  */
 const CELLS: Cell[] = [
   {
-    // Was poolPanorama, which is the hero's first slide, the pool room card and
-    // the picnic-zone service card — one photograph doing four jobs on one page.
-    image: "chaletTerraceRail",
-    caption: { ru: "Терраса шале", uz: "Şale terrasasi", en: "A chalet terrace" },
-    span: "md:col-span-2 md:row-span-2",
+    image: "yurtBedTerraceDoor",
+    caption: { ru: "Юрта: кровать и выход на террасу", uz: "Yurta: karavot va terrasaga çiqiş", en: "The yurt: the bed and the terrace door" },
+    span: "row-span-2 md:col-start-1 md:row-start-1",
   },
   {
     // Was chaletPeaks — the chalet room card, three sections further down.
     image: "chaletFront",
     caption: { ru: "Шале крупным планом", uz: "Şale yaqindan", en: "A chalet up close" },
-    span: "md:col-span-2",
-  },
-  {
-    image: "aframeVerticalPeak",
-    caption: { ru: "A-frame под вершиной", uz: "Çöqqi ostidagi A-frame", en: "An A-frame below the peak" },
-    span: "",
+    span: "md:col-span-2 md:col-start-2 md:row-start-1",
   },
   {
     image: "chaletBenchLawn",
     caption: { ru: "Скамья на газоне у шале", uz: "Şale yonidagi maysazordagi örindiq", en: "A bench on the chalet lawn" },
-    span: "",
+    span: "md:col-start-2 md:row-start-2",
   },
-  // Здесь стоял aframeGableSky (перила A-frame крупно) — владелец убрал его из
-  // галереи 30.09.2026. Терраса шале встала на его место во всю ширину, иначе
-  // последний ряд был бы половинкой с пустотой рядом.
   {
-    image: "chaletTerrace",
-    caption: { ru: "Терраса шале", uz: "Şale terrasasi", en: "The chalet terrace" },
-    span: "col-span-2 md:col-span-4",
+    image: "yurtTerraceView",
+    caption: { ru: "Вид с террасы юрты", uz: "Yurta terrasasidan manzara", en: "The view from the yurt's terrace" },
+    span: "row-span-2 md:row-span-1 md:col-start-3 md:row-start-2",
+  },
+  {
+    image: "yurtSofaLattice",
+    caption: { ru: "Решётчатая стена юрты", uz: "Yurtaning panjarali devori", en: "The yurt's lattice wall" },
+    span: "row-span-2 md:col-start-4 md:row-start-1",
   },
 ];
 
 export function BentoGallery({ locale }: { locale: Locale }) {
   return (
-    <div className="grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[220px] md:grid-cols-4 md:gap-4">
+    <div className="grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[220px] md:grid-cols-4 md:gap-4 lg:auto-rows-[260px]">
       {CELLS.map((cell) => {
         const img = resortImages[cell.image];
         return (
@@ -82,6 +83,7 @@ export function BentoGallery({ locale }: { locale: Locale }) {
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.07]"
+              style={{ objectPosition: img.position ?? "center" }}
             />
             <figcaption className="bento-caption">
               {text(cell.caption, locale)}
