@@ -15,6 +15,7 @@ import {
   requestBody,
   resetXaiPause,
   retryAfterMs,
+  withAiRoute,
   xaiPausedUntil,
 } from "../ai-provider";
 
@@ -33,6 +34,10 @@ beforeEach(() => {
   process.env.GROQ_API_KEY = "gsk_test";
   process.env.XAI_API_KEY = "xai_test";
   process.env.AI_GATEWAY_API_KEY = "vck_test";
+  // clodex — только там, где тест его ставит сам: ключ в окружении машины
+  // не должен менять ожидаемые цепочки.
+  delete process.env.CLODEX_API_KEY;
+  delete process.env.CLODEX_API_KEY_2;
   resetXaiPause();
 });
 
@@ -567,5 +572,65 @@ describe("reasoning_effort — сколько gpt-oss думает перед о
     expect(requestBody({ ...groq, model: "llama-3.3-70b-versatile" }, { reasoning_effort: "low" })).toEqual({
       model: "llama-3.3-70b-versatile",
     });
+  });
+});
+
+describe("clodex — бот идёт к нему первым (владелец, 10.12.2026)", () => {
+  it("бот: две модели clodex, потом обычная цепочка Groq", async () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const bot = await withAiRoute("clodex-first", async () => chain("faq"));
+    expect(bot).toEqual([
+      "clodex:gemini-3.8-flash-low",
+      "clodex:gemini-3.5-flash-lite",
+      "groq:gpt-oss-20b",
+      "groq:gpt-oss-120b",
+      "xai:grok-4.1-fast-non-reasoning",
+      "gateway:grok-4.1-fast-non-reasoning",
+    ]);
+  });
+
+  it("сайт: сначала Groq, clodex — запас перед платными", () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    expect(chain("faq")).toEqual([
+      "groq:gpt-oss-20b",
+      "groq:gpt-oss-120b",
+      "clodex:gemini-3.8-flash-low",
+      "clodex:gemini-3.5-flash-lite",
+      "xai:grok-4.1-fast-non-reasoning",
+      "gateway:grok-4.1-fast-non-reasoning",
+    ]);
+  });
+
+  it("второй ключ — второй потолок той же модели; без ключа clodex нет вовсе", async () => {
+    process.env.CLODEX_API_KEY = "sk-1";
+    process.env.CLODEX_API_KEY_2 = "sk-2";
+    const bot = await withAiRoute("clodex-first", async () => aiTargets("faq").slice(0, 4).map((t) => `${t.label}:${t.model}`));
+    expect(bot).toEqual([
+      "clodex:gemini-3.8-flash-low",
+      "clodex-2:gemini-3.8-flash-low",
+      "clodex:gemini-3.5-flash-lite",
+      "clodex-2:gemini-3.5-flash-lite",
+    ]);
+    delete process.env.CLODEX_API_KEY;
+    delete process.env.CLODEX_API_KEY_2;
+    expect(await withAiRoute("clodex-first", async () => chain("faq")[0])).toBe("groq:gpt-oss-20b");
+  });
+
+  it("модель сняли (404) или прокси не принял запрос (400) — бот не молчит, идёт дальше", async () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const seen = mockSequence([
+      [404, '{"error":{"code":"model_not_found","message":"The model does not exist","type":"cdx_error"}}'],
+      [400, '{"error":{"message":"unsupported field","type":"cdx_error"}}'],
+      [200, '{"choices":[{"message":{"content":"ok"}}]}'],
+    ]);
+    const out = await withAiRoute("clodex-first", () => askAi("faq", { messages: [] }));
+    expect(out.ok).toBe(true);
+    expect(seen.map((r) => new URL(r.url).host)).toEqual(["clodex.xyz", "clodex.xyz", "api.groq.com"]);
+  });
+
+  it("clodex не получает reasoning_effort — это параметр gpt-oss у Groq", () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const target = aiTargets("faq").find((t) => t.label === "clodex")!;
+    expect(requestBody(target, { messages: [], reasoning_effort: "low" })).not.toHaveProperty("reasoning_effort");
   });
 });

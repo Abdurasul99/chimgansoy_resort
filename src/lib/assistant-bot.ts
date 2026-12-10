@@ -1,4 +1,5 @@
 import { answerConcierge, normalizeHistory, type ChatMsg } from "@/lib/concierge";
+import { withAiRoute } from "@/lib/ai-provider";
 import { replyLanguage } from "@/lib/ai-context";
 import { toOldUzbek } from "@/lib/uz-alphabet";
 import { contacts } from "@/content/contacts";
@@ -803,12 +804,15 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   try {
     const greeted = now - s.greetedAt < HISTORY_TTL_MS;
     const askOpts = { greeted, note: cancel ? `${TELEGRAM_NOTE}\n${CANCEL_NOTE}` : TELEGRAM_NOTE };
-    out = await answerConcierge(history, s.lang, askOpts);
+    // clodex первым, Groq — запас: у бесплатного Groq минута — это ровно один
+    // вопрос, второй ждал 30–60 с (владелец, 10.12.2026: «отвечает долго»).
+    const ask = () => withAiRoute("clodex-first", () => answerConcierge(history, s.lang, askOpts));
+    out = await ask();
     // Гость уже дописал — повтор не нужен, ответ всё равно будет заново.
     if (!out.ok && out.error !== "bad_request" && out.error !== "no_keys" && current()) {
       console.warn(`[assistant-bot] chat ${chatId}: ИИ не ответил (${out.error}), повтор через ${AI_RETRY_MS} мс`);
       await pause(AI_RETRY_MS);
-      out = await answerConcierge(history, s.lang, askOpts);
+      out = await ask();
     }
   } finally {
     clearInterval(timer);

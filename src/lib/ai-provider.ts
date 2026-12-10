@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 /**
  * Кто отвечает гостю.
  *
@@ -14,6 +16,12 @@
  *   2. xAI напрямую — api.x.ai, ключ XAI_API_KEY. Платим xAI без посредника.
  *   3. Шлюз Vercel — ai-gateway.vercel.sh, ключ AI_GATEWAY_API_KEY. Та же
  *      модель Grok, но счёт идёт через Vercel.
+ *   4. clodex.xyz — OpenAI-совместимый прокси на сотни моделей, ключ
+ *      CLODEX_API_KEY (и CLODEX_API_KEY_2), модели CLODEX_MODEL и
+ *      CLODEX_MODEL_2. Минутной квоты в токенах нет — есть потолок в 4
+ *      одновременных запроса на ключ. Подключён 10.12.2026 по просьбе
+ *      владельца («бот отвечает долго»): Telegram-бот идёт к нему ПЕРВЫМ
+ *      (withAiRoute), сайт — после Groq, как запас.
  *
  * Вторая модель Groq стоит в цепочке как запас первой. Это не про качество, а
  * про минутную квоту: вопрос с инструментом — два захода по ~6000 токенов, и
@@ -28,6 +36,7 @@
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const XAI_URL = "https://api.x.ai/v1/chat/completions";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
+const CLODEX_URL = "https://clodex.xyz/v1/chat/completions";
 
 /**
  * Самая дешёвая подходящая текстовая модель Grok — на 2026-08-11 это
@@ -68,6 +77,37 @@ const XAI_MODEL_FAQ = process.env.XAI_MODEL_FAQ?.trim() || "grok-4.1-fast-non-re
 const XAI_MODEL_HARD = process.env.XAI_MODEL_HARD?.trim() || "grok-4.1-fast-reasoning";
 const GW_MODEL_FAQ = "xai/grok-4.1-fast-non-reasoning";
 const GW_MODEL_HARD = "xai/grok-4.1-fast-reasoning";
+
+/**
+ * Модели clodex — две разных, от разных поставщиков: прокси иногда отвечает
+ * 503 по одной модели, пока другая работает (замер 05.08.2026), а модели он
+ * снимает без предупреждения (gemini-3.6-flash к 10.12.2026 — 404).
+ *
+ * Замер 10.12.2026 на настоящей подсказке консьержа (~7 000 токенов) и
+ * живом Exely, вопросы гостей ru/uz/en:
+ *   gemini-3.8-flash-low  — всё верно, узбекский чистый; 3,5 с без цен,
+ *                           ~8,5 с с проверкой цен (два прохода). Основная.
+ *   gemini-3.5-flash-lite — цены верные, 4–5,5 с; узбекский небрежнее. Запас.
+ *   claude-haiku-5-5      — НЕ брать: не вызвал инструмент и выдумал цену
+ *                           («1 800 000 за 20–22 декабря»), узбекский с ошибками.
+ */
+const CLODEX_MODEL = process.env.CLODEX_MODEL?.trim() || "gemini-3.8-flash-low";
+const CLODEX_MODEL_2 = process.env.CLODEX_MODEL_2?.trim() || "gemini-3.5-flash-lite";
+
+/**
+ * Чей запрос: бот в Telegram идёт к clodex первым, всё остальное — к Groq.
+ *
+ * Не параметром через все вызовы: ответ консьержа — до четырёх обращений к ИИ
+ * (два прохода, повторы) из разных мест concierge.ts, и протащить «чей это
+ * запрос» через каждое — значит однажды забыть одно. Бот оборачивает свой
+ * вызов в withAiRoute, а askAi читает маршрут сам.
+ */
+export type AiRoute = "default" | "clodex-first";
+const routeStore = new AsyncLocalStorage<AiRoute>();
+
+export function withAiRoute<T>(route: AiRoute, fn: () => Promise<T>): Promise<T> {
+  return routeStore.run(route, fn);
+}
 
 /** Простой вопрос или расчёт: от этого зависят модель и бюджет ответа. */
 export type AiKind = "faq" | "hard";
@@ -227,7 +267,7 @@ export function htmlToChat(text: string): string {
  * Расчёт сначала идёт к сильной модели, а 20b — последний шанс ответить вместо
  * телефона администратора. Внутри каждой модели — оба ключа Groq подряд.
  */
-export function aiTargets(kind: AiKind = "faq"): AiTarget[] {
+export function aiTargets(kind: AiKind = "faq", route: AiRoute = routeStore.getStore() ?? "default"): AiTarget[] {
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const groqKey2 = process.env.GROQ_API_KEY_2?.trim();
   const xaiKey = process.env.XAI_API_KEY?.trim();
@@ -252,9 +292,25 @@ export function aiTargets(kind: AiKind = "faq"): AiTarget[] {
     ? [{ label: "gateway", url: GATEWAY_URL, key: gwKey, model: kind === "hard" ? GW_MODEL_HARD : GW_MODEL_FAQ }]
     : [];
 
-  return kind === "hard"
-    ? [...xai, ...groq(GROQ_MODEL_HARD), ...gateway, ...groq(GROQ_MODEL_FAQ)]
-    : [...groq(GROQ_MODEL_FAQ), ...groq(GROQ_MODEL_HARD), ...xai, ...gateway];
+  /**
+   * clodex: модели снаружи, ключи внутри — лимит в 4 запроса считается по
+   * ключу, поэтому второй ключ это второй потолок той же модели. Одинаковые
+   * модели или ключи не дублируются.
+   */
+  const clodexKeys = [process.env.CLODEX_API_KEY?.trim(), process.env.CLODEX_API_KEY_2?.trim()].filter(
+    (k, i, all): k is string => Boolean(k) && all.indexOf(k) === i,
+  );
+  const clodex: AiTarget[] = [CLODEX_MODEL, CLODEX_MODEL_2]
+    .filter((m, i, all) => m && all.indexOf(m) === i)
+    .flatMap((model) =>
+      clodexKeys.map((key, i) => ({ label: i === 0 ? "clodex" : "clodex-2", url: CLODEX_URL, key, model })),
+    );
+
+  const usual =
+    kind === "hard"
+      ? [...xai, ...groq(GROQ_MODEL_HARD), ...clodex, ...gateway, ...groq(GROQ_MODEL_FAQ)]
+      : [...groq(GROQ_MODEL_FAQ), ...groq(GROQ_MODEL_HARD), ...clodex, ...xai, ...gateway];
+  return route === "clodex-first" ? [...clodex, ...usual.filter((t) => !t.label.startsWith("clodex"))] : usual;
 }
 
 // ── разбор ответа ────────────────────────────────────────────────────────────
@@ -423,6 +479,8 @@ function backoffMs(attempt: number): number {
 function maxRetriesFor(label: string): number {
   return label.startsWith("groq") ? 1 : 2;
 }
+// clodex: 429 там — «user:concurrency_limit» (больше 4 запросов разом), он
+// проходит за секунду-две, поэтому две паузы 400 и 1200 мс, как у xAI.
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -480,7 +538,7 @@ export async function askAi(
 ): Promise<AiOutcome> {
   const targets = aiTargets(kind);
   if (targets.length === 0) {
-    console.error("[ai] нет ни одного ключа: GROQ_API_KEY, XAI_API_KEY, AI_GATEWAY_API_KEY");
+    console.error("[ai] нет ни одного ключа: GROQ_API_KEY, CLODEX_API_KEY, XAI_API_KEY, AI_GATEWAY_API_KEY");
     return { ok: false, error: "no_keys" };
   }
 
@@ -521,6 +579,14 @@ export async function askAi(
       const verdict = classify(res.status, detail);
 
       if (verdict === "ok") return { ok: true, res, target };
+
+      // Прокси расходится с OpenAI API в мелочах: его 400 не значит, что
+      // запрос кривой для Groq, — к следующему, а не отказ гостю.
+      if (verdict === "stop" && target.label.startsWith("clodex")) {
+        console.warn(`[ai] ${name} ${res.status} — к следующему. ${detail.slice(0, 200)}`);
+        tried.push(`${name}: ${res.status}`);
+        break;
+      }
 
       if (verdict === "stop") {
         console.error(

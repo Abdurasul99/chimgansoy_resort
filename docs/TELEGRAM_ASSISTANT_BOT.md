@@ -159,6 +159,12 @@ Telegram ──POST──▶ /api/telegram/assistant ──after()──▶ src/
   `t.me/chimgandarbaza?text=…` и переводит Markdown-ссылки сайта в HTML Telegram.
 - История разговора хранится в памяти 3 часа. После перезапуска сайта бот начинает разговор с чистого листа.
 - `scripts/telegram-assistant-setup.mjs`: `set` (вебхук), `info`, `me`, `meta` (описание и `/start`).
+- **Какая модель отвечает (с 10.12.2026).** Бот идёт к clodex.xyz первым (`withAiRoute("clodex-first")`
+  в `assistant-bot.ts`): `gemini-3.8-flash-low`, запас `gemini-3.5-flash-lite`. Если clodex не ответил,
+  дальше обычная цепочка Groq. Сайт по-прежнему начинает с Groq, clodex у него — запас. Причина:
+  у бесплатного Groq 8 000 токенов в минуту на модель, а один вопрос стоит ~6 900 — второй вопрос в
+  ту же минуту ждал 30–60 с, худший случай — 3 минуты. Через clodex: ~3,5 с без проверки цен и
+  ~8,5 с с ней. `claude-haiku-5-5` из clodex не брать: на замере выдумал цену, не вызвав Exely.
 
 ## Заявка на бронь (владелец, 09.12.2026)
 
@@ -204,6 +210,8 @@ Telegram ──POST──▶ /api/telegram/assistant ──after()──▶ src/
 TELEGRAM_ASSISTANT_BOT_TOKEN=        # токен @ChimganDarbazaChatBot от @BotFather
 TELEGRAM_ASSISTANT_WEBHOOK_SECRET=   # случайная строка; та же — при set
 TELEGRAM_ASSISTANT_ORDERS_CHAT_ID=   # необязательно: чат(ы) для заявок, если аккаунт не нажал «Старт»
+CLODEX_API_KEY=                      # ключ clodex.xyz (sk-…): бот отвечает через него; CLODEX_API_KEY_2 — второй потолок
+CLODEX_MODEL= / CLODEX_MODEL_2=      # необязательно: сменить модели без деплоя (по умолчанию gemini-3.8-flash-low / gemini-3.5-flash-lite)
 ```
 
 Без них маршрут отвечает 503 и ничего не делает.
