@@ -50,8 +50,8 @@ export async function GET() {
         // подставлять сюда прошлогоднюю константу хуже, чем не показывать.
         glampingFrom: glamping?.priceFrom ?? engine.glamping ?? null,
         chaletFrom: cottage?.priceFrom ?? engine.cottage ?? null,
-        // Юрта — с 07.12.2026. Визитка её пока не показывает; поле здесь,
-        // чтобы карточку можно было добавить без правки сайта.
+        // Юрта — с 07.12.2026; визитка показывает её карточкой с 10.12.2026,
+        // витрина chimgan-darbaza.netlify.app — тоже (через прокси Netlify).
         yurtFrom: yurt?.priceFrom ?? engine.yurt ?? null,
       },
       day: {

@@ -53,6 +53,7 @@ next-env.d.ts
 
 # Related repositories and private handoff material kept locally in Hotel.
 /chimgan-link/
+/chimgan-showcase/
 /chimgan-uslugi/
 /Hotel.worktrees/
 /Hotel_photo/
