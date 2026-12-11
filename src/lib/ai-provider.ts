@@ -18,8 +18,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
  *      модель Grok, но счёт идёт через Vercel.
  *   4. clodex.xyz — OpenAI-совместимый прокси на сотни моделей, ключ
  *      CLODEX_API_KEY (и CLODEX_API_KEY_2), модели CLODEX_MODEL и
- *      CLODEX_MODEL_2. Минутной квоты в токенах нет — есть потолок в 4
- *      одновременных запроса на ключ. Подключён 10.12.2026 по просьбе
+ *      CLODEX_MODEL_2. Минутной квоты в токенах нет — есть потолок в 15
+ *      одновременных запросов на АККАУНТ (замер 11.12.2026). Подключён 10.12.2026 по просьбе
  *      владельца («бот отвечает долго»): Telegram-бот идёт к нему ПЕРВЫМ
  *      (withAiRoute), сайт — после Groq, как запас.
  *
@@ -293,9 +293,11 @@ export function aiTargets(kind: AiKind = "faq", route: AiRoute = routeStore.getS
     : [];
 
   /**
-   * clodex: модели снаружи, ключи внутри — лимит в 4 запроса считается по
-   * ключу, поэтому второй ключ это второй потолок той же модели. Одинаковые
-   * модели или ключи не дублируются.
+   * clodex: модели снаружи, ключи внутри. Второй ключ — запаска на случай,
+   * если первый отключат (401), а НЕ второй потолок: замер 11.12.2026 — 15+15
+   * запросов разом по двум ключам одного аккаунта, прошло ровно 15 (10 + 5),
+   * остальным 429 «user:concurrency_exceeded». Потолок и кошелёк — на аккаунт.
+   * Одинаковые модели или ключи не дублируются.
    */
   const clodexKeys = [process.env.CLODEX_API_KEY?.trim(), process.env.CLODEX_API_KEY_2?.trim()].filter(
     (k, i, all): k is string => Boolean(k) && all.indexOf(k) === i,
@@ -479,8 +481,9 @@ function backoffMs(attempt: number): number {
 function maxRetriesFor(label: string): number {
   return label.startsWith("groq") ? 1 : 2;
 }
-// clodex: 429 там — «user:concurrency_limit» (больше 4 запросов разом), он
-// проходит за секунду-две, поэтому две паузы 400 и 1200 мс, как у xAI.
+// clodex: 429 там — «user:concurrency_exceeded» (больше 15 запросов разом на
+// аккаунт), он проходит за секунду-две, поэтому две паузы 400 и 1200 мс, как
+// у xAI. Сразу ко второму ключу уходить незачем: потолок у них общий.
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

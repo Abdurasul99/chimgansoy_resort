@@ -263,7 +263,7 @@ Telegram ──POST──▶ /api/telegram/assistant ──after()──▶ src/
 TELEGRAM_ASSISTANT_BOT_TOKEN=        # токен @ChimganDarbazaChatBot от @BotFather
 TELEGRAM_ASSISTANT_WEBHOOK_SECRET=   # случайная строка; та же — при set
 TELEGRAM_ASSISTANT_ORDERS_CHAT_ID=   # необязательно: чат(ы) для заявок, если аккаунт не нажал «Старт»
-CLODEX_API_KEY=                      # ключ clodex.xyz (sk-…): бот отвечает через него; CLODEX_API_KEY_2 — второй потолок
+CLODEX_API_KEY=                      # ключ clodex.xyz (sk-…): бот отвечает через него; CLODEX_API_KEY_2 — запаска (потолок 15 одновременных и кошелёк — общие на аккаунт, замер 11.12.2026)
 CLODEX_MODEL= / CLODEX_MODEL_2=      # необязательно: сменить модели без деплоя (по умолчанию gemini-3.8-flash-low / gemini-3.5-flash-lite)
 ```
 

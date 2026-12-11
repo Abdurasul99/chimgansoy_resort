@@ -601,7 +601,7 @@ describe("clodex — бот идёт к нему первым (владелец,
     ]);
   });
 
-  it("второй ключ — второй потолок той же модели; без ключа clodex нет вовсе", async () => {
+  it("второй ключ — запаска той же модели; без ключа clodex нет вовсе", async () => {
     process.env.CLODEX_API_KEY = "sk-1";
     process.env.CLODEX_API_KEY_2 = "sk-2";
     const bot = await withAiRoute("clodex-first", async () => aiTargets("faq").slice(0, 4).map((t) => `${t.label}:${t.model}`));
