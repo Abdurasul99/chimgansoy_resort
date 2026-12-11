@@ -125,6 +125,14 @@ describe("условия отмены — по оферте, по сроку б�
     // Ровно 5 суток: срок — сегодня до 15:00.
     expect(termsFor("2026-12-13", "2026-12-08")).toMatch(/^Отмена до 08\.12 15:00 \(за 5 суток до заезда\) — предоплата 50% возвращается/);
   });
+  it("праздничный период 31.12–10.01 — без возврата и переноса, главнее раннего бронирования", () => {
+    expect(termsFor("2027-01-05", "2026-12-11", "2027-01-07")).toBe(
+      "Даты попадают на праздничный период 31.12–10.01: предоплата 50% НЕ возвращается при любом сроке отмены и при неявке, перенос не производится; на праздничные ночи скидки не действуют.",
+    );
+    // Выезд 11.01 — ночь 10.01 праздничная; заезд 11.01 — уже нет.
+    expect(termsFor("2027-01-10", "2026-12-11", "2027-01-11")).toMatch(/праздничный период/);
+    expect(termsFor("2027-01-11", "2026-12-11", "2027-01-12")).toMatch(/раннее бронирование/);
+  });
   it("старой ступени «48 часов» нет ни в каком сроке", () => {
     for (const d of ["2026-12-09", "2026-12-20", "2027-03-01"]) expect(termsFor(d, "2026-12-08")).not.toMatch(/48/);
   });
@@ -164,25 +172,29 @@ describe("quoteStay — то, что читает модель", () => {
       );
   });
 
-  it("готовые суммы: цена со скидкой, без скидки, предоплата, остаток домиков", async () => {
+  it("готовые суммы: цена со скидкой, предоплата, остаток домиков", async () => {
     const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
     const rooms = q.rooms as Record<string, string | number>[];
     const g = rooms.find((r) => r.room === "Глэмпинг A-frame")!;
-    expect(g.price_total).toBe("2 550 000 сум за 2 ночи — раннее бронирование −15%");
-    expect(g.price_without_discount).toBe("3 000 000 сум");
+    // Бронь за 66 дней — −15 %, но не на ночь Сб→Вс (Роман, 10.12.2026):
+    // 1 400 000 × 0,85 + 1 600 000 = 2 790 000. Итог — без разбивки и без цены до скидки.
+    expect(g.price_total).toBe("2 790 000 сум за 2 ночи — уже со скидкой раннего бронирования");
+    expect(g.price_without_discount).toBeUndefined();
+    expect(g.per_night).toBeUndefined();
     // Заявка в боте — с той же суммой, что видел гость; модели эти данные не уходят.
     expect(JSON.stringify(q)).not.toMatch(/booking|options/);
     const meta = bookingMeta(q)!;
     expect(meta).toMatchObject({ checkin: "2027-02-12", checkout: "2027-02-14", nights: 2, adults: 2 });
-    expect(meta.options.find((o) => o.slug === "glamping")).toEqual({ slug: "glamping", houses: 1, amount: 2_550_000, approx: false, package: false });
+    expect(meta.options.find((o) => o.slug === "glamping")).toEqual({ slug: "glamping", houses: 1, amount: 2_790_000, approx: false, package: false });
     // Предоплата — одной фразой на весь ответ, не строкой под каждым домиком.
     expect(g.prepay_50).toBeUndefined();
     // Онлайн на /bron списывается вся сумма (владелец, 09.12.2026) — 50 % только через администратора.
-    expect(q.prepay).toMatch(/^Онлайн на странице бронирования сразу оплачивается вся сумма\. Через администратора домик закрепляет предоплата 50% \(вносится в течение от 1 до 24 часов после брони\): Глэмпинг A-frame — 1 275 000 сум, /);
+    expect(q.prepay).toMatch(/^Через администратора домик закрепляет предоплата 50% от общей суммы \(вносится в течение от 1 до 24 часов после брони\): Глэмпинг A-frame — 1 395 000 сум, /);
+    // Роман, 10.12.2026, п. 8: при онлайн-оплате 100 % невозвратна только половина.
+    expect(q.prepay).toMatch(/Онлайн на странице бронирования сразу оплачивается вся сумма; если по правилам отмены предоплата не возвращается, удерживается только 50% стоимости, остальные 50% возвращаются\.$/);
     expect(g.free_units).toBe(2);
     // «Свободно 6» гостю не пишем — только «осталось всего N», когда мало.
     expect(rooms.find((r) => r.room === "Шале")!.free_units).toBeUndefined();
-    expect(g.per_night).toMatch(/12\.02 пт — 1 400 000; 13\.02 сб — 1 600 000/);
     expect(q.not_available).toEqual(["Юрта — на эти даты свободных нет"]);
     expect(String(q.terms)).toMatch(/раннее бронирование/);
   });
@@ -226,10 +238,11 @@ describe("quoteStay — то, что читает модель", () => {
     expect(urls[0]).toContain("criterions%5B0%5D.adults=3");
   });
 
-  it("группа больше шести — несколько шале и договор от 10 человек", async () => {
+  it("группа больше шести — несколько шале; больше 10 — обычными бронями (Роман, 09.12.2026)", async () => {
     const q = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 12 }, live, "2026-12-08")) as Record<string, unknown>;
     expect(String(q.group)).toMatch(/нужно 2 шале/);
-    expect(String(q.group)).toMatch(/больше 10 человек — по отдельному договору/);
+    expect(String(q.group)).toMatch(/больше 10 человек бронируется как обычные брони по домикам — без отдельного договора и писем/);
+    expect(String(q.group)).not.toMatch(/по отдельному договору/);
   });
 
   it("группа — итог за все шале посчитан кодом", async () => {
@@ -293,24 +306,58 @@ describe("quoteStay — то, что читает модель", () => {
     ]);
   });
 
-  it("ранняя дата с субботней ночью без скидки — объяснение, а не молчание", async () => {
+  it("скидку раннего бронирования считает код: без ночи Сб→Вс и праздников (Роман, 10.12.2026)", async () => {
+    // Exely на брони с субботней ночью раннего тарифа не даёт — только стандарт.
+    const PRICES: Record<string, number> = {
+      "2027-01-09": 3_300_000,
+      "2027-01-10": 3_300_000,
+      "2027-01-11": 2_100_000,
+      "2027-01-15": 2_300_000,
+      "2027-01-16": 2_500_000,
+      "2027-02-14": 1_500_000,
+      "2027-02-15": 1_500_000,
+    };
+    respond = (url) => {
+      const m = /dates=([\d-]+);([\d-]+)/.exec(decodeURIComponent(url));
+      const nights = Object.entries(PRICES).filter(([d]) => m && d >= m[1] && d < m[2]) as [string, number][];
+      const total = nights.reduce((s, [, p]) => s + p, 0);
+      return exelyResponse([{ type: GLAMP, plan: "10162788", price: total, nights }], { [GLAMP]: 10 });
+    };
+    // Пример из рабочего контекста Романа (раздел 12): 15–17.01, бронь 20.12 —
+    // за 26 дней, −10 % только на ночь Пт→Сб: 2 070 000 + 2 500 000 = 4 570 000.
+    const jan = (await quoteStay({ checkin: "2027-01-15", checkout: "2027-01-17", adults: 2 }, live, "2026-12-20")) as Record<string, unknown>;
+    const g = (jan.rooms as Record<string, string>[])[0];
+    expect(g.price_total).toBe("4 570 000 сум за 2 ночи — уже со скидкой раннего бронирования");
+    expect(bookingMeta(jan)!.options[0].amount).toBe(4_570_000);
+    // Онлайн-модуль возьмёт полную цену — гостю сказано, что скидку оформляет администратор.
+    expect(String(jan.early_booking)).toMatch(/через администратора/);
+    // Будни, бронь за 62 дня — −15 % на обе ночи: 1 275 000 × 2.
+    const feb = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2 }, live, "2026-12-14")) as Record<string, unknown>;
+    expect((feb.rooms as Record<string, string>[])[0].price_total).toBe("2 550 000 сум за 2 ночи — уже со скидкой раннего бронирования");
+    // Меньше 15 дней — скидки нет, цена движка как есть.
+    const soon = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2 }, live, "2027-02-08")) as Record<string, unknown>;
+    expect((soon.rooms as Record<string, string>[])[0].price_total).toBe("3 000 000 сум за 2 ночи");
+    expect(soon.early_booking).toBeUndefined();
+    // Праздничный период 31.12–10.01: на праздничные ночи скидки нет, на 11.01
+    // (пн) — есть (−15 %, бронь за 32 дня): 3 300 000 × 2 + 1 785 000. Возврата и переноса нет.
+    const hol = (await quoteStay({ checkin: "2027-01-09", checkout: "2027-01-12", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect((hol.rooms as Record<string, string>[])[0].price_total).toBe("8 385 000 сум за 3 ночи — уже со скидкой раннего бронирования");
+    // Только праздничные ночи — цена движка как есть.
+    const only = (await quoteStay({ checkin: "2027-01-09", checkout: "2027-01-11", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect((only.rooms as Record<string, string>[])[0].price_total).toBe("6 600 000 сум за 2 ночи");
+    expect(String(hol.terms)).toMatch(/праздничный период 31\.12–10\.01: предоплата 50% НЕ возвращается при любом сроке отмены и при неявке, перенос не производится/);
+  });
+
+  it("заезд после 31.03.2027 — код скидку не придумывает, берёт тариф движка", async () => {
     respond = () =>
       exelyResponse(
         [
-          { type: GLAMP, plan: "10162788", price: 3_450_000 },
-          { type: CHALET, plan: "10162790", price: 6_900_000 },
+          { type: GLAMP, plan: "10162788", price: 3_000_000, nights: [["2027-04-12", 1_500_000], ["2027-04-13", 1_500_000]] },
         ],
-        { [GLAMP]: 10, [CHALET]: 10 },
+        { [GLAMP]: 10 },
       );
-    const sat = (await quoteStay({ checkin: "2027-02-12", checkout: "2027-02-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
-    expect(String(sat.early_booking)).toMatch(/ночь с субботы на воскресенье/);
-    expect(String(sat.early_booking)).not.toMatch(/скидк[аи] (будет|получите)/);
-    // Будни без скидки (например, движок её не завёл) — не про субботу, молчим.
-    const weekdays = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
-    expect(weekdays.early_booking).toBeUndefined();
-    // Меньше 15 дней — раннего бронирования нет вообще, объяснять нечего.
-    const soon = (await quoteStay({ checkin: "2026-12-12", checkout: "2026-12-14", adults: 2 }, live, "2026-12-08")) as Record<string, unknown>;
-    expect(soon.early_booking).toBeUndefined();
+    const q = (await quoteStay({ checkin: "2027-04-12", checkout: "2027-04-14", adults: 2 }, live, "2026-12-20")) as Record<string, unknown>;
+    expect((q.rooms as Record<string, string>[])[0].price_total).toBe("3 000 000 сум за 2 ночи");
   });
 
   it("дата в прошлом — ошибка, а не пустая шахматка", async () => {

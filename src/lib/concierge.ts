@@ -2,7 +2,7 @@ import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, matchDisclaimerLa
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
-import { amenitiesBrief, promoBrief, tubingBrief } from "@/lib/venue-facts";
+import { amenitiesBrief, promoBrief, quickFacts, tubingBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
 import { bookingMeta, calendarHint, kidsQuestion, quoteFreeNights, quoteStay, type BookingMeta } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -64,17 +64,32 @@ const TUBING_Q = /(тюбинг|ватрушк|спуск|tubing|tyubing|uchish)
 const AMENITY_Q =
   /(кухн|плит[аеуы]|холодильн|микроволн|чайник|посуд|удобств|телевизор|кондиционер|ванн|фен(?![а-я])|wi-?fi|вай-?фай|oshxona|muzlatgich|choynak|idish|kitchen|stove|fridge|kettle|microwave|amenit|bathtub|hair\s*dryer)/;
 
+async function mainFacts(question: string, q: string, lang: ConciergeLocale): Promise<string> {
+  if (PROMO_Q.test(q)) return promoBrief();
+  if (FOOD_Q.test(q)) return await restaurantFacts(question, lang, { fromMessage: true });
+  if (TUBING_Q.test(q)) return tubingBrief(await getPricing(), lang);
+  if (AMENITY_Q.test(q)) return amenitiesBrief();
+  return "";
+}
+
+/**
+ * Основная справка (акции, ресторан, тюбинг, удобства) плюс короткие ответы
+ * на частые вопросы — quickFacts (Роман, сверка консьержа 10.12.2026).
+ */
 async function factsForQuestion(question: string, lang: ConciergeLocale): Promise<string> {
   const q = toOldUzbek(question.toLowerCase().replace(/ё/g, "е"));
+  const parts: string[] = [];
   try {
-    if (PROMO_Q.test(q)) return promoBrief();
-    if (FOOD_Q.test(q)) return await restaurantFacts(question, lang, { fromMessage: true });
-    if (TUBING_Q.test(q)) return tubingBrief(await getPricing(), lang);
-    if (AMENITY_Q.test(q)) return amenitiesBrief();
+    parts.push(await mainFacts(question, q, lang));
   } catch (e) {
     console.error("[chat] справка к вопросу не собрана:", e instanceof Error ? e.message : e);
   }
-  return "";
+  try {
+    parts.push(quickFacts(q, await getPricing()));
+  } catch (e) {
+    console.error("[chat] короткая справка не собрана:", e instanceof Error ? e.message : e);
+  }
+  return parts.filter(Boolean).join("\n");
 }
 
 async function weatherForConcierge() {

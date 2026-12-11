@@ -172,10 +172,10 @@ export function guestLang(text: string, languageCode?: string): Lang {
   return lang === "other" ? (languageCode === "uz" ? "uz" : "en") : lang;
 }
 
-function isNight(now = Date.now()): boolean {
-  const hour = new Date(now + 5 * 3600_000).getUTCHours(); // Ташкент, UTC+5 круглый год
-  return hour >= 23 || hour < 8;
-}
+/*
+ * Ночная приписка «администратор ответит утром» убрана (Роман, 10.12.2026):
+ * администратор отвечает в любое время суток.
+ */
 
 /** Узбекские строки — новой латиницей (ö ğ ş ç), как весь узбекский сайт с 07.12.2026. */
 const COPY = {
@@ -185,7 +185,6 @@ const COPY = {
     handover: `С радостью соединю 😊 Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
     aiFailed: `Извините, сейчас не получается ответить 🙏 Нажмите кнопку ниже — администратор ${HANDLE} ответит лично, ваш вопрос уже вписан.`,
     limit: "Спасибо за вопросы! 😊 Дальше удобнее с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
-    night: "Сейчас ночь 🌙 — администратор ответит утром, после 08:00.",
     urgent: `Если срочно — позвоните: ${contacts.phone}`,
     nonText: "Я пока понимаю только текст 🙏 Напишите вопрос словами. Фото или документ можно отправить администратору — кнопка ниже.",
     photos: "📸 Фото",
@@ -214,7 +213,6 @@ const COPY = {
     handover: `Mamnuniyat bilan ulayman 😊 Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
     aiFailed: `Keçirasiz, hozir javob bera olmayapman 🙏 Quyidagi tugmani bosing — administrator ${HANDLE} özi javob beradi, savolingiz allaqaçon yozilgan.`,
     limit: "Savollaringiz uçun rahmat! 😊 Davomini administrator bilan gaplaşgan qulayroq: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
-    night: "Hozir tun 🌙 — administrator ertalab, soat 08:00 dan keyin javob beradi.",
     urgent: `Şoşilinç bölsa, qönğiroq qiling: ${contacts.phone}`,
     nonText: "Men hozirça faqat matnni tuşunaman 🙏 Savolingizni söz bilan yozing. Rasm yoki hujjatni administratorga yuborişingiz mumkin — quyidagi tugma.",
     photos: "📸 Rasmlar",
@@ -243,7 +241,6 @@ const COPY = {
     handover: `Happy to connect you 😊 Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
     aiFailed: `Sorry, I can't answer right now 🙏 Tap the button below — our administrator ${HANDLE} will reply personally; your question is already typed in.`,
     limit: "Thank you for all the questions! 😊 It's easier to continue with our administrator: tap the button below, your last question is already typed in.",
-    night: "It's night now 🌙 — the administrator will reply in the morning, after 08:00.",
     urgent: `If it's urgent, call ${contacts.phone}`,
     nonText: "For now I can only read text 🙏 Please type your question. You can send photos or documents to the administrator — button below.",
     photos: "📸 Photos",
@@ -773,7 +770,7 @@ async function sendLocation(chatId: number): Promise<void> {
 /** Гостю — к администратору: короткое пояснение и кнопка с готовым черновиком. */
 async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): Promise<void> {
   const s = chat(chatId);
-  const parts = [copy(s.lang, key), isNight() ? copy(s.lang, "night") : "", copy(s.lang, "urgent")];
+  const parts = [copy(s.lang, key), copy(s.lang, "urgent")];
   await send(chatId, esc(parts.filter(Boolean).join("\n")), adminKeyboard(s.lang, s.question));
 }
 
@@ -1013,7 +1010,7 @@ async function askStep(chatId: number): Promise<void> {
   }
   if (d.step === "consent") {
     // Сначала оплата и согласие — потом данные (владелец: «дать информацию об оплате в этот момент»).
-    return send(chatId, toTelegramHtml(`${paymentInfo(d.option!, s.lang)}\n\n${c.consent()}`), {
+    return send(chatId, toTelegramHtml(`${paymentInfo(d.option!, s.lang, d.meta)}\n\n${c.consent()}`), {
       inline_keyboard: [[{ text: c.agree, callback_data: "bk:ok" }], [{ text: c.cancelBtn, callback_data: "bk:x" }]],
     });
   }
@@ -1145,7 +1142,7 @@ async function submitBooking(chatId: number, from?: TgUser): Promise<void> {
     return;
   }
   s.quote = undefined;
-  await send(chatId, esc([c.sent(d.phone), isNight() ? c.night : ""].filter(Boolean).join("\n")), REMOVE_KEYBOARD);
+  await send(chatId, esc(c.sent(d.phone)), REMOVE_KEYBOARD);
 }
 
 async function bookingButton(chatId: number, data: string, from: TgUser): Promise<void> {

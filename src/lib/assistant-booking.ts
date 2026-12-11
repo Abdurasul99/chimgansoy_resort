@@ -2,7 +2,8 @@ import { contacts } from "@/content/contacts";
 import { stayRules } from "@/content/pricing";
 import { head, put } from "@/lib/blob-store";
 import { storeConfigured } from "@/lib/requests-store";
-import { sum, type BookingMeta, type BookingOption } from "@/lib/stay-quote";
+import { cancelTermsLine, sum, type BookingMeta, type BookingOption } from "@/lib/stay-quote";
+import { todayTashkent } from "@/lib/promo-nights";
 import { toOldUzbek } from "@/lib/uz-alphabet";
 
 /**
@@ -121,7 +122,6 @@ export const BOOKING_COPY = {
     noEmail: "нет",
     sent: (phone: string) =>
       `✅ Заявка отправлена! Администратор позвонит вам на ${phone}, подтвердит бронь и расскажет, как оплатить. Бронь действительна только после оплаты.`,
-    night: "Сейчас ночь 🌙 — позвоним утром, после 08:00.",
     failed: `Не получилось отправить заявку 🙏 Напишите администратору — кнопка ниже — или позвоните: ${contacts.phone}`,
     cancelled: "Хорошо, заявку не отправляю 😊 Если передумаете — напишите «хочу забронировать».",
     badName: "Пожалуйста, напишите фамилию и имя буквами — например: Каримов Азиз. Чтобы выйти из заявки, напишите «отмена».",
@@ -153,7 +153,6 @@ export const BOOKING_COPY = {
     noEmail: "yöq",
     sent: (phone: string) =>
       `✅ Ariza yuborildi! Administrator ${phone} raqamiga qönğiroq qilib, bronni tasdiqlaydi va tölov haqida aytadi. Bron faqat tölovdan keyin haqiqiy böladi.`,
-    night: "Hozir tun 🌙 — ertalab, 08:00 dan keyin qönğiroq qilamiz.",
     failed: `Arizani yuborib bölmadi 🙏 Administratorga yozing — quyidagi tugma — yoki qönğiroq qiling: ${contacts.phone}`,
     cancelled: "Yaxşi, ariza yuborilmadi 😊 Fikringiz özgarsa — «bron qilmoqçiman» deb yozing.",
     badName: "Iltimos, familiya va ismni harflar bilan yozing — masalan: Karimov Aziz. Arizadan çiqiş uçun «bekor» deb yozing.",
@@ -185,7 +184,6 @@ export const BOOKING_COPY = {
     noEmail: "no",
     sent: (phone: string) =>
       `✅ Request sent! Our administrator will call you at ${phone} to confirm the booking and explain how to pay. The booking is valid only after payment.`,
-    night: "It's night now 🌙 — we'll call in the morning, after 08:00.",
     failed: `Sorry, the request didn't go through 🙏 Please message our administrator — button below — or call ${contacts.phone}`,
     cancelled: "OK, I won't send the request 😊 If you change your mind, write “I want to book”.",
     badName: "Please type your surname and first name in letters — e.g. Karimov Aziz. To leave the request, write “cancel”.",
@@ -201,12 +199,15 @@ export const BOOKING_COPY = {
  * 09.12.2026: «должен дать информацию об оплате в этот момент»). Сумма и
  * предоплата — кодом, из того же расчёта, что гость видел в ответе.
  */
-export function paymentInfo(o: BookingOption, lang: Lang): string {
+export function paymentInfo(o: BookingOption, lang: Lang, meta?: BookingMeta, today = todayTashkent()): string {
   const c = BOOKING_COPY[lang];
   const label = roomLabel(o, lang);
   if (o.package) return c.paymentPackage(label, amountText(o, lang));
   const prepay = amountText({ ...o, amount: Math.round(o.amount * stayRules.prepayShare) }, lang);
-  return c.payment(label, amountText(o, lang), prepay);
+  // Условия отмены — тем же расчётом по сроку брони, что в ответе с ценой
+  // (Роман, 10.12.2026, п. 2): раннее бронирование, праздники, обычная бронь.
+  const terms = meta ? `\n${cancelTermsLine(meta.checkin, meta.checkout, today, lang)}` : "";
+  return `${c.payment(label, amountText(o, lang), prepay)}${terms}`;
 }
 
 /** Карточка заявки для гостя — на его языке, перед кнопкой «Отправить». */

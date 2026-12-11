@@ -1,4 +1,4 @@
-import { accommodationCancellation, cabinOccupancy, extraGuestPricing, stayRules } from "@/content/pricing";
+import { accommodationCancellation, cabinOccupancy, earlyBookingDiscount, extraGuestPricing, isHolidayNight, stayRules } from "@/content/pricing";
 import { contacts } from "@/content/contacts";
 import { NEW_YEAR_EXTRA_GUEST, NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
 import { checkStay, freeNights, type FreeNight, type StayOffer } from "@/lib/exely";
@@ -14,9 +14,11 @@ import type { LivePricing } from "@/lib/pricing-resolve";
  * домиков по шахматке и условия отмены для его срока. Модель только
  * пересказывает.
  *
- * Условия отмены — по оферте ред. № 4 (п. 6.4), а не по тарифу Exely: в
- * движке до сих пор старая лестница «бесплатно за 5 дней, 50 % до 48 часов»
- * (сверено 08.12.2026), и гостю её называть нельзя.
+ * Условия отмены — по оферте (ред. № 5 от 10.12.2026, п. 6.4; лестница та же,
+ * что в ред. № 4), а не по тарифу Exely: в движке до сих пор старая лестница
+ * «бесплатно за 5 дней, 50 % до 48 часов» (сверено 08.12.2026), и гостю её
+ * называть нельзя. Скидку раннего бронирования тоже считает код — см.
+ * earlyBookingDiscount в pricing.ts.
  */
 
 type Slug = "glamping" | "cottage" | "yurt";
@@ -236,8 +238,57 @@ export function kidsQuestion(
   return `👶 ${text.ask} ${text.prices.charAt(0).toUpperCase()}${text.prices.slice(1)}`;
 }
 
+/** В брони есть ночь праздничного периода 31.12–10.01 (выезд — не ночь). */
+export function holidayStay(checkin: string, checkout: string): boolean {
+  for (let d = checkin; d < checkout; d = addDays(d, 1)) if (isHolidayNight(d)) return true;
+  return false;
+}
+
+/**
+ * Скидка раннего бронирования для брони, оформленной сегодня, в процентах; 0 —
+ * не положена. −10 % за 15–30 дней до заезда, −15 % — больше чем за 30, для
+ * заездов по earlyBookingDiscount.lastCheckin.
+ */
+export function earlyPercent(checkin: string, today: string): number {
+  if (checkin > earlyBookingDiscount.lastCheckin) return 0;
+  const ahead = daysBetween(today, checkin);
+  if (ahead >= earlyBookingDiscount.topFromDays) return earlyBookingDiscount.topPercent;
+  if (ahead >= accommodationCancellation.earlyBookingDays) return earlyBookingDiscount.percent;
+  return 0;
+}
+
+/** Ночь без скидки раннего бронирования: Сб→Вс и праздничные ночи. */
+function noEarlyNight(iso: string): boolean {
+  return weekday(iso) === "сб" || isHolidayNight(iso);
+}
+
+/**
+ * Проживание со скидкой раннего бронирования — по ночам, по стандартному
+ * тарифу движка. Роман, 10.12.2026 (рабочий контекст, раздел 12): 15–17.01, бронь
+ * за 26 дней — «скидка 10 % только на ночь пт → сб: проживание 4 570 000».
+ *
+ * Цен по ночам нет (движок отдал только итог) — тогда скидка движка, если она
+ * есть, иначе стандарт: делить итог поровну и снимать процент значило бы
+ * считать вслепую, а у тарифа «только ранний» итог уже со скидкой.
+ */
+export function earlyStayTotal(o: StayOffer, checkin: string, nights: number, pct: number): number {
+  if (pct <= 0) return o.standard;
+  const perDate = new Map(o.nights.map((n) => [n.date, n.price]));
+  const dates = Array.from({ length: nights }, (_, i) => addDays(checkin, i));
+  const fallback = o.early ? Math.min(o.early.total, o.standard) : o.standard;
+  if (!dates.length || !dates.every((d) => perDate.has(d))) return fallback;
+  // Ночи должны сложиться в итог движка — иначе это не те цены, и скидку от них не считаем.
+  const base = dates.reduce((s, d) => s + (perDate.get(d) as number), 0);
+  if (Math.abs(base - o.standard) > Math.max(1_000, o.standard * 0.01)) return fallback;
+  const total = dates.reduce((s, d) => {
+    const price = perDate.get(d) as number;
+    return s + (noEarlyNight(d) ? price : Math.round((price * (100 - pct)) / 100));
+  }, 0);
+  return Math.min(total, o.standard);
+}
+
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
-export function termsFor(checkin: string, today: string): string {
+export function termsFor(checkin: string, today: string, checkout = addDays(checkin, 1)): string {
   const ahead = daysBetween(today, checkin);
   const pct = Math.round(stayRules.prepayShare * 100);
   /*
@@ -247,6 +298,11 @@ export function termsFor(checkin: string, today: string): string {
    * менее 5 суток до заезда предоплата возвращается полностью» — наоборот.
    */
   const deadline = `${ddmm(addDays(checkin, -accommodationCancellation.fullRefundDays))} 15:00`;
+  // Праздники главнее раннего бронирования и общих правил (Роман, 10.12.2026,
+  // п. 4): 2–10 января консьерж считал обычными датами.
+  if (holidayStay(checkin, checkout)) {
+    return `Даты попадают на праздничный период 31.12–10.01: предоплата ${pct}% НЕ возвращается при любом сроке отмены и при неявке, перенос не производится; на праздничные ночи скидки не действуют.`;
+  }
   if (ahead >= accommodationCancellation.earlyBookingDays) {
     return `Это раннее бронирование (бронь за ${accommodationCancellation.earlyBookingDays}+ дней до заезда): предоплата ${pct}% НЕ возвращается ни при отмене, ни при неявке. Даты можно один раз перенести (в пределах 3 месяцев), если написать до ${deadline}.`;
   }
@@ -260,24 +316,43 @@ export function termsFor(checkin: string, today: string): string {
 }
 
 /**
- * Почему в раннюю дату нет скидки.
- *
- * Exely не даёт тарифы раннего бронирования на проживание, в которое входит
- * ночь с субботы на воскресенье (сверено 08.12.2026: 12–14.02 — только
- * стандарт, 10–12.02 и 14–16.02 — −10/−15 %). Владелец говорил «нет скидки на
- * эту ночь, на остальные есть» — как поделить, решает администратор, поэтому
- * консьерж скидку на остальные ночи не обещает, а только объясняет.
+ * Условия отмены для блока оплаты в анкете бота — на языке гостя, тем же
+ * расчётом по сроку брони, что termsFor (Роман, 10.12.2026, п. 2: «эта же
+ * формулировка — в ответе с ценой и в блоке оплаты анкеты»). Узбекский — новой
+ * латиницей и словами плашки сайта (booking-terms.ts).
  */
-function earlyBookingNote(checkin: string, checkout: string, offers: StayOffer[], today: string): string | undefined {
-  if (daysBetween(today, checkin) < accommodationCancellation.earlyBookingDays) return undefined;
-  const mainTypes = offers.filter((o) => o.slug === "glamping" || o.slug === "cottage");
-  if (!mainTypes.length || mainTypes.some((o) => o.early)) return undefined;
-  let saturday = false;
-  for (let d = checkin; d < checkout; d = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)) {
-    if (weekday(d) === "сб") saturday = true;
-  }
-  if (!saturday) return undefined;
-  return "Скидка раннего бронирования не действует на ночь с субботы на воскресенье, поэтому онлайн на эти даты — стандартный тариф. Со скидкой (до −15%) бронируются даты без этой ночи, например заезд в воскресенье. Можно ли получить скидку на остальные ночи этой брони — уточнит администратор.";
+export function cancelTermsLine(checkin: string, checkout: string, today: string, lang: "ru" | "uz" | "en"): string {
+  const days = accommodationCancellation.fullRefundDays;
+  const ahead = daysBetween(today, checkin);
+  const deadline = `${ddmm(addDays(checkin, -days))} 15:00`;
+  const kind = holidayStay(checkin, checkout)
+    ? "holiday"
+    : ahead >= accommodationCancellation.earlyBookingDays
+      ? "early"
+      : ahead < days
+        ? "late"
+        : "normal";
+  const text = {
+    ru: {
+      holiday: "↩️ Отмена: даты попадают на праздничный период 31.12–10.01 — предоплата не возвращается, даты не переносятся.",
+      early: `↩️ Отмена: это раннее бронирование — предоплата не возвращается ни при отмене, ни при неявке; даты можно перенести, если написать до ${deadline}.`,
+      late: `↩️ Отмена: до заезда меньше ${days} суток — если отменить бронь или не приехать, предоплата не возвращается.`,
+      normal: `↩️ Отмена до ${deadline} — предоплата возвращается полностью; позже или при неявке — не возвращается.`,
+    },
+    uz: {
+      holiday: "↩️ Bekor qiliş: sanalar 31.12–10.01 bayram davriga töğri keladi — oldindan tölov qaytarilmaydi, sanalar köçirilmaydi.",
+      early: `↩️ Bekor qiliş: bu erta bron — bekor qilinganda ham, kelinmaganda ham oldindan tölov qaytarilmaydi; ${deadline} gaça yozsangiz, sanani köçiriş mumkin.`,
+      late: `↩️ Bekor qiliş: kirişga ${days} kundan kam qoldi — bron bekor qilinsa yoki kelinmasa, oldindan tölov qaytarilmaydi.`,
+      normal: `↩️ Bekor qiliş: ${deadline} gaça — oldindan tölov töliq qaytariladi; undan keyin yoki kelinmasa — qaytarilmaydi.`,
+    },
+    en: {
+      holiday: "↩️ Cancellation: these dates fall in the holiday period 31.12–10.01 — the prepayment is non-refundable and the dates can't be moved.",
+      early: `↩️ Cancellation: this is an early booking — the prepayment is non-refundable if you cancel or don't arrive; you can move the dates if you write by ${deadline}.`,
+      late: `↩️ Cancellation: it is less than ${days} days before arrival — if you cancel or don't arrive, the prepayment is non-refundable.`,
+      normal: `↩️ Cancellation by ${deadline} — the prepayment is refunded in full; later or no-show — not refunded.`,
+    },
+  } as const;
+  return text[lang][kind];
 }
 
 const ASK_ADMIN = "на такую компанию онлайн не продаётся, свободно ли — подтвердит администратор";
@@ -356,30 +431,41 @@ function ages(raw: unknown): number[] {
     .slice(0, 8);
 }
 
+/** Ранняя бронь: заезд и процент скидки (0 — не положена). */
+type EarlyCtx = { checkin: string; percent: number };
+
 function offerLine(
   o: StayOffer,
   nights: number,
   kidsAges: number[],
   adults: number,
   live: Pick<LivePricing, "extraGuest">,
-): { line: Record<string, string | number>; total: number; full: number } {
+  early: EarlyCtx,
+): { line: Record<string, string | number>; total: number; full: number; online: number } {
   const kids = childExtraPerNight(o.slug, adults, kidsAges, live);
   const extra = kids.perNight * nights;
-  const now = (o.early ? o.early.total : o.standard) + extra;
+  // Скидка раннего бронирования — по правилам курорта, кодом (не из Exely);
+  // доплата за детей идёт сверх и под скидку не попадает.
+  const stay = earlyStayTotal(o, early.checkin, nights, early.percent);
+  const discounted = stay < o.standard;
+  const now = stay + extra;
   const line: Record<string, string | number> = {
     room: o.name,
     // Сколько свободно — только когда мало: «осталось всего 2». «Свободно 8» и
     // «free units: 6» администратор гостю не пишет (прод, 08.12.2026).
     ...(o.free !== null && o.free <= 3 ? { free_units: o.free } : {}),
-    price_total: `${sum(now)} сум за ${nightsRu(nights)}${o.early ? ` — раннее бронирование −${o.early.percent}%` : ""}`,
+    // Итог со скидкой — без разбивки и без цены до скидки (Роман, 05.12 и 10.12.2026).
+    price_total: `${sum(now)} сум за ${nightsRu(nights)}${discounted ? " — уже со скидкой раннего бронирования" : ""}`,
   };
-  if (o.early) line.price_without_discount = `${sum(o.standard + extra)} сум`;
-  if (nights > 1 && nights <= 5 && new Set(o.nights.map((n) => n.price)).size > 1) {
+  // Цены по ночам — стандартные; рядом с итогом со скидкой они бы и были разбивкой.
+  if (!discounted && nights > 1 && nights <= 5 && new Set(o.nights.map((n) => n.price)).size > 1) {
     line.per_night = o.nights.map((n) => `${ddmm(n.date)} ${weekday(n.date)} — ${sum(n.price)}`).join("; ");
   }
   if (kidsAges.length) line.children = childrenNote(o.slug, adults, kidsAges, live, nights);
   line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
-  return { line, total: now, full: o.standard + extra };
+  // Сколько возьмёт онлайн-модуль: его ранний тариф, если он есть и действует.
+  const online = (o.early && early.percent > 0 ? o.early.total : o.standard) + extra;
+  return { line, total: now, full: o.standard + extra, online };
 }
 
 /**
@@ -565,10 +651,16 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     return out;
   }
 
+  // Праздничные ночи и ночь Сб→Вс скидку не получают — это решает earlyStayTotal по ночам.
+  const early: EarlyCtx = { checkin: res.checkin, percent: earlyPercent(res.checkin, today) };
+  // Онлайн-модуль возьмёт больше, чем насчитал код (скидку на брони с ночью
+  // Сб→Вс и на юрту он не даёт) — гостю сказать, что скидку оформляет администратор.
+  let onlineDiffers = false;
+
   if (houses > 1) {
     const chalet = res.offers.find((o) => o.slug === "cottage");
     const split = splitGroup(adults, kids, houses);
-    out.group = `Группа ${guests} чел. в один домик не помещается: нужно ${houses} шале (${split.map(houseWho).join("; ")}).${guests > 10 ? " Группа больше 10 человек — по отдельному договору, через администратора." : ""}`;
+    out.group = `Группа ${guests} чел. в один домик не помещается: нужно ${houses} шале (${split.map(houseWho).join("; ")}).${guests > 10 ? " Группа больше 10 человек бронируется как обычные брони по домикам — без отдельного договора и писем." : ""}`;
     if (chalet) {
       /*
        * Итог — по каждому шале отдельно, тоже кодом: умножение модель делает
@@ -589,17 +681,18 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         // Движок не ответил на этот состав — берём цену большего шале: итог
         // тогда «около» и не меньше настоящего.
         const o = offers.get(h.adults) ?? chalet;
-        return { h, ...offerLine(o, nights, h.kids, o === chalet ? perHouseAdults : h.adults, live) };
+        return { h, ...offerLine(o, nights, h.kids, o === chalet ? perHouseAdults : h.adults, live, early) };
       });
       const total = lines.reduce((s, l) => s + l.total, 0);
       const full = lines.reduce((s, l) => s + l.full, 0);
+      if (lines.some((l) => l.online > l.total)) onlineDiffers = true;
       const about = approx ? "около " : "";
       booking.options = [{ slug: "cottage", houses, amount: total, approx, package: false }];
       out.rooms = [
         {
           room: `${houses} шале`,
           houses: lines.map((l) => `${houseWho(l.h)} — ${l.line.price_total}`).join("; "),
-          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? ` (без скидки раннего бронирования — ${sum(full)} сум)` : ""}, при брони через администратора предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
+          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? " (уже со скидкой раннего бронирования)" : ""}, при брони через администратора предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
           enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}`,
         },
       ];
@@ -625,7 +718,8 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         missing.push(`${NAME[slug]} — ${onlyFor2?.has(slug) ? ASK_ADMIN : "на эти даты свободных нет"}`);
         continue;
       }
-      const priced = offerLine(o, nights, kids, adults, live);
+      const priced = offerLine(o, nights, kids, adults, live, early);
+      if (priced.online > priced.total) onlineDiffers = true;
       shown.push(priced.line);
       booking.options.push({ slug, houses: 1, amount: priced.total, approx: false, package: false });
     }
@@ -635,7 +729,9 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     if (shown.length) {
       // Онлайн на /bron модуль Exely списывает всю сумму — так задумано
       // (владелец, 09.12.2026); 50 % по оферте — бронь через администратора.
-      out.prepay = `Онлайн на странице бронирования сразу оплачивается вся сумма. Через администратора домик закрепляет предоплата ${Math.round(stayRules.prepayShare * 100)}% (вносится в течение ${stayRules.prepayWithin.ru} после брони): ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}`;
+      // Роман, 10.12.2026, пп. 7–8: доплата за гостей — в общей сумме, 50 % от
+      // неё; невозвратная предоплата при онлайн-оплате 100 % — это 50 %, а не всё.
+      out.prepay = `Через администратора домик закрепляет предоплата ${Math.round(stayRules.prepayShare * 100)}% от общей суммы (вносится в течение ${stayRules.prepayWithin.ru} после брони): ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}. Онлайн на странице бронирования сразу оплачивается вся сумма; если по правилам отмены предоплата не возвращается, удерживается только 50% стоимости, остальные 50% возвращаются.`;
       for (const r of shown) delete r.prepay_50;
     }
     out.rooms = shown;
@@ -646,9 +742,10 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
       if (near) out.nearby_free = near;
     }
   }
-  const noEarly = earlyBookingNote(res.checkin, res.checkout, res.offers, today);
-  if (noEarly) out.early_booking = noEarly;
-  out.terms = termsFor(res.checkin, today);
+  if (onlineDiffers) {
+    out.early_booking = "Цена со скидкой раннего бронирования — при брони через администратора: онлайн-модуль сайта на эти даты её не считает.";
+  }
+  out.terms = termsFor(res.checkin, today, res.checkout);
   attachBooking(out, booking);
   return out;
 }

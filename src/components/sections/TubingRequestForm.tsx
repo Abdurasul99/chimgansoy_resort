@@ -40,7 +40,7 @@ const COPY: Record<
     failed: string;
     priceTitle: string;
     packLabel: (rides: number) => string;
-    parkingNote: (price: string) => string;
+    parkingNote: (weekday: string, weekend: string) => string;
     total: string;
     seasonNote: string;
   }
@@ -64,7 +64,7 @@ const COPY: Record<
     failed: `Не удалось отправить заявку. Позвоните нам: ${contacts.phone}`,
     priceTitle: "Тариф",
     packLabel: (r) => `${r} ${ridesRu(r)}`,
-    parkingNote: (price) => `Парковка платная — ${price} сум за автомобиль. Оплачивается отдельно и не входит в сумму заявки.`,
+    parkingNote: (weekday, weekend) => `Парковка платная — ${weekday} сум за автомобиль в Пн–Чт, ${weekend} сум в Пт–Вс и праздничные дни. Оплачивается отдельно и не входит в сумму заявки.`,
     total: "Предварительно к оплате",
     seasonNote:
       "Цена пакетов одинаковая в будни и выходные. Трасса всесезонная, 160 м, с автоматическим подъёмом — одновременно спускаются до 5 человек.",
@@ -88,7 +88,7 @@ const COPY: Record<
     failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
     priceTitle: "Tarif",
     packLabel: (r) => `${r} marta uçiş`,
-    parkingNote: (price) => `Avtoturargoh pullik — har bir avtomobil uçun ${price} söm. Alohida tölanadi va ariza summasiga kiritilmaydi.`,
+    parkingNote: (weekday, weekend) => `Avtoturargoh pullik — Du–Pa har bir avtomobil uçun ${weekday} söm, Ju–Ya va bayram kunlari ${weekend} söm. Alohida tölanadi va ariza summasiga kiritilmaydi.`,
     total: "Taxminiy tölov",
     seasonNote:
       "Paket narxi iş kunlari va dam oliş kunlarida bir xil. Trassa har faslda işlaydi, uzunligi 160 m, avtomatik kötargiç bor — bir vaqtda 5 kişigaça tuşadi.",
@@ -112,7 +112,7 @@ const COPY: Record<
     failed: `We couldn't send your request. Please call us: ${contacts.phone}`,
     priceTitle: "Tariff",
     packLabel: (r) => `${r} rides`,
-    parkingNote: (price) => `Parking is paid — ${price} UZS per car. It is paid separately and is not included in the request total.`,
+    parkingNote: (weekday, weekend) => `Parking is paid — ${weekday} UZS per car Mon–Thu, ${weekend} UZS Fri–Sun and on public holidays. It is paid separately and is not included in the request total.`,
     total: "Estimated total",
     seasonNote:
       "Package prices are the same all week. The track is all-season, 160 m, with a powered lift — up to 5 people descend at once.",
@@ -209,7 +209,7 @@ export function TubingRequestForm({
       </div>
 
       <p className="mt-4 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
-        <strong>{t.parkingNote(money(live.parking))}</strong>
+        <strong>{t.parkingNote(money(live.parking), money(live.parkingWeekend))}</strong>
       </p>
 
       <form onSubmit={submitKeepingFields(action)} className="mt-7 space-y-4">
