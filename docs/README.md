@@ -9,6 +9,7 @@
 | [PARTNERS-PLAN.md](./PARTNERS-PLAN.md) | Исходный план; сверять с кодом |
 | [TELEGRAM_STAFF_BOT.md](./TELEGRAM_STAFF_BOT.md) | Бот сотрудников |
 | [TELEGRAM_ASSISTANT_BOT.md](./TELEGRAM_ASSISTANT_BOT.md) | ИИ-помощник @ChimganDarbazaChatBot: отвечает гостям и переводит их в @chimgandarbaza |
+| [AI-CONTEXT-2026-12-11.txt](./AI-CONTEXT-2026-12-11.txt) | Снимок знаний ИИ-консьержа на 11.12.2026 (оферта ред. № 5 + сверка Романа): подсказка, темы справки, быстрые ответы. Живое поведение — в коде (`venue-facts.ts`, `ai-context.ts`) |
 | [../scripts/qa/README.md](../scripts/qa/README.md) | QA-проход: обход страниц на 9 ширинах, сценарии гостя, контраст |
 | [SRS.md](./SRS.md), [SDS.md](./SDS.md) | Исторические требования и архитектура, август 2026 |
 | [archive/TECHNICAL_DOCS.md](./archive/TECHNICAL_DOCS.md) | Ранняя техническая документация |
