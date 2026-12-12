@@ -38,7 +38,8 @@ describe("карточки акций на главной", () => {
     expect(screen.getByText("Всего 600 000 сум / человек / ночь")).toBeInTheDocument();
     // «Не суммируется» — у каждой из трёх акций, в списке и в корешке.
     expect(screen.getAllByText("Не суммируется с другими акциями и специальными предложениями").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText("Не действует на пакетные праздничные предложения").length).toBeGreaterThan(0);
+    // Памятка владельца 12.12.2026: день рождения действует и 2–10 января, но не на пакеты.
+    expect(screen.getAllByText("Действует и в праздники 2–10 января; на пакетные предложения не действует").length).toBeGreaterThan(0);
   });
 
   it("кнопки — с меткой акции и utm_medium=offers", () => {

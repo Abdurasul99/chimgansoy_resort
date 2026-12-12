@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { checkStay, freeNights, resetExelyCache } from "@/lib/exely";
-import { bookingMeta, calendarHint, childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
+import { birthdayNight, bookingMeta, calendarHint, childExtraPerNight, quoteFreeNights, quoteStay, termsFor } from "@/lib/stay-quote";
 import { resolvePricing } from "@/lib/pricing-resolve";
 
 /**
@@ -467,5 +467,78 @@ describe("свободные ночи за период", () => {
     expect(q.nearby_free).toBeUndefined();
     const today = (await quoteStay({ checkin: "2026-12-09", adults: 2 }, live, "2026-12-09")) as Record<string, unknown>;
     expect(today.no_free).toBe("На сегодня свободных домиков нет.");
+  });
+});
+
+describe("скидка на день рождения — памятка владельца «Скидки: когда действуют», 12.12.2026", () => {
+  const PRICES: Record<string, number> = {
+    "2027-01-09": 3_300_000,
+    "2027-01-10": 3_300_000,
+    "2027-01-11": 2_100_000,
+    "2027-01-15": 2_300_000,
+    "2027-01-16": 2_500_000,
+    "2027-02-14": 1_500_000,
+    "2027-02-15": 1_500_000,
+  };
+  const priced = (type: string) => (url: string) => {
+    const m = /dates=([\d-]+);([\d-]+)/.exec(decodeURIComponent(url));
+    const nights = Object.entries(PRICES).filter(([d]) => m && d >= m[1] && d < m[2]) as [string, number][];
+    const total = nights.reduce((s, [, p]) => s + p, 0);
+    return exelyResponse([{ type, plan: "10162788", price: total, nights }], { [type]: 10 });
+  };
+  const room = (q: Record<string, unknown>) => (q.rooms as Record<string, string>[])[0];
+
+  it("какая ночь: ночь дня рождения, иначе первая в окне ±3 дня; пакетные 31.12 и 01.01 не в счёт", () => {
+    expect(birthdayNight("12-18", "2026-12-17", "2026-12-19")).toEqual({ birthday: "2026-12-18", night: "2026-12-18" });
+    expect(birthdayNight("22.12", "2026-12-17", "2026-12-20")).toEqual({ birthday: "2026-12-22", night: "2026-12-19" });
+    expect(birthdayNight("1990-12-25", "2026-12-20", "2026-12-22")).toEqual({ birthday: "2026-12-25" });
+    expect(birthdayNight("01-01", "2026-12-30", "2027-01-03")).toEqual({ birthday: "2027-01-01", night: "2026-12-30" });
+    expect(birthdayNight("не помню", "2026-12-17", "2026-12-19")).toBeNull();
+  });
+
+  it("пример из памятки: 2 ночи, одна — ночь дня рождения: 15% на неё, раннее бронирование не добавляется", async () => {
+    respond = priced(GLAMP);
+    // 15–17.01, бронь за 26 дней: ранняя дала бы −10% на ночь Пт→Сб (4 570 000),
+    // день рождения 16.01 — −15% на ночь 16.01: 2 300 000 + 2 125 000.
+    const q = (await quoteStay({ checkin: "2027-01-15", checkout: "2027-01-17", adults: 2, birthday: "01-16" }, live, "2026-12-20")) as Record<string, unknown>;
+    expect(room(q).price_total).toBe("4 425 000 сум за 2 ночи — уже со скидкой на день рождения");
+    expect(bookingMeta(q)!.options[0].amount).toBe(4_425_000);
+    expect(bookingMeta(q)!.note).toMatch(/на ночь 16\.01/);
+    expect(String(q.birthday)).toMatch(/уже в цене/);
+    // Не путаем с ранним бронированием.
+    expect(q.early_booking).toBeUndefined();
+  });
+
+  it("ранняя выгоднее — в цене ранняя, скидки не суммируются", async () => {
+    respond = priced(GLAMP);
+    // 14–16.02, бронь за 62 дня: −15% на обе ночи (2 550 000) больше, чем −15% на одну.
+    const q = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2, birthday: "02-15" }, live, "2026-12-14")) as Record<string, unknown>;
+    expect(room(q).price_total).toBe("2 550 000 сум за 2 ночи — уже со скидкой раннего бронирования");
+    expect(String(q.birthday)).toMatch(/в цене раннее/);
+  });
+
+  it("без ранней: −15% на одну ночь; вне окна — скидки нет", async () => {
+    respond = priced(GLAMP);
+    const q = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2, birthday: "02-15" }, live, "2027-02-08")) as Record<string, unknown>;
+    expect(room(q).price_total).toBe("2 775 000 сум за 2 ночи — уже со скидкой на день рождения");
+    const far = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 2, birthday: "03-01" }, live, "2027-02-08")) as Record<string, unknown>;
+    expect(room(far).price_total).toBe("3 000 000 сум за 2 ночи");
+    expect(String(far.birthday)).toMatch(/не попадает в окно/);
+  });
+
+  it("действует и в праздники 2–10 января", async () => {
+    respond = priced(GLAMP);
+    // 09–12.01, бронь за 32 дня: ранняя — только на 11.01 (8 385 000); день
+    // рождения 10.01 — −15% на праздничную ночь: 3 300 000 + 2 805 000 + 2 100 000.
+    const q = (await quoteStay({ checkin: "2027-01-09", checkout: "2027-01-12", adults: 2, birthday: "01-10" }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(room(q).price_total).toBe("8 205 000 сум за 3 ночи — уже со скидкой на день рождения");
+  });
+
+  it("группа в несколько шале — скидка только на один домик", async () => {
+    respond = priced(CHALET);
+    // 7 взрослых — 2 шале по 3 000 000 за 2 ночи; −15% на ночь 15.02 в одном шале.
+    const q = (await quoteStay({ checkin: "2027-02-14", checkout: "2027-02-16", adults: 7, birthday: "02-15" }, live, "2027-02-08")) as Record<string, unknown>;
+    expect(room(q).all_houses).toMatch(/^5 775 000 сум за 2 шале \(уже со скидкой на день рождения\)/);
+    expect(bookingMeta(q)!.options[0].amount).toBe(5_775_000);
   });
 });

@@ -1,4 +1,4 @@
-import { accommodationCancellation, cabinOccupancy, earlyBookingDiscount, extraGuestPricing, isHolidayNight, stayRules } from "@/content/pricing";
+import { accommodationCancellation, birthdayDiscount, cabinOccupancy, earlyBookingDiscount, extraGuestPricing, isHolidayNight, stayRules } from "@/content/pricing";
 import { contacts } from "@/content/contacts";
 import { NEW_YEAR_EXTRA_GUEST, NEW_YEAR_YURT_PACKAGE, promotions } from "@/content/promotions";
 import { checkStay, freeNights, type FreeNight, type StayOffer } from "@/lib/exely";
@@ -287,6 +287,58 @@ export function earlyStayTotal(o: StayOffer, checkin: string, nights: number, pc
   return Math.min(total, o.standard);
 }
 
+/** Скидка на день рождения: на какую ночь брони и сколько процентов. */
+export type BdayCtx = { night: string; birthday: string; percent: number };
+
+/** «12-15», «2001-12-15», «15.12» → «12-15» (месяц-день); не дата — null. */
+function monthDay(raw: unknown): string | null {
+  const t = String(raw ?? "").trim();
+  const iso = /^(?:\d{4}-)?(\d{1,2})-(\d{1,2})$/.exec(t);
+  const dot = /^(\d{1,2})\.(\d{1,2})(?:\.\d{2,4})?$/.exec(t);
+  const [m, d] = iso ? [iso[1], iso[2]] : dot ? [dot[2], dot[1]] : [];
+  if (!m || !d) return null;
+  const md = `${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  return realDate(`2028-${md}`) ? md : null; // 2028 — високосный: 29.02 тоже дата
+}
+
+/**
+ * На какую ночь брони идёт скидка на день рождения (birthdayDiscount): ночь
+ * самого дня рождения, если она в брони, иначе первая ночь в окне ±3 дня.
+ * Ночи новогоднего пакета (31.12, 01.01) не в счёт. null — нет ночи в окне,
+ * {birthday} без night — день рождения понятен, но ночи брони мимо окна.
+ */
+export function birthdayNight(raw: unknown, checkin: string, checkout: string): { birthday: string; night?: string } | null {
+  const md = monthDay(raw);
+  if (!md || checkin > birthdayDiscount.lastCheckin) return null;
+  const y = Number(checkin.slice(0, 4));
+  const day = (year: number) => (realDate(`${year}-${md}`) ? `${year}-${md}` : `${year}-02-28`);
+  for (const year of [y, y - 1, y + 1]) {
+    const bd = day(year);
+    const from = addDays(bd, -birthdayDiscount.windowDays);
+    const to = addDays(bd, birthdayDiscount.windowDays);
+    const nights: string[] = [];
+    for (let d = checkin; d < checkout; d = addDays(d, 1)) {
+      if (d >= from && d <= to && !newYearNights(d, addDays(d, 1))) nights.push(d);
+    }
+    if (nights.length) return { birthday: bd, night: nights.includes(bd) ? bd : nights[0] };
+  }
+  return { birthday: day(y) };
+}
+
+/**
+ * Проживание со скидкой на день рождения: −15 % на одну ночь по стандартному
+ * тарифу движка. null — цен по ночам нет или они не сходятся с итогом: тогда
+ * скидку считает администратор (вслепую не делим).
+ */
+export function birthdayStayTotal(o: StayOffer, checkin: string, nights: number, b: BdayCtx): number | null {
+  const perDate = new Map(o.nights.map((n) => [n.date, n.price]));
+  const dates = Array.from({ length: nights }, (_, i) => addDays(checkin, i));
+  if (!dates.length || !dates.every((d) => perDate.has(d)) || !perDate.has(b.night)) return null;
+  const base = dates.reduce((s, d) => s + (perDate.get(d) as number), 0);
+  if (Math.abs(base - o.standard) > Math.max(1_000, o.standard * 0.01)) return null;
+  return o.standard - Math.round(((perDate.get(b.night) as number) * b.percent) / 100);
+}
+
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
 export function termsFor(checkin: string, today: string, checkout = addDays(checkin, 1)): string {
   const ahead = daysBetween(today, checkin);
@@ -421,6 +473,8 @@ export type QuoteInput = {
   checkout?: string;
   adults?: number;
   children_ages?: unknown;
+  /** День рождения именинника («12-15»): скидка 15 % на одну ночь в окне ±3 дня. */
+  birthday?: unknown;
 };
 
 function ages(raw: unknown): number[] {
@@ -441,13 +495,19 @@ function offerLine(
   adults: number,
   live: Pick<LivePricing, "extraGuest">,
   early: EarlyCtx,
-): { line: Record<string, string | number>; total: number; full: number; online: number } {
+  bday: BdayCtx | null = null,
+): { line: Record<string, string | number>; total: number; full: number; online: number; kind: "early" | "bday" | null; bdayLost: boolean } {
   const kids = childExtraPerNight(o.slug, adults, kidsAges, live);
   const extra = kids.perNight * nights;
   // Скидка раннего бронирования — по правилам курорта, кодом (не из Exely);
   // доплата за детей идёт сверх и под скидку не попадает.
-  const stay = earlyStayTotal(o, early.checkin, nights, early.percent);
-  const discounted = stay < o.standard;
+  const earlyStay = earlyStayTotal(o, early.checkin, nights, early.percent);
+  // Скидки не суммируются — к брони одна (владелец, 12.12.2026): какая выгоднее.
+  const bdayStay = bday ? birthdayStayTotal(o, early.checkin, nights, bday) : null;
+  const useBday = bdayStay !== null && bdayStay < earlyStay;
+  const stay = useBday ? bdayStay : earlyStay;
+  const kind = stay >= o.standard ? null : useBday ? "bday" : "early";
+  const discounted = kind !== null;
   const now = stay + extra;
   const line: Record<string, string | number> = {
     room: o.name,
@@ -455,7 +515,7 @@ function offerLine(
     // «free units: 6» администратор гостю не пишет (прод, 08.12.2026).
     ...(o.free !== null && o.free <= 3 ? { free_units: o.free } : {}),
     // Итог со скидкой — без разбивки и без цены до скидки (Роман, 05.12 и 10.12.2026).
-    price_total: `${sum(now)} сум за ${nightsRu(nights)}${discounted ? " — уже со скидкой раннего бронирования" : ""}`,
+    price_total: `${sum(now)} сум за ${nightsRu(nights)}${kind === "bday" ? " — уже со скидкой на день рождения" : kind === "early" ? " — уже со скидкой раннего бронирования" : ""}`,
   };
   // Цены по ночам — стандартные; рядом с итогом со скидкой они бы и были разбивкой.
   if (!discounted && nights > 1 && nights <= 5 && new Set(o.nights.map((n) => n.price)).size > 1) {
@@ -465,7 +525,7 @@ function offerLine(
   line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
   // Сколько возьмёт онлайн-модуль: его ранний тариф, если он есть и действует.
   const online = (o.early && early.percent > 0 ? o.early.total : o.standard) + extra;
-  return { line, total: now, full: o.standard + extra, online };
+  return { line, total: now, full: o.standard + extra, online, kind, bdayLost: Boolean(bday) && bdayStay === null };
 }
 
 /**
@@ -667,6 +727,13 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   // Онлайн-модуль возьмёт больше, чем насчитал код (скидку на брони с ночью
   // Сб→Вс и на юрту он не даёт) — гостю сказать, что скидку оформляет администратор.
   let onlineDiffers = false;
+  // Гость назвал день рождения — скидка 15 % на одну ночь, если она в окне ±3 дня.
+  const bdayAt = input.birthday ? birthdayNight(input.birthday, res.checkin, res.checkout) : null;
+  const bday: BdayCtx | null = bdayAt?.night
+    ? { night: bdayAt.night, birthday: bdayAt.birthday, percent: birthdayDiscount.percent }
+    : null;
+  let bdayUsed = false;
+  let bdayLost = false;
 
   if (houses > 1) {
     const chalet = res.offers.find((o) => o.slug === "cottage");
@@ -688,22 +755,33 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         if (!o) approx = true;
         offers.set(h.adults, o);
       }
-      const lines = split.map((h) => {
-        // Движок не ответил на этот состав — берём цену большего шале: итог
-        // тогда «около» и не меньше настоящего.
-        const o = offers.get(h.adults) ?? chalet;
-        return { h, ...offerLine(o, nights, h.kids, o === chalet ? perHouseAdults : h.adults, live, early) };
-      });
-      const total = lines.reduce((s, l) => s + l.total, 0);
+      const priceHouses = (e: EarlyCtx, b: BdayCtx | null) =>
+        split.map((h, i) => {
+          // Движок не ответил на этот состав — берём цену большего шале: итог
+          // тогда «около» и не меньше настоящего.
+          const o = offers.get(h.adults) ?? chalet;
+          // Скидка именинника — только на его домик (первый), одна на бронь.
+          return { h, ...offerLine(o, nights, h.kids, o === chalet ? perHouseAdults : h.adults, live, e, i === 0 ? b : null) };
+        });
+      const sumOf = (ls: { total: number }[]) => ls.reduce((s, l) => s + l.total, 0);
+      let lines = priceHouses(early, null);
+      if (bday) {
+        // Скидки не суммируются: ранняя на все шале или 15 % на одну ночь одного шале — что выгоднее.
+        const withBday = priceHouses({ ...early, percent: 0 }, bday);
+        if (withBday[0].bdayLost) bdayLost = true;
+        else if (withBday[0].kind === "bday" && sumOf(withBday) < sumOf(lines)) lines = withBday;
+      }
+      bdayUsed = lines.some((l) => l.kind === "bday");
+      const total = sumOf(lines);
       const full = lines.reduce((s, l) => s + l.full, 0);
-      if (lines.some((l) => l.online > l.total)) onlineDiffers = true;
+      if (lines.some((l) => l.kind === "early" && l.online > l.total)) onlineDiffers = true;
       const about = approx ? "около " : "";
       booking.options = [{ slug: "cottage", houses, amount: total, approx, package: false }];
       out.rooms = [
         {
           room: `${houses} шале`,
           houses: lines.map((l) => `${houseWho(l.h)} — ${l.line.price_total}`).join("; "),
-          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? " (уже со скидкой раннего бронирования)" : ""}, при брони через администратора предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
+          all_houses: `${about}${sum(total)} сум за ${houses} шале${total < full ? (bdayUsed ? " (уже со скидкой на день рождения)" : " (уже со скидкой раннего бронирования)") : ""}, при брони через администратора предоплата 50% — ${about}${sum(total * stayRules.prepayShare)} сум`,
           enough_free: chalet.free === null ? "?" : chalet.free >= houses ? "да" : `нет — свободно только ${chalet.free}`,
         },
       ];
@@ -729,8 +807,10 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         missing.push(`${NAME[slug]} — ${onlyFor2?.has(slug) ? ASK_ADMIN : "на эти даты свободных нет"}`);
         continue;
       }
-      const priced = offerLine(o, nights, kids, adults, live, early);
-      if (priced.online > priced.total) onlineDiffers = true;
+      const priced = offerLine(o, nights, kids, adults, live, early, bday);
+      if (priced.kind === "early" && priced.online > priced.total) onlineDiffers = true;
+      if (priced.kind === "bday") bdayUsed = true;
+      if (priced.bdayLost) bdayLost = true;
       shown.push(priced.line);
       booking.options.push({ slug, houses: 1, amount: priced.total, approx: false, package: false });
     }
@@ -755,6 +835,19 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   }
   if (onlineDiffers) {
     out.early_booking = "Цена со скидкой раннего бронирования — при брони через администратора: онлайн-модуль сайта на эти даты её не считает.";
+  }
+  if (bdayAt && input.birthday) {
+    const bd = ddmm(bdayAt.birthday);
+    out.birthday = !bday
+      ? `День рождения ${bd}: ни одна ночь брони не попадает в окно за ${birthdayDiscount.windowDays} дня до и ${birthdayDiscount.windowDays} дня после — скидки на день рождения к этой брони нет.`
+      : bdayUsed
+        ? `Скидка ${birthdayDiscount.percent}% на день рождения (${bd}) уже в цене — на одну ночь в домике именинника; остальные ночи по тарифу. Называй гостю итог, без разбивки. Действует при брони через администратора (онлайн-модуль её не считает), паспорт или ID именинника — при заселении. С ранним бронированием не суммируется.`
+        : bdayLost
+          ? `Скидку на день рождения (${birthdayDiscount.percent}% на одну ночь) к этой цене добавит администратор: цен по ночам движок не отдал. Паспорт или ID именинника — при заселении.`
+          : `Скидка на день рождения (${bd}) здесь меньше, чем раннее бронирование, — в цене раннее. Скидки не суммируются: к брони одна.`;
+    if (bday && bdayUsed) {
+      booking.note = `Скидка ${birthdayDiscount.percent}% на день рождения ${bd} — на ночь ${ddmm(bday.night)}, в домике именинника; паспорт или ID при заселении.`;
+    }
   }
   out.terms = termsFor(res.checkin, today, res.checkout);
   attachBooking(out, booking);
