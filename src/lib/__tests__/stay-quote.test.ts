@@ -451,7 +451,7 @@ describe("свободные ночи за период", () => {
       );
     };
     const q = (await quoteStay({ checkin: "2026-12-26", checkout: "2026-12-27", adults: 4, children_ages: [7] }, live, "2026-12-09")) as Record<string, unknown>;
-    expect(q.closed).toBeUndefined();
+    expect(q.no_free).toBeUndefined();
     expect(q.rooms).toEqual([]);
     expect(q.not_available).toContain("Шале — на эти даты свободных нет");
     expect(q.nearby_free).toBe(
@@ -459,10 +459,13 @@ describe("свободные ночи за период", () => {
     );
   });
 
-  it("всё закрыто и на двоих — по-прежнему «онлайн-продажа закрыта»", async () => {
+  it("движок пуст и на двоих — «свободных домиков нет», без «онлайн-продажа закрыта» (владелец, 12.12.2026)", async () => {
     respond = () => ({});
     const q = (await quoteStay({ checkin: "2026-12-26", checkout: "2026-12-27", adults: 4 }, live, "2026-12-09")) as Record<string, unknown>;
-    expect(String(q.closed)).toMatch(/онлайн-продажа закрыта/);
+    expect(q.no_free).toBe("На 26.12–27.12 свободных домиков нет.");
+    expect(JSON.stringify(q)).not.toMatch(/онлайн-продажа|онлайн не продаётся/);
     expect(q.nearby_free).toBeUndefined();
+    const today = (await quoteStay({ checkin: "2026-12-09", adults: 2 }, live, "2026-12-09")) as Record<string, unknown>;
+    expect(today.no_free).toBe("На сегодня свободных домиков нет.");
   });
 });

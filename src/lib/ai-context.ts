@@ -2,7 +2,7 @@ import { contacts } from "@/content/contacts";
 import { money, openDayServices, venueCore } from "@/lib/venue-facts";
 import { stayRules } from "@/content/pricing";
 import { bookingTermsCopy } from "@/content/booking-terms";
-import { toOldUzbek } from "@/lib/uz-alphabet";
+import { ENGLISH_RE, isRussianTranslit, isUzbekCyrillic, isUzbekLatin } from "@/lib/guest-text";
 
 const PHONE_LINK = `[${contacts.phone}](tel:${contacts.phone.replaceAll(" ", "")})`;
 
@@ -143,7 +143,7 @@ ${poolClosure.closed ? "" : `- Заявка на бассейн: [${L.pool}](/${
 
 ПРАВИЛА ОТВЕТА:
 - Отвечай по существу и конкретно, опираясь на факты выше. Цены ДНЕВНОГО отдыха (${openDayServices()}, въезд${topchanClosure.closed ? "" : ", аренда мангала и казана"}) фиксированные — называй их прямо, инструмент для них не вызывай.
-- ЦЕНЫ И СВОБОДНЫЕ ДОМИКИ на даты — check_availability (возраст детей — children_ages), «когда есть места» — find_free_dates. Нет дат — одной живой фразой спроси даты и сколько вас (дети — возраст), без списков и форматов дат. Начинай с того, что свободно и сколько стоит. price_total — цена за все ночи, называй ровно её; скидка раннего бронирования — ТОЛЬКО если price_total говорит «со скидкой раннего бронирования»: называй итог, без цены до скидки и процентов (без возврата, только перенос), иначе о скидке ни слова. free_units — «осталось всего N»; prepay — одной фразой в конце; terms — всегда, одной фразой (возвращается ли предоплата); not_available — честно, предложи другое. children — цену каждого ребёнка называй всегда, и «бесплатно» тоже; children_rules — спроси про детей и назови детские цены. new_year, nights_outside_package, closed, group, all_houses, early_booking, year — перескажи. Сам не бронируешь и ФИО, телефон, почту не спрашиваешь: бронь — на странице бронирования или у администратора.
+- ЦЕНЫ И СВОБОДНЫЕ ДОМИКИ на даты — check_availability (возраст детей — children_ages), «когда есть места» — find_free_dates. Нет дат — одной живой фразой спроси даты и сколько вас (дети — возраст), без списков и форматов дат. Начинай с того, что свободно и сколько стоит. price_total — цена за все ночи, называй ровно её; скидка раннего бронирования — ТОЛЬКО если price_total говорит «со скидкой раннего бронирования»: называй итог, без цены до скидки и процентов (без возврата, только перенос), иначе о скидке ни слова. free_units — «осталось всего N»; prepay — одной фразой в конце; terms — всегда, одной фразой (возвращается ли предоплата); not_available — честно, предложи другое. children — цену каждого ребёнка называй всегда, и «бесплатно» тоже; children_rules — спроси про детей и назови детские цены. new_year, nights_outside_package, no_free, nearby_free, group, all_houses, early_booking, year — перескажи. Сам не бронируешь и ФИО, телефон, почту не спрашиваешь: бронь — на странице бронирования или у администратора.
 - ОТМЕНА: инструмент бронирования НЕ является источником условий отмены и возврата — он отдаёт только цены и наличие, и что бы ни говорил тариф Exely про «free cancellation», это не наши условия. Отмену бери ТОЛЬКО из знаний выше. Ступени «48 часов» и частичного удержания НЕТ — других ступеней не выдумывай.
 - ВОПРОС ПРО ВОЗВРАТ, ОТМЕНУ ИЛИ ОПЛАТУ БРОНИ (не про цену или свободные домики) — это блок «Важно перед бронированием» с сайта, отвечай по нему и в его порядке. ПЕРВОЙ строкой (на языке ответа, с заглавной буквы): бронь действительна только после оплаты — предоплата за проживание ${Math.round(stayRules.prepayShare * 100)}% в срок ${stayRules.prepayWithin.ru} (онлайн на сайте — сразу вся сумма), домик в это время удерживается, не оплатил — бронь снимается. ИСКЛЮЧЕНИЕ ГЛАВНЕЕ ОБЩИХ ПРАВИЛ: гость назвал праздник или раннее бронирование — второй строкой прямо: предоплата не возвращается при любом сроке (раннее можно только перенести), полный возврат НЕ обещай. Затем правила отмены, «только письменно», «заявление на возврат — лично в офисе», в конце ссылка на правила отмены и возврата. Из дневных услуг называй только работающие: ${openDayServices()}. Туристский сбор и животных сюда не добавляй, если о них не спрашивали.
 ${poolClosure.closed ? "" : `- Инструмент возвращает и поле services, но цену бассейна оттуда НЕ бери: там одна цифра, которую оператор для дневных билетов не ведёт, а настоящий тариф — четыре ставки по возрасту и дню, они в знаниях выше. Используй services только чтобы упомянуть, что услуга есть.\n`}- КЛИКАБЕЛЬНЫЕ ССЫЛКИ — из списка ССЫЛКИ, только как [текст на языке ответа](URL) внутри фразы, голых URL и строк из одних ссылок нет: бронь, цены, даты — страница бронирования; связь — телефон и мессенджеры; дорога — карта.
@@ -185,45 +185,16 @@ ${topchanClosure.closed && poolClosure.closed ? "" : `- ПАРКОВКА: бес
  * 2026-08-05 — "если начал на англ, то ру не говорит"). Recency beats
  * instruction-following in a 20B model, so the instruction is made recent.
  *
- * The detection is deliberately crude — script, not language. Cyrillic means
- * Russian here; Uzbek is written in Latin on this site and its cyrillic form is
- * explicitly banned in the prompt. Anything else is left to the model, which
- * reads the message far better than a regex can, and to the UI locale as the
- * tiebreak for input with no letters at all.
+ * The detection is deliberately crude — script first, then a few markers.
+ * Cyrillic means Russian here, unless it is Uzbek written in Cyrillic
+ * (12.12.2026): then the model still writes Latin Uzbek — answerConcierge
+ * turns the guest's Cyrillic into Latin before the model and the reply back
+ * into Cyrillic after it. Anything else is left to the model, which reads the
+ * message far better than a regex can, and to the UI locale as the tiebreak for
+ * input with no letters at all.
  */
-// Uzbek Latin, by markers English does not have: o‘/g‘ (a letter carrying the
-// apostrophe, NOT a bare apostrophe — "don't" and "I'm" are not Uzbek), the
-// common question words, and the case endings.
-// 04.12.2026: «Kirishdan 6 kun oldin bekor qilsam pul qaytadimi?» не попадал ни
-// под один признак — модель получала указание «на языке гостя» и закончила
-// узбекский ответ английской оговоркой. Добавлены частые слова броней и окончания
-// вопроса -mi после согласной или i (qaytadimi, kerakmi, ishlayaptimi). Без слов,
-// которые бывают в английском: «ham», окончание -ami (Miami, salami).
-// 08.12.2026: «Assalomu alaykum» не узнавалось — узбекскому гостю бот
-// здоровался по-английски. Новые буквы ö ğ ş ç разбирает isUzbek ниже.
-// 09.12.2026: «bronni köçirmoqçiman», «rasm yuboring», «manzil» не узнавались —
-// гость с русским Telegram получал служебные ответы бота по-английски.
-const UZBEK_RE =
-  /[og]['‘’`ʻ]|\b(assalomu|assalom|alaykum|aleykum|xayrli|qancha|narx|narxi|kerak|mumkin|salom|rahmat|nechta|necha|qanday|qachon|qayerda|nima|bormi|uchun|yoki|bilan|qilish|bekor|oldin|keyin|kun|pul|uycha|kirish|chiqish|kecha|emas|manzil|rasm|rasmlar|rasmini|xona|iltimos|yuboring|yuborsangiz|chaqiring|ayting|bering|qayer|qayerdasiz|qayerdasizlar|bron|bronni|kishi|kishiga|bolalar|ertaga|bugun)\b|\w+(ning|larda|dagi|ingiz|[bdgklnqrstxyz]mi|imi|moqchi|moqchiman|moqchimiz|yapti|yaptimi)\b/i;
-const ENGLISH_RE = /\b(the|is|are|do|does|did|you|your|have|has|for|and|can|could|what|how|when|where|why|price|prices|room|rooms|book|booking|hello|hi|thanks|thank|we|my|me|with|there|about|free|available|night|stay)\b/i;
-
-/**
- * Новая латиница (закон O'RQ-1184 от 21.10.2026): ö ğ ş ç вместо oʻ gʻ sh ch.
- * Признаки выше записаны по-старому, поэтому текст гостя проверяется ещё и
- * приведённым к старому написанию. ş и ğ сами по себе — узбекский признак, но
- * только если в тексте нет букв, которых в узбекском нет: турецкое ı/ü,
- * азербайджанское ə, немецкое ä/ß, французские é/è… (в турецком тоже есть ş и ğ).
- * ö и ç признаком не считаются — они есть в немецком и французском, поэтому в
- * старом написании ищутся только слова, а не «o'».
- */
-const NON_UZBEK_LATIN = /[ıİüÜəƏäÄßéèêàâîôûœñ]/;
-function isUzbekLatin(text: string): boolean {
-  if (UZBEK_RE.test(text)) return true;
-  if (NON_UZBEK_LATIN.test(text)) return false;
-  if (/[şğ]/i.test(text)) return true;
-  return UZBEK_RE.test(toOldUzbek(text).replace(/([og])'/gi, "$1"));
-}
-
+// Признаки узбекской латиницы и английского, узбекская кириллица и русский
+// транслит — lib/guest-text.ts (там же история признаков).
 /** Язык следующего ответа: other — латиница не узбекская и не английская (немецкий и т. п.). */
 export type ReplyLanguage = "ru" | "uz" | "en" | "other";
 
@@ -231,11 +202,31 @@ export function replyLanguage(lastUserMessage: string, locale: "ru" | "uz" | "en
   const text = lastUserMessage.slice(0, 400);
   const cyrillic = (text.match(/[Ѐ-ӿ]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
-  if (cyrillic > 0 && cyrillic >= latin) return "ru";
+  // Узбекский кириллицей («узбеча гапир», «канча туради?») — узбекский (12.12.2026).
+  if (cyrillic > 0 && cyrillic >= latin) return isUzbekCyrillic(text) ? "uz" : "ru";
   if (latin > 0 && isUzbekLatin(text)) return "uz";
   if (latin > 0 && ENGLISH_RE.test(text)) return "en";
+  // «skolko stoit shale» — русский транслитом: отвечаем по-русски, кириллицей.
+  if (latin > 0 && isRussianTranslit(text)) return "ru";
   if (latin > 0) return "other";
   return locale;
+}
+
+/**
+ * Узбекский — всегда латиницей, старым написанием (модель знает его лучше;
+ * ответ переводит toNewUzbek, а гостю, который пишет кириллицей, — toUzbekCyrillic).
+ */
+const UZ_DIRECTIVE =
+  "KEYINGI JAVOB TILI: O'ZBEK (lotin alifbosida). Mehmonning oxirgi xabari o'zbek tilida. Butun javobni o'zbekcha yoz, avvalgi suhbat boshqa tilda bo'lsa ham. Kirill alifbosidan foydalanma. Rus va ingliz tilida javob berma, inglizcha so'z va gaplar qo'shma.";
+
+/** Указание языка, когда язык уже решён (бот знает язык разговора). */
+const DIRECTIVE = {
+  ru: "ЯЗЫК СЛЕДУЮЩЕГО ОТВЕТА: РУССКИЙ. Отвечай целиком по-русски, даже если весь предыдущий разговор шёл на другом языке.",
+  en: "LANGUAGE OF THE NEXT REPLY: ENGLISH. Write the entire reply in English, even if the earlier conversation was in another language. Do NOT reply in Russian or Uzbek.",
+} as const;
+
+export function languageDirectiveFor(lang: "ru" | "uz" | "en"): string {
+  return lang === "ru" || lang === "en" ? DIRECTIVE[lang] : UZ_DIRECTIVE;
 }
 
 export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" | "en"): string {
@@ -243,12 +234,13 @@ export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" |
   const cyrillic = (text.match(/[Ѐ-ӿ]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
 
-  if (cyrillic > 0 && cyrillic >= latin) {
+  if (cyrillic > 0 && cyrillic >= latin && !isUzbekCyrillic(text)) {
     return "ЯЗЫК СЛЕДУЮЩЕГО ОТВЕТА: РУССКИЙ. Последнее сообщение гостя написано кириллицей. Отвечай целиком по-русски, даже если весь предыдущий разговор шёл на другом языке.";
   }
+  if (cyrillic > 0 && cyrillic >= latin) return UZ_DIRECTIVE;
 
   if (latin > 0 && isUzbekLatin(text)) {
-    return "KEYINGI JAVOB TILI: O'ZBEK (lotin alifbosida). Mehmonning oxirgi xabari o'zbek tilida. Butun javobni o'zbekcha yoz, avvalgi suhbat boshqa tilda bo'lsa ham. Kirill alifbosidan foydalanma. Rus tilida javob berma.";
+    return UZ_DIRECTIVE;
   }
 
   /**
@@ -263,6 +255,10 @@ export function languageDirective(lastUserMessage: string, locale: "ru" | "uz" |
    */
   if (latin > 0 && ENGLISH_RE.test(text)) {
     return "LANGUAGE OF THE NEXT REPLY: ENGLISH. The guest's last message is in English. Write the entire reply in English, even if the earlier conversation was in another language. Do NOT reply in Russian.";
+  }
+
+  if (latin > 0 && isRussianTranslit(text)) {
+    return "ЯЗЫК СЛЕДУЮЩЕГО ОТВЕТА: РУССКИЙ. Гость пишет по-русски латиницей (транслитом). Отвечай по-русски, обычной кириллицей.";
   }
 
   if (latin > 0) {

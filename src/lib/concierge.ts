@@ -1,4 +1,5 @@
-import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
+import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, languageDirectiveFor, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
+import { cleanGuestText, isUzbekCyrillic, toUzbekCyrillic, uzCyrillicToLatin, uzLatinOnly } from "@/lib/guest-text";
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
@@ -521,24 +522,54 @@ export function normalizeHistory(raw: unknown): ChatMsg[] {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 700) }));
 }
 
+export type ConciergeOptions = {
+  /** Короткое указание канала (Telegram) — после истории, рядом с расчётом отмены. */
+  note?: string;
+  /** Бот уже поздоровался — модель второй раз не здоровается. */
+  greeted?: boolean;
+  /**
+   * Язык ответа, если его решил вызывающий: бот помнит язык разговора, и
+   * «ха», «2 та», «ok» не перебивают узбекский (владелец, 12.12.2026: «ответ с
+   * англ пересекся»). Без него язык — по последнему сообщению гостя.
+   */
+  lang?: ConciergeLocale;
+  /** Узбекский ответ — латиницей или кириллицей. Без него — как написал гость. */
+  uzScript?: "latn" | "cyrl";
+};
+
+/**
+ * Что видит модель: текст гостя без букв-двойников и неверной раскладки,
+ * узбекская кириллица — латиницей (ею записаны знания, термины и проверки
+ * кода; кириллицей модель пишет хуже). Свои прошлые ответы кириллицей — тоже.
+ */
+function forModel(history: ChatMsg[]): ChatMsg[] {
+  return history.map((m) => {
+    const content = m.role === "user" ? cleanGuestText(m.content) : m.content;
+    return { role: m.role, content: isUzbekCyrillic(content) ? uzCyrillicToLatin(content) : content };
+  });
+}
+
 /**
  * Ответ консьержа на последнюю реплику гостя.
  *
- * `history` — уже нормализованная (normalizeHistory) и кончается репликой
- * гостя. `note` — короткое указание канала (Telegram передаёт, что гость просит
- * отменить бронь), ставится после истории, рядом с расчётом отмены.
+ * `raw` — уже нормализованная история (normalizeHistory), кончается репликой
+ * гостя. Параметры — ConciergeOptions.
  *
  * Grounded in the resort's facts via buildSystemPrompt(), and able to read
  * live availability/prices from Exely via the check_availability tool.
  */
 export async function answerConcierge(
-  history: ChatMsg[],
+  raw: ChatMsg[],
   locale: ConciergeLocale,
-  opts: { note?: string; greeted?: boolean } = {},
+  opts: ConciergeOptions = {},
 ): Promise<ConciergeResult> {
+  // Узбекская кириллица — латиницей до модели, ответ — обратно (forModel).
+  const uzCyr = opts.uzScript ? opts.uzScript === "cyrl" : isUzbekCyrillic(cleanGuestText(raw[raw.length - 1].content));
+  const history = forModel(raw);
   const lastUser = history[history.length - 1].content;
+  const forced: ConciergeLocale | undefined = opts.lang ?? (uzCyr ? "uz" : undefined);
   // Названия блюд — на языке, которым пишет гость (иначе — языком страницы).
-  const guestLang = replyLanguage(lastUser, locale);
+  const guestLang = forced ?? replyLanguage(lastUser, locale);
   const menuLang: ConciergeLocale = guestLang === "other" ? locale : guestLang;
   // Простой вопрос — Groq llama-3.1-8b и бюджет 400 токенов; расчёт — сразу
   // Grok с бюджетом 2000. Разбор в ai-provider.isHardQuestion.
@@ -546,7 +577,7 @@ export async function answerConcierge(
 
   const langDirective: GroqMsg = {
     role: "system",
-    content: languageDirective(lastUser, locale),
+    content: forced ? languageDirectiveFor(forced) : languageDirective(lastUser, locale),
   };
   // Вопрос про отмену проживания — ступень лестницы считает код (refund-hint):
   // на коротком рассуждении модель путала «6 дней ≥ 5 суток» (04.12.2026).
@@ -771,7 +802,7 @@ export async function answerConcierge(
     if (!reply) return { ok: false, error: "ai_failed" };
 
     // Оговорка на чужом языке (узбекский ответ с «I may be wrong…», 04.12.2026).
-    const lang = replyLanguage(lastUser, locale);
+    const lang = forced ?? replyLanguage(lastUser, locale);
     reply = answerFirst(matchDisclaimerLanguage(reply, lang), lastUser);
     if (lang === "uz") reply = uzWithholdingWording(reply);
     // Узбекский сайт с 07.12.2026 пишет новой латиницей (ö ğ ş ç), а модель —
@@ -780,7 +811,8 @@ export async function answerConcierge(
     // UZBEK_RE, модель ответила по-узбекски: узнаём по oʻ/gʻ в самом ответе.
     if (lang === "uz" || (lang === "other" && /[og]['‘’ʻ]\p{L}/iu.test(reply))) {
       // «1 700 000 sum» — русское «сум» латиницей; по-узбекски «söm» (прод, 08.12.2026).
-      reply = toNewUzbek(reply).replace(/(\d)(\s+)sum(?![\p{L}'‘’ʻ])/gu, "$1$2söm");
+      // Один алфавит (владелец, 12.12.2026): кириллица в латинском ответе — латиницей.
+      reply = toNewUzbek(uzLatinOnly(reply)).replace(/(\d)(\s+)sum(?![\p{L}'‘’ʻ])/gu, "$1$2söm");
     }
     // «şale (shale)» после новой латиницы — «şale (şale)» (прод, 08.12.2026).
     reply = respectfulGreeting(reply.replace(/(?<!\p{L})(\p{L}{3,}) \(\1\)/giu, "$1"))
@@ -806,6 +838,8 @@ export async function answerConcierge(
         reply = lines.join("\n");
       } else if (line) reply = beforeDisclaimer(reply, line);
     }
+    // Гость пишет кириллицей — и ответ кириллицей, целиком (владелец, 12.12.2026).
+    if (lang === "uz" && uzCyr) reply = toUzbekCyrillic(reply);
     return { ok: true, reply, ...(booking ? { booking } : {}) };
   } catch (err) {
     console.error("[chat] request threw:", err);

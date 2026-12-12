@@ -354,6 +354,8 @@ export const promotions: Promotion[] = [
     // (нужен паспорт/ID). Не действует на пакетные праздничные предложения. Не
     // суммируется с другими акциями». Срока нет. Расчёта «было → стало» нет
     // намеренно: скидка считается от цены выбранных дат и домика.
+    // Владелец, 12.12.2026: скидка — только на одну ночь брони, и эта ночь — в
+    // окне «3 дня до · день рождения · 3 дня после»; остальные ночи — обычный тариф.
     slug: "birthday",
     badge: { ru: "−15% · День рождения", uz: "−15% · Tuğilgan kun", en: "−15% · Birthday" },
     sticker: { label: "−15%", tone: "rose", icon: "gift" },
@@ -363,25 +365,28 @@ export const promotions: Promotion[] = [
       en: "15% off for your birthday",
     },
     description: {
-      ru: "Дарим 15% на проживание имениннику! Действует за 3 дня до и 3 дня после Дня Рождения.",
-      uz: "Tuğilgan kun egasiga yaşaş narxidan 15% çegirma sovğa qilamiz! Tuğilgan kundan 3 kun oldin va 3 kun keyin amal qiladi.",
-      en: "A 15% gift off the stay for the birthday guest! Valid from 3 days before to 3 days after the birthday.",
+      ru: "Дарим имениннику 15% на одну ночь проживания! Ночь — в окне за 3 дня до и 3 дня после Дня Рождения.",
+      uz: "Tuğilgan kun egasiga bir keçalik yaşaşga 15% çegirma sovğa qilamiz! Keça tuğilgan kundan 3 kun oldin va 3 kun keyin oralığida bölişi kerak.",
+      en: "A 15% birthday gift on one night of your stay! The night must fall within 3 days before to 3 days after the birthday.",
     },
     terms: {
       ru: [
-        "Действует за 3 дня до и 3 дня после Дня Рождения",
+        "Скидка — на одну ночь брони, в окне за 3 дня до и 3 дня после Дня Рождения",
+        "Остальные ночи брони — по обычному тарифу",
         "Нужен паспорт или ID именинника",
         "Не действует на пакетные праздничные предложения",
         "Не суммируется с другими акциями и специальными предложениями",
       ],
       uz: [
-        "Tuğilgan kundan 3 kun oldin va 3 kun keyin amal qiladi",
+        "Çegirma bronning bir keçasiga, tuğilgan kundan 3 kun oldin va 3 kun keyin oralığida",
+        "Bronning qolgan keçalari — oddiy tarif böyiça",
         "Tuğilgan kun egasining pasporti yoki ID kartasi kerak",
         "Bayram paketlariga amal qilmaydi",
         "Boşqa aksiyalar va maxsus takliflar bilan birga qöllanilmaydi",
       ],
       en: [
-        "Valid from 3 days before to 3 days after the birthday",
+        "Discount on one night of the booking, within 3 days before to 3 days after the birthday",
+        "Other nights of the booking are at the regular rate",
         "The birthday guest's passport or ID is required",
         "Not valid for holiday package offers",
         "Does not combine with other offers or special deals",

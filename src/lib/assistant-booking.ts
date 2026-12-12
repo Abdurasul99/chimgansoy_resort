@@ -100,7 +100,12 @@ const OFFER = (lang: Lang) => `${SITE}/${lang}/legal/public-offer`;
 
 export const BOOKING_COPY = {
   ru: {
-    offer: "📝 Хотите, приму заявку на бронь? Наши коллеги свяжутся с вами, подтвердят бронь и получение оплаты. Просто напишите «да».",
+    // Под ним — кнопки «Оставить заявку» / «Не сейчас» (владелец, 12.12.2026); «да» словами тоже работает.
+    offer: "📝 Оставить заявку на бронь? Администратор свяжется с вами и подтвердит бронь и оплату.",
+    offerYes: "✅ Оставить заявку",
+    offerNo: "Не сейчас",
+    offerDeclined: "Хорошо. Надумаете — напишите «хочу забронировать».",
+    offerStale: "Расчёт устарел — напишите даты и сколько вас, посчитаю заново.",
     chooseRoom: "Какой домик бронируем? 👇",
     consent: () =>
       "Для этого мне нужны ваши ФИО, email и номер телефона.\n\nНажимая «Согласен», вы даёте согласие на обработку персональных данных по Политике конфиденциальности и принимаете условия Публичной оферты. Хотите прочитать документы — напишите «документы», пришлю ссылки.",
@@ -122,7 +127,7 @@ export const BOOKING_COPY = {
     noEmail: "нет",
     sent: (phone: string) =>
       `✅ Заявка отправлена! Администратор позвонит вам на ${phone}, подтвердит бронь и расскажет, как оплатить. Бронь действительна только после оплаты.`,
-    failed: `Не получилось отправить заявку 🙏 Напишите администратору — кнопка ниже — или позвоните: ${contacts.phone}`,
+    failed: `Не получилось отправить заявку 🙏 Напишите администратору — кнопка ниже — или позвоните: ${contacts.phone.replace(/[^\d+]/g, "")}`,
     cancelled: "Хорошо, заявку не отправляю 😊 Если передумаете — напишите «хочу забронировать».",
     badName: "Пожалуйста, напишите фамилию и имя буквами — например: Каримов Азиз. Чтобы выйти из заявки, напишите «отмена».",
     badPhone: "Не похоже на номер телефона 🙏 Напишите, например: +998 90 123 45 67 — или нажмите «📱 Отправить номер».",
@@ -131,7 +136,11 @@ export const BOOKING_COPY = {
     bookHint: "Чтобы забронировать, напишите даты заезда и выезда и сколько вас (если с детьми — их возраст): посчитаю цену и приму заявку на бронь 😊",
   },
   uz: {
-    offer: "📝 Bronga arizangizni qabul qilaymi? Hamkasblarimiz siz bilan boğlanib, bron va tölov tuşganini tasdiqlaşadi. Faqat «ha» deb yozing.",
+    offer: "📝 Bronga ariza qoldirasizmi? Administrator siz bilan boğlanib, bron va tölovni tasdiqlaydi.",
+    offerYes: "✅ Ariza qoldiriş",
+    offerNo: "Hozir emas",
+    offerDeclined: "Yaxşi. Qaror qilsangiz — «bron qilmoqçiman» deb yozing.",
+    offerStale: "Hisob eskirgan — sanalarni va neça kişi ekaningizni yozing, qaytadan hisoblayman.",
     chooseRoom: "Qaysi uyçani bron qilamiz? 👇",
     consent: () =>
       "Buning uçun F.I.Ş., email va telefon raqamingiz kerak.\n\n«Roziman» tugmasini bosib, siz Maxfiylik siyosati böyiça şaxsiy ma'lumotlaringizni qayta işlaşga rozilik berasiz va Ommaviy oferta şartlarini qabul qilasiz. Hujjatlarni öqimoqçi bölsangiz — «hujjatlar» deb yozing, havolalarni yuboraman.",
@@ -153,7 +162,7 @@ export const BOOKING_COPY = {
     noEmail: "yöq",
     sent: (phone: string) =>
       `✅ Ariza yuborildi! Administrator ${phone} raqamiga qönğiroq qilib, bronni tasdiqlaydi va tölov haqida aytadi. Bron faqat tölovdan keyin haqiqiy böladi.`,
-    failed: `Arizani yuborib bölmadi 🙏 Administratorga yozing — quyidagi tugma — yoki qönğiroq qiling: ${contacts.phone}`,
+    failed: `Arizani yuborib bölmadi 🙏 Administratorga yozing — quyidagi tugma — yoki qönğiroq qiling: ${contacts.phone.replace(/[^\d+]/g, "")}`,
     cancelled: "Yaxşi, ariza yuborilmadi 😊 Fikringiz özgarsa — «bron qilmoqçiman» deb yozing.",
     badName: "Iltimos, familiya va ismni harflar bilan yozing — masalan: Karimov Aziz. Arizadan çiqiş uçun «bekor» deb yozing.",
     badPhone: "Bu telefon raqamiga öxşamayapti 🙏 Masalan: +998 90 123 45 67 — yoki «📱 Raqamni yuboriş» tugmasini bosing.",
@@ -162,7 +171,11 @@ export const BOOKING_COPY = {
     bookHint: "Bron qiliş uçun kiriş va çiqiş sanalarini hamda neça kişi ekaningizni yozing (bolalar bölsa — yoşini): narxini hisoblab, bronga arizangizni qabul qilaman 😊",
   },
   en: {
-    offer: "📝 Shall I take a booking request for you? Our colleagues will contact you to confirm the booking and the payment. Just reply “yes”.",
+    offer: "📝 Leave a booking request? Our administrator will contact you to confirm the booking and payment.",
+    offerYes: "✅ Leave a request",
+    offerNo: "Not now",
+    offerDeclined: "Okay. If you decide — write “I want to book”.",
+    offerStale: "That quote is out of date — send your dates and how many of you, and I'll recalculate.",
     chooseRoom: "Which cabin shall we book? 👇",
     consent: () =>
       "For this I'll need your full name, email and phone number.\n\nBy tapping “I agree” you consent to the processing of your personal data under our Privacy Policy and accept the terms of the Public Offer. Want to read the documents? Write “documents” and I'll send the links.",
@@ -184,7 +197,7 @@ export const BOOKING_COPY = {
     noEmail: "no",
     sent: (phone: string) =>
       `✅ Request sent! Our administrator will call you at ${phone} to confirm the booking and explain how to pay. The booking is valid only after payment.`,
-    failed: `Sorry, the request didn't go through 🙏 Please message our administrator — button below — or call ${contacts.phone}`,
+    failed: `Sorry, the request didn't go through 🙏 Please message our administrator — button below — or call ${contacts.phone.replace(/[^\d+]/g, "")}`,
     cancelled: "OK, I won't send the request 😊 If you change your mind, write “I want to book”.",
     badName: "Please type your surname and first name in letters — e.g. Karimov Aziz. To leave the request, write “cancel”.",
     badPhone: "That doesn't look like a phone number 🙏 Type it like +998 90 123 45 67 — or tap “📱 Share my number”.",

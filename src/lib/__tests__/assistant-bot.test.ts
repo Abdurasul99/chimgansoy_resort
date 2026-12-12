@@ -34,6 +34,7 @@ import {
   smallTalk,
   toTelegramHtml,
   wantsHuman,
+  withContactLine,
   type AssistantUpdate,
 } from "@/lib/assistant-bot";
 
@@ -136,7 +137,9 @@ describe("разметка ответа для Telegram", () => {
       "**Цена** <1 000 000 & ниже\n[бронь](/ru/bron) · [+998 70 176 00 11](tel:+998701760011) · [Карты](https://yandex.uz/maps/x)",
     );
     expect(html).toContain('<a href="https://chimgandarbaza.uz/ru/bron">бронь</a>');
-    expect(html).toContain("+998 70 176 00 11");
+    // Без пробелов — так Telegram делает номер нажимаемым (владелец, 12.12.2026).
+    expect(html).toContain("+998701760011");
+    expect(html).not.toContain("+998 70");
     expect(html).not.toContain("tel:");
     expect(html).toContain('<a href="https://yandex.uz/maps/x">Карты</a>');
     expect(html).toContain("&lt;1 000 000 &amp; ниже");
@@ -174,17 +177,18 @@ describe("чат с ботом", () => {
   it("/start — приветствие без кнопок: фото и локация — по просьбе словами", async () => {
     await handleAssistantUpdate(msg("/start"));
     const [m] = sent();
-    // Владелец, 08.12.2026: «более приветливый» — по имени и с перечнем, чем помочь.
-    expect(String(m.body.text)).toMatch(/^Здравствуйте, Азиз! 👋 Добро пожаловать в CHIMGAN DARBAZA/);
-    expect(String(m.body.text)).toMatch(/🍽 ресторан «Сазанчик» и меню/);
+    // По имени и с тем, чем помочь; короче и без лишней вежливости (владелец, 12.12.2026).
+    expect(String(m.body.text)).toMatch(/^Здравствуйте, Азиз! Это CHIMGAN DARBAZA — горный курорт в Чимгане/);
+    expect(String(m.body.text)).toMatch(/ресторан «Сазанчик», тюбинг и дорогу/);
     // Владелец, 08.12.2026: бот не представляется ИИ-помощником.
     expect(String(m.body.text)).not.toMatch(/ИИ|искусственн|нейросет|бот/i);
     // Владелец, 08.12.2026: кнопку «Написать администратору» — убрать.
     // Следом — «Фото» и «Локация»: «только после того как попросят».
     expect(m.body.reply_markup).toBeUndefined();
-    expect(String(m.body.text)).toMatch(/Пришлю фото домиков и локацию — просто попросите 📸/);
-    expect(String(m.body.text)).toMatch(/Пишите на русском, узбекском или английском — отвечу на вашем языке\./);
-    expect(String(m.body.text)).toMatch(/напишите «позовите администратора» или сразу в @chimgandarbaza/);
+    expect(String(m.body.text)).toMatch(/Пришлю фото и локацию\./);
+    expect(String(m.body.text)).toMatch(/Пишите на русском, узбекском или английском\./);
+    // Администратор — Telegram и номер без пробелов: оба нажимаются.
+    expect(String(m.body.text)).toMatch(/Администратор: @chimgandarbaza, \+998701760011$/);
     expect(answerConcierge).not.toHaveBeenCalled();
   });
 
@@ -192,8 +196,8 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("/start", { from: { id: GUEST, language_code: "en" } }));
     await handleAssistantUpdate(msg("/start", { from: { id: GUEST, language_code: "uz" } }));
     const [en, uz] = sent();
-    expect(String(en.body.text)).toMatch(/Write “call the administrator” or message @chimgandarbaza directly/);
-    expect(String(uz.body.text)).toMatch(/«administratorni çaqiring» deb yozing/);
+    expect(String(en.body.text)).toMatch(/Administrator: @chimgandarbaza, \+998701760011$/);
+    expect(String(uz.body.text)).toMatch(/Administrator: @chimgandarbaza, \+998701760011$/);
     expect(button(en)).toBeUndefined();
     expect(button(uz)).toBeUndefined();
   });
@@ -205,17 +209,17 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("/start", en));
     await handleAssistantUpdate(msg("пиши на русском", en));
     expect(answerConcierge).not.toHaveBeenCalled();
-    expect(String(sent()[1].body.text)).toMatch(/^Конечно, пишу по-русски 😊\n\nЗдравствуйте, Abdurasul! 👋 Добро пожаловать/);
+    expect(String(sent()[1].body.text)).toMatch(/^Хорошо, пишу по-русски\.\n\nЗдравствуйте, Abdurasul! Это CHIMGAN DARBAZA/);
     await handleAssistantUpdate(msg("/start", en));
     expect(String(sent()[2].body.text)).toMatch(/^Здравствуйте, Abdurasul!/);
   });
 
   it.each([
-    ["Özbekça yozing", "uz", /^Albatta, özbekça yozaman 😊\n\nAssalomu alaykum, Азиз! 👋/],
+    ["Özbekça yozing", "uz", /^Albatta, özbekça yozaman\.\n\nAssalomu alaykum, Азиз! Bu CHIMGAN DARBAZA/],
     ["o'zbek tilida yozing iltimos", "uz", /^Albatta, özbekça yozaman/],
-    ["Can you write in English please?", "en", /^Of course, I'll write in English 😊\n\nHello, Азиз! 👋/],
-    ["по-английски", "en", /^Of course, I'll write in English/],
-    ["Можно по-русски?", "ru", /^Конечно, пишу по-русски/],
+    ["Can you write in English please?", "en", /^Sure, I'll write in English\.\n\nHello, Азиз! This is CHIMGAN DARBAZA/],
+    ["по-английски", "en", /^Sure, I'll write in English/],
+    ["Можно по-русски?", "ru", /^Хорошо, пишу по-русски/],
   ])("«%s» — переход на %s", async (text, _lang, re) => {
     await handleAssistantUpdate(msg(text));
     expect(answerConcierge).not.toHaveBeenCalled();
@@ -227,7 +231,7 @@ describe("чат с ботом", () => {
     expect(answerConcierge).toHaveBeenCalledTimes(1);
   });
 
-  it("вопрос — ответ консьержа без кнопок, с предложением прислать фото домиков", async () => {
+  it("вопрос — ответ консьержа, под ним предложение фото домиков и кнопка «показать»", async () => {
     await handleAssistantUpdate(msg("Сколько стоит глэмпинг?"));
     const [history, locale] = answerConcierge.mock.calls[0];
     expect(locale).toBe("ru");
@@ -238,8 +242,9 @@ describe("чат с ботом", () => {
     expect(m.body.parse_mode).toBe("HTML");
     expect(m.body.business_connection_id).toBeUndefined();
     expect(String(m.body.text)).toMatch(/^Глэмпинг A-frame — уютный домик на двоих 😊/);
-    expect(m.body.reply_markup).toBeUndefined();
-    expect(String(m.body.text)).toMatch(/\n\n📸 Хотите, пришлю фото домиков\? Просто напишите «да»\.$/);
+    // Призыв к действию — кнопкой (владелец, 12.12.2026); «да» словами тоже работает.
+    expect(String(m.body.text)).toMatch(/\n\n📸 Прислать фото домиков\?$/);
+    expect(keys(m)).toEqual([{ text: "📸 Да, показать фото", callback_data: "po:glamping" }]);
 
     // История разговора идёт в следующий вопрос.
     await handleAssistantUpdate(msg("А шале?"));
@@ -252,7 +257,7 @@ describe("чат с ботом", () => {
     expect(answerConcierge).toHaveBeenCalledTimes(1);
     const m = sent()[1];
     expect(String(m.body.text)).toMatch(/откроется чат с администратором @chimgandarbaza/);
-    expect(String(m.body.text)).toContain("+998 70 176 00 11");
+    expect(String(m.body.text)).toContain("+998701760011");
     expect(draftOf(button(m).url!)).toContain("Вопрос: Есть свободные шале на 20 декабря?");
   });
 
@@ -271,7 +276,7 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("Есть свободные домики на субботу?"));
     const m = sent()[0];
     expect(String(m.body.text)).toMatch(/не получается ответить/);
-    expect(String(m.body.text)).toContain("+998 70 176 00 11");
+    expect(String(m.body.text)).toContain("+998701760011");
     expect(draftOf(button(m).url!)).toContain("Есть свободные домики на субботу?");
   });
 
@@ -304,9 +309,10 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("ок"));
     expect(answerConcierge).not.toHaveBeenCalled();
     const [hello, thanks, ack] = sent().map((m) => String(m.body.text));
-    expect(hello).toMatch(/^Здравствуйте, Азиз! 😊 Чем могу помочь\?/);
-    expect(thanks).toMatch(/^Пожалуйста! 😊 Будем рады видеть вас в CHIMGAN DARBAZA/);
-    expect(ack).toMatch(/^Хорошо 😊/);
+    // Коротко, без «Будем рады видеть вас» (владелец, 12.12.2026).
+    expect(hello).toMatch(/^Здравствуйте, Азиз! Чем помочь\?/);
+    expect(thanks).toBe("Пожалуйста! Будут вопросы — пишите.");
+    expect(ack).toBe("Хорошо. Будут вопросы — пишите.");
     expect(sent()[0].body.reply_markup).toBeUndefined();
   });
 
@@ -346,7 +352,7 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("are you a bot?", { from: { id: GUEST, language_code: "en" } }));
     expect(answerConcierge).not.toHaveBeenCalled();
     const [ru, uz, en] = sent();
-    expect(String(ru.body.text)).toMatch(/^Я автоматический онлайн-консьерж курорта CHIMGAN DARBAZA/);
+    expect(String(ru.body.text)).toMatch(/^Я автоматический онлайн-консьерж CHIMGAN DARBAZA/);
     expect(button(ru).text).toBe("👤 Написать администратору");
     expect(String(uz.body.text)).toMatch(/avtomatik onlayn-konsyerjiman/);
     expect(String(en.body.text)).toMatch(/^I'm the automated online concierge/);
@@ -362,8 +368,8 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("Assalomu alaykum", { from: { id: GUEST, first_name: "Aziz", language_code: "uz" } }));
     await handleAssistantUpdate(msg("Thank you!", { from: { id: GUEST, language_code: "en" } }));
     const [uz, en] = sent().map((m) => String(m.body.text));
-    expect(uz).toMatch(/^Assalomu alaykum, Aziz! 😊 Qanday yordam bera olaman\?/);
-    expect(en).toMatch(/^You're welcome! 😊/);
+    expect(uz).toMatch(/^Assalomu alaykum, Aziz! Qanday yordam kerak\?/);
+    expect(en).toMatch(/^You're welcome!/);
     expect(answerConcierge).not.toHaveBeenCalled();
   });
 
@@ -456,13 +462,25 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
   it("бот сам предлагает фото домиков, «да» — альбомы без ИИ; предложение — один раз", async () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "На завтра свободны глэмпинг A-frame и шале 😊" });
     await handleAssistantUpdate(msg("Есть домики на завтра?"));
-    expect(String(sent()[0].body.text)).toMatch(/📸 Хотите, пришлю фото домиков\? Просто напишите «да»\.$/);
+    expect(String(sent()[0].body.text)).toMatch(/📸 Прислать фото домиков\?$/);
     await handleAssistantUpdate(msg("Да, пожалуйста"));
     expect(answerConcierge).toHaveBeenCalledTimes(1);
     expect(media()).toHaveLength(2); // глэмпинг и шале
     // Фото уже были — второй ответ про домики без предложения.
     await handleAssistantUpdate(msg("А на субботу?"));
     expect(String(sent().at(-1)!.body.text)).not.toMatch(/📸/);
+  });
+
+  it("кнопка «📸 Да, показать фото» — альбомы без ИИ, кнопка под ответом убирается", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "На завтра свободны глэмпинг A-frame и шале 😊" });
+    await handleAssistantUpdate(msg("Есть домики на завтра?"));
+    expect(callbacks(sent()[0])).toEqual(["po:glamping,cottage"]);
+    await handleAssistantUpdate({
+      callback_query: { id: "q", from: { id: GUEST }, data: "po:glamping,cottage", message: { message_id: 2, chat: { id: GUEST, type: "private" } } },
+    });
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(media()).toHaveLength(2);
+    expect(calls.find((c) => c.method === "editMessageReplyMarkup")?.body.reply_markup).toEqual({ inline_keyboard: [] });
   });
 
   it("«да» без предложения или после другого вопроса — к ИИ, фото не шлём", async () => {
@@ -477,7 +495,8 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
   it("по-узбекски и по-английски — предложение на языке гостя, «ha» и «yes» работают", async () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "Ertaga şale böş 😊" });
     await handleAssistantUpdate(msg("Ertaga şale bormi?", { from: { id: GUEST, language_code: "uz" } }));
-    expect(String(sent().at(-1)!.body.text)).toMatch(/📸 Uyçalar rasmlarini yuboraymi\? «Ha» deb yozing\.$/);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/📸 Uyçalar rasmlarini yuboraymi\?$/);
+    expect(keys(sent().at(-1)!)[0].text).toBe("📸 Ha, körsating");
     await handleAssistantUpdate(msg("ha", { from: { id: GUEST, language_code: "uz" } }));
     expect(media().length + calls.filter((c) => c.method === "sendPhoto").length).toBeGreaterThan(0);
 
@@ -485,7 +504,7 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     calls = [];
     answerConcierge.mockResolvedValue({ ok: true, reply: "The restaurant Sazanchik is open daily." });
     await handleAssistantUpdate(msg("Is there a restaurant?", { from: { id: GUEST, language_code: "en" } }));
-    expect(String(sent().at(-1)!.body.text)).toMatch(/📸 Would you like me to send photos of the restaurant\? Just reply “yes”\.$/);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/📸 Send photos of the restaurant\?$/);
     await handleAssistantUpdate(msg("Yes please", { from: { id: GUEST, language_code: "en" } }));
     expect(media()).toHaveLength(1);
   });
@@ -640,9 +659,11 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     expect(String(to(ORDERS_CHAT)[0].body.text)).toMatch(/^✅ Аккаунт @chimgandarbaza подключён/);
 
     await handleAssistantUpdate(msg("Есть домик на 20 декабря? Нас двое и ребёнок 6 лет"));
-    expect(last()).toMatch(/📝 Хотите, приму заявку на бронь\? Наши коллеги свяжутся с вами, подтвердят бронь и получение оплаты\./);
+    expect(last()).toMatch(/\n\n📝 Оставить заявку на бронь\? Администратор свяжется с вами и подтвердит бронь и оплату\.$/);
+    // Призыв к действию — кнопками (владелец, 12.12.2026); «да» словами тоже работает.
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:go", "bk:no"]);
     // Предложение заявки вместо предложения фото — «да» в ответ одно.
-    expect(last()).not.toMatch(/пришлю фото/);
+    expect(last()).not.toMatch(/фото/);
 
     await handleAssistantUpdate(msg("да"));
     expect(last()).toBe("Какой домик бронируем? 👇");
@@ -786,7 +807,7 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
       });
       await handleAssistantUpdate(msg("юрта на 20 декабря"));
       expect(last()).toBe(
-        "Юрта — 2 050 000 сум за ночь.\n\nПредоплата 50% — 1 025 000 сум.\n\n📝 Хотите, приму заявку на бронь? Наши коллеги свяжутся с вами, подтвердят бронь и получение оплаты. Просто напишите «да».",
+        "Юрта — 2 050 000 сум за ночь.\n\nПредоплата 50% — 1 025 000 сум.\n\n📝 Оставить заявку на бронь? Администратор свяжется с вами и подтвердит бронь и оплату.",
       );
     });
 
@@ -804,7 +825,7 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: { ...META, options: [META.options[1]] } });
     const uz = (text: string) => handleAssistantUpdate(msg(text, { from: { id: GUEST, language_code: "uz" } }));
     await uz("20-dekabrga şale bormi?");
-    expect(last()).toMatch(/📝 Bronga arizangizni qabul qilaymi\?/);
+    expect(last()).toMatch(/📝 Bronga ariza qoldirasizmi\?/);
     await uz("ha");
     expect(last()).toMatch(/^💳 Tölov: Şale — 3 400 000 söm\. Oldindan tölov 50% — 1 700 000 söm/);
     expect(last()).toMatch(/F\.I\.Ş\., email va telefon raqamingiz kerak/);
@@ -903,8 +924,9 @@ describe("Telegram — справочная, а не путь на сайт (в�
     });
     await handleAssistantUpdate(msg("Есть шале на 20 декабря?"));
     expect(last()).not.toMatch(/бронирования|chimgandarbaza\.uz/);
-    expect(last()).toMatch(/^Да, свободно 😊\n• Шале — 3 400 000 сум за 1 ночь\n\nДля полного уточнения/);
-    expect(last()).toMatch(/Хотите, приму заявку на бронь\?/);
+    // Строка владельца — в Telegram номером без пробелов и с официальным Telegram (владелец, 12.12.2026).
+    expect(last()).toMatch(/^Да, свободно 😊\n• Шале — 3 400 000 сум за 1 ночь\n\nУточнить можно по телефону \+998701760011 или в Telegram @chimgandarbaza\n/);
+    expect(last()).toMatch(/Оставить заявку на бронь\?/);
     // Консьерж знает про канал: «заявку принимает этот чат».
     expect(answerConcierge.mock.calls[0][2].note).toMatch(/КАНАЛ — TELEGRAM/);
 
@@ -959,7 +981,7 @@ describe("Telegram — справочная, а не путь на сайт (в�
   it("отмена брони — официальные каналы без формы на сайте", async () => {
     answerConcierge.mockResolvedValueOnce({ ok: true, reply: "По правилам предоплата не возвращается." });
     await handleAssistantUpdate(msg("Хочу отменить бронь на 20 декабря"));
-    expect(last()).toMatch(/в официальный Telegram @chimgandarbaza \(кнопка ниже — текст уже подготовлен\) или в WhatsApp \+998 70 176 00 11\./);
+    expect(last()).toMatch(/в официальный Telegram @chimgandarbaza \(кнопка ниже — текст уже подготовлен\) или в WhatsApp \+998701760011\./);
     expect(last()).not.toMatch(/сайт|chimgandarbaza\.uz/);
   });
 });
@@ -999,8 +1021,129 @@ describe("без «оформите заявку у @chimgandarbaza / звони
     });
     await handleAssistantUpdate(msg("Шале на 20 декабря?"));
     const text = String(sent().at(-1)!.body.text);
-    expect(text).not.toMatch(/оформления заявки|@chimgandarbaza/);
-    expect(text.match(/176 00 11/g)).toHaveLength(1);
-    expect(text).toMatch(/Хотите, приму заявку на бронь\?/);
+    // Отсылка модели «напишите @chimgandarbaza для заявки» вырезана; Telegram — только
+    // в строке владельца, номер — один раз и без пробелов.
+    expect(text).not.toMatch(/оформления заявки/);
+    expect(text.match(/@chimgandarbaza/g)).toHaveLength(1);
+    expect(text).toMatch(/Уточнить можно по телефону \+998701760011 или в Telegram @chimgandarbaza/);
+    expect(text.match(/998701760011/g)).toHaveLength(1);
+    expect(text).toMatch(/Оставить заявку на бронь\?/);
+  });
+});
+
+describe("проверка владельца 12.12.2026: язык, алфавит, кнопки, номер", () => {
+  const META = {
+    checkin: "2026-12-20",
+    checkout: "2026-12-21",
+    nights: 1,
+    adults: 2,
+    kids: [],
+    guestsRu: "2 взр.",
+    options: [{ slug: "cottage" as const, houses: 1, amount: 3_400_000, approx: false, package: false }],
+  };
+  const ru = { from: { id: GUEST, first_name: "Азиз", language_code: "ru" } };
+  const press = (data: string) =>
+    handleAssistantUpdate({
+      callback_query: { id: "q", from: { id: GUEST }, data, message: { message_id: 9, chat: { id: GUEST, type: "private" } } },
+    });
+  const last = () => String(sent().at(-1)!.body.text);
+
+  it("«узбеча гапир» — узбекский кириллицей: приветствие и ответы кириллицей, «ха» не сбивает язык", async () => {
+    await handleAssistantUpdate(msg("узбеча гапир", ru));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    expect(last()).toMatch(/^Албатта, ўзбекча ёзаман\.\n\nАссалому алайкум, Азиз! Бу CHIMGAN DARBAZA/);
+    expect(last()).toMatch(/@chimgandarbaza, \+998701760011$/);
+    // Один алфавит: латиница — только у @ника и бренда.
+    expect(last().replace(/@chimgandarbaza|CHIMGAN DARBAZA/g, "")).not.toMatch(/[A-Za-z]/);
+
+    answerConcierge.mockResolvedValue({
+      ok: true,
+      reply: "Ertaga şale böş, keça — 3 400 000 söm.\n\nTöliq ma’lumot uçun [+998 70 176 00 11](tel:+998701760011) raqamiga qönğiroq qilişingiz mumkin",
+      booking: META,
+    });
+    await handleAssistantUpdate(msg("Эртага шале борми?", ru));
+    // Модель пишет латиницей, бот решает язык сам.
+    expect(answerConcierge.mock.calls[0][2]).toMatchObject({ lang: "uz", uzScript: "latn" });
+    expect(last()).toMatch(/^Эртага шале бўш, кеча — 3 400 000 сўм\.\n\nАниқлаштириш учун: \+998701760011 ёки Телеграм @chimgandarbaza/);
+    expect(last()).toMatch(/📝 Бронга ариза қолдирасизми\?/);
+    expect(keys(sent().at(-1)!).map((b) => b.text)).toEqual(["✅ Ариза қолдириш", "Ҳозир эмас"]);
+
+    // «ха» — согласие словами, по-узбекски кириллицей.
+    await handleAssistantUpdate(msg("ха", ru));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(last()).toMatch(/^💳 Тўлов: Шале — 3 400 000 сўм/);
+  });
+
+  it("узбекский кириллицей без просьбы — сразу узнаётся по тексту", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Ha, bugun glemping böş." });
+    await handleAssistantUpdate(msg("Бугун бўш жой борми?", ru));
+    expect(answerConcierge.mock.calls[0][2]).toMatchObject({ lang: "uz" });
+    expect(last()).toBe("Ҳа, бугун глемпинг бўш.\n\n📸 Уйчалар расмларини юборайми?");
+    expect(keys(sent().at(-1)!)[0].text).toBe("📸 Ҳа, кўрсатинг");
+    // Следом по-русски — по-русски.
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Да, глэмпинг свободен." });
+    await handleAssistantUpdate(msg("А сколько стоит?", ru));
+    expect(answerConcierge.mock.calls[1][2]).toMatchObject({ lang: "ru" });
+    expect(last()).toBe("Да, глэмпинг свободен.");
+  });
+
+  it("латиница пишет — латиница отвечает (новый алфавит), без английских строк бота", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: META });
+    await handleAssistantUpdate(msg("Salom, 20-dekabrga şale bormi?", ru));
+    // «2 kattalar 1 bola» у гостя с русским Telegram раньше становилось английским.
+    answerConcierge.mockResolvedValue({ ok: true, reply: "2 katta va 1 bola uçun şale — 3 400 000 söm.", booking: META });
+    await handleAssistantUpdate(msg("2 kattalar 1 bola", ru));
+    expect(answerConcierge.mock.calls[1][2]).toMatchObject({ lang: "uz" });
+    expect(last()).toMatch(/📝 Bronga ariza qoldirasizmi\?/);
+    expect(last()).not.toMatch(/[а-яё]|Leave a booking|Shall I/i);
+  });
+
+  it("непонятная латиница в начале разговора — язык выбирает модель, тексты бота — под её ответ", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Yes, the chalet is free — 3 400 000 UZS.", booking: META });
+    await handleAssistantUpdate(msg("chalet 20.12?", { from: { id: GUEST, language_code: "ru" } }));
+    expect(answerConcierge.mock.calls[0][2]).not.toHaveProperty("lang");
+    expect(last()).toMatch(/📝 Leave a booking request\?/);
+  });
+
+  it("кнопки заявки: «Оставить заявку» — анкета, «Не сейчас» — коротко; кнопки убираются", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум за ночь.", booking: META });
+    await handleAssistantUpdate(msg("Шале на 20 декабря, нас двое", ru));
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:go", "bk:no"]);
+    await press("bk:no");
+    expect(last()).toBe("Хорошо. Надумаете — напишите «хочу забронировать».");
+    expect(calls.filter((c) => c.method === "editMessageReplyMarkup")).toHaveLength(1);
+
+    await handleAssistantUpdate(msg("Шале на 20 декабря, нас двое", ru));
+    await press("bk:go");
+    expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум/);
+    expect(answerConcierge).toHaveBeenCalledTimes(2);
+  });
+
+  it("«Оставить заявку» под старым расчётом — посчитать заново", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум за ночь.", booking: META });
+    await handleAssistantUpdate(msg("Шале на 20 декабря", ru));
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now + 4 * 3600_000);
+    await press("bk:go");
+    vi.restoreAllMocks();
+    expect(last()).toBe("Расчёт устарел — напишите даты и сколько вас, посчитаю заново.");
+  });
+
+  it("не та раскладка и буквы-двойники — бот понимает", async () => {
+    await handleAssistantUpdate(msg("ghbdtn", ru));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    expect(last()).toMatch(/^Здравствуйте, Азиз! Чем помочь\?/);
+    await handleAssistantUpdate(msg("crjkmrj cnjbn ifkt?", ru));
+    expect(answerConcierge.mock.calls[0][0].at(-1)).toEqual({ role: "user", content: "сколько стоит шале?" });
+  });
+
+  it("строка владельца — номер слитно и Telegram; номер с пробелами в ответе модели — тоже слитно", () => {
+    expect(withContactLine("Шале свободно.\n\nДля полного уточнения можете позвонить на номер [+998 70 176 00 11](tel:+998701760011)", "ru")).toBe(
+      "Шале свободно.\n\nУточнить можно по телефону +998701760011 или в Telegram @chimgandarbaza",
+    );
+    expect(withContactLine("Звоните: +998 (70) 176-00-11", "ru")).toBe("Звоните: +998701760011");
+    expect(withContactLine("For full details, you can call [+998 70 176 00 11](tel:+998701760011)", "en")).toBe(
+      "To confirm details: +998701760011 or Telegram @chimgandarbaza",
+    );
   });
 });

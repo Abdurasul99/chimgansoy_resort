@@ -1,7 +1,8 @@
 import { answerConcierge, normalizeHistory, type ChatMsg } from "@/lib/concierge";
 import { withAiRoute } from "@/lib/ai-provider";
-import { replyLanguage } from "@/lib/ai-context";
+import { DISCLAIMER_ANY, replyLanguage } from "@/lib/ai-context";
 import { toOldUzbek } from "@/lib/uz-alphabet";
+import { cleanGuestText, cyrillicScore, isUzbekCyrillic, toUzbekCyrillic, uzCyrillicToLatin } from "@/lib/guest-text";
 import { contacts } from "@/content/contacts";
 import { esc } from "@/lib/telegram";
 import { readOverrides } from "@/lib/site-overrides";
@@ -92,6 +93,11 @@ import {
 const API = "https://api.telegram.org";
 const SITE = "https://chimgandarbaza.uz";
 const HANDLE = "@chimgandarbaza";
+/**
+ * Номер без пробелов: «+998 70 176 00 11» Telegram нажимаемым не делает, а
+ * «+998701760011» — да, звонок в одно касание (владелец, 12.12.2026).
+ */
+const PHONE = contacts.phone.replace(/[^\d+]/g, "");
 
 /** Разговор старше — начинаем с чистого листа. */
 const HISTORY_TTL_MS = 3 * 3600_000;
@@ -164,12 +170,43 @@ export type AssistantUpdate = {
 
 type Lang = "ru" | "uz" | "en";
 
-/** Язык гостя: по тексту, как у консьержа сайта; без букв — по языку Telegram. */
-export function guestLang(text: string, languageCode?: string): Lang {
+/** Язык и алфавит гостя. cyr — узбекский кириллицей; sure — понятно по самому тексту. */
+export type LangPick = { lang: Lang; cyr: boolean; sure: boolean; forced: boolean };
+
+/**
+ * Язык и алфавит ответа (владелец, 12.12.2026: «ответ с англ пересекся»,
+ * «кто пишет на латинице — ответ по новому алфавиту, кто пишет на кириллице —
+ * ответ на кириллице»).
+ *
+ * По тексту, как у консьержа сайта, но с памятью разговора: «ха», «2 та»,
+ * «ok», «20.12» языка не говорят — остаётся язык, на котором шёл разговор.
+ * Раньше непонятная латиница («2 kattalar 1 bola») у гостя с русским
+ * Telegram становилась английским, и к узбекскому ответу модели бот дописывал
+ * английские строки. forced: false — язык не ясен даже так (первое сообщение,
+ * латиница без признаков): язык выбирает модель, бот подстроится под ответ.
+ */
+export function pickLang(text: string, languageCode?: string, prev?: { lang: Lang; cyr: boolean }): LangPick {
   const fallback: Lang = languageCode === "uz" ? "uz" : languageCode === "en" ? "en" : "ru";
-  const lang = replyLanguage(text, fallback);
-  // Непонятная латиница у гостя с узбекским Telegram — скорее узбекский.
-  return lang === "other" ? (languageCode === "uz" ? "uz" : "en") : lang;
+  const t = text.slice(0, 400);
+  const cyr = (t.match(/[\u0400-\u04FF]/g) ?? []).length;
+  const lat = (t.match(/[A-Za-z]/g) ?? []).length;
+  if (!cyr && !lat) return prev ? { ...prev, sure: false, forced: true } : { lang: fallback, cyr: false, sure: false, forced: true };
+  if (cyr && cyr >= lat) {
+    const { uz, ru } = cyrillicScore(t);
+    if (uz > ru && (uz >= 2 || !prev || prev.lang === "uz")) return { lang: "uz", cyr: true, sure: true, forced: true };
+    if (!ru && prev?.lang === "uz" && prev.cyr) return { lang: "uz", cyr: true, sure: false, forced: true };
+    return { lang: "ru", cyr: false, sure: ru > 0, forced: true };
+  }
+  const l = replyLanguage(t, fallback);
+  if (l === "uz" || l === "ru" || l === "en") return { lang: l, cyr: false, sure: true, forced: true };
+  if (prev) return { ...prev, sure: false, forced: true };
+  // Латиница у русского и узбекского Telegram — скорее узбекский.
+  return { lang: languageCode === "en" || (languageCode && languageCode !== "ru" && languageCode !== "uz") ? "en" : "uz", cyr: false, sure: false, forced: false };
+}
+
+/** Язык гостя: по тексту; без букв — по языку Telegram. */
+export function guestLang(text: string, languageCode?: string): Lang {
+  return pickLang(text, languageCode).lang;
 }
 
 /*
@@ -177,92 +214,110 @@ export function guestLang(text: string, languageCode?: string): Lang {
  * администратор отвечает в любое время суток.
  */
 
-/** Узбекские строки — новой латиницей (ö ğ ş ç), как весь узбекский сайт с 07.12.2026. */
+/**
+ * Узбекские строки — новой латиницей (ö ğ ş ç), как весь узбекский сайт с
+ * 07.12.2026; гостю, который пишет кириллицей, send() переводит их в кириллицу.
+ *
+ * Короче и без лишней вежливости (владелец, 12.12.2026): без «С радостью»,
+ * «Спасибо за вопросы!», «Будем рады видеть вас» и смайлика в каждой строке.
+ */
 const COPY = {
   ru: {
     button: "👤 Написать администратору",
-    start: `Здравствуйте{name}! 👋 Добро пожаловать в CHIMGAN DARBAZA — горный курорт в Чимгане, на высоте 1700 м 🏔\n\nС удовольствием помогу:\n🏡 свободные домики и цены на ваши даты\n👨‍👩‍👧 условия для детей\n🍽 ресторан «Сазанчик» и меню\n🛷 тюбинг-горка\n🚗 как к нам добраться\n\nПросто напишите вопрос, например: «Есть шале на 20–21 декабря? Нас 2 взрослых и ребёнок 6 лет».\nПришлю фото домиков и локацию — просто попросите 📸\nПишите на русском, узбекском или английском — отвечу на вашем языке.\nНужен администратор — напишите «позовите администратора» или сразу в ${HANDLE}.`,
-    handover: `С радостью соединю 😊 Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже будет вписан, останется отправить.`,
-    aiFailed: `Извините, сейчас не получается ответить 🙏 Нажмите кнопку ниже — администратор ${HANDLE} ответит лично, ваш вопрос уже вписан.`,
-    limit: "Спасибо за вопросы! 😊 Дальше удобнее с администратором: нажмите кнопку ниже, ваш последний вопрос уже вписан.",
-    urgent: `Если срочно — позвоните: ${contacts.phone}`,
-    nonText: "Я пока понимаю только текст 🙏 Напишите вопрос словами. Фото или документ можно отправить администратору — кнопка ниже.",
+    start: `Здравствуйте{name}! Это CHIMGAN DARBAZA — горный курорт в Чимгане, 1700 м 🏔\n\nПодскажу свободные домики и цены на ваши даты, условия для детей, ресторан «Сазанчик», тюбинг и дорогу. Пришлю фото и локацию.\n\nНапример: «Шале на 20–21 декабря, 2 взрослых и ребёнок 6 лет».\nПишите на русском, узбекском или английском.\nАдминистратор: ${HANDLE}, ${PHONE}`,
+    handover: `Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже вписан.`,
+    aiFailed: `Сейчас не получается ответить. Нажмите кнопку ниже — администратор ${HANDLE} ответит сам, вопрос уже вписан.`,
+    limit: "Дальше удобнее с администратором: нажмите кнопку ниже, последний вопрос уже вписан.",
+    urgent: `Срочно — звоните: ${PHONE}`,
+    nonText: "Я понимаю только текст — напишите вопрос словами. Фото или документ можно отправить администратору: кнопка ниже.",
     photos: "📸 Фото",
     location: "📍 Локация",
     choose: "Какие фото показать? 📸",
-    preview: "Добро пожаловать 🏔 Коротко о курорте — домики, территория, горка и ресторан. Больше фото — кнопками ниже.",
-    afterRestaurant: "Приятного аппетита заранее 😊 Спросите про меню и цены, например: «сколько стоит плов?» или «какие есть супы?»",
-    afterAlbum: "Хотите узнать цены? 😊 Просто напишите даты заезда и выезда, сколько взрослых и есть ли дети (сколько им лет) — проверю свободные домики.",
-    noPhotos: "Фото юрты скоро добавим 🙏 Пока могу показать глэмпинг, шале, территорию, горку и ресторан — кнопки ниже.",
-    cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен) или в WhatsApp ${contacts.phone}. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
+    preview: "CHIMGAN DARBAZA коротко: домики, территория, горка и ресторан 🏔 Больше фото — кнопками ниже.",
+    afterRestaurant: "Спросите про меню и цены, например: «сколько стоит плов?» или «какие есть супы?»",
+    afterAlbum: "Чтобы узнать цены, напишите даты заезда и выезда, сколько взрослых и возраст детей — проверю свободные домики.",
+    noPhotos: "Фото юрты скоро добавим. Пока могу показать глэмпинг, шале, территорию, горку и ресторан — кнопки ниже.",
+    cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен) или в WhatsApp ${PHONE}. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
-    hello: "Здравствуйте{name}! 😊 Чем могу помочь? Подскажу свободные домики и цены, расскажу про ресторан, тюбинг и дорогу. Могу прислать фото и локацию — просто попросите 📸",
-    thanks: "Пожалуйста! 😊 Будем рады видеть вас в CHIMGAN DARBAZA 🏔 Появятся вопросы — пишите, я на связи.",
-    ack: "Хорошо 😊 Появятся вопросы — пишите, я на связи.",
-    switched: "Конечно, пишу по-русски 😊",
-    offerCabins: "📸 Хотите, пришлю фото домиков? Просто напишите «да».",
-    offerRestaurant: "📸 Хотите, пришлю фото ресторана? Просто напишите «да».",
-    askAgain: "Отвечу здесь, в чате 😊 Уточните, пожалуйста, что именно вас интересует.",
-    whoAmI: "Я автоматический онлайн-консьерж курорта CHIMGAN DARBAZA 😊 Отвечаю сразу и в любое время: свободные домики и цены, ресторан, тюбинг, дорога. Хотите пообщаться с администратором — нажмите кнопку ниже.",
+    hello: "Здравствуйте{name}! Чем помочь? Подскажу свободные домики и цены, ресторан, тюбинг и дорогу, пришлю фото и локацию.",
+    thanks: "Пожалуйста! Будут вопросы — пишите.",
+    ack: "Хорошо. Будут вопросы — пишите.",
+    switched: "Хорошо, пишу по-русски.",
+    offerCabins: "📸 Прислать фото домиков?",
+    offerRestaurant: "📸 Прислать фото ресторана?",
+    offerPhotosBtn: "📸 Да, показать фото",
+    askAgain: "Отвечу здесь, в чате. Уточните, что именно вас интересует.",
+    whoAmI: "Я автоматический онлайн-консьерж CHIMGAN DARBAZA. Отвечаю сразу: свободные домики и цены, ресторан, тюбинг, дорога. Нужен администратор — кнопка ниже.",
+    contactLine: `Уточнить можно по телефону ${PHONE} или в Telegram ${HANDLE}`,
   },
   uz: {
     button: "👤 Administratorga yoziş",
-    start: `Assalomu alaykum{name}! 👋 CHIMGAN DARBAZA ga xuş kelibsiz — Çimyondagi 1700 m balandlikdagi toğ kurorti 🏔\n\nMamnuniyat bilan yordam beraman:\n🏡 böş uyçalar va sanalaringizga narxlar\n👨‍👩‍👧 bolalar uçun şartlar\n🍽 «Sazanchik» restorani va menyu\n🛷 tyubing tepaligi\n🚗 bizga qanday yetib keliş\n\nSavolingizni yozing, masalan: «20–21-dekabrga şale bormi? 2 katta va 6 yoşli bola».\nUyçalar rasmlari va lokatsiyani yuboraman — faqat söreng 📸\nRus, özbek yoki ingliz tilida yozing — sizning tilingizda javob beraman.\nAdministrator kerak bölsa — «administratorni çaqiring» deb yozing yoki töğridan-töğri ${HANDLE} ga yozing.`,
-    handover: `Mamnuniyat bilan ulayman 😊 Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan böladi, faqat yuboriş qoladi.`,
-    aiFailed: `Keçirasiz, hozir javob bera olmayapman 🙏 Quyidagi tugmani bosing — administrator ${HANDLE} özi javob beradi, savolingiz allaqaçon yozilgan.`,
-    limit: "Savollaringiz uçun rahmat! 😊 Davomini administrator bilan gaplaşgan qulayroq: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
-    urgent: `Şoşilinç bölsa, qönğiroq qiling: ${contacts.phone}`,
-    nonText: "Men hozirça faqat matnni tuşunaman 🙏 Savolingizni söz bilan yozing. Rasm yoki hujjatni administratorga yuborişingiz mumkin — quyidagi tugma.",
+    start: `Assalomu alaykum{name}! Bu CHIMGAN DARBAZA — Çimyondagi toğ kurorti, 1700 m 🏔\n\nSanalaringizga böş uyçalar va narxlar, bolalar uçun şartlar, «Sazanchik» restorani, tyubing va yöl haqida aytib beraman. Rasmlar va lokatsiyani yuboraman.\n\nMasalan: «20–21-dekabrga şale, 2 katta va 6 yoşli bola».\nRus, özbek yoki ingliz tilida yozing — özbekçani lotin yoki kirill alifbosida.\nAdministrator: ${HANDLE}, ${PHONE}`,
+    handover: `Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan.`,
+    aiFailed: `Hozir javob bera olmayapman. Quyidagi tugmani bosing — administrator ${HANDLE} özi javob beradi, savolingiz allaqaçon yozilgan.`,
+    limit: "Davomini administrator bilan gaplaşgan qulayroq: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
+    urgent: `Şoşilinç bölsa — qönğiroq qiling: ${PHONE}`,
+    nonText: "Men faqat matnni tuşunaman — savolingizni söz bilan yozing. Rasm yoki hujjatni administratorga yuborişingiz mumkin: quyidagi tugma.",
     photos: "📸 Rasmlar",
     location: "📍 Lokatsiya",
     choose: "Qaysi rasmlarni körsatay? 📸",
-    preview: "Xuş kelibsiz 🏔 Kurort haqida qisqaça — uyçalar, hudud, tepalik va restoran. Köproq rasm — quyidagi tugmalarda.",
-    afterRestaurant: "Yoqimli iştaha 😊 Menyu va taomlar narxini sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
-    afterAlbum: "Narxlarni bilmoqçimisiz? 😊 Kiriş va çiqiş sanalarini, kattalar sonini va bolalar bölsa — ularning yoşini yozing, böş uyçalarni tekşirib beraman.",
-    noPhotos: "Yurta rasmlarini tez orada qöşamiz 🙏 Hozirça glemping, şale, hudud, tepalik va restoranni körsata olaman — quyidagi tugmalar.",
-    cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor) yoki WhatsApp ${contacts.phone} ga yozing. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
+    preview: "CHIMGAN DARBAZA qisqaça: uyçalar, hudud, tepalik va restoran 🏔 Köproq rasm — quyidagi tugmalarda.",
+    afterRestaurant: "Menyu va narxlarni sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
+    afterAlbum: "Narxlarni biliş uçun kiriş va çiqiş sanalarini, kattalar sonini va bolalar yoşini yozing — böş uyçalarni tekşirib beraman.",
+    noPhotos: "Yurta rasmlarini tez orada qöşamiz. Hozirça glemping, şale, hudud, tepalik va restoranni körsata olaman — quyidagi tugmalar.",
+    cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor) yoki WhatsApp ${PHONE} ga yozing. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
-    hello: "Assalomu alaykum{name}! 😊 Qanday yordam bera olaman? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman. Rasmlar va lokatsiyani yuboraman — faqat söreng 📸",
-    thanks: "Arzimaydi! 😊 Sizni CHIMGAN DARBAZA da kutamiz 🏔 Savollar bölsa — yozing, men aloqadaman.",
-    ack: "Yaxşi 😊 Savollar bölsa — yozing, men aloqadaman.",
-    switched: "Albatta, özbekça yozaman 😊",
-    offerCabins: "📸 Uyçalar rasmlarini yuboraymi? «Ha» deb yozing.",
-    offerRestaurant: "📸 Restoran rasmlarini yuboraymi? «Ha» deb yozing.",
-    askAgain: "Şu yerda, çatda javob beraman 😊 Iltimos, aniq nima qiziqtirayotganini yozing.",
-    whoAmI: "Men CHIMGAN DARBAZA kurortining avtomatik onlayn-konsyerjiman 😊 Istalgan vaqtda darhol javob beraman: böş uyçalar va narxlar, restoran, tyubing, yöl. Administrator bilan gaplaşmoqçi bölsangiz — quyidagi tugmani bosing.",
+    hello: "Assalomu alaykum{name}! Qanday yordam kerak? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman, rasmlar va lokatsiyani yuboraman.",
+    thanks: "Arzimaydi! Savollar bölsa — yozing.",
+    ack: "Yaxşi. Savollar bölsa — yozing.",
+    switched: "Albatta, özbekça yozaman.",
+    offerCabins: "📸 Uyçalar rasmlarini yuboraymi?",
+    offerRestaurant: "📸 Restoran rasmlarini yuboraymi?",
+    offerPhotosBtn: "📸 Ha, körsating",
+    askAgain: "Şu yerda, çatda javob beraman. Aniq nima qiziqtirayotganini yozing.",
+    whoAmI: "Men CHIMGAN DARBAZA kurortining avtomatik onlayn-konsyerjiman. Darhol javob beraman: böş uyçalar va narxlar, restoran, tyubing, yöl. Administrator kerak bölsa — quyidagi tugma.",
+    contactLine: `Aniqlaştiriş uçun: ${PHONE} yoki Telegram ${HANDLE}`,
   },
   en: {
     button: "👤 Message the administrator",
-    start: `Hello{name}! 👋 Welcome to CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nHappy to help with:\n🏡 free cabins and prices for your dates\n👨‍👩‍👧 terms for children\n🍽 the Sazanchik restaurant and menu\n🛷 the tubing hill\n🚗 how to get here\n\nJust type your question, for example: “Is a chalet free on 20–21 December? 2 adults and a 6-year-old.”\nI can send photos of the cabins and our location — just ask 📸\nWrite in English, Russian or Uzbek — I'll reply in your language.\nNeed the administrator? Write “call the administrator” or message ${HANDLE} directly.`,
-    handover: `Happy to connect you 😊 Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in; just send it.`,
-    aiFailed: `Sorry, I can't answer right now 🙏 Tap the button below — our administrator ${HANDLE} will reply personally; your question is already typed in.`,
-    limit: "Thank you for all the questions! 😊 It's easier to continue with our administrator: tap the button below, your last question is already typed in.",
-    urgent: `If it's urgent, call ${contacts.phone}`,
-    nonText: "For now I can only read text 🙏 Please type your question. You can send photos or documents to the administrator — button below.",
+    start: `Hello{name}! This is CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nI can check free cabins and prices for your dates and tell you about terms for children, the Sazanchik restaurant, tubing and directions. I can send photos and our location.\n\nFor example: “A chalet on 20–21 December, 2 adults and a 6-year-old.”\nWrite in English, Russian or Uzbek.\nAdministrator: ${HANDLE}, ${PHONE}`,
+    handover: `Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in.`,
+    aiFailed: `I can't answer right now. Tap the button below — our administrator ${HANDLE} will reply personally; your question is already typed in.`,
+    limit: "It's easier to continue with our administrator: tap the button below, your last question is already typed in.",
+    urgent: `Urgent? Call ${PHONE}`,
+    nonText: "I can only read text — please type your question. You can send photos or documents to the administrator: button below.",
     photos: "📸 Photos",
     location: "📍 Location",
     choose: "Which photos would you like to see? 📸",
-    preview: "Welcome 🏔 The resort at a glance — cabins, grounds, the tubing hill and the restaurant. More photos on the buttons below.",
-    afterRestaurant: "Enjoy your meal in advance 😊 Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
-    afterAlbum: "Want to know the prices? 😊 Send your check-in and check-out dates, the number of adults and, if children are coming, their ages — I'll check free cabins.",
-    noPhotos: "Photos of the yurt are coming soon 🙏 For now I can show the glamping, chalet, grounds, tubing hill and restaurant — buttons below.",
-    cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready) or to WhatsApp ${contacts.phone}. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
+    preview: "CHIMGAN DARBAZA at a glance: cabins, grounds, the tubing hill and the restaurant 🏔 More photos on the buttons below.",
+    afterRestaurant: "Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
+    afterAlbum: "For prices, send your check-in and check-out dates, the number of adults and children's ages — I'll check free cabins.",
+    noPhotos: "Photos of the yurt are coming soon. For now I can show the glamping, chalet, grounds, tubing hill and restaurant — buttons below.",
+    cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready) or to WhatsApp ${PHONE}. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
     draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
-    hello: "Hello{name}! 😊 How can I help? I can check free cabins and prices and tell you about the restaurant, tubing and directions. I can send photos and our location — just ask 📸",
-    thanks: "You're welcome! 😊 We'd love to see you at CHIMGAN DARBAZA 🏔 If anything else comes up, just write.",
-    ack: "Great 😊 If anything comes up, just write.",
-    switched: "Of course, I'll write in English 😊",
-    offerCabins: "📸 Would you like me to send photos of the cabins? Just reply “yes”.",
-    offerRestaurant: "📸 Would you like me to send photos of the restaurant? Just reply “yes”.",
-    askAgain: "I'll answer right here in the chat 😊 Could you tell me what exactly you'd like to know?",
-    whoAmI: "I'm the automated online concierge of CHIMGAN DARBAZA 😊 I reply right away, any time: free cabins and prices, the restaurant, tubing, directions. If you'd like to talk to our administrator, tap the button below.",
+    hello: "Hello{name}! How can I help? Free cabins and prices, the restaurant, tubing, directions, photos and our location.",
+    thanks: "You're welcome! Any questions — just write.",
+    ack: "Got it. Any questions — just write.",
+    switched: "Sure, I'll write in English.",
+    offerCabins: "📸 Send photos of the cabins?",
+    offerRestaurant: "📸 Send photos of the restaurant?",
+    offerPhotosBtn: "📸 Yes, show photos",
+    askAgain: "I'll answer right here. What exactly would you like to know?",
+    whoAmI: "I'm the automated online concierge of CHIMGAN DARBAZA. I reply right away: free cabins and prices, the restaurant, tubing, directions. Need the administrator? Tap the button below.",
+    contactLine: `To confirm details: ${PHONE} or Telegram ${HANDLE}`,
   },
+} as const;
+
+/** Узбекский — сменить алфавит: «кириллда ёзинг», «lotinda yozing». */
+const SWITCHED_SCRIPT = {
+  cyrl: "Albatta, kirill alifbosida yozaman.",
+  latn: "Albatta, lotin alifbosida yozaman.",
 } as const;
 
 function copy(lang: Lang, key: keyof (typeof COPY)["ru"]): string {
@@ -285,7 +340,7 @@ function withName(text: string, name?: string): string {
 const GREETING_RE =
   /^(привет|приветствую|здравствуй|здравствуйте|здрасте|добрый (день|вечер)|доброе утро|доброго (дня|вечера|утра|времени суток)|салам|салам алейкум|ассалому алайкум|assalomu alaykum|assalomu aleykum|assalom|salom|salom aleykum|ассалому алайкум|ассалому алейкум|ассаламу алейкум|ассалам алейкум|ассалом|салом|салом алейкум|hi|hello|hey|good (morning|afternoon|evening))( (всем|друзья|there|everyone))?$/;
 const THANKS_RE =
-  /^((большое |огромное )?спасибо( большое| огромное| вам)?|спс|благодарю( вас)?|rahmat|katta rahmat|rahmat sizga|thanks|thank you|thank you very much|thanks a lot|thx)$/;
+  /^((большое |огромное )?спасибо( большое| огромное| вам)?|спс|благодарю( вас)?|rahmat|raxmat|raxmet|katta rahmat|katta raxmat|rahmat sizga|raxmat sizga|thanks|thank you|thank you very much|thanks a lot|thx)$/;
 const ACK_RE = /^(ок|окей|ok|okay|хорошо|понятно|ясно|понял|поняла|ладно|отлично|супер|договорились|yaxshi|tushunarli|xo'p|xop|mayli|got it|fine|great|cool|perfect)$/;
 
 /**
@@ -299,15 +354,21 @@ const ACK_RE = /^(ок|окей|ok|okay|хорошо|понятно|ясно|п�
  */
 const LANG_PHRASE: [Lang, RegExp][] = [
   ["ru", /по[- ]?русски|на русск(ом|ий)( язык[еа]?)?|русск(ий|ом) язык[еа]?|in russian|russian|ruscha|rus tilida/],
-  ["uz", /по[- ]?узбекски|на узбекск(ом|ий)( язык[еа]?)?|узбекск(ий|ом) язык[еа]?|in uzbek|uzbek|o'zbekcha|ozbekcha|uzbekcha|o'?zbek tilida/],
+  // «узбеча гапир» — с пропущенной «к» (владелец, 12.12.2026): кириллица к этому месту уже латиница.
+  ["uz", /по[- ]?узбекски|на узбекск(ом|ий)( язык[еа]?)?|узбекск(ий|ом) язык[еа]?|in uzbek|uzbek|o'?zbe?k?cha|uzbe?k?cha|o'?zbek tilida|uzbek tilida/],
   ["en", /по[- ]?английски|на английск(ом|ий)( язык[еа]?)?|английск(ий|ом) язык[еа]?|in english|english|inglizcha|ingliz tilida/],
 ];
 const LANG_FILLER = new Set(
-  "пиши пишите напиши напишите говори говорите отвечай отвечайте общайся общайтесь переключись переключитесь перейди перейдите давай давайте можно пожалуйста лучше мне со мной please write speak answer reply to me can could you yoz yozing yozsangiz gapir gapiring javob bering iltimos menga men bilan ok ок".split(" "),
+  "пиши пишите напиши напишите говори говорите отвечай отвечайте общайся общайтесь переключись переключитесь перейди перейдите давай давайте можно пожалуйста лучше мне со мной буквами алфавитом алфавите шрифтом please write speak answer reply to me can could you in letters script alphabet yoz yozing yozsangiz yozinglar gapir gapiring gaplash gaplashing javob bering ber iltimos menga men bilan alifbosida alifboda alifbo harflarda harflar bilan ok ок".split(" "),
 );
 
+/** Узбекская кириллица — латиницей: так записаны все проверки бота. */
+function latinView(text: string): string {
+  return isUzbekCyrillic(text) ? uzCyrillicToLatin(text) : text;
+}
+
 export function langRequest(text: string): Lang | null {
-  const t = normalize(text).replace(/[^\p{L}\p{N}' -]+/gu, " ").replace(/\s+/g, " ").trim();
+  const t = normalize(latinView(text)).replace(/[^\p{L}\p{N}' -]+/gu, " ").replace(/\s+/g, " ").trim();
   if (!t || t.length > 50) return null;
   for (const [lang, re] of LANG_PHRASE) {
     if (!re.test(t)) continue;
@@ -317,9 +378,29 @@ export function langRequest(text: string): Lang | null {
   return null;
 }
 
+/**
+ * «Кириллда ёзинг», «lotinda yozing», «пишите кириллицей» — узбекский другим
+ * алфавитом (владелец, 12.12.2026: ответ — тем алфавитом, которым пишет гость).
+ */
+const SCRIPT_PHRASE: ["cyrl" | "latn", RegExp][] = [
+  ["cyrl", /кирилл?(ча|да|ица|ицей|ице|ицада)?|kirill?(cha|da|itsa|itsada)?|cyrillic/],
+  ["latn", /латиниц(а|ей|е)|лотин(ча|да)?|lotin(cha|da)?|latin(ica|itsa)?/],
+];
+
+export function scriptRequest(text: string): "cyrl" | "latn" | null {
+  const t = normalize(latinView(text)).replace(/[^\p{L}\p{N}' -]+/gu, " ").replace(/\s+/g, " ").trim();
+  if (!t || t.length > 50) return null;
+  for (const [script, re] of SCRIPT_PHRASE) {
+    if (!re.test(t)) continue;
+    const rest = t.replace(re, " ").split(/\s+/).filter((w) => w && !LANG_FILLER.has(w));
+    return rest.length ? null : script;
+  }
+  return null;
+}
+
 /** «Да» на предложение прислать фото. */
 const YES_RE =
-  /^(да|ага|конечно|давайте|давай|хочу|можно|пришлите|присылайте|покажите|ок|окей|хорошо|ha|xa|albatta|mayli|yuboring|ko'rsating|yaxshi|yes|yeah|yep|sure|please|ok|okay)( (да|пожалуйста|давайте|хочу|конечно|please|iltimos|yuboring|albatta))*$/;
+  /^(да|ага|конечно|давайте|давай|хочу|можно|пришлите|присылайте|покажите|ок|окей|хорошо|ha|xa|xop|albatta|mayli|yuboring|ko'rsating|kursating|yaxshi|yes|yeah|yep|sure|please|ok|okay)( (да|пожалуйста|давайте|хочу|конечно|please|iltimos|yuboring|albatta))*$/;
 
 export function saysYes(text: string): boolean {
   if (/^(?:👍|👌|✅)[\u{1F3FB}-\u{1F3FF}]?$/u.test(text.trim())) return true;
@@ -346,7 +427,7 @@ export function photoOffer(reply: string): PhotoSet[] {
  * ~6 500 токенов общей квоты на «Пожалуйста!». Сообщение целиком из этих слов;
  * «спасибо, а завтрак есть?» — уже вопрос.
  */
-const THANKS_WORDS = new Set("спасибо спс благодарю благодарим рахмат rahmat thanks thank thx".split(" "));
+const THANKS_WORDS = new Set("спасибо спс благодарю благодарим рахмат rahmat raxmat raxmet thanks thank thx".split(" "));
 const ACK_WORDS = new Set("ок окей ok okay хорошо понятно ясно понял поняла поняли ладно отлично супер договорились yaxshi tushunarli xo'p xop mayli got it fine great cool perfect".split(" "));
 const POLITE_FILL = new Set("большое огромное вам за информацию ответ ответы помощь подсказку все katta sizga you very much a lot so for the info information help".split(" "));
 // Одни эмодзи и знаки (👍, ❤️, 🙏) без вопроса — как «ок».
@@ -501,7 +582,11 @@ export function isCancelRequest(text: string): boolean {
  * ссылки на сайт вырезает код (dropSiteLinks), правовые — только по просьбе.
  */
 const TELEGRAM_NOTE =
-  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма; оформлять заявку или уточнять детали в @chimgandarbaza или по телефону не отправляй, телефон — только строкой «Для полного уточнения…» в конце. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.";
+  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма; оформлять заявку или уточнять детали в @chimgandarbaza или по телефону не отправляй, телефон — только строкой «Для полного уточнения…» в конце. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.\n" +
+  // Владелец, 12.12.2026: «меньше вежливости, ответы чуть короче».
+  "СТИЛЬ: коротко и по делу — обычно 2–4 короткие строки; подробно — только если гость сам попросил. Без вступлений и лишней вежливости: без «Спасибо за вопрос», «С удовольствием», «Отличный выбор», «Будем рады видеть вас», без «пожалуйста» в каждой фразе; не больше одного эмодзи. Не пересказывай вопрос гостя и не повторяй одно и то же разными словами.\n" +
+  // Владелец, 12.12.2026: «ломаный» текст — промахи по клавишам, кириллица и латиница.
+  "ТЕКСТ ГОСТЯ: он пишет с телефона — опечатки, пропущенные и лишние буквы, слова слитно, кириллица вперемешку с латиницей, транслит. Понимай по смыслу; ошибки не поправляй и не упоминай, переспрашивай, только если смысл правда неясен.";
 
 const CANCEL_NOTE =
   "ГОСТЬ ХОЧЕТ ОТМЕНИТЬ ИЛИ ПЕРЕНЕСТИ БРОНЬ. Ты консьерж: отменить или перенести бронь не можешь и отмену не подтверждаешь. Коротко назови, что положено по правилам отмены для его срока. Куда отправить отмену, скажет следующий абзац — сам каналы не перечисляй.";
@@ -527,6 +612,13 @@ type ChatState = {
   from?: TgUser;
   /** Язык, который гость попросил сам («пиши на русском»), — для /start и текстов бота. */
   prefLang?: Lang;
+  /** Узбекский — кириллицей: гость пишет кириллицей или попросил (владелец, 12.12.2026). */
+  cyr: boolean;
+  prefCyr?: boolean;
+  /** Когда язык разговора последний раз был ясен из текста гостя: «ха», «ok» его не меняют. */
+  langAt: number;
+  /** Язык ответа решён ботом (false — латиница без признаков: язык выберет модель). */
+  langForced: boolean;
   /** Предложение под последним ответом: «Хотите, пришлю фото домиков?» — ждём «да». */
   offer?: { sets: PhotoSet[]; at: number };
   offeredAt: number;
@@ -552,6 +644,9 @@ function chat(chatId: number): ChatState {
       answers: [],
       nonTextAt: 0,
       lang: "ru",
+      cyr: false,
+      langAt: 0,
+      langForced: true,
       pending: [],
       gen: 0,
       firstAt: 0,
@@ -610,7 +705,8 @@ function collect(m: TgMessage, text: string): Promise<void> {
   const s = chat(chatId);
   const now = Date.now();
   if (!s.pending.length) s.firstAt = now;
-  s.pending.push(text);
+  // Не та раскладка («ghbdtn»), буквы-двойники («шалe») — до разбора и до модели.
+  s.pending.push(cleanGuestText(text));
   s.gen++;
   s.from = m.from;
   if (s.timer) clearTimeout(s.timer);
@@ -670,8 +766,9 @@ function link(label: string, url: string): string {
   const href = url.startsWith("/") ? SITE + url : url;
   if (/^tel:/i.test(href)) {
     // Telegram не открывает tel:-ссылки — номер пишем текстом, он сам станет нажимаемым.
-    const num = href.slice(4);
-    return esc(label.replace(/\D/g, "") === num.replace(/\D/g, "") ? label : `${label}: ${num}`);
+    // Без пробелов — так номер нажимается (владелец, 12.12.2026).
+    const num = href.slice(4).replace(/[^\d+]/g, "");
+    return esc(label.replace(/\D/g, "") === num.replace(/\D/g, "") ? num : `${label}: ${num}`);
   }
   if (!/^(https?:|tg:)/i.test(href)) return esc(label);
   return `<a href="${esc(href).replace(/"/g, "&quot;")}">${esc(label)}</a>`;
@@ -695,21 +792,47 @@ export function toTelegramHtml(reply: string): string {
 
 // ── обработка ─────────────────────────────────────────────────────────────────
 
+/**
+ * Гость пишет по-узбекски кириллицей — всё, что ему уходит, кириллицей: ответ
+ * консьержа, тексты бота, подписи кнопок (владелец, 12.12.2026: «использование
+ * только 1 алфавита»). Внутри бот и модель работают латиницей.
+ */
+function forGuest(chatId: number, text: string): string {
+  const s = chats.get(chatId);
+  return s?.lang === "uz" && s.cyr ? toUzbekCyrillic(text) : text;
+}
+
+type Btn = { text: string } & Record<string, unknown>;
+function keyboardForGuest(chatId: number, keyboard?: object): object | undefined {
+  const s = chats.get(chatId);
+  if (!keyboard || !(s?.lang === "uz" && s.cyr)) return keyboard;
+  const k = keyboard as { inline_keyboard?: Btn[][]; keyboard?: Btn[][] };
+  const rows = (r?: Btn[][]) => r?.map((row) => row.map((b) => ({ ...b, text: toUzbekCyrillic(b.text) })));
+  return { ...k, ...(k.inline_keyboard ? { inline_keyboard: rows(k.inline_keyboard) } : {}), ...(k.keyboard ? { keyboard: rows(k.keyboard) } : {}) };
+}
+
 async function send(chatId: number, html: string, keyboard?: object): Promise<void> {
+  const markup = keyboardForGuest(chatId, keyboard);
   await tg("sendMessage", {
     chat_id: chatId,
-    text: html,
+    text: forGuest(chatId, html),
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
-    ...(keyboard ? { reply_markup: keyboard } : {}),
+    ...(markup ? { reply_markup: markup } : {}),
   });
+}
+
+/** Убрать кнопки под сообщением, на которое уже ответили. */
+async function dropButtons(chatId: number, messageId?: number): Promise<void> {
+  if (messageId) await tg("editMessageReplyMarkup", { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: [] } });
 }
 
 // ── фото и локация ────────────────────────────────────────────────────────────
 
 /** Альбом до 10 кадров; подпись — у первого, Telegram покажет её под альбомом. */
-async function sendAlbum(chatId: number, photos: { url: string }[], caption: string): Promise<boolean> {
+async function sendAlbum(chatId: number, photos: { url: string }[], text: string): Promise<boolean> {
   if (!photos.length) return false;
+  const caption = forGuest(chatId, text);
   if (photos.length === 1) {
     return (await tg("sendPhoto", { chat_id: chatId, photo: photos[0].url, caption })) !== null;
   }
@@ -762,9 +885,33 @@ async function sendLocation(chatId: number): Promise<void> {
     latitude,
     longitude,
     title: "CHIMGAN DARBAZA",
-    address: contacts.address[s.lang],
+    address: forGuest(chatId, contacts.address[s.lang]),
   });
   await send(chatId, esc(LOCATION_TEXT[s.lang]), mapKeyboard(s.lang));
+}
+
+/**
+ * Строка «Для полного уточнения можете позвонить на номер …» — в Telegram
+ * номером без пробелов и с официальным Telegram (владелец, 12.12.2026:
+ * «номер прописать без пробелов, чтобы сразу был доступ вызова, + добавить
+ * ссылку на тг»). Номер, который модель написала с пробелами, — тоже слитно.
+ */
+const OWNER_LINE_RE = new RegExp(`[«"]?[ \\t]*(?:${DISCLAIMER_ANY.source})[^\\n]*`, "gi");
+const PHONE_SPACED = /\+?998[\s\-()]*(\d{2})[\s\-)]*(\d{3})[\s-]*(\d{2})[\s-]*(\d{2})(?!\d)/g;
+
+export function withContactLine(reply: string, lang: Lang): string {
+  return reply.replace(OWNER_LINE_RE, copy(lang, "contactLine")).replace(PHONE_SPACED, "+998$1$2$3$4");
+}
+
+/** «📝 Оставить заявку на бронь?» — кнопки «Оставить заявку» и «Не сейчас». */
+function bookOfferKeyboard(lang: Lang) {
+  const c = BOOKING_COPY[lang];
+  return { inline_keyboard: [[{ text: c.offerYes, callback_data: "bk:go" }, { text: c.offerNo, callback_data: "bk:no" }]] };
+}
+
+/** «📸 Прислать фото домиков?» — кнопка, которая сразу шлёт альбомы. */
+function photoOfferKeyboard(lang: Lang, sets: PhotoSet[]) {
+  return { inline_keyboard: [[{ text: copy(lang, "offerPhotosBtn"), callback_data: `po:${sets.join(",")}` }]] };
 }
 
 /** Гостю — к администратору: короткое пояснение и кнопка с готовым черновиком. */
@@ -778,8 +925,10 @@ async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): 
  * Вопрос — консьержу, ответ — гостю. false — гость дописал, пока ИИ думал:
  * ответ не отправлен, на всё вместе ответит следующий flush.
  */
-async function answer(chatId: number, text: string, current: () => boolean, opts: { offer?: boolean } = {}): Promise<boolean> {
+async function answer(chatId: number, text: string, current: () => boolean, opts: { offer?: boolean; view?: string } = {}): Promise<boolean> {
   const s = chat(chatId);
+  // Для проверок — узбекская кириллица латиницей; консьержу — как написал гость.
+  const view = opts.view ?? text;
   const now = Date.now();
   if (now - s.at > HISTORY_TTL_MS) s.history = [];
   s.question = text;
@@ -798,12 +947,19 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   void typing();
   const timer = setInterval(() => void typing(), 4_500);
 
-  const cancel = isCancelRequest(text);
+  const cancel = isCancelRequest(view);
   const history = normalizeHistory([...s.history, { role: "user", content: text }]);
   let out;
   try {
     const greeted = now - s.greetedAt < HISTORY_TTL_MS;
-    const askOpts = { greeted, note: cancel ? `${TELEGRAM_NOTE}\n${CANCEL_NOTE}` : TELEGRAM_NOTE };
+    // Язык решает бот (он помнит разговор); узбекский модель пишет латиницей,
+    // в кириллицу ответ переводит send() — так проверки ниже видят латиницу.
+    const askOpts = {
+      greeted,
+      note: cancel ? `${TELEGRAM_NOTE}\n${CANCEL_NOTE}` : TELEGRAM_NOTE,
+      ...(s.langForced ? { lang: s.lang } : {}),
+      uzScript: "latn" as const,
+    };
     // clodex первым, Groq — запас: у бесплатного Groq минута — это ровно один
     // вопрос, второй ждал 30–60 с (владелец, 10.12.2026: «отвечает долго»).
     const ask = () => withAiRoute("clodex-first", () => answerConcierge(history, s.lang, askOpts));
@@ -829,7 +985,16 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
 
   // Без отсылок на сайт: бот — справочная, заявку принимает сам (владелец, 09.12.2026).
   // И без «для оформления заявки пишите @chimgandarbaza / звоните» — заявку принимает этот чат, телефон — одной строкой.
-  const site = dropSiteLinks(out.reply, asksLegalLink(text));
+  // Язык выбрала модель (латиница без признаков) — тексты бота под ним — на том же языке.
+  if (!s.langForced) {
+    const used = replyLanguage(out.reply, s.lang);
+    if (used !== "other") {
+      s.lang = used;
+      s.cyr = false;
+      s.langAt = Date.now();
+    }
+  }
+  const site = dropSiteLinks(out.reply, asksLegalLink(view));
   const redirects = dropContactRedirects(site.text);
   const page = { text: redirects.text, removed: site.removed || redirects.removed, booking: site.booking || redirects.booking };
   // Ответ с ценой — под ним предложение заявки от бота; такое же предложение
@@ -865,8 +1030,16 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
     s.offer = { sets: offerSets, at: s.at };
     s.offeredAt = s.at;
   }
-  const html = toTelegramHtml(reply) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "") + offer;
-  await send(chatId, html, mainKeyboard(s.lang, text, { cancel }));
+  const html = toTelegramHtml(withContactLine(reply, s.lang)) + (cancel ? `\n\n${esc(copy(s.lang, "cancel"))}` : "") + offer;
+  // Предложение заявки и фото — кнопками (владелец, 12.12.2026); «да» словами тоже работает.
+  const keyboard = cancel
+    ? mainKeyboard(s.lang, text, { cancel })
+    : bookOffer || modelOffer
+      ? bookOfferKeyboard(s.lang)
+      : offerSets.length
+        ? photoOfferKeyboard(s.lang, offerSets)
+        : undefined;
+  await send(chatId, html, keyboard);
   console.log(`[assistant-bot] chat ${chatId}: Q ${text.slice(0, 80).replace(/\n/g, " ")} | A ${reply.slice(0, 120).replace(/\n/g, " ")}`);
   return true;
 }
@@ -899,6 +1072,7 @@ async function onMessage(m: TgMessage): Promise<void> {
   }
   s.booking = undefined;
   s.lang = s.prefLang ?? guestLang("", m.from?.language_code);
+  s.cyr = s.lang === "uz" && Boolean(s.prefCyr);
   s.greetedAt = Date.now();
   await send(chatId, esc(withName(copy(s.lang, "start"), m.from?.first_name)));
 }
@@ -916,36 +1090,52 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   s.bookOfferAt = 0;
 
   const asked = langRequest(text);
-  if (asked) {
-    s.lang = s.prefLang = asked;
-    await send(chatId, esc(`${copy(asked, "switched")}\n\n${withName(copy(asked, "start"), from?.first_name)}`));
+  const script = scriptRequest(text);
+  if (asked || script) {
+    const lang = asked ?? "uz";
+    // «узбеча гапир» кириллицей — и отвечать кириллицей; «по-узбекски» — латиницей.
+    const cyr = lang === "uz" && (script ? script === "cyrl" : isUzbekCyrillic(text));
+    s.lang = s.prefLang = lang;
+    s.cyr = s.prefCyr = cyr;
+    s.langAt = Date.now();
+    s.langForced = true;
+    const hello = script ? SWITCHED_SCRIPT[script] : copy(lang, "switched");
+    await send(chatId, esc(`${hello}\n\n${withName(copy(lang, "start"), from?.first_name)}`));
     return true;
   }
 
-  s.lang = guestLang(text, s.prefLang ?? from?.language_code);
+  const recent = Date.now() - s.langAt < HISTORY_TTL_MS;
+  const prev = recent ? { lang: s.lang, cyr: s.cyr } : s.prefLang ? { lang: s.prefLang, cyr: Boolean(s.prefCyr) } : undefined;
+  const pick = pickLang(text, s.prefLang ?? from?.language_code, prev);
+  s.lang = pick.lang;
+  s.cyr = pick.cyr;
+  s.langForced = pick.forced;
+  if (pick.sure) s.langAt = Date.now();
+  // Все проверки ниже записаны латиницей и по-русски: узбекская кириллица — латиницей.
+  const view = s.lang === "uz" && s.cyr ? uzCyrillicToLatin(text) : text;
   // «Да» на «Хотите, приму заявку на бронь?» или «хочу забронировать» после
   // расчёта — анкета заявки (код, без ИИ). Без свежего расчёта — к консьержу:
   // он спросит даты и посчитает.
   const quoteFresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
-  const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && acceptsBookingOffer(text);
-  if (quoteFresh && (yesToBooking || wantsToBook(text))) {
-    await startBooking(chatId, text);
+  const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && acceptsBookingOffer(view);
+  if (quoteFresh && (yesToBooking || wantsToBook(view))) {
+    await startBooking(chatId, view);
     return true;
   }
-  if (offer && Date.now() - offer.at < PHOTO_OFFER_TTL_MS && saysYes(text)) {
+  if (offer && Date.now() - offer.at < PHOTO_OFFER_TTL_MS && saysYes(view)) {
     await sendPhotos(chatId, offer.sets);
     return true;
   }
-  if (asksWhoAnswers(text)) {
+  if (asksWhoAnswers(view)) {
     await send(chatId, esc(copy(s.lang, "whoAmI")), adminKeyboard(s.lang, s.question));
     return true;
   }
-  if (wantsHuman(text)) {
+  if (wantsHuman(view)) {
     await toAdmin(chatId, "handover");
     return true;
   }
 
-  const talk = smallTalk(text);
+  const talk = smallTalk(view);
   if (talk) {
     const body = talk === "hello" ? withName(copy(s.lang, "hello"), from?.first_name) : copy(s.lang, talk);
     if (talk === "hello") s.greetedAt = Date.now();
@@ -956,16 +1146,16 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   // «Скиньте фото шале», «киньте локацию» — код, а не ИИ: модель картинки не
   // шлёт. Если в том же сообщении есть вопрос о ценах или датах — сначала
   // ответ консьержа, потом фото или точка на карте.
-  const photos = photoRequest(text);
-  const location = locationRequest(text);
-  if ((photos || location) && onlyMediaRequest(text)) {
+  const photos = photoRequest(view);
+  const location = locationRequest(view);
+  if ((photos || location) && onlyMediaRequest(view)) {
     s.question = text;
     if (location) await sendLocation(chatId);
     if (photos) await sendPhotos(chatId, photos);
     return true;
   }
   // Гость сам попросил фото — предлагать их под ответом незачем.
-  if (!(await answer(chatId, text, current, { offer: !photos }))) return false;
+  if (!(await answer(chatId, text, current, { offer: !photos, view }))) return false;
   if (location) await sendLocation(chatId);
   if (photos) await sendPhotos(chatId, photos);
   return true;
@@ -1055,10 +1245,12 @@ async function bookingInput(chatId: number, text: string, from?: TgUser): Promis
   const s = chat(chatId);
   const d = s.booking!;
   const c = BOOKING_COPY[s.lang];
-  if (cancelsBooking(text)) return cancelBooking(chatId);
+  // Команды («бекор», «ха») — латиницей; ФИО, телефон и почту — как написал гость.
+  const view = latinView(text);
+  if (cancelsBooking(view)) return cancelBooking(chatId);
   d.at = Date.now();
   // «Документы», «пришлите оферту» — ссылки на правовые документы, и тот же шаг заново.
-  if (d.step !== "name" && asksLegalLink(text)) {
+  if (d.step !== "name" && asksLegalLink(view)) {
     await send(chatId, toTelegramHtml(`${c.legalIntro}\n${legalLinks(s.lang)}`));
     return askStep(chatId);
   }
@@ -1077,9 +1269,9 @@ async function bookingInput(chatId: number, text: string, from?: TgUser): Promis
     if (email === null) return send(chatId, esc(c.badEmail));
     d.email = email;
     d.step = "confirm";
-  } else if (d.step === "consent" && agrees(text)) {
+  } else if (d.step === "consent" && agrees(view)) {
     return agree(chatId);
-  } else if (d.step === "confirm" && agrees(text)) {
+  } else if (d.step === "confirm" && agrees(view)) {
     return submitBooking(chatId, from);
   } else {
     await send(chatId, esc(c.finishFirst));
@@ -1168,6 +1360,23 @@ async function bookingButton(chatId: number, data: string, from: TgUser): Promis
   if (data === "bk:send" && d.step === "confirm") return submitBooking(chatId, from);
 }
 
+/**
+ * Кнопки под «📝 Оставить заявку на бронь?» (владелец, 12.12.2026: призыв к
+ * действию — кнопками). «Оставить заявку» — анкета по последнему расчёту;
+ * расчёт старше 3 часов — посчитать заново. Кнопки после ответа убираются.
+ */
+async function offerAnswer(chatId: number, yes: boolean, messageId?: number): Promise<void> {
+  const s = chat(chatId);
+  const c = BOOKING_COPY[s.lang];
+  await dropButtons(chatId, messageId);
+  s.bookOfferAt = 0;
+  if (!yes) return send(chatId, esc(c.offerDeclined));
+  if (bookingActive(s)) return askStep(chatId);
+  const fresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
+  if (!fresh) return send(chatId, esc(c.offerStale));
+  await startBooking(chatId, "");
+}
+
 /** Кнопки «📸 Фото», «📍 Локация» и выбор набора фото. */
 async function onButton(cq: NonNullable<AssistantUpdate["callback_query"]>): Promise<void> {
   const chatId = cq.message?.chat.id;
@@ -1179,6 +1388,14 @@ async function onButton(cq: NonNullable<AssistantUpdate["callback_query"]>): Pro
     await sendPhotos(chatId, [data.slice(3) as PhotoSet]);
   } else if (data === "m:loc") {
     await sendLocation(chatId);
+  } else if (data === "bk:go" || data === "bk:no") {
+    await offerAnswer(chatId, data === "bk:go", cq.message?.message_id);
+  } else if (data.startsWith("po:")) {
+    // «📸 Да, показать фото» под ответом про домики.
+    const sets = data.slice(3).split(",").filter((x): x is PhotoSet => PHOTO_SETS.includes(x as PhotoSet));
+    await dropButtons(chatId, cq.message?.message_id);
+    chat(chatId).offer = undefined;
+    if (sets.length) await sendPhotos(chatId, sets);
   } else if (data.startsWith("bk:")) {
     await bookingButton(chatId, data, cq.from);
   }

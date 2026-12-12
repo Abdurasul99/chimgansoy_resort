@@ -621,7 +621,7 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
       const priced = rooms.map((r) => `${r.room} — ${r.all_houses ?? r.price_total}`);
       const none = (sub.not_available as string[] | undefined) ?? [];
       if (priced.length || none.length) outside.push(`${sub.dates}: ${[...priced, ...none].join("; ")}`);
-      else if (sub.closed) outside.push(`${ddmm(from)}–${ddmm(to)}: онлайн не продаётся, подтвердит администратор`);
+      else if (sub.no_free) outside.push(`${ddmm(from)}–${ddmm(to)}: свободных домиков нет`);
     }
     if (outside.length) {
       out.nights_outside_package = `Остальные ночи — по обычному тарифу, отдельно от пакета (всё вместе оформит администратор): ${outside.join(" | ")}`;
@@ -646,8 +646,19 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
     attachBooking(out, booking);
     return out;
   }
+  /*
+   * Движок не вернул ничего — свободных домиков нет. Владелец, 12.12.2026: не
+   * «онлайн-продажа закрыта, наличие уточняйте напрямую» (гость это читал как
+   * «звоните»), а прямо «свободных домиков на сегодня нет» — и, как сделал бы
+   * администратор, ближайшие свободные ночи.
+   */
   if (!res.quotas && res.offers.length === 0 && !onlyFor2) {
-    out.closed = "На эти даты онлайн-продажа закрыта — свободные домики подтвердит администратор.";
+    out.no_free = res.checkin === today ? "На сегодня свободных домиков нет." : `На ${ddmm(res.checkin)}–${ddmm(res.checkout)} свободных домиков нет.`;
+    const fitting = (["glamping", "yurt", "cottage"] as Slug[]).filter(
+      (slug) => childExtraPerNight(slug, adults, kids, live).fits && adults <= OCC[slug].max,
+    );
+    const near = await nearbyFree(res.checkin, fitting.length ? fitting : ["cottage"], today);
+    if (near) out.nearby_free = near;
     return out;
   }
 
@@ -782,7 +793,8 @@ export async function quoteFreeNights(input: { from?: string; to?: string; room?
     note: "Даты — ночи заезда; «шт.» — сколько домиков свободно по шахматке; цена за ночь на 2 гостей, стандартный тариф. Цену с детьми и доп. гостями даст check_availability — спроси, сколько взрослых и есть ли дети (возраст).",
   };
   for (const s of want) out[NAME[s]] = freeRanges(res.byType[s]);
-  if (res.closed.length) out.closed_online = `${res.closed.map(ddmm).join(", ")} — онлайн не продаётся${res.closed.some((d) => d.endsWith("-12-31") || d.endsWith("-01-01")) ? " (новогодний пакет — через администратора)" : ""}`;
+  // Ночи, на которые движок не вернул ничего, — «свободных нет»; новогодние — пакет через администратора.
+  if (res.closed.length) out.no_free = `${res.closed.map(ddmm).join(", ")} — свободных домиков нет${res.closed.some((d) => d.endsWith("-12-31") || d.endsWith("-01-01")) ? " (31.12 и 01.01 — новогодний пакет, через администратора)" : ""}`;
   if (res.failed.length) out.unknown = `${res.failed.map(ddmm).join(", ")} — движок не ответил`;
   return out;
 }
