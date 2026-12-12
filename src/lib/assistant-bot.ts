@@ -2,7 +2,7 @@ import { answerConcierge, normalizeHistory, type ChatMsg } from "@/lib/concierge
 import { withAiRoute } from "@/lib/ai-provider";
 import { DISCLAIMER_ANY, replyLanguage } from "@/lib/ai-context";
 import { toOldUzbek } from "@/lib/uz-alphabet";
-import { cleanGuestText, cyrillicScore, isUzbekCyrillic, toUzbekCyrillic, uzCyrillicToLatin } from "@/lib/guest-text";
+import { cleanGuestText, cyrillicScore, isUzbekCyrillic, plainUzbekCyrillic, toUzbekCyrillic, uzCyrillicStyle, uzCyrillicToLatin } from "@/lib/guest-text";
 import { contacts } from "@/content/contacts";
 import { esc } from "@/lib/telegram";
 import { readOverrides } from "@/lib/site-overrides";
@@ -98,6 +98,7 @@ const HANDLE = "@chimgandarbaza";
  * «+998701760011» — да, звонок в одно касание (владелец, 12.12.2026).
  */
 const PHONE = contacts.phone.replace(/[^\d+]/g, "");
+const PHONE2 = contacts.phone2.replace(/[^\d+]/g, "");
 
 /** Разговор старше — начинаем с чистого листа. */
 const HISTORY_TTL_MS = 3 * 3600_000;
@@ -581,12 +582,30 @@ export function isCancelRequest(text: string): boolean {
  * наш сайт, перейдите по ссылке». Заявку на бронь принимает сам бот (анкета);
  * ссылки на сайт вырезает код (dropSiteLinks), правовые — только по просьбе.
  */
+/**
+ * Как отвечает менеджер — по перепискам бизнес-аккаунта 11–12.12.2026
+ * (владелец: «мне нужно чтобы ты отвечал как менеджер»). Только приёмы и
+ * факты: имён, телефонов и реквизитов гостей здесь нет. Номер карты бот не
+ * даёт никогда — его даёт администратор.
+ */
+export const MANAGER_NOTE =
+  "КАК ОТВЕЧАЕТ МЕНЕДЖЕР — отвечай так же:\n" +
+  "- Чего-то не хватает для ответа — один короткий вопрос: «На какую дату?», «Сколько вас?». Цена — числом в первой строке, без вступления.\n" +
+  "- Подтверждения — одной фразой: «Да, верно.», «Хорошо, ждём вас.»\n" +
+  `- «Можно позвонить сейчас?» — «Да, конечно, на связи 24/7» и номер ${PHONE}. Гость не дозвонился или пишет, что номер выключен, — дай второй номер ${PHONE2}.\n` +
+  "- «Какой домик нам дали?», «покажите наш номер» — конкретный домик определяется при заселении.\n" +
+  "- Пара, брак, «можно ли с девушкой / с женой без штампа / со второй женой» — нужны паспорта или ID-карты всех гостей, свидетельство о браке не нужно. Семейное положение не обсуждай и не оценивай.\n" +
+  "- Шале — на 4 гостей; на двоих — глэмпинг (A-frame) или юрта. Просят «шале на двоих» — назови цену шале и вариант на двоих.\n" +
+  "- Номер карты и реквизиты не называй и не придумывай: их даёт администратор после заявки. Гость пишет, что оплатит позже или частями, — прими заявку, оплату подтвердит администратор.";
+
 const TELEGRAM_NOTE =
-  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма; оформлять заявку или уточнять детали в @chimgandarbaza или по телефону не отправляй, телефон — только строкой «Для полного уточнения…» в конце. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.\n" +
+  "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма; оформлять заявку или уточнять детали в @chimgandarbaza или по телефону не отправляй, телефон — только строкой «Для полного уточнения…» в конце или когда гость сам просит номер и хочет позвонить. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.\n" +
   // Владелец, 12.12.2026: «меньше вежливости, ответы чуть короче».
   "СТИЛЬ: коротко и по делу — обычно 2–4 короткие строки; подробно — только если гость сам попросил. Без вступлений и лишней вежливости: без «Спасибо за вопрос», «С удовольствием», «Отличный выбор», «Будем рады видеть вас», без «пожалуйста» в каждой фразе; не больше одного эмодзи. Не пересказывай вопрос гостя и не повторяй одно и то же разными словами.\n" +
   // Владелец, 12.12.2026: «ломаный» текст — промахи по клавишам, кириллица и латиница.
-  "ТЕКСТ ГОСТЯ: он пишет с телефона — опечатки, пропущенные и лишние буквы, слова слитно, кириллица вперемешку с латиницей, транслит. Понимай по смыслу; ошибки не поправляй и не упоминай, переспрашивай, только если смысл правда неясен.";
+  "ТЕКСТ ГОСТЯ: он пишет с телефона — опечатки, пропущенные и лишние буквы, слова слитно, кириллица вперемешку с латиницей, транслит. Понимай по смыслу; ошибки не поправляй и не упоминай, переспрашивай, только если смысл правда неясен.\n" +
+  // Переписки бизнес-аккаунта @chimgandarbaza 11–12.12.2026 — как отвечает менеджер.
+  MANAGER_NOTE;
 
 const CANCEL_NOTE =
   "ГОСТЬ ХОЧЕТ ОТМЕНИТЬ ИЛИ ПЕРЕНЕСТИ БРОНЬ. Ты консьерж: отменить или перенести бронь не можешь и отмену не подтверждаешь. Коротко назови, что положено по правилам отмены для его срока. Куда отправить отмену, скажет следующий абзац — сам каналы не перечисляй.";
@@ -615,6 +634,8 @@ type ChatState = {
   /** Узбекский — кириллицей: гость пишет кириллицей или попросил (владелец, 12.12.2026). */
   cyr: boolean;
   prefCyr?: boolean;
+  /** Гость пишет кириллицей без ў қ ғ ҳ (русской раскладкой) — и бот так же, как менеджер. */
+  cyrPlain?: boolean;
   /** Когда язык разговора последний раз был ясен из текста гостя: «ха», «ok» его не меняют. */
   langAt: number;
   /** Язык ответа решён ботом (false — латиница без признаков: язык выберет модель). */
@@ -799,7 +820,22 @@ export function toTelegramHtml(reply: string): string {
  */
 function forGuest(chatId: number, text: string): string {
   const s = chats.get(chatId);
-  return s?.lang === "uz" && s.cyr ? toUzbekCyrillic(text) : text;
+  return s?.lang === "uz" && s.cyr ? cyrillicFor(s, text) : text;
+}
+
+function cyrillicFor(s: ChatState, text: string): string {
+  const cyr = toUzbekCyrillic(text);
+  return s.cyrPlain ? plainUzbekCyrillic(cyr) : cyr;
+}
+
+/**
+ * Пишем, как пишет гость: с ў қ ғ ҳ или русской раскладкой без них. Так отвечает
+ * менеджер в бизнес-аккаунте (переписки 11–12.12.2026). Короткое «ха» манеру не
+ * меняет.
+ */
+function noteCyrillicStyle(s: ChatState, text: string): void {
+  const style = uzCyrillicStyle(text);
+  if (style) s.cyrPlain = style === "plain";
 }
 
 type Btn = { text: string } & Record<string, unknown>;
@@ -807,7 +843,7 @@ function keyboardForGuest(chatId: number, keyboard?: object): object | undefined
   const s = chats.get(chatId);
   if (!keyboard || !(s?.lang === "uz" && s.cyr)) return keyboard;
   const k = keyboard as { inline_keyboard?: Btn[][]; keyboard?: Btn[][] };
-  const rows = (r?: Btn[][]) => r?.map((row) => row.map((b) => ({ ...b, text: toUzbekCyrillic(b.text) })));
+  const rows = (r?: Btn[][]) => r?.map((row) => row.map((b) => ({ ...b, text: cyrillicFor(s, b.text) })));
   return { ...k, ...(k.inline_keyboard ? { inline_keyboard: rows(k.inline_keyboard) } : {}), ...(k.keyboard ? { keyboard: rows(k.keyboard) } : {}) };
 }
 
@@ -1097,6 +1133,7 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
     const cyr = lang === "uz" && (script ? script === "cyrl" : isUzbekCyrillic(text));
     s.lang = s.prefLang = lang;
     s.cyr = s.prefCyr = cyr;
+    noteCyrillicStyle(s, text);
     s.langAt = Date.now();
     s.langForced = true;
     const hello = script ? SWITCHED_SCRIPT[script] : copy(lang, "switched");
@@ -1109,6 +1146,7 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   const pick = pickLang(text, s.prefLang ?? from?.language_code, prev);
   s.lang = pick.lang;
   s.cyr = pick.cyr;
+  if (s.cyr) noteCyrillicStyle(s, text);
   s.langForced = pick.forced;
   if (pick.sure) s.langAt = Date.now();
   // Все проверки ниже записаны латиницей и по-русски: узбекская кириллица — латиницей.

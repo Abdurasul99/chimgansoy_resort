@@ -30,6 +30,7 @@ import {
   asksWhoAnswers,
   handleAssistantUpdate,
   isCancelRequest,
+  MANAGER_NOTE,
   resetAssistantBotState,
   smallTalk,
   toTelegramHtml,
@@ -1049,9 +1050,10 @@ describe("проверка владельца 12.12.2026: язык, алфави
   const last = () => String(sent().at(-1)!.body.text);
 
   it("«узбеча гапир» — узбекский кириллицей: приветствие и ответы кириллицей, «ха» не сбивает язык", async () => {
+    // Гость пишет без ў қ ғ ҳ — бот так же (как менеджер, переписки 11–12.12.2026).
     await handleAssistantUpdate(msg("узбеча гапир", ru));
     expect(answerConcierge).not.toHaveBeenCalled();
-    expect(last()).toMatch(/^Албатта, ўзбекча ёзаман\.\n\nАссалому алайкум, Азиз! Бу CHIMGAN DARBAZA/);
+    expect(last()).toMatch(/^Албатта, узбекча ёзаман\.\n\nАссалому алайкум, Азиз! Бу CHIMGAN DARBAZA/);
     expect(last()).toMatch(/@chimgandarbaza, \+998701760011$/);
     // Один алфавит: латиница — только у @ника и бренда.
     expect(last().replace(/@chimgandarbaza|CHIMGAN DARBAZA/g, "")).not.toMatch(/[A-Za-z]/);
@@ -1064,14 +1066,14 @@ describe("проверка владельца 12.12.2026: язык, алфави
     await handleAssistantUpdate(msg("Эртага шале борми?", ru));
     // Модель пишет латиницей, бот решает язык сам.
     expect(answerConcierge.mock.calls[0][2]).toMatchObject({ lang: "uz", uzScript: "latn" });
-    expect(last()).toMatch(/^Эртага шале бўш, кеча — 3 400 000 сўм\.\n\nАниқлаштириш учун: \+998701760011 ёки Телеграм @chimgandarbaza/);
-    expect(last()).toMatch(/📝 Бронга ариза қолдирасизми\?/);
-    expect(keys(sent().at(-1)!).map((b) => b.text)).toEqual(["✅ Ариза қолдириш", "Ҳозир эмас"]);
+    expect(last()).toMatch(/^Эртага шале буш, кеча — 3 400 000 сум\.\n\nАниклаштириш учун: \+998701760011 ёки Телеграм @chimgandarbaza/);
+    expect(last()).toMatch(/📝 Бронга ариза колдирасизми\?/);
+    expect(keys(sent().at(-1)!).map((b) => b.text)).toEqual(["✅ Ариза колдириш", "Хозир эмас"]);
 
     // «ха» — согласие словами, по-узбекски кириллицей.
     await handleAssistantUpdate(msg("ха", ru));
     expect(answerConcierge).toHaveBeenCalledTimes(1);
-    expect(last()).toMatch(/^💳 Тўлов: Шале — 3 400 000 сўм/);
+    expect(last()).toMatch(/^💳 Тулов: Шале — 3 400 000 сум/);
   });
 
   it("узбекский кириллицей без просьбы — сразу узнаётся по тексту", async () => {
@@ -1145,5 +1147,48 @@ describe("проверка владельца 12.12.2026: язык, алфави
     expect(withContactLine("For full details, you can call [+998 70 176 00 11](tel:+998701760011)", "en")).toBe(
       "To confirm details: +998701760011 or Telegram @chimgandarbaza",
     );
+  });
+});
+
+describe("как менеджер — по перепискам бизнес-аккаунта 11–12.12.2026", () => {
+  const ru = { from: { id: GUEST, first_name: "Азиз", language_code: "ru" } };
+  const last = () => String(sent().at(-1)!.body.text);
+
+  it("гость пишет кириллицей без ў қ ғ ҳ — бот так же; появились ў қ — и бот с ними", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Ha, ertaga glemping böş — 1 700 000 söm." });
+    await handleAssistantUpdate(msg("эртага икки кишилик жой борми", ru));
+    expect(answerConcierge.mock.calls[0][2]).toMatchObject({ lang: "uz" });
+    expect(last()).toBe("Ха, эртага глемпинг буш — 1 700 000 сум.\n\n📸 Уйчалар расмларини юборайми?");
+    expect(keys(sent().at(-1)!)[0].text).toBe("📸 Ха, курсатинг");
+
+    // Короткий вопрос манеру не меняет.
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Ha, to'g'ri, kiriş 15:00 da." });
+    await handleAssistantUpdate(msg("15:00 дами?", ru));
+    expect(last()).toBe("Ха, тугри, кириш 15:00 да.");
+
+    await handleAssistantUpdate(msg("Кириш соат 15:00 дами? Тўғрими?", ru));
+    expect(last()).toBe("Ҳа, тўғри, кириш 15:00 да.");
+  });
+
+  it("приёмы менеджера уходят модели в каждом ответе: второй номер, паспорта без свидетельства о браке, домик при заселении, без номера карты", async () => {
+    await handleAssistantUpdate(msg("Можно позвонить?", ru));
+    const note = String(answerConcierge.mock.calls[0][2].note);
+    expect(note).toContain(MANAGER_NOTE);
+    expect(MANAGER_NOTE).toContain("+998701760011");
+    expect(MANAGER_NOTE).toContain("+998715010055");
+    expect(MANAGER_NOTE).toMatch(/свидетельство о браке не нужно/);
+    expect(MANAGER_NOTE).toMatch(/определяется при заселении/);
+    expect(MANAGER_NOTE).toMatch(/Номер карты и реквизиты не называй/);
+    // Реквизитов и данных гостей из переписок в подсказке нет.
+    expect(MANAGER_NOTE).not.toMatch(/\d{4}\s?\d{4}\s?\d{4}\s?\d{4}/);
+  });
+
+  it("«можно позвонить сейчас?» — номер и «24/7» не вырезаются как отсылка, номера слитно", async () => {
+    answerConcierge.mockResolvedValue({
+      ok: true,
+      reply: "Да, конечно, на связи 24/7: +998 70 176 00 11.\nНе дозвонились — второй номер +998 71 501 00 55.",
+    });
+    await handleAssistantUpdate(msg("Можно позвонить сейчас?", ru));
+    expect(last()).toMatch(/^Да, конечно, на связи 24\/7: \+998701760011\.\nНе дозвонились — второй номер \+998715010055\./);
   });
 });

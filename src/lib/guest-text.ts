@@ -289,6 +289,26 @@ export function toUzbekCyrillic(text: string): string {
   return out + plain(text.slice(last));
 }
 
+/**
+ * Как гость набирает узбекскую кириллицу. «Бугун бўш жой борми?» — с ў қ ғ ҳ
+ * ("full"). «кайси санага», «рахмат авалдан» — русской раскладкой, без них
+ * ("plain"). Коротко или без кириллицы — не понять (undefined).
+ */
+export function uzCyrillicStyle(text: string): "full" | "plain" | undefined {
+  if (/[ўқғҳЎҚҒҲ]/.test(text)) return "full";
+  return (text.match(/[а-яё]/gi)?.length ?? 0) >= 8 ? "plain" : undefined;
+}
+
+/**
+ * Узбекская кириллица без ў қ ғ ҳ — так пишет менеджер в бизнес-аккаунте, если
+ * гость сам набирает русской раскладкой (переписки 11–12.12.2026: «кайси
+ * санага?», «кутиб коламиз»).
+ */
+export function plainUzbekCyrillic(text: string): string {
+  const MAP: Record<string, string> = { ў: "у", Ў: "У", қ: "к", Қ: "К", ғ: "г", Ғ: "Г", ҳ: "х", Ҳ: "Х" };
+  return text.replace(/[ўқғҳЎҚҒҲ]/g, (c) => MAP[c]);
+}
+
 /** Кириллица в узбекском латинском ответе (модель вставила «маълумот») — латиницей. */
 export function uzLatinOnly(text: string): string {
   return text.replace(/[Ѐ-ӿ]+(?:['ʻ‘’`ʼ][Ѐ-ӿ]+)*/g, (w) => uzCyrillicToLatin(w));

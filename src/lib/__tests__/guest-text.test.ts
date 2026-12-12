@@ -6,7 +6,9 @@ import {
   isRussianTranslit,
   isUzbekCyrillic,
   isUzbekLatin,
+  plainUzbekCyrillic,
   toUzbekCyrillic,
+  uzCyrillicStyle,
   uzCyrillicToLatin,
   uzLatinOnly,
 } from "@/lib/guest-text";
@@ -128,5 +130,19 @@ describe("ломаный текст", () => {
     expect(cleanGuestText("ghbdtn")).toBe("привет");
     expect(cleanGuestText("Шалe на субботу")).toBe("Шале на субботу");
     expect(cleanGuestText("Есть шале на 20 декабря?")).toBe("Есть шале на 20 декабря?");
+  });
+});
+
+describe("узбекская кириллица русской раскладкой — как менеджер (11–12.12.2026)", () => {
+  it("узнаёт манеру гостя: с ў қ ғ ҳ, без них, коротко — не понять", () => {
+    expect(uzCyrillicStyle("Бугун бўш жой борми?")).toBe("full");
+    expect(uzCyrillicStyle("икки кишилик хона борми")).toBe("plain");
+    expect(uzCyrillicStyle("хоп")).toBeUndefined();
+    expect(uzCyrillicStyle("ok")).toBeUndefined();
+  });
+
+  it("убирает ў қ ғ ҳ, остальное не трогает", () => {
+    expect(plainUzbekCyrillic("Ҳа, тўғри. Қачон келасиз? Ўзбекча ёзаман.")).toBe("Ха, тугри. Качон келасиз? Узбекча ёзаман.");
+    expect(plainUzbekCyrillic("Шале — 3 400 000 сўм, @chimgandarbaza")).toBe("Шале — 3 400 000 сум, @chimgandarbaza");
   });
 });
