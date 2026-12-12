@@ -1179,6 +1179,11 @@ describe("как менеджер — по перепискам бизнес-а�
     expect(MANAGER_NOTE).toMatch(/свидетельство о браке не нужно/);
     expect(MANAGER_NOTE).toMatch(/определяется при заселении/);
     expect(MANAGER_NOTE).toMatch(/Номер карты и реквизиты не называй/);
+    // Вторая партия переписок (04–12.12.2026): даты списком — ночи, матрас, имя на ресепшене, дорога.
+    expect(MANAGER_NOTE).toMatch(/16, 17, 18 — три ночи, выезд 19-го/);
+    expect(MANAGER_NOTE).toMatch(/матрас, его приносят в домик/);
+    expect(MANAGER_NOTE).toMatch(/назвать имя и фамилию/);
+    expect(MANAGER_NOTE).toMatch(/дорогу расчищают каждый день/);
     // Реквизитов и данных гостей из переписок в подсказке нет.
     expect(MANAGER_NOTE).not.toMatch(/\d{4}\s?\d{4}\s?\d{4}\s?\d{4}/);
   });
