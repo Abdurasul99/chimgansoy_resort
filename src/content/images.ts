@@ -1214,7 +1214,7 @@ export const homeGallery = [
   "aframeChairsWindow",
   "galTopchanInside",
   "chaletRobes",
-  "aframeBulbs",
+  // aframeBulbs убран владельцем 14.12.2026 («убрать отовсюду»).
   "chaletBedroomDouble",
   "aframeMinibar",
   "chaletLounge",

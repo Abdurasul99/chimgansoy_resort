@@ -48,7 +48,8 @@ const CELLS: Cell[] = [
   },
   {
     // Was chaletPeaks — the chalet room card, three sections further down.
-    image: "chaletFront",
+    // Then chaletFront — владелец 14.12.2026 убрал его «отовсюду».
+    image: "chaletStreetCurve",
     caption: { ru: "Шале крупным планом", uz: "Şale yaqindan", en: "A chalet up close" },
     span: "md:col-span-2 md:col-start-2 md:row-start-1",
   },

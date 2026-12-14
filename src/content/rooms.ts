@@ -93,7 +93,8 @@ export const rooms: Room[] = [
       "aframeBed",
       "aframeChairsWindow",
       "aframeLounge",
-      "aframeBulbs",
+      // aframeBulbs (лампочки под потолком) убран владельцем 14.12.2026 —
+      // «убрать отовсюду», по скриншоту галереи.
       "aframeRobes",
       "aframeBathroom",
       "aframeMinibar",
@@ -190,12 +191,12 @@ export const rooms: Room[] = [
     // Exteriors first, then interiors. gallery[0] spans both columns on
     // /nomera/[slug] and the rest fall into a 2-up grid, so the count is kept
     // odd — an even one leaves a half-empty last row.
+    //
+    // 14.12.2026 владелец по скриншоту галереи: «убрать отовсюду» chaletFront,
+    // chaletLawn и chaletRowTall — снаружи остались три кадра.
     gallery: [
-      "chaletFront",
       "chaletTerrace",
-      "chaletLawn",
       "chaletExterior",
-      "chaletRowTall",
       // The 2026-08-04 interior drop. The kitchen-lounge leads the interiors
       // because it is the room the whole page argues for — two bedrooms are a
       // commodity, a 35 m² room with the beams open is not.

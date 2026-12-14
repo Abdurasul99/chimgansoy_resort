@@ -40,13 +40,19 @@ import { text } from "@/lib/localize";
  * карточка юрты в «Проживании», вид с террасы и стену-решётку забрала
  * «Фотогалерея»: один кадр — одна зона.
  */
+/*
+ * 14.12.2026 владелец: chaletLawn и chaletRowTall «убрать отовсюду». На их
+ * места — шале на фоне гор и A-frame с горами за ним: лента не короче экрана
+ * (ряды 5 и 4, пока топчаны закрыты), интерьеры по-прежнему через один, два
+ * A-frame — в разных рядах.
+ */
 const ROW_A = [
   "yurtBedCurtains",
-  "chaletLawn",
+  "chaletRowMountains",
   "yurtArmchairsTv",
-  "chaletRowTall",
-  "aframeTwoPeaks",
+  "aframeRowRoad",
   "chaletExterior",
+  "aframeTwoPeaks",
 ] as const;
 
 const ROW_B = [
