@@ -47,9 +47,9 @@ export const knowledge: KnowledgeEntry[] = [
     id: "cottage",
     keywords: ["шале", "коттедж", "коттеджи", "дом", "домик", "shale", "shalet", "chalet", "kottej", "uy", "uycha", "cottage", "house", "cabin"],
     answer: {
-      ru: "🏡 Шале: стандарт 4 гостя, максимум 6 (пятое и шестое места за доплату). Две отдельные спальни (двуспальная кровать 180×200 и две односпальные) со своими санузлами, кухня-зал с диваном и терраса. Площадь домика — 41 м². Есть кондиционер, тёплый пол, Wi-Fi, телевизор, холодильник и полный кухонный набор. Подойдёт для семьи или компании друзей.",
-      uz: "🏡 Şale: standart 4 mehmon, maksimum 6 (beşinçi va oltinçi örinlar qöşimça tölov bilan). Ikkita alohida yotoqxona (ikki kişilik karavot 180×200 va ikkita bir kişilik), har biri öz hammomi bilan, divanli oşxona-zal va terrasa. Uyça maydoni — 41 m². Konditsioner, issiq pol, Wi-Fi, televizor, sovutgiç va töliq oşxona töplami bor. Oila yoki döstlar davrasi uçun mos.",
-      en: "🏡 The chalet: the rate covers 4 guests, up to 6 in total (the fifth and sixth places are charged). Two separate bedrooms (a double bed 180×200 and two singles) each with its own bathroom, a kitchen-lounge with a sofa, and a terrace. 41 m² in all. It has air conditioning, a heated floor, Wi-Fi, TV, fridge, and a full kitchen set. Great for families or groups of friends.",
+      ru: "🏡 Шале: стандарт 4 гостя, максимум 6 (пятое и шестое места за доплату). Две отдельные спальни (двуспальная кровать 180×200 и две односпальные) со своими санузлами, кухня-зал с диваном и терраса. Площадь домика — 91 м². Есть кондиционер, тёплый пол, Wi-Fi, телевизор, холодильник и полный кухонный набор. Подойдёт для семьи или компании друзей.",
+      uz: "🏡 Şale: standart 4 mehmon, maksimum 6 (beşinçi va oltinçi örinlar qöşimça tölov bilan). Ikkita alohida yotoqxona (ikki kişilik karavot 180×200 va ikkita bir kişilik), har biri öz hammomi bilan, divanli oşxona-zal va terrasa. Uyça maydoni — 91 m². Konditsioner, issiq pol, Wi-Fi, televizor, sovutgiç va töliq oşxona töplami bor. Oila yoki döstlar davrasi uçun mos.",
+      en: "🏡 The chalet: the rate covers 4 guests, up to 6 in total (the fifth and sixth places are charged). Two separate bedrooms (a double bed 180×200 and two singles) each with its own bathroom, a kitchen-lounge with a sofa, and a terrace. 91 m² in all. It has air conditioning, a heated floor, Wi-Fi, TV, fridge, and a full kitchen set. Great for families or groups of friends.",
     },
   },
 

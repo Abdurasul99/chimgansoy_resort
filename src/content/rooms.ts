@@ -126,8 +126,9 @@ export const rooms: Room[] = [
     // the ceiling and not what the rate covers — a guest reading it planned for
     // three and met a surcharge at the desk. Both numbers, in the chip.
     capacity: { ru: "2 гостя, до 3 с доплатой", uz: "2 mehmon, qöşimça tölov bilan 3 tagaça", en: "2 guests, up to 3 with a surcharge" },
-    // Площади — владелец, 12.11.2026: глэмпинг 32 м², шале 41 м². Размер
-    // террасы не указываем нигде (тогда же): раньше он расходился между страницами.
+    // Площади — владелец: глэмпинг 32 м² (12.11.2026), шале 91 м² (14.12.2026:
+    // «он ж не 41 м» — 41 стояло с 12.11, менеджеры и чертёж оператора — 91).
+    // Размер террасы не указываем нигде (12.11.2026): раньше он расходился между страницами.
     size: { ru: "32 м²", uz: "32 m²", en: "32 m²" },
     // No bath anywhere on the property — every unit has a shower. Stated
     // explicitly so nobody books expecting one.
@@ -233,7 +234,7 @@ export const rooms: Room[] = [
     // accepted. What is new is the base: the rate covers four, and guests five
     // and six are surcharged.
     capacity: { ru: "4 гостя, до 6 с доплатой", uz: "4 mehmon, qöşimça tölov bilan 6 tagaça", en: "4 guests, up to 6 with a surcharge" },
-    size: { ru: "41 м²", uz: "41 m²", en: "41 m²" },
+    size: { ru: "91 м²", uz: "91 m²", en: "91 m²" },
     amenities: {
       // Two ensuites, both with a shower — there is no bath anywhere on the
       // property, in any unit.

@@ -14,6 +14,7 @@ import {
 } from "@/content/pricing";
 import { lateCheckOutNote, stayNightBand, stayNightRates } from "@/content/pricing";
 import { faqItems } from "@/content/faq";
+import { knowledge } from "@/content/assistant-knowledge";
 import { policies } from "@/content/policies";
 import { promotions } from "@/content/promotions";
 import { rooms } from "@/content/rooms";
@@ -758,16 +759,25 @@ describe("закрытый бассейн не обещают на главно�
   });
 });
 
-describe("площади домиков — владелец, 12.11.2026", () => {
+describe("площади домиков — владелец, 12.11.2026 и 14.12.2026", () => {
   /*
-   * Владелец: «глэмпинг = 32, шале = 41, убери размер террасы». До этого
-   * стояли цифры с чертежа оператора: шале 91 м² (комнаты 16,0 + 16,0 + 38,4 +
-   * 4,7 + 4,7 = 79,8) и терраса 42 м², глэмпинг 32 м² и терраса 15 м². С 41 м²
-   * метраж комнат шале не сходится, поэтому комнаты — без площадей.
+   * 12.11.2026 владелец: «глэмпинг = 32, шале = 41, убери размер террасы». До
+   * этого стояли цифры с чертежа оператора: шале 91 м² (комнаты 16,0 + 16,0 +
+   * 38,4 + 4,7 + 4,7 = 79,8) и терраса 42 м², глэмпинг 32 м² и терраса 15 м².
+   * 14.12.2026 владелец: «шале он ж не 41 м» — выбрал 91 м², как на чертеже и
+   * как говорят гостям менеджеры. Террасы по-прежнему без размера, комнаты
+   * шале — без метража: 79,8 по комнатам с 91 не сходится.
    */
-  it("глэмпинг 32 м², шале 41 м²", () => {
+  it("глэмпинг 32 м², шале 91 м²", () => {
     expect(rooms.find((r) => r.slug === "glamping")?.size).toEqual({ ru: "32 м²", uz: "32 m²", en: "32 m²" });
-    expect(rooms.find((r) => r.slug === "cottage")?.size).toEqual({ ru: "41 м²", uz: "41 m²", en: "41 m²" });
+    expect(rooms.find((r) => r.slug === "cottage")?.size).toEqual({ ru: "91 м²", uz: "91 m²", en: "91 m²" });
+  });
+
+  it("41 м² у шале не осталось нигде: ни на сайте, ни в ответах ИИ", () => {
+    const texts = [JSON.stringify(rooms), JSON.stringify(faqItems()), JSON.stringify(homeShowcase), JSON.stringify(knowledge), venueFacts(), venueCore()];
+    for (const t of texts) expect(t).not.toMatch(/\b41\s*(м²|m²)/);
+    expect(venueFacts()).toMatch(/Шале[^\n]*площадь 91 м²/);
+    expect(venueCore()).toMatch(/Шале[^\n]*91 м²/);
   });
 
   it("размера террасы и старых площадей нет ни в карточках, ни в ответах ИИ", () => {
@@ -776,12 +786,12 @@ describe("площади домиков — владелец, 12.11.2026", () =>
       // Обратные слэши здесь однажды потерялись при правке через heredoc
       // (`s*d` вместо `\s*\d`) — проверка искала буквы «s» и «d» и ловила
       // имя кадра yurtBedTerraceDoor. Регулярка восстановлена 10.12.2026.
-      expect(t).not.toMatch(/(91|42|35|15)\s*(м²|m²)/);
+      expect(t).not.toMatch(/(42|35|15)\s*(м²|m²)/);
       expect(t).not.toMatch(/террас[аы]\s*\d|\d+\s*(м²|m²)\s*(li\s*)?terras|terrace\s*\d|\d+\s*m²\s*terrace/i);
     }
   });
 
-  it("шале: комнаты без метража, который спорил бы с 41 м²", () => {
+  it("шале: комнаты без метража, который спорил бы с 91 м²", () => {
     const chalet = rooms.find((r) => r.slug === "cottage")!;
     const текст = [chalet.features.ru, chalet.features.uz, chalet.features.en].flat().join(" ");
     expect(текст).toContain("Спальня 1: двуспальная кровать 180×200");
