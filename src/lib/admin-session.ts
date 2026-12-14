@@ -12,14 +12,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const ADMIN_COOKIE = "cd_admin";
 export const MAX_AGE_S = 60 * 60 * 12; // a working day; long enough not to nag
 
-export type AdminRole = "owner" | "manager" | "staff" | "chats";
-const ROLES: AdminRole[] = ["owner", "manager", "staff", "chats"];
+export type AdminRole = "owner" | "manager" | "staff";
+const ROLES: AdminRole[] = ["owner", "manager", "staff"];
 
 export const ROLE_LABEL: Record<AdminRole, string> = {
   owner: "Администратор",
   manager: "Менеджер ресторана",
   staff: "Сотрудник ресторана",
-  chats: "Менеджер чатов",
 };
 
 export type AdminSession = { role: AdminRole; name: string };
@@ -39,7 +38,6 @@ const PASSWORD_ENV: Record<AdminRole, string> = {
   owner: "ADMIN_PASSWORD",
   manager: "RESTAURANT_MANAGER_PASSWORD",
   staff: "RESTAURANT_STAFF_PASSWORD",
-  chats: "ASSISTANT_JOURNAL_PASSWORD",
 };
 
 /**
@@ -120,13 +118,12 @@ function parse(token: string | undefined): AdminSession | null {
 export function roleCanOpen(role: AdminRole, pathname: string): boolean {
   if (role === "owner") return true;
   const p = pathname.replace(/\/+$/, "");
-  if (role === "chats") return p === "/admin/chaty" || p.startsWith("/admin/chaty/");
   if (role === "manager") return p === "/admin/restoran" || p.startsWith("/admin/restoran/");
   return p === "/admin/restoran" || p === "/admin/restoran/menu";
 }
 
 /** Where a role lands after sign-in. */
 export function homeFor(role: AdminRole): string {
-  return role === "owner" ? "/admin" : role === "chats" ? "/admin/chaty" : "/admin/restoran";
+  return role === "owner" ? "/admin" : "/admin/restoran";
 }
 

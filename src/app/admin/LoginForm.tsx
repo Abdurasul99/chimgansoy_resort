@@ -29,7 +29,7 @@ export function LoginForm() {
       />
 
       <label htmlFor="name" className="mt-5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
-        Ваше имя <span className="font-semibold normal-case tracking-normal">— не обязательно</span>
+        Ваше имя <span className="font-semibold normal-case tracking-normal">— для истории заказов ресторана</span>
       </label>
       <input
         id="name"

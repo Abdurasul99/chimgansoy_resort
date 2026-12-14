@@ -922,7 +922,7 @@ async function send(chatId: number, html: string, keyboard?: object): Promise<vo
 
 // ── журнал переписок (владелец, 14.12.2026) ───────────────────────────────────
 
-/** Ответ бота или событие — в журнал (/admin/chaty). Чат основного аккаунта не пишем. */
+/** Ответ бота или событие — в журнал переписок (journal-site/). Чат основного аккаунта не пишем. */
 function logBot(chatId: number, text: string, kind?: JournalKind, who: JournalWho = "bot"): void {
   const s = chats.get(chatId);
   if (s?.staff) return;
