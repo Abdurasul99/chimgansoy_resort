@@ -429,6 +429,9 @@ stoit» — ответ по-русски). Опечатки модель пон�
   - Страница — папка `journal-site/` (HTML, CSS, JS без сборки). Её кладут на любой статический хостинг:
     Netlify Drop (перетащить папку на app.netlify.com/drop) или `netlify deploy --prod --dir journal-site`.
     Данных в ней нет; на Netlify не попадает ни один телефон гостя.
+  - **Где лежит (14.12.2026):** https://chimgan-chats.netlify.app — Netlify владельца, проект
+    `chimgan-chats` (ID `2d2b5008-427c-4340-a9e1-890b842352a1`). Обновить страницу после правок в
+    `journal-site/`: `npx netlify-cli deploy --prod --dir journal-site --no-build --site 2d2b5008-427c-4340-a9e1-890b842352a1`.
   - Данные отдаёт наш сервер: `POST /api/journal/session` (пароль → токен на 12 часов),
     `GET /api/journal/chats?q=`, `GET /api/journal/chats/<id>` с заголовком `Authorization: Bearer …`
     (`src/lib/journal-access.ts`). Cookie нет: страница и API на разных доменах. CORS «*» — доступ
