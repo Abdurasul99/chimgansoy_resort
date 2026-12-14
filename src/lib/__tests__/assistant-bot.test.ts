@@ -101,6 +101,12 @@ describe("кого звать: человека или ИИ", () => {
     "real person please",
     "connect me to the manager",
     "Можно с администратором поговорить?",
+    // Бот не звонит — просьба перезвонить тоже к администратору (прогон 14.12.2026).
+    "позвоните мне",
+    "Перезвоните пожалуйста",
+    "наберите меня",
+    "menga qo'ng'iroq qiling",
+    "please call me back",
   ])("человек: %s", (text) => expect(wantsHuman(text)).toBe(true));
 
   it.each([
@@ -112,6 +118,9 @@ describe("кого звать: человека или ИИ", () => {
     "4 odam uchun uycha kerak",
     "Is the chalet good for one person?",
     "Сколько стоит глэмпинг?",
+    "можно позвонить?",
+    "какой у вас номер телефона",
+    "перезвоню позже",
   ])("ИИ: %s", (text) => expect(wantsHuman(text)).toBe(false));
 });
 
@@ -187,7 +196,7 @@ describe("чат с ботом", () => {
     // Владелец, 08.12.2026: кнопку «Написать администратору» — убрать.
     // Следом — «Фото» и «Локация»: «только после того как попросят».
     expect(m.body.reply_markup).toBeUndefined();
-    expect(String(m.body.text)).toMatch(/Пришлю фото и локацию\./);
+    expect(String(m.body.text)).toMatch(/Пришлю фото, видео и локацию\./);
     expect(String(m.body.text)).toMatch(/Пишите на русском, узбекском или английском\./);
     // Администратор — Telegram и номер без пробелов: оба нажимаются.
     expect(String(m.body.text)).toMatch(/Администратор: @chimgandarbaza, \+998701760011$/);
@@ -529,7 +538,7 @@ describe("фото и локация (владелец, 08.12.2026)", () => {
     // Бот — справочная, а не путь на сайт (владелец, 09.12.2026): подпись без ссылки.
     expect(items[0].caption).toBe("Шале — снаружи и внутри");
     // Под альбомом — подсказка про даты и те же кнопки.
-    expect(String(sent().at(-1)!.body.text)).toMatch(/напишите даты/);
+    expect(String(sent().at(-1)!.body.text)).toMatch(/^Напишите даты и сколько вас/);
   });
 
   it("в альбоме шале есть и фасады, и комнаты", async () => {
@@ -1223,3 +1232,117 @@ describe("как менеджер — полная выгрузка бизнес
   });
 });
 
+
+describe("заявка на два домика одного типа", () => {
+  it("«2 глэмпинга A-frame», «2 юрты» — не «2 шале»", async () => {
+    const { roomLabel } = await import("@/lib/assistant-booking");
+    const two = (slug: "glamping" | "yurt" | "cottage") => ({ slug, houses: 2, amount: 4_400_000, approx: false, package: false });
+    expect(roomLabel(two("glamping"), "ru")).toBe("2 глэмпинга A-frame");
+    expect(roomLabel(two("yurt"), "ru")).toBe("2 юрты");
+    expect(roomLabel(two("cottage"), "ru")).toBe("2 шале");
+    expect(roomLabel(two("glamping"), "uz")).toBe("2 ta glemping A-frame");
+    expect(roomLabel(two("yurt"), "en")).toBe("2 yurts");
+  });
+});
+
+describe("инструменты менеджера: видео, точка на карте (прогон 14.12.2026)", () => {
+  const videos = () => calls.filter((c) => c.method === "sendVideo");
+  const albums = () => calls.filter((c) => c.method === "sendMediaGroup");
+  const venue = () => calls.some((c) => c.method === "sendVenue");
+  const press = (data: string) =>
+    handleAssistantUpdate({
+      callback_query: { id: "q", from: { id: GUEST }, data, message: { message_id: 3, chat: { id: GUEST, type: "private" } } },
+    });
+
+  it("«можно видео шале» — ролик обхода шале с подписью, без ИИ", async () => {
+    await handleAssistantUpdate(msg("можно видео шале"));
+    expect(answerConcierge).not.toHaveBeenCalled();
+    expect(videos()).toHaveLength(1);
+    expect(videos()[0].body).toMatchObject({
+      video: "https://chimgandarbaza.uz/blob/video/chalet-tour.mp4",
+      caption: "Шале внутри — Обход целиком: кухня-зал, обе спальни и терраса",
+      supports_streaming: true,
+    });
+    expect(String(sent().at(-1)!.body.text)).toMatch(/^Напишите даты и сколько вас/);
+  });
+
+  it("«видео есть?» — оба домика; «видео тюбинга» — спуск с горки", async () => {
+    await handleAssistantUpdate(msg("видео есть?"));
+    expect(videos().map((c) => String(c.body.video).split("/").pop())).toEqual(["chalet-tour.mp4", "glamping-tour.mp4"]);
+    calls = [];
+    await handleAssistantUpdate(msg("Видео тюбинга"));
+    expect(videos().map((c) => String(c.body.video).split("/").pop())).toEqual(["tubing-4.mp4"]);
+  });
+
+  it("видео юрты нет — так и говорим и шлём фото юрты", async () => {
+    await handleAssistantUpdate(msg("видео юрты"));
+    expect(videos()).toHaveLength(0);
+    expect(String(sent()[0].body.text)).toBe("Такого видео пока нет — вот фото.");
+    expect(albums()).toHaveLength(1);
+  });
+
+  it("второй раз ролик уходит по file_id Telegram — без повторного скачивания", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: { body: string }) => {
+        const method = String(url).split("/").pop()!;
+        calls.push({ method, body: JSON.parse(init.body) });
+        const result = method === "sendVideo" ? { message_id: 9, video: { file_id: "FILE-CHALET" } } : true;
+        return new Response(JSON.stringify({ ok: true, result }));
+      }),
+    );
+    await handleAssistantUpdate(msg("видео шале"));
+    await handleAssistantUpdate(msg("видео шале"));
+    expect(videos().map((c) => c.body.video)).toEqual(["https://chimgandarbaza.uz/blob/video/chalet-tour.mp4", "FILE-CHALET"]);
+  });
+
+  it("под фото шале — кнопка «🎥 Видео — Шале»; нажал — ролик", async () => {
+    await handleAssistantUpdate(msg("фото шале"));
+    const follow = sent().at(-1)!;
+    expect(callbacks(follow)).toEqual(["vd:cottage"]);
+    calls = [];
+    await press("vd:cottage");
+    expect(videos()).toHaveLength(1);
+    // Ролик уже видел — под следующими фото шале кнопки нет.
+    calls = [];
+    await handleAssistantUpdate(msg("фото шале"));
+    expect(callbacks(sent().at(-1)!)).toEqual([]);
+  });
+
+  it("«можно снимать видео?», «есть видеонаблюдение?», «обзорная площадка» — вопросы, а не просьба прислать ролик", async () => {
+    for (const q of ["можно снимать видео на территории?", "есть видеонаблюдение?", "обзорная площадка есть?"]) {
+      await handleAssistantUpdate(msg(q));
+    }
+    expect(videos()).toHaveLength(0);
+    expect(answerConcierge).toHaveBeenCalledTimes(3);
+  });
+
+  it("«покажите цены», «show me prices», «Narxlarni ko'rsating» — ответ ИИ без альбома фото", async () => {
+    await handleAssistantUpdate(msg("покажите цены"));
+    await handleAssistantUpdate(msg("show me prices", { from: { id: GUEST, language_code: "en" } }));
+    await handleAssistantUpdate(msg("Narxlarni ko'rsating", { from: { id: GUEST, language_code: "uz" } }));
+    expect(answerConcierge).toHaveBeenCalledTimes(3);
+    expect(albums()).toHaveLength(0);
+  });
+
+  it("«покажите шале и цены» — ответ ИИ и фото шале, без второй просьбы назвать даты", async () => {
+    await handleAssistantUpdate(msg("покажите шале и цены"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(albums()).toHaveLength(1);
+    expect(sent().map((c) => String(c.body.text))).not.toContainEqual(expect.stringMatching(/Напишите даты/));
+    expect(String(sent().at(-1)!.body.text)).toBe("Есть и видео 🎥");
+  });
+
+  it("точка на карте: «лакация», «где находятся ваши домики», «как вас найти» — да; ресторан, почта, свободные даты — нет", async () => {
+    for (const q of ["Лакация", "где находятся ваши домики?", "как вас найти?", "скиньте точку"]) {
+      calls = [];
+      await handleAssistantUpdate(msg(q));
+      expect(venue(), q).toBe(true);
+    }
+    for (const q of ["где находится ресторан?", "Restoran qayerda?", "на какой адрес почты отправить документы", "как найти свободные даты в январе"]) {
+      calls = [];
+      await handleAssistantUpdate(msg(q));
+      expect(venue(), q).toBe(false);
+    }
+  });
+});

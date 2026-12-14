@@ -542,3 +542,57 @@ describe("скидка на день рождения — памятка вла�
     expect(bookingMeta(q)!.options[0].amount).toBe(5_775_000);
   });
 });
+
+describe("шале раскуплены — компания в двух домиках (проверка шахматки 14.12.2026)", () => {
+  // Суббота 13.02.2027, одна ночь Сб→Вс: ранняя скидка на неё не действует — цены ровные.
+  const SAT = { checkin: "2027-02-13", checkout: "2027-02-14" };
+  const glampFor2 = (quota: number) =>
+    exelyResponse([{ type: GLAMP, plan: "10162788", price: 2_200_000, nights: [["2027-02-13", 2_200_000]] }], { [GLAMP]: quota });
+  // Третьего взрослого движок считает сам: цена на троих уже с доп. местом.
+  const glampFor3 = (quota: number) =>
+    exelyResponse([{ type: GLAMP, plan: "10162788", price: 2_800_000, nights: [["2027-02-13", 2_800_000]] }], { [GLAMP]: quota });
+
+  it("4 взрослых: шале нет, глэмпинг свободен — «2 глэмпинга» с итогом и вариантом для заявки", async () => {
+    respond = (url) => (/adults=4/.test(url) ? exelyResponse([], { [GLAMP]: 4 }) : glampFor2(4));
+    const q = (await quoteStay({ ...SAT, adults: 4 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.two_houses).toBe(
+      "В один домик компания не помещается, шале на эти даты нет — предложи разместиться в двух домиках: 2 × Глэмпинг A-frame (2 взр.; 2 взр.) — 4 400 000 сум за 1 ночь, предоплата 50% — 2 200 000 сум",
+    );
+    // «Глэмпинг не помещается» рядом с «два глэмпинга» звучало бы отказом.
+    expect(q.not_available).toEqual(["Юрта — не помещается (максимум 3)", "Шале — на эти даты свободных нет"]);
+    expect(bookingMeta(q)!.options).toEqual([{ slug: "glamping", houses: 2, amount: 4_400_000, approx: false, package: false }]);
+  });
+
+  it("5 взрослых — 3 + 2: доплата за третьего взрослого в его домике", async () => {
+    respond = (url) => (/adults=5/.test(url) ? exelyResponse([], { [GLAMP]: 4 }) : /adults=3/.test(url) ? glampFor3(4) : glampFor2(4));
+    const q = (await quoteStay({ ...SAT, adults: 5 }, live, "2026-12-08")) as Record<string, unknown>;
+    // Цена движка на троих (2 800 000, с доп. местом) + на двоих (2 200 000).
+    expect(String(q.two_houses)).toContain("2 × Глэмпинг A-frame (3 взр.; 2 взр.) — 5 000 000 сум за 1 ночь");
+  });
+
+  it("свободен один глэмпинг — двух домиков не предлагаем", async () => {
+    respond = (url) => (/adults=4/.test(url) ? exelyResponse([], { [GLAMP]: 1 }) : glampFor2(1));
+    const q = (await quoteStay({ ...SAT, adults: 4 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.two_houses).toBeUndefined();
+    expect(bookingMeta(q)).toBeUndefined();
+  });
+
+  it("шале свободно — его и предлагаем, без двух домиков", async () => {
+    respond = () =>
+      exelyResponse(
+        [
+          { type: GLAMP, plan: "10162788", price: 2_200_000, nights: [["2027-02-13", 2_200_000]] },
+          { type: CHALET, plan: "10162790", price: 4_000_000, nights: [["2027-02-13", 4_000_000]] },
+        ],
+        { [GLAMP]: 4, [CHALET]: 3 },
+      );
+    const q = (await quoteStay({ ...SAT, adults: 4 }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.two_houses).toBeUndefined();
+  });
+
+  it("1 взрослый и трое детей — во втором домике не было бы взрослого: не делим", async () => {
+    respond = (url) => (/adults=1\b/.test(url) ? exelyResponse([], { [GLAMP]: 4 }) : glampFor2(4));
+    const q = (await quoteStay({ ...SAT, adults: 1, children_ages: [7, 8, 9] }, live, "2026-12-08")) as Record<string, unknown>;
+    expect(q.two_houses).toBeUndefined();
+  });
+});

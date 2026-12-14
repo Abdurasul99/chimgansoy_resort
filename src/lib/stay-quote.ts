@@ -735,6 +735,24 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
   let bdayUsed = false;
   let bdayLost = false;
 
+  /*
+   * Цена компании, разложенной по домикам: каждый домик — по своему составу.
+   * Скидки не суммируются: ранняя на все домики или 15 % на одну ночь домика
+   * именинника (первого) — что выгоднее.
+   */
+  const sumOf = (ls: { total: number }[]) => ls.reduce((s, l) => s + l.total, 0);
+  const priceSplit = (list: { h: House; o: StayOffer; adults: number }[]) => {
+    const run = (e: EarlyCtx, b: BdayCtx | null) =>
+      list.map(({ h, o, adults: a }, i) => ({ h, ...offerLine(o, nights, h.kids, a, live, e, i === 0 ? b : null) }));
+    let lines = run(early, null);
+    if (bday) {
+      const withBday = run({ ...early, percent: 0 }, bday);
+      if (withBday[0].bdayLost) bdayLost = true;
+      else if (withBday[0].kind === "bday" && sumOf(withBday) < sumOf(lines)) lines = withBday;
+    }
+    return lines;
+  };
+
   if (houses > 1) {
     const chalet = res.offers.find((o) => o.slug === "cottage");
     const split = splitGroup(adults, kids, houses);
@@ -755,22 +773,14 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
         if (!o) approx = true;
         offers.set(h.adults, o);
       }
-      const priceHouses = (e: EarlyCtx, b: BdayCtx | null) =>
-        split.map((h, i) => {
+      const lines = priceSplit(
+        split.map((h) => {
           // Движок не ответил на этот состав — берём цену большего шале: итог
           // тогда «около» и не меньше настоящего.
           const o = offers.get(h.adults) ?? chalet;
-          // Скидка именинника — только на его домик (первый), одна на бронь.
-          return { h, ...offerLine(o, nights, h.kids, o === chalet ? perHouseAdults : h.adults, live, e, i === 0 ? b : null) };
-        });
-      const sumOf = (ls: { total: number }[]) => ls.reduce((s, l) => s + l.total, 0);
-      let lines = priceHouses(early, null);
-      if (bday) {
-        // Скидки не суммируются: ранняя на все шале или 15 % на одну ночь одного шале — что выгоднее.
-        const withBday = priceHouses({ ...early, percent: 0 }, bday);
-        if (withBday[0].bdayLost) bdayLost = true;
-        else if (withBday[0].kind === "bday" && sumOf(withBday) < sumOf(lines)) lines = withBday;
-      }
+          return { h, o, adults: o === chalet ? perHouseAdults : h.adults };
+        }),
+      );
       bdayUsed = lines.some((l) => l.kind === "bday");
       const total = sumOf(lines);
       const full = lines.reduce((s, l) => s + l.full, 0);
@@ -824,6 +834,46 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
       // неё; невозвратная предоплата при онлайн-оплате 100 % — это 50 %, а не всё.
       out.prepay = `Через администратора домик закрепляет предоплата ${Math.round(stayRules.prepayShare * 100)}% от общей суммы (вносится в течение ${stayRules.prepayWithin.ru} после брони): ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}. Онлайн на странице бронирования сразу оплачивается вся сумма; если по правилам отмены предоплата не возвращается, удерживается только 50% стоимости, остальные 50% возвращаются.`;
       for (const r of shown) delete r.prepay_50;
+    }
+    /*
+     * Компания больше глэмпинга, а шале на даты нет — «можно в двух домиках»,
+     * как сказал бы администратор. Проверка по шахматке 14.12.2026: в субботы
+     * 19 и 26.12 шале раскуплены, глэмпинг свободен, а гости на четверых
+     * слышали только «шале нет, есть 22–25.12».
+     */
+    const small: Slug[] = ["glamping", "yurt"];
+    if (guests >= 3 && !fitting.some((slug) => small.includes(slug)) && !shown.some((r) => r.room === NAME.cottage)) {
+      const split = splitGroup(adults, kids, 2);
+      const offersFor = new Map<number, StayOffer[]>();
+      // В каждом домике — хотя бы один взрослый: дети одни не живут.
+      for (const h of split.every((x) => x.adults >= 1) ? split : []) {
+        if (offersFor.has(h.adults)) continue;
+        const r = await checkStay({ checkin, checkout: input.checkout, adults: h.adults });
+        offersFor.set(h.adults, r.ok ? r.offers : []);
+      }
+      const pairs: string[] = [];
+      for (const slug of small) {
+        if (!split.every((h) => h.adults <= OCC[slug].max && childExtraPerNight(slug, h.adults, h.kids, live).fits)) continue;
+        const list = split.map((h) => ({ h, o: offersFor.get(h.adults)?.find((x) => x.slug === slug), adults: h.adults }));
+        // Нужно два свободных домика этого типа; free === null — движок числа не дал.
+        if (list.some((x) => !x.o || (x.o.free !== null && x.o.free < 2))) continue;
+        const lines = priceSplit(list as { h: House; o: StayOffer; adults: number }[]);
+        if (lines.some((l) => l.kind === "early" && l.online > l.total)) onlineDiffers = true;
+        if (lines.some((l) => l.kind === "bday")) bdayUsed = true;
+        const total = sumOf(lines);
+        const full = lines.reduce((s, l) => s + l.full, 0);
+        const discount = total < full ? (lines.some((l) => l.kind === "bday") ? " (уже со скидкой на день рождения)" : " (уже со скидкой раннего бронирования)") : "";
+        pairs.push(
+          `2 × ${NAME[slug]} (${split.map(houseWho).join("; ")}) — ${sum(total)} сум за ${nightsRu(nights)}${discount}, предоплата 50% — ${sum(total * stayRules.prepayShare)} сум`,
+        );
+        booking.options.push({ slug, houses: 2, amount: total, approx: false, package: false });
+        // «Не помещается» про этот тип рядом с «два таких домика» звучит как отказ.
+        const i = missing.findIndex((m) => m.startsWith(`${NAME[slug]} — не помещается`));
+        if (i >= 0) missing.splice(i, 1);
+      }
+      if (pairs.length) {
+        out.two_houses = `В один домик компания не помещается, шале на эти даты нет — предложи разместиться в двух домиках: ${pairs.join(" | ")}`;
+      }
     }
     out.rooms = shown;
     if (missing.length) out.not_available = missing;

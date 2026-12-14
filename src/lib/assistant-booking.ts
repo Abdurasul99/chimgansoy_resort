@@ -50,16 +50,23 @@ const PACKAGE: Record<Lang, string> = { ru: "Новогодний пакет", u
 const CURRENCY: Record<Lang, string> = { ru: "сум", uz: "söm", en: "UZS" };
 const ABOUT: Record<Lang, string> = { ru: "около ", uz: "taxminan ", en: "about " };
 
+/** «2 шале», «2 глэмпинга A-frame», «2 юрты» — несколько домиков одного типа (компания не помещается в один). */
+const SEVERAL: Record<BookingOption["slug"], Record<Lang, (n: number) => string>> = {
+  glamping: {
+    ru: (n) => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "глэмпинга" : "глэмпингов"} A-frame`,
+    uz: (n) => `${n} ta glemping A-frame`,
+    en: (n) => `${n} A-frame glampings`,
+  },
+  cottage: { ru: (n) => `${n} шале`, uz: (n) => `${n} ta şale`, en: (n) => `${n} chalets` },
+  yurt: {
+    ru: (n) => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "юрты" : "юрт"}`,
+    uz: (n) => `${n} ta yurta`,
+    en: (n) => `${n} yurts`,
+  },
+};
+
 export function roomLabel(o: BookingOption, lang: Lang): string {
-  const room = ROOM[o.slug][lang];
-  const what =
-    o.houses > 1
-      ? lang === "ru"
-        ? `${o.houses} шале`
-        : lang === "uz"
-          ? `${o.houses} ta şale`
-          : `${o.houses} chalets`
-      : room;
+  const what = o.houses > 1 ? SEVERAL[o.slug][lang](o.houses) : ROOM[o.slug][lang];
   return o.package ? `${PACKAGE[lang]} — ${what.charAt(0).toLowerCase()}${what.slice(1)}` : what;
 }
 

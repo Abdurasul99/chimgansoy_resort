@@ -48,7 +48,11 @@ import {
   photoRequest,
   photosFor,
   SET_TITLE,
+  hasVideo,
+  videoRequest,
+  videosFor,
   type PhotoSet,
+  type Video,
 } from "@/lib/assistant-media";
 
 /**
@@ -121,7 +125,8 @@ export function assistantBotConfigured(): boolean {
   return botToken() !== "";
 }
 
-async function tg<T = unknown>(method: string, body: Record<string, unknown>): Promise<T | null> {
+/** timeoutMs — видео по ссылке Telegram сначала скачивает (до 20 МБ), это дольше обычного запроса. */
+async function tg<T = unknown>(method: string, body: Record<string, unknown>, timeoutMs = 10_000): Promise<T | null> {
   const t = botToken();
   if (!t) return null;
   try {
@@ -129,7 +134,7 @@ async function tg<T = unknown>(method: string, body: Record<string, unknown>): P
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const data = (await res.json()) as { ok: boolean; result?: T; description?: string };
     if (!data.ok) {
@@ -225,7 +230,7 @@ export function guestLang(text: string, languageCode?: string): Lang {
 const COPY = {
   ru: {
     button: "👤 Написать администратору",
-    start: `Здравствуйте{name}! Это CHIMGAN DARBAZA — горный курорт в Чимгане, 1700 м 🏔\n\nПодскажу свободные домики и цены на ваши даты, условия для детей, ресторан «Сазанчик», тюбинг и дорогу. Пришлю фото и локацию.\n\nНапример: «Шале на 20–21 декабря, 2 взрослых и ребёнок 6 лет».\nПишите на русском, узбекском или английском.\nАдминистратор: ${HANDLE}, ${PHONE}`,
+    start: `Здравствуйте{name}! Это CHIMGAN DARBAZA — горный курорт в Чимгане, 1700 м 🏔\n\nПодскажу свободные домики и цены на ваши даты, условия для детей, ресторан «Сазанчик», тюбинг и дорогу. Пришлю фото, видео и локацию.\n\nНапример: «Шале на 20–21 декабря, 2 взрослых и ребёнок 6 лет».\nПишите на русском, узбекском или английском.\nАдминистратор: ${HANDLE}, ${PHONE}`,
     handover: `Нажмите кнопку ниже — откроется чат с администратором ${HANDLE}, ваш вопрос уже вписан.`,
     aiFailed: `Сейчас не получается ответить. Нажмите кнопку ниже — администратор ${HANDLE} ответит сам, вопрос уже вписан.`,
     limit: "Дальше удобнее с администратором: нажмите кнопку ниже, последний вопрос уже вписан.",
@@ -236,26 +241,30 @@ const COPY = {
     choose: "Какие фото показать? 📸",
     preview: "CHIMGAN DARBAZA коротко: домики, территория, горка и ресторан 🏔 Больше фото — кнопками ниже.",
     afterRestaurant: "Спросите про меню и цены, например: «сколько стоит плов?» или «какие есть супы?»",
-    afterAlbum: "Чтобы узнать цены, напишите даты заезда и выезда, сколько взрослых и возраст детей — проверю свободные домики.",
+    afterAlbum: "Напишите даты и сколько вас (дети — возраст) — проверю свободные домики и цены.",
+    videoToo: "Есть и видео 🎥",
     noPhotos: "Фото юрты скоро добавим. Пока могу показать глэмпинг, шале, территорию, горку и ресторан — кнопки ниже.",
     cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен) или в WhatsApp ${PHONE}. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
-    hello: "Здравствуйте{name}! Чем помочь? Подскажу свободные домики и цены, ресторан, тюбинг и дорогу, пришлю фото и локацию.",
+    hello: "Здравствуйте{name}! Чем помочь? Подскажу свободные домики и цены, ресторан, тюбинг и дорогу, пришлю фото, видео и локацию.",
     thanks: "Пожалуйста! Будут вопросы — пишите.",
     ack: "Хорошо. Будут вопросы — пишите.",
     switched: "Хорошо, пишу по-русски.",
     offerCabins: "📸 Прислать фото домиков?",
     offerRestaurant: "📸 Прислать фото ресторана?",
     offerPhotosBtn: "📸 Да, показать фото",
+    videoBtn: "🎥 Видео",
+    noVideo: "Такого видео пока нет — вот фото.",
+    videoFailed: "Видео сейчас не отправилось — попробуйте чуть позже.",
     askAgain: "Отвечу здесь, в чате. Уточните, что именно вас интересует.",
     whoAmI: "Я автоматический онлайн-консьерж CHIMGAN DARBAZA. Отвечаю сразу: свободные домики и цены, ресторан, тюбинг, дорога. Нужен администратор — кнопка ниже.",
     contactLine: `Уточнить можно по телефону ${PHONE} или в Telegram ${HANDLE}`,
   },
   uz: {
     button: "👤 Administratorga yoziş",
-    start: `Assalomu alaykum{name}! Bu CHIMGAN DARBAZA — Çimyondagi toğ kurorti, 1700 m 🏔\n\nSanalaringizga böş uyçalar va narxlar, bolalar uçun şartlar, «Sazanchik» restorani, tyubing va yöl haqida aytib beraman. Rasmlar va lokatsiyani yuboraman.\n\nMasalan: «20–21-dekabrga şale, 2 katta va 6 yoşli bola».\nRus, özbek yoki ingliz tilida yozing — özbekçani lotin yoki kirill alifbosida.\nAdministrator: ${HANDLE}, ${PHONE}`,
+    start: `Assalomu alaykum{name}! Bu CHIMGAN DARBAZA — Çimyondagi toğ kurorti, 1700 m 🏔\n\nSanalaringizga böş uyçalar va narxlar, bolalar uçun şartlar, «Sazanchik» restorani, tyubing va yöl haqida aytib beraman. Rasmlar, video va lokatsiyani yuboraman.\n\nMasalan: «20–21-dekabrga şale, 2 katta va 6 yoşli bola».\nRus, özbek yoki ingliz tilida yozing — özbekçani lotin yoki kirill alifbosida.\nAdministrator: ${HANDLE}, ${PHONE}`,
     handover: `Quyidagi tugmani bosing — administrator ${HANDLE} bilan çat oçiladi, savolingiz allaqaçon yozilgan.`,
     aiFailed: `Hozir javob bera olmayapman. Quyidagi tugmani bosing — administrator ${HANDLE} özi javob beradi, savolingiz allaqaçon yozilgan.`,
     limit: "Davomini administrator bilan gaplaşgan qulayroq: quyidagi tugmani bosing, oxirgi savolingiz allaqaçon yozilgan.",
@@ -266,26 +275,30 @@ const COPY = {
     choose: "Qaysi rasmlarni körsatay? 📸",
     preview: "CHIMGAN DARBAZA qisqaça: uyçalar, hudud, tepalik va restoran 🏔 Köproq rasm — quyidagi tugmalarda.",
     afterRestaurant: "Menyu va narxlarni sörang, masalan: «Oş qança turadi?» yoki «Qanday şörvalar bor?»",
-    afterAlbum: "Narxlarni biliş uçun kiriş va çiqiş sanalarini, kattalar sonini va bolalar yoşini yozing — böş uyçalarni tekşirib beraman.",
+    afterAlbum: "Sanalarni va neça kişi ekaningizni yozing (bolalar — yoşi) — böş uyçalar va narxlarni tekşirib beraman.",
+    videoToo: "Video ham bor 🎥",
     noPhotos: "Yurta rasmlarini tez orada qöşamiz. Hozirça glemping, şale, hudud, tepalik va restoranni körsata olaman — quyidagi tugmalar.",
     cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor) yoki WhatsApp ${PHONE} ga yozing. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
-    hello: "Assalomu alaykum{name}! Qanday yordam kerak? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman, rasmlar va lokatsiyani yuboraman.",
+    hello: "Assalomu alaykum{name}! Qanday yordam kerak? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman, rasmlar, video va lokatsiyani yuboraman.",
     thanks: "Arzimaydi! Savollar bölsa — yozing.",
     ack: "Yaxşi. Savollar bölsa — yozing.",
     switched: "Albatta, özbekça yozaman.",
     offerCabins: "📸 Uyçalar rasmlarini yuboraymi?",
     offerRestaurant: "📸 Restoran rasmlarini yuboraymi?",
     offerPhotosBtn: "📸 Ha, körsating",
+    videoBtn: "🎥 Video",
+    noVideo: "Bunday video hozirça yöq — mana rasmlar.",
+    videoFailed: "Video hozir yuborilmadi — birozdan keyin qayta urinib köring.",
     askAgain: "Şu yerda, çatda javob beraman. Aniq nima qiziqtirayotganini yozing.",
     whoAmI: "Men CHIMGAN DARBAZA kurortining avtomatik onlayn-konsyerjiman. Darhol javob beraman: böş uyçalar va narxlar, restoran, tyubing, yöl. Administrator kerak bölsa — quyidagi tugma.",
     contactLine: `Aniqlaştiriş uçun: ${PHONE} yoki Telegram ${HANDLE}`,
   },
   en: {
     button: "👤 Message the administrator",
-    start: `Hello{name}! This is CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nI can check free cabins and prices for your dates and tell you about terms for children, the Sazanchik restaurant, tubing and directions. I can send photos and our location.\n\nFor example: “A chalet on 20–21 December, 2 adults and a 6-year-old.”\nWrite in English, Russian or Uzbek.\nAdministrator: ${HANDLE}, ${PHONE}`,
+    start: `Hello{name}! This is CHIMGAN DARBAZA — a mountain resort in Chimgan, 1,700 m up 🏔\n\nI can check free cabins and prices for your dates and tell you about terms for children, the Sazanchik restaurant, tubing and directions. I can send photos, videos and our location.\n\nFor example: “A chalet on 20–21 December, 2 adults and a 6-year-old.”\nWrite in English, Russian or Uzbek.\nAdministrator: ${HANDLE}, ${PHONE}`,
     handover: `Tap the button below — a chat with our administrator ${HANDLE} will open with your question already typed in.`,
     aiFailed: `I can't answer right now. Tap the button below — our administrator ${HANDLE} will reply personally; your question is already typed in.`,
     limit: "It's easier to continue with our administrator: tap the button below, your last question is already typed in.",
@@ -296,19 +309,23 @@ const COPY = {
     choose: "Which photos would you like to see? 📸",
     preview: "CHIMGAN DARBAZA at a glance: cabins, grounds, the tubing hill and the restaurant 🏔 More photos on the buttons below.",
     afterRestaurant: "Ask about the menu and prices — for example, “How much is the plov?” or “What soups do you have?”",
-    afterAlbum: "For prices, send your check-in and check-out dates, the number of adults and children's ages — I'll check free cabins.",
+    afterAlbum: "Send your dates and how many of you (children — ages) — I'll check free cabins and prices.",
+    videoToo: "There's a video too 🎥",
     noPhotos: "Photos of the yurt are coming soon. For now I can show the glamping, chalet, grounds, tubing hill and restaurant — buttons below.",
     cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready) or to WhatsApp ${PHONE}. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
     draft: "Hello!",
     draftQuestion: "Question:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
-    hello: "Hello{name}! How can I help? Free cabins and prices, the restaurant, tubing, directions, photos and our location.",
+    hello: "Hello{name}! How can I help? Free cabins and prices, the restaurant, tubing, directions, photos, videos and our location.",
     thanks: "You're welcome! Any questions — just write.",
     ack: "Got it. Any questions — just write.",
     switched: "Sure, I'll write in English.",
     offerCabins: "📸 Send photos of the cabins?",
     offerRestaurant: "📸 Send photos of the restaurant?",
     offerPhotosBtn: "📸 Yes, show photos",
+    videoBtn: "🎥 Video",
+    noVideo: "No video of that yet — here are photos.",
+    videoFailed: "The video didn't go through — please try again a bit later.",
     askAgain: "I'll answer right here. What exactly would you like to know?",
     whoAmI: "I'm the automated online concierge of CHIMGAN DARBAZA. I reply right away: free cabins and prices, the restaurant, tubing, directions. Need the administrator? Tap the button below.",
     contactLine: `To confirm details: ${PHONE} or Telegram ${HANDLE}`,
@@ -555,7 +572,11 @@ export function wantsHuman(text: string): boolean {
     // en
     /(talk|speak|chat) (to|with) (a |an |the |some )?(real |live )?(human|person|operator|agent|manager|staff|someone|admin)/.test(t) ||
     /(connect|transfer|put) me (through )?(to|with)/.test(t) ||
-    /\b(real|live) (person|human|agent)\b|\bhuman (agent|operator|please)\b/.test(t)
+    /\b(real|live) (person|human|agent)\b|\bhuman (agent|operator|please)\b/.test(t) ||
+    // «Перезвоните мне» (прогон 14.12.2026): бот не звонит — кнопка к администратору с вопросом и номер.
+    /(перезвоните|перезвонить мне|позвоните (мне|нам)|наберите (меня|мне|нас)|свяжитесь со мной|можете (мне )?позвонить)/.test(t) ||
+    /(menga (qo'ng'iroq|telefon|aloqaga)|qo'ng'iroq qilib (yuboring|bering)|qayta qo'ng'iroq|aloqaga chiqing)/.test(t) ||
+    /\b(call me|call us|give me a call|call (me )?back)\b/.test(t)
   );
 }
 
@@ -594,7 +615,7 @@ export const MANAGER_NOTE =
   // Полная выгрузка бизнес-аккаунта (≈3 000 гостевых чатов, 08–12.2026): порядок вопросов менеджера.
   "- Уточняй в порядке менеджера: даты → сколько взрослых и возраст детей → какой домик. Спрашивай только недостающее и одним сообщением: «На какие даты и сколько вас? Дети есть — сколько лет?»\n" +
   "- В сообщении несколько вопросов — ответь на каждый, по короткой строке. Не отвечай одной ссылкой и не отправляй звонить ради того, что знаешь сам.\n" +
-  "- После цены — одной строкой, что входит: завтрак, парковка, Wi-Fi, спуск на тюбинге каждому гостю. Обед и ужин — отдельно, в ресторане.\n" +
+  "- После цены — одной строкой, что входит: завтрак, парковка, Wi-Fi, спуск на тюбинге каждому гостю. Обед и ужин — отдельно, в ресторане. В разговоре — один раз, не под каждой ценой.\n" +
   "- «Скидку дадите?», «подешевле?», «келиштиринг» — цена фиксированная, других скидок, кроме действующих акций, нет. Гость под акцию попадает (день рождения рядом с датами, бронь заранее) — назови её. Не спорь и не обещай «спрошу скидку».\n" +
   "- «Почему дороже, чем 1,5 млн?», «в рекламе был 1 млн за ночь», «раньше было дешевле» — цена зависит от дня недели и сезона: пятница и суббота дороже будней, старый прайс или пост в Instagram мог устареть; «1 млн за ночь» — это акция 2+1 (её условия и сроки — в справке об акциях). Посчитай его даты и назови сумму.\n" +
   "- «Оплачу на месте», «без предоплаты», «можно меньше?», «подержите до завтра» — бронь закрепляется только предоплатой; исключения решает администратор: прими заявку и ничего не обещай.\n" +
@@ -617,6 +638,11 @@ export const MANAGER_NOTE =
 
 const TELEGRAM_NOTE =
   "КАНАЛ — TELEGRAM: ты справочная курорта, отвечай сам. На сайт не отправляй и ссылок на сайт chimgandarbaza.uz не давай; ссылки на оферту, политику и правила отмены — только если гость сам попросил ссылку или документ. Заявку на бронь принимает этот чат: после расчёта цены гостю предложат оставить заявку, данные соберёт форма; оформлять заявку или уточнять детали в @chimgandarbaza или по телефону не отправляй, телефон — только строкой «Для полного уточнения…» в конце или когда гость сам просит номер и хочет позвонить. Хочет забронировать — посчитай цену на его даты (check_availability), нет дат — спроси даты и сколько гостей.\n" +
+  // Прогон 14.12.2026 (владелец: «не занудой»): ответ с ценой разрастался до 8–10 строк —
+  // цены, что входит, предоплата, правила отмены, дети, телефон и предложение заявки.
+  // Строку владельца «Для полного уточнения…» (12.12.2026) и условия отмены в
+  // ответе с ценой (Роман, 10.12.2026, п. 2) не трогаем — убрана только предоплата.
+  "ОТВЕТ С ЦЕНОЙ В TELEGRAM (главнее общего правила про prepay): цены по домикам → одной строкой, что входит (только в первом ответе с ценой в разговоре) → условия отмены из terms одной короткой фразой. Суммы предоплаты (prepay) не расписывай — бот покажет их в заявке до согласия гостя; гость спросил про оплату — тогда отвечай полностью.\n" +
   // Владелец, 12.12.2026: «меньше вежливости, ответы чуть короче».
   "СТИЛЬ: коротко и по делу — обычно 2–4 короткие строки; подробно — только если гость сам попросил. Без вступлений и лишней вежливости: без «Спасибо за вопрос», «С удовольствием», «Отличный выбор», «Будем рады видеть вас», без «пожалуйста» в каждой фразе; не больше одного эмодзи. Не пересказывай вопрос гостя и не повторяй одно и то же разными словами.\n" +
   // Владелец, 12.12.2026: «ломаный» текст — промахи по клавишам, кириллица и латиница.
@@ -661,6 +687,8 @@ type ChatState = {
   offer?: { sets: PhotoSet[]; at: number };
   offeredAt: number;
   photosSent: boolean;
+  /** Видео каких домиков уже отправлены — кнопку «🎥 Видео» под их фото больше не показываем. */
+  videosSent?: PhotoSet[];
   /** Бот уже поздоровался (/start, «привет») — ИИ второй раз не здоровается. */
   greetedAt: number;
   /** Последний расчёт с ценами — по нему гость оставляет заявку. */
@@ -893,13 +921,28 @@ async function sendAlbum(chatId: number, photos: { url: string }[], text: string
   return (await tg("sendMediaGroup", { chat_id: chatId, media })) !== null;
 }
 
+/** «🎥 Видео — Шале» под альбомом: у этих домиков есть ролик, а гость его ещё не видел. */
+function videoKeyboard(chatId: number, sets: PhotoSet[]) {
+  const s = chat(chatId);
+  const left = sets.filter((x) => hasVideo(x) && !s.videosSent?.includes(x));
+  if (!left.length) return undefined;
+  return {
+    inline_keyboard: [left.map((x) => ({ text: `${copy(s.lang, "videoBtn")} — ${SET_TITLE[x][s.lang]}`, callback_data: `vd:${x}` }))],
+  };
+}
+
+type Follow = "afterAlbum" | "afterRestaurant";
+
 /**
  * Фото по просьбе гостя. Без названия, чего именно, — короткая подборка
  * (по два кадра глэмпинга, шале, территории и горки) и кнопки выбора; с
  * названием — альбом этого домика или места. Больше двух альбомов за раз не
  * шлём: двадцать фотографий подряд — это уже спам.
+ *
+ * Строку после альбома («напишите даты…») отправляет сама, если follow; иначе
+ * возвращает, какую — sendMedia пошлёт одну на фото и видео вместе.
  */
-async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
+async function sendPhotos(chatId: number, sets: PhotoSet[], follow = true): Promise<Follow | null> {
   const s = chat(chatId);
   const data = await readOverrides();
   void tg("sendChatAction", { chat_id: chatId, action: "upload_photo" });
@@ -910,7 +953,7 @@ async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
     );
     await sendAlbum(chatId, preview, copy(s.lang, "preview"));
     await send(chatId, esc(copy(s.lang, "choose")), photoKeyboard(s.lang));
-    return;
+    return null;
   }
 
   let sent = false;
@@ -922,11 +965,105 @@ async function sendPhotos(chatId: number, sets: PhotoSet[]): Promise<void> {
     }
     sent = (await sendAlbum(chatId, photos, albumCaption(set, s.lang))) || sent;
   }
-  const follow = sets.every((x) => x === "restaurant") ? "afterRestaurant" : "afterAlbum";
-  if (sent) {
-    s.photosSent = true;
-    await send(chatId, esc(copy(s.lang, follow)));
+  if (!sent) return null;
+  s.photosSent = true;
+  const next: Follow = sets.every((x) => x === "restaurant") ? "afterRestaurant" : "afterAlbum";
+  if (follow) await followUp(chatId, next, sets);
+  return next;
+}
+
+/**
+ * Строка после фото и видео. Цену гость уже получил — «напишите даты» ему
+ * ни к чему: остаётся только кнопка ролика, если она есть.
+ */
+async function followUp(chatId: number, kind: Follow, sets: PhotoSet[] | null, quiet = false): Promise<void> {
+  const s = chat(chatId);
+  const keyboard = sets ? videoKeyboard(chatId, sets.slice(0, 2)) : undefined;
+  const quoted = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
+  // quiet — консьерж только что ответил (и сам спросил даты): вторая просьба о датах — повтор.
+  if ((quoted || quiet) && kind === "afterAlbum") {
+    if (keyboard) await send(chatId, esc(copy(s.lang, "videoToo")), keyboard);
+    return;
   }
+  await send(chatId, esc(copy(s.lang, kind)), keyboard);
+}
+
+/**
+ * Telegram отдаёт file_id отправленного ролика: повторно шлём по нему —
+ * мгновенно и без повторного скачивания 15–20 МБ с сервера.
+ */
+const videoIds = new Map<string, string>();
+
+async function sendVideo(chatId: number, v: Video): Promise<boolean> {
+  const r = await tg<{ video?: { file_id?: string } }>(
+    "sendVideo",
+    {
+      chat_id: chatId,
+      video: videoIds.get(v.url) ?? v.url,
+      caption: forGuest(chatId, v.caption),
+      supports_streaming: true,
+      width: 720,
+      height: 1280,
+    },
+    60_000,
+  );
+  if (r?.video?.file_id) videoIds.set(v.url, r.video.file_id);
+  return r !== null;
+}
+
+/**
+ * Ролики по просьбе гостя: обход шале, обход глэмпинга, спуск с горки. Без
+ * названия — оба домика. Ролика нет (юрта, ресторан, территория) — missing:
+ * вместо него фото.
+ */
+async function sendVideos(chatId: number, sets: PhotoSet[]): Promise<{ sent: boolean; missing: PhotoSet[] }> {
+  const s = chat(chatId);
+  const want = sets.length ? sets.slice(0, 2) : (["cottage", "glamping"] as PhotoSet[]);
+  void tg("sendChatAction", { chat_id: chatId, action: "upload_video" });
+  let sent = false;
+  const missing: PhotoSet[] = [];
+  for (const set of want) {
+    const clips = videosFor(set, s.lang);
+    let ok = false;
+    for (const v of clips) ok = (await sendVideo(chatId, v)) || ok;
+    if (ok) s.videosSent = [...(s.videosSent ?? []), set];
+    // Ролика нет или Telegram его не принял — фото этого домика вместо него.
+    else missing.push(set);
+    sent = ok || sent;
+  }
+  return { sent, missing };
+}
+
+/**
+ * Локация, видео и фото по одной просьбе — и одна строка после них
+ * («напишите даты…»), а не по строке на каждый альбом и ролик.
+ */
+async function sendMedia(
+  chatId: number,
+  req: { location: boolean; photos: PhotoSet[] | null; videos: PhotoSet[] | null },
+  afterAnswer = false,
+): Promise<void> {
+  const s = chat(chatId);
+  if (req.location) await sendLocation(chatId);
+  let photos = req.photos;
+  let follow: Follow | null = null;
+  if (req.videos) {
+    // «Шале фото и видео» — шале; «видео есть?» — оба домика.
+    const r = await sendVideos(chatId, req.videos.length ? req.videos : (req.photos ?? []));
+    if (r.sent) follow = "afterAlbum";
+    const extra = r.missing.filter((x) => !photos?.includes(x));
+    if (extra.length) {
+      await send(chatId, esc(copy(s.lang, "noVideo")));
+      photos = [...(photos ?? []), ...extra];
+    }
+  }
+  if (photos) {
+    // Подборка без названия (photos = []) заканчивается кнопками выбора — своя строка не нужна.
+    const f = await sendPhotos(chatId, photos, false);
+    if (photos.length === 0) return;
+    follow = f ?? follow;
+  }
+  if (follow) await followUp(chatId, follow, photos, afterAnswer);
 }
 
 /** Точка на карте (карточка места в Telegram) и маршрут в Яндекс и Google. */
@@ -1201,18 +1338,16 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   // «Скиньте фото шале», «киньте локацию» — код, а не ИИ: модель картинки не
   // шлёт. Если в том же сообщении есть вопрос о ценах или датах — сначала
   // ответ консьержа, потом фото или точка на карте.
-  const photos = photoRequest(view);
-  const location = locationRequest(view);
-  if ((photos || location) && onlyMediaRequest(view)) {
+  const media = { location: locationRequest(view), photos: photoRequest(view), videos: videoRequest(view) };
+  const wantsMedia = media.location || media.photos !== null || media.videos !== null;
+  if (wantsMedia && onlyMediaRequest(view)) {
     s.question = text;
-    if (location) await sendLocation(chatId);
-    if (photos) await sendPhotos(chatId, photos);
+    await sendMedia(chatId, media);
     return true;
   }
-  // Гость сам попросил фото — предлагать их под ответом незачем.
-  if (!(await answer(chatId, text, current, { offer: !photos, view }))) return false;
-  if (location) await sendLocation(chatId);
-  if (photos) await sendPhotos(chatId, photos);
+  // Гость сам попросил фото или видео — предлагать фото под ответом незачем.
+  if (!(await answer(chatId, text, current, { offer: !media.photos && !media.videos, view }))) return false;
+  if (wantsMedia) await sendMedia(chatId, media, true);
   return true;
 }
 
@@ -1443,6 +1578,11 @@ async function onButton(cq: NonNullable<AssistantUpdate["callback_query"]>): Pro
     await sendPhotos(chatId, [data.slice(3) as PhotoSet]);
   } else if (data === "m:loc") {
     await sendLocation(chatId);
+  } else if (data.startsWith("vd:") && PHOTO_SETS.includes(data.slice(3) as PhotoSet)) {
+    // «🎥 Видео — Шале» под альбомом: ролик, кнопку убираем.
+    await dropButtons(chatId, cq.message?.message_id);
+    const r = await sendVideos(chatId, [data.slice(3) as PhotoSet]);
+    if (!r.sent) await send(chatId, esc(copy(chat(chatId).lang, "videoFailed")));
   } else if (data === "bk:go" || data === "bk:no") {
     await offerAnswer(chatId, data === "bk:go", cq.message?.message_id);
   } else if (data.startsWith("po:")) {

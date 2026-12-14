@@ -5,6 +5,7 @@ import { STORY_GROUPS } from "@/content/restaurant-media";
 import { resolveRoom } from "@/lib/rooms-live";
 import type { OverrideData } from "@/lib/site-overrides";
 import { toOldUzbek } from "@/lib/uz-alphabet";
+import { chaletVideos, glampingVideos, tubingVideos, type VideoClip } from "@/content/videos";
 
 /**
  * Фото и локация для Telegram-консьержа @ChimganDarbazaChatBot.
@@ -149,8 +150,15 @@ function norm(text: string): string {
   return toOldUzbek(text.toLowerCase().replace(/ё/g, "е").replace(/[‘’ʻ`]/g, "'"));
 }
 
-const PHOTO_RE =
-  /(фото|фотк|снимк|картинк|покажите|покажи|как выгляд|rasm|surat|ko'rsat|\bphotos?\b|\bpics?\b|\bpictures?\b|\bimages?\b|show me|look like)/;
+const PHOTO_RE = /(фото|фотк|снимк|картинк|как выгляд|rasm|surat|\bphotos?\b|\bpics?\b|\bpictures?\b|\bimages?\b|look like)/;
+/**
+ * «Покажите», «ko'rsating», «show me» — фото, только если показать просят
+ * домик или место, а не цены и даты. Прогон 14.12.2026: на «покажите цены»,
+ * «Narxlarni ko'rsating», «show me prices» бот после ответа слал альбом из 10 фото.
+ */
+const SHOW_RE = /(покажите|покажи|ko'rsat|show me)/;
+const SHOW_OTHER_RE =
+  /(цен|стоим|прайс|дат[аыу]?\b|свобод|брон|наличи|меню|дорог|путь|маршрут|narx|sana|bo'sh|bron|menyu|yo'l|price|rate|date|availab|book|menu|way|route|direction)/;
 /** Не просьба прислать фото: «можно фотографироваться», «фотосессия». */
 const NOT_PHOTO_RE = /(фотографир|фотосесс|фотограф[ауе]?\b|photo ?shoot|photographer|suratga tush)/;
 
@@ -169,18 +177,66 @@ const SET_RE: [PhotoSet, RegExp][] = [
  */
 export function photoRequest(text: string): PhotoSet[] | null {
   const t = norm(text);
-  if (!PHOTO_RE.test(t) || NOT_PHOTO_RE.test(t)) return null;
+  if (NOT_PHOTO_RE.test(t)) return null;
+  const sets = SET_RE.filter(([, re]) => re.test(t)).map(([set]) => set);
+  if (PHOTO_RE.test(t)) return sets;
+  return SHOW_RE.test(t) && (sets.length > 0 || !SHOW_OTHER_RE.test(t)) ? sets : null;
+}
+
+/**
+ * Видео — как у менеджера: на «видео есть?», «скиньте видео шале» он присылал
+ * ролик домика. Ролики — те же, что на страницах домиков и тюбинга
+ * (content/videos.ts), до 20 МБ — Telegram сам забирает их по ссылке.
+ */
+const VIDEO_RE = /(видео|видос|ролик|обзор(?!н)|video|vidyo|videolar)/;
+/** «Есть видеонаблюдение?», «можно снимать видео?» — не просьба прислать ролик. */
+const NOT_VIDEO_RE = /(видеонаблюд|видеокамер|видеосъ[её]м|видеограф|сним\S* (на )?видео|video ?kuzat|videograf|surveillance|cctv|videographer|filming)/;
+
+/** Гость просит видео: каких домиков или мест; [] — не сказал чего. null — видео не просит. */
+export function videoRequest(text: string): PhotoSet[] | null {
+  const t = norm(text);
+  if (!VIDEO_RE.test(t) || NOT_VIDEO_RE.test(t)) return null;
   return SET_RE.filter(([, re]) => re.test(t)).map(([set]) => set);
 }
 
+export type Video = { url: string; caption: string };
+
+const VIDEOS: Partial<Record<PhotoSet, VideoClip[]>> = {
+  cottage: chaletVideos,
+  glamping: glampingVideos,
+  // Вся трасса от первого лица — единственный ролик, где видна сама горка.
+  tubing: tubingVideos.filter((v) => v.key === "tubing-4"),
+};
+
+/** Ролики набора; [] — видео нет (юрта, ресторан, территория) — тогда бот шлёт фото. */
+export function videosFor(set: PhotoSet, lang: Lang): Video[] {
+  return (VIDEOS[set] ?? []).map((v) => ({ url: abs(v.src), caption: `${v.title[lang] ?? v.title.ru} — ${v.caption[lang] ?? v.caption.ru}` }));
+}
+
+export function hasVideo(set: PhotoSet): boolean {
+  return (VIDEOS[set] ?? []).length > 0;
+}
+
 /** Гость просит локацию, адрес или маршрут. */
+/**
+ * «Где находится ресторан?», «restoran qayerda?» — про место на территории, а
+ * не про дорогу к курорту: точку на карте курорта на это не шлём (прогон
+ * 14.12.2026). Слова «локация», «адрес», «как доехать» — всё равно дорога.
+ */
+const ON_SITE_RE =
+  /(ресторан|сазанчик|кафе|тюбинг|горк|бассейн|парковк|стоянк|ресепшн|ресепшен|рецепц|туалет|(?:^|[^а-я])душ|мангал|топчан|магазин|аптек|банкомат|заправк|restoran|tyubing|basseyn|hojatxona|do'kon|restaurant|pool|parking|reception|toilet|shop|store|atm)/;
+const WHERE_RE = /(где (вы|ваш|находит|находят|расположен|это)|qayerda|where is (it|the resort|chimgan darbaza)|where are you)/;
+/** «Адрес почты», «email address» — не дорога. */
+const NOT_ADDRESS_RE = /(адрес\S* (электрон\S* )?(почт|email|e-mail|сайт)|email address|e-mail address|pochta manzil|elektron manzil)/;
+
 export function locationRequest(text: string): boolean {
   const t = norm(text);
-  return (
-    /(локаци|геолок|геопоз|координат|адрес|где (вы|находит|расположен|это)|как (до ?ехать|добраться|проехать|найти)|маршрут|навигатор|на карте|яндекс ?карт|гугл ?карт)/.test(t) ||
-    /(lokatsiya|lokasiya|lokatsiy|manzil|qayerda|qanday (borish|boriladi|boramiz|yetib)|xarita|joylashuv|geolokatsiya)/.test(t) ||
-    /(location|address|where are you|where is (it|the resort|chimgan darbaza)|how (do i|to|can i) get|directions|\broute\b|google maps|yandex|coordinates|\bgps\b|\bmap\b)/.test(t)
-  );
+  if (NOT_ADDRESS_RE.test(t)) return false;
+  const explicit =
+    /(локаци|лакаци|локоци|лакоци|локацыя|геолок|геолак|геопоз|координат|адрес|как (до ?ехать|добраться|проехать)|как (вас )?найти( вас)?[\s?!.]*$|маршрут|навигатор|на карте|яндекс ?карт|гугл ?карт|(^|\s)локу(\s|$)|скин\S* точку|покаж\S* (дорог|путь))/.test(t) ||
+    /(lokatsiya|lokasiya|lokatsiy|lakatsiya|lakasiya|manzil|qanday (borish|boriladi|boramiz|yetib)|xarita|joylashuv|geolokatsiya)/.test(t) ||
+    /(location|address|how (do i|to|can i) get|directions|\broute\b|google maps|yandex|coordinates|\bgps\b|\bmap\b)/.test(t);
+  return explicit || (WHERE_RE.test(t) && !ON_SITE_RE.test(t));
 }
 
 /**
