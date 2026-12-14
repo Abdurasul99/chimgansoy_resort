@@ -611,16 +611,9 @@ export const resortImages = {
       en: "The CHIMGAN DARBAZA mosaic on the floor of the pool",
     },
   },
-  chaletLawn: {
-    src: "/images/resort/2026-08/chalet-lawn.jpg",
-    localSrc: "/images/resort/2026-08/chalet-lawn.jpg",
-    position: "center",
-    alt: {
-      ru: "Шале и газон на фоне гор",
-      uz: "Toğlar fonida şale va maysazor",
-      en: "A chalet and its lawn against the mountains",
-    },
-  },
+  // chaletLawn, chaletRowTall и chaletFront убраны из библиотеки 14.12.2026:
+  // владелец сказал «убрать отовсюду». Без ключа кадр не попадёт ни на сайт,
+  // ни в выбор фото в панели, и сохранённая в панели галерея его тоже не покажет.
   chaletTerrace: {
     src: "/images/resort/2026-08/chalet-terrace.jpg",
     localSrc: "/images/resort/2026-08/chalet-terrace.jpg",
@@ -629,26 +622,6 @@ export const resortImages = {
       ru: "Терраса шале в вечернем свете",
       uz: "Keçki yoruğlikda şale terrasasi",
       en: "The chalet terrace in evening light",
-    },
-  },
-  chaletRowTall: {
-    src: "/images/resort/2026-08/chalet-row-tall.jpg",
-    localSrc: "/images/resort/2026-08/chalet-row-tall.jpg",
-    position: "center",
-    alt: {
-      ru: "Ряд шале вдоль дороги и горы вдали",
-      uz: "Yöl böylab şalelar qatori va uzoqdagi toğlar",
-      en: "The chalet row along the drive, mountains beyond",
-    },
-  },
-  chaletFront: {
-    src: "/images/resort/2026-08/chalet-front.jpg",
-    localSrc: "/images/resort/2026-08/chalet-front.jpg",
-    position: "center",
-    alt: {
-      ru: "Шале с террасой во всю ширину фасада",
-      uz: "Fasadning butun kengligida terrasali şale",
-      en: "A chalet with a terrace the full width of its front",
     },
   },
   /**
@@ -799,16 +772,8 @@ export const resortImages = {
       en: "Two armchairs at the panoramic window inside the A-frame",
     },
   },
-  aframeBulbs: {
-    src: "/images/resort/glamping-2026-08/aframe-bulbs.jpg",
-    localSrc: "/images/resort/glamping-2026-08/aframe-bulbs.jpg",
-    position: "center",
-    alt: {
-      ru: "Подвесные лампы под деревянным потолком домика A-frame",
-      uz: "A-frame uyçaning yoğoç şifti ostidagi osma lampalar",
-      en: "Pendant bulbs under the A-frame's timber ceiling",
-    },
-  },
+  // aframeBulbs убран из библиотеки 14.12.2026 по той же причине: он оставался
+  // в галерее глэмпинга, сохранённой в панели 13.10.2026.
   aframeRobes: {
     src: "/images/resort/glamping-2026-08/aframe-robes.jpg",
     localSrc: "/images/resort/glamping-2026-08/aframe-robes.jpg",
