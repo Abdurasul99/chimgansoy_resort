@@ -19,6 +19,7 @@ const NAV = [
   { href: "/admin/broni", label: "Брони" },
   { href: "/admin/uslugi-zayavki", label: "Заявки услуг" },
   { href: "/admin/zayavki", label: "Журнал" },
+  { href: "/admin/chaty", label: "Чаты бота" },
   { href: "/admin/analitika", label: "Аналитика" },
   { href: "/admin/tseny", label: "Цены" },
   { href: "/admin/uslugi", label: "Услуги" },
@@ -29,10 +30,12 @@ const NAV = [
 
 /** Вход ресторана видит только свой раздел — остальные пункты ему не нужны. */
 const RESTAURANT_NAV = [{ href: "/admin/restoran/menu", label: "Меню" }];
+/** Вход «Менеджер чатов» — только переписки Telegram-бота. */
+const CHATS_NAV = [{ href: "/admin/chaty", label: "Чаты бота" }];
 
 export function AdminNav({ role = "owner" }: { role?: AdminRole }) {
   const pathname = usePathname();
-  const items = role === "owner" ? NAV : role === "manager"
+  const items = role === "owner" ? NAV : role === "chats" ? CHATS_NAV : role === "manager"
     ? [...RESTAURANT_NAV, { href: "/admin/restoran/nastroyki", label: "Настройки и фото" }]
     : RESTAURANT_NAV;
 

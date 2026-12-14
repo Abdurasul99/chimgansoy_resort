@@ -77,7 +77,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 Панель управления
               </h1>
               <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-                Заявки, аналитика, цены, услуги, новости и ресторан.
+                Заявки, аналитика, цены, услуги, новости, ресторан и чаты бота.
               </p>
 
               <div className="mt-8">
@@ -128,13 +128,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <div className="rounded-2xl border border-[color:var(--line)] bg-[var(--paper)] p-6">
                   <p className="font-serif text-2xl font-semibold">Нет доступа к этому разделу</p>
                   <p className="mt-2 text-sm text-[var(--muted)]">
-                    Вход «{ROLE_LABEL[session.role]}» открывает только раздел ресторана.
+                    Вход «{ROLE_LABEL[session.role]}» открывает только{" "}
+                    {session.role === "chats" ? "переписки Telegram-бота" : "раздел ресторана"}.
                   </p>
                   <Link
                     href={homeFor(session.role)}
                     className="mt-4 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-[var(--paper)]"
                   >
-                    Перейти в ресторан
+                    {session.role === "chats" ? "Перейти к чатам" : "Перейти в ресторан"}
                   </Link>
                 </div>
               )}

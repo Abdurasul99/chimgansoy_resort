@@ -15,7 +15,9 @@ export * from "./admin-session";
  *
  *   owner   — ADMIN_PASSWORD, the whole panel, as before;
  *   manager — RESTAURANT_MANAGER_PASSWORD, the restaurant menu and settings;
- *   staff   — RESTAURANT_STAFF_PASSWORD, the menu, and only "what is out today".
+ *   staff   — RESTAURANT_STAFF_PASSWORD, the menu, and only "what is out today";
+ *   chats   — ASSISTANT_JOURNAL_PASSWORD, только журнал переписок Telegram-бота
+ *             (владелец, 14.12.2026: менеджер читает чаты, но не брони и цены).
  *
  * Until 12.10.2026 the restaurant took orders and staff processed them; the
  * section is now a menu and a photo gallery, so staff kept the one job left.
@@ -54,7 +56,8 @@ export function passwordRole(input: string): AdminRole | null {
   const owner = equalSecret(input, process.env.ADMIN_PASSWORD);
   const manager = equalSecret(input, process.env.RESTAURANT_MANAGER_PASSWORD);
   const staff = equalSecret(input, process.env.RESTAURANT_STAFF_PASSWORD);
-  return owner ? "owner" : manager ? "manager" : staff ? "staff" : null;
+  const chats = equalSecret(input, process.env.ASSISTANT_JOURNAL_PASSWORD);
+  return owner ? "owner" : manager ? "manager" : staff ? "staff" : chats ? "chats" : null;
 }
 
 export async function startSession(role: AdminRole = "owner", name = ""): Promise<void> {

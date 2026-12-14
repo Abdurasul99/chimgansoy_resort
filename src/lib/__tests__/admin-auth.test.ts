@@ -193,3 +193,46 @@ describe("роли панели (ресторан)", () => {
     expect(roleCanOpen("staff", "/admin/restoran/nastroyki")).toBe(false);
   });
 });
+
+describe("вход «Менеджер чатов» (журнал Telegram-бота, 14.12.2026)", () => {
+  beforeEach(() => {
+    jar.clear();
+    vi.stubEnv("AUTH_SECRET", SECRET);
+    vi.stubEnv("ADMIN_PASSWORD", PASSWORD);
+    vi.stubEnv("RESTAURANT_MANAGER_PASSWORD", "manager-pass-1");
+    vi.stubEnv("ASSISTANT_JOURNAL_PASSWORD", "chats-pass-333");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("свой пароль — своя роль; без переменной роль закрыта", async () => {
+    const { passwordRole } = await load();
+    expect(passwordRole("chats-pass-333")).toBe("chats");
+    expect(passwordRole(PASSWORD)).toBe("owner");
+    vi.stubEnv("ASSISTANT_JOURNAL_PASSWORD", "");
+    const again = await load();
+    expect(again.passwordRole("")).toBeNull();
+    expect(again.passwordRole("chats-pass-333")).toBeNull();
+  });
+
+  it("открывает только чаты бота — ни броней, ни цен, ни ресторана", async () => {
+    const { roleCanOpen, homeFor } = await load();
+    expect(homeFor("chats")).toBe("/admin/chaty");
+    expect(roleCanOpen("chats", "/admin/chaty")).toBe(true);
+    expect(roleCanOpen("chats", "/admin/chaty/5550001")).toBe(true);
+    for (const p of ["/admin", "/admin/broni", "/admin/tseny", "/admin/zayavki", "/admin/restoran", "/admin/chatyX"]) {
+      expect(roleCanOpen("chats", p)).toBe(false);
+    }
+    expect(roleCanOpen("owner", "/admin/chaty/5550001")).toBe(true);
+    expect(roleCanOpen("manager", "/admin/chaty")).toBe(false);
+    expect(roleCanOpen("staff", "/admin/chaty")).toBe(false);
+  });
+
+  it("не проходит requireAdmin и не выдаёт себя за владельца", async () => {
+    const { startSession, requireAdmin, getSession } = await load();
+    await startSession("chats", "chimgan");
+    expect(await getSession()).toEqual({ role: "chats", name: "chimgan" });
+    await expect(requireAdmin()).rejects.toThrow(/not authorised/i);
+    jar.set(COOKIE, jar.get(COOKIE)!.replace(".chats.", ".owner."));
+    expect(await getSession()).toBeNull();
+  });
+});

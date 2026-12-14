@@ -8,6 +8,7 @@ import { esc } from "@/lib/telegram";
 import { readOverrides } from "@/lib/site-overrides";
 import { extraGuestPricing } from "@/content/pricing";
 import { deliverRequest } from "@/lib/request-delivery";
+import { journal, journalText, type JournalKind, type JournalWho } from "@/lib/assistant-journal";
 import type { BookingMeta } from "@/lib/stay-quote";
 import {
   adminOrderHtml,
@@ -151,7 +152,7 @@ async function tg<T = unknown>(method: string, body: Record<string, unknown>, ti
 
 // ── типы обновлений ───────────────────────────────────────────────────────────
 
-type TgUser = { id: number; is_bot?: boolean; first_name?: string; username?: string; language_code?: string };
+type TgUser = { id: number; is_bot?: boolean; first_name?: string; last_name?: string; username?: string; language_code?: string };
 
 type TgMessage = {
   message_id: number;
@@ -161,6 +162,17 @@ type TgMessage = {
   caption?: string;
   /** Кнопка «📱 Отправить номер» в анкете заявки. */
   contact?: { phone_number: string; user_id?: number };
+  /** Вложения — только чтобы журнал написал, что прислал гость. */
+  photo?: unknown[];
+  video?: unknown;
+  video_note?: unknown;
+  voice?: unknown;
+  audio?: unknown;
+  document?: unknown;
+  location?: unknown;
+  sticker?: { emoji?: string };
+  /** Кнопки под сообщением бота: по ним журнал пишет, какую нажал гость. */
+  reply_markup?: { inline_keyboard?: { text?: string; callback_data?: string }[][] };
 };
 
 export type AssistantUpdate = {
@@ -697,6 +709,8 @@ type ChatState = {
   bookOfferAt: number;
   /** Анкета заявки: пока она открыта, сообщения гостя не идут к ИИ. */
   booking?: BookingDraft;
+  /** Чат основного аккаунта @chimgandarbaza — не гость: в журнал переписок не пишем. */
+  staff?: boolean;
 };
 
 const chats = new Map<number, ChatState>();
@@ -894,13 +908,68 @@ function keyboardForGuest(chatId: number, keyboard?: object): object | undefined
 
 async function send(chatId: number, html: string, keyboard?: object): Promise<void> {
   const markup = keyboardForGuest(chatId, keyboard);
-  await tg("sendMessage", {
+  const text = forGuest(chatId, html);
+  const r = await tg("sendMessage", {
     chat_id: chatId,
-    text: forGuest(chatId, html),
+    text,
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
     ...(markup ? { reply_markup: markup } : {}),
   });
+  const plainText = journalText(text, markup);
+  logBot(chatId, r === null ? `⚠️ Не доставлено гостю:\n${plainText}` : plainText, r === null ? "failed" : undefined);
+}
+
+// ── журнал переписок (владелец, 14.12.2026) ───────────────────────────────────
+
+/** Ответ бота или событие — в журнал (/admin/chaty). Чат основного аккаунта не пишем. */
+function logBot(chatId: number, text: string, kind?: JournalKind, who: JournalWho = "bot"): void {
+  const s = chats.get(chatId);
+  if (s?.staff) return;
+  const lang = s ? (s.lang === "uz" && s.cyr ? "uz-cyrl" : s.lang) : undefined;
+  journal({ chatId, who, text, kind, lang });
+}
+
+function fullName(u?: TgUser): string {
+  return [u?.first_name, u?.last_name].filter(Boolean).join(" ").trim();
+}
+
+/** Что прислал гость — текстом для журнала: фото, голосовое и стикер тоже видны. */
+export function guestJournalText(m: TgMessage): string {
+  const caption = (m.caption ?? "").trim();
+  if (m.contact) return `📱 Номер телефона: ${m.contact.phone_number}`;
+  const kind = m.photo
+    ? "📷 Фото"
+    : m.video
+      ? "🎥 Видео"
+      : m.video_note
+        ? "🎥 Видеосообщение"
+        : m.voice
+          ? "🎤 Голосовое"
+          : m.audio
+            ? "🎵 Аудио"
+            : m.sticker
+              ? `Стикер ${m.sticker.emoji ?? ""}`.trim()
+              : m.document
+                ? "📎 Файл"
+                : m.location
+                  ? "📍 Геопозиция"
+                  : "";
+  if (kind) return caption ? `${kind}: ${caption}` : `[${kind}]`;
+  return (m.text ?? "").trim() || caption || "[сообщение без текста]";
+}
+
+/** Подпись нажатой кнопки — из разметки сообщения, к которому она была. */
+function buttonLabel(cq: NonNullable<AssistantUpdate["callback_query"]>): string {
+  const b = cq.message?.reply_markup?.inline_keyboard?.flat().find((x) => x.callback_data === cq.data);
+  return b?.text?.trim() || cq.data || "кнопка";
+}
+
+function logGuest(chatId: number, from: TgUser | undefined, text: string): void {
+  const s = chat(chatId);
+  s.staff = isOrdersAccount(from?.username);
+  if (s.staff) return;
+  journal({ chatId, who: "guest", text, name: fullName(from), username: from?.username });
 }
 
 /** Убрать кнопки под сообщением, на которое уже ответили. */
@@ -914,11 +983,16 @@ async function dropButtons(chatId: number, messageId?: number): Promise<void> {
 async function sendAlbum(chatId: number, photos: { url: string }[], text: string): Promise<boolean> {
   if (!photos.length) return false;
   const caption = forGuest(chatId, text);
-  if (photos.length === 1) {
-    return (await tg("sendPhoto", { chat_id: chatId, photo: photos[0].url, caption })) !== null;
-  }
-  const media = photos.slice(0, 10).map((p, i) => ({ type: "photo", media: p.url, ...(i === 0 ? { caption } : {}) }));
-  return (await tg("sendMediaGroup", { chat_id: chatId, media })) !== null;
+  const ok =
+    photos.length === 1
+      ? (await tg("sendPhoto", { chat_id: chatId, photo: photos[0].url, caption })) !== null
+      : (await tg("sendMediaGroup", {
+          chat_id: chatId,
+          media: photos.slice(0, 10).map((p, i) => ({ type: "photo", media: p.url, ...(i === 0 ? { caption } : {}) })),
+        })) !== null;
+  const what = `📷 Фото (${Math.min(photos.length, 10)})${caption ? `: ${caption}` : ""}`;
+  logBot(chatId, ok ? what : `⚠️ Не отправились ${what}`, ok ? "media" : "failed");
+  return ok;
 }
 
 /** «🎥 Видео — Шале» под альбомом: у этих домиков есть ролик, а гость его ещё не видел. */
@@ -1008,6 +1082,8 @@ async function sendVideo(chatId: number, v: Video): Promise<boolean> {
     60_000,
   );
   if (r?.video?.file_id) videoIds.set(v.url, r.video.file_id);
+  const what = `🎥 Видео: ${forGuest(chatId, v.caption)}`;
+  logBot(chatId, r !== null ? what : `⚠️ Не отправилось ${what}`, r !== null ? "media" : "failed");
   return r !== null;
 }
 
@@ -1070,13 +1146,14 @@ async function sendMedia(
 async function sendLocation(chatId: number): Promise<void> {
   const s = chat(chatId);
   const { latitude, longitude } = coordinates();
-  await tg("sendVenue", {
+  const venue = await tg("sendVenue", {
     chat_id: chatId,
     latitude,
     longitude,
     title: "CHIMGAN DARBAZA",
     address: forGuest(chatId, contacts.address[s.lang]),
   });
+  logBot(chatId, venue !== null ? "📍 Точка на карте" : "⚠️ Не отправилась точка на карте", venue !== null ? "media" : "failed");
   await send(chatId, esc(LOCATION_TEXT[s.lang]), mapKeyboard(s.lang));
 }
 
@@ -1105,8 +1182,15 @@ function photoOfferKeyboard(lang: Lang, sets: PhotoSet[]) {
 }
 
 /** Гостю — к администратору: короткое пояснение и кнопка с готовым черновиком. */
+const TO_ADMIN_EVENT = {
+  handover: "👤 Гость попросил живого человека — бот дал контакты администратора",
+  aiFailed: "⚠️ ИИ не ответил — бот дал контакты администратора",
+  limit: `⚠️ Больше ${MAX_ANSWERS_PER_HOUR} вопросов за час — бот дал контакты администратора`,
+} as const;
+
 async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): Promise<void> {
   const s = chat(chatId);
+  logBot(chatId, TO_ADMIN_EVENT[key], "handover", "event");
   const parts = [copy(s.lang, key), copy(s.lang, "urgent")];
   await send(chatId, esc(parts.filter(Boolean).join("\n")), adminKeyboard(s.lang, s.question));
 }
@@ -1518,6 +1602,14 @@ async function submitBooking(chatId: number, from?: TgUser): Promise<void> {
     `[assistant-bot] chat ${chatId}: заявка на бронь — основной аккаунт ${directOk ? "да" : ids.length ? "НЕТ" : "не подключён"}, группа ${group.telegramOk ? "да" : "НЕТ"}`,
   );
   const c = BOOKING_COPY[lang];
+  logBot(
+    chatId,
+    directOk || group.telegramOk
+      ? `📝 Заявка отправлена менеджеру: ${room}, ${datesText(d.meta, "ru")}`
+      : "⚠️ Заявку не удалось отправить менеджеру",
+    directOk || group.telegramOk ? "booking" : "failed",
+    "event",
+  );
   if (!directOk && !group.telegramOk) {
     s.booking = d;
     await send(chatId, esc(c.failed), adminKeyboard(lang, s.question));
@@ -1610,7 +1702,10 @@ export async function handleAssistantUpdate(update: AssistantUpdate): Promise<vo
     const cq = update.callback_query;
     // «Часики» на кнопке гасим сразу, фото догрузятся следом.
     await tg("answerCallbackQuery", { callback_query_id: cq.id });
-    if (cq.message?.chat.id) return enqueue(cq.message.chat.id, () => onButton(cq));
+    if (cq.message?.chat.id) {
+      logGuest(cq.message.chat.id, cq.from, `🔘 ${buttonLabel(cq)}`);
+      return enqueue(cq.message.chat.id, () => onButton(cq));
+    }
     return;
   }
   if (update.message) {
@@ -1624,6 +1719,8 @@ export async function handleAssistantUpdate(update: AssistantUpdate): Promise<vo
       await linkOrdersChat(m.chat.id);
       console.log(`[assistant-bot] основной аккаунт подключён для заявок: chat ${m.chat.id}`);
     }
+    // В журнал — как пришло, до склейки сообщений в пачку и до разбора.
+    logGuest(m.chat.id, m.from, guestJournalText(m));
     const text = (m.text ?? m.caption ?? "").trim();
     if (m.contact || !text || /^\/(start|help|menu)\b/.test(text)) return enqueue(m.chat.id, () => onMessage(m));
     // Анкета заявки — сразу, без пятисекундной пачки: гость ждёт следующий вопрос.
