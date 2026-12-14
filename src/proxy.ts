@@ -182,6 +182,10 @@ function safeDecode(segment: string): string {
  * получал 307 на /uz/documents/… и скачивание ломалось так же, как ломались
  * бы картинки без своего исключения.
  *
+ * `fonts` — шрифты сайта (src/app/fonts.css, с 14.12.2026): без исключения
+ * /fonts/v1/*.woff2 получал 307 на /ru/fonts/… и текст оставался запасным
+ * шрифтом. На домене панели они тоже нужны — её текст набран Manrope.
+ *
  * `admin` is NO LONGER excluded: the host split above has to see those requests
  * to answer 404 for them on the public domain. It is still never rewritten to a
  * locale — the branch above returns before the locale logic on the admin host,
@@ -189,6 +193,6 @@ function safeDecode(segment: string): string {
  */
 export const config = {
   matcher: [
-    "/((?!_next|_vercel|api|favicon.ico|icon.svg|apple-icon.png|-/opengraph-image|opengraph-image|robots.txt|sitemap.xml|images|documents|file.svg|globe.svg|next.svg|vercel.svg|window.svg|yandex_ba7cbd0977b91438.html).*)",
+    "/((?!_next|_vercel|api|favicon.ico|icon.svg|apple-icon.png|-/opengraph-image|opengraph-image|robots.txt|sitemap.xml|images|documents|fonts|file.svg|globe.svg|next.svg|vercel.svg|window.svg|yandex_ba7cbd0977b91438.html).*)",
   ],
 };

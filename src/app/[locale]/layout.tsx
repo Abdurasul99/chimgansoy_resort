@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Cormorant, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import "../globals.css";
+import "../fonts.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollObserver } from "@/components/ui/ScrollObserver";
@@ -21,21 +21,13 @@ import { winterPaletteScript } from "@/lib/winter-palette";
 import { dictionaries } from "@/content/translations";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { localizedUrl, originForLocale } from "@/i18n/domains";
+import { SANS_CLASS, SANS_PRELOAD, SERIF_CLASS, SERIF_PRELOAD, preloadFonts } from "@/lib/site-fonts";
 
-const sans = Manrope({
-  variable: "--font-sans",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
-
-const serif = Cormorant({
-  variable: "--font-serif",
-  subsets: ["latin", "cyrillic"],
-  weight: ["600", "700"],
-  style: ["normal", "italic"], // real italic — the elegant gold hero word + editorial accents
-  display: "swap",
-  preload: true,
-});
+/*
+ * Manrope (текст) и Cormorant 600/700 с настоящим курсивом (золотое слово
+ * героя, редакционные акценты) — с нашего сервера, см. src/app/fonts.css:
+ * next/font/google 14.12.2026 перестал собираться на сервере.
+ */
 
 /**
  * GA4 measurement id.
@@ -98,6 +90,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     notFound();
   }
 
+  // Те же шесть файлов, что предзагружал next/font: latin и cyrillic.
+  preloadFonts([...SANS_PRELOAD, ...SERIF_PRELOAD]);
+
   // Ресторан в меню сайта — только когда владелец открыл раздел. Чтение из
   // кэша с тегом: переключатель в панели сбрасывает его сразу.
   const listed = await restaurantListed();
@@ -158,7 +153,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
       lang={locale}
       // site-night — палитра «Ночь в горах» (globals.css); на партнёрских
       // страницах её снимает скрипт из src/lib/winter-palette.ts.
-      className={`${sans.variable} ${serif.variable} site-night`}
+      className={`${SANS_CLASS} ${SERIF_CLASS} site-night`}
       // The pre-hydration intro-gate script sets data-intro on <html> before
       // React hydrates. Without this, React 19 sees an attribute mismatch on
       // <html> and re-renders the whole tree on the client — which swaps out the

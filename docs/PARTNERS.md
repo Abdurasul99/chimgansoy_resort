@@ -146,8 +146,11 @@ git archive HEAD <изменённые файлы> | ssh -i ~/.ssh/chimgan_deplo
 ```
 - Ждать в `/root/patch.log` строку `==> Готово` или `Build error occurred`.
 - Не ждать через `pgrep -f chimgan-patch`: эта команда находит саму себя.
-- Если сборка упала на загрузке шрифтов Google (`NextFontGoogleFontFileReplacer`), это сбой
-  сети. Рабочий сайт не задет, просто запустить ещё раз.
+- Ошибка шрифтов Google (`NextFontGoogleFontFileReplacer`, «queries have exactly one entry»)
+  больше не встречается: с 14.12.2026 шрифты лежат в `public/fonts/v1/` (`src/app/fonts.css`),
+  и сборка в Google не ходит. Раньше её считали сбоем сети, но 14.12.2026 она повторилась
+  дважды подряд, и выложить ничего было нельзя. `next/font/google` не возвращать — тест
+  `site-fonts.test.ts` этого не пропустит.
 
 **Изменения с удалением файлов** — только полный `chimgan-deploy` (инструкция 05).
 
