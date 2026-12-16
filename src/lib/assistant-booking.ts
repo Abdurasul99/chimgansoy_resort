@@ -400,7 +400,7 @@ export function offersBooking(reply: string): boolean {
 const OFFER_TOPIC =
   /(заявк|заброниру|бронируем|оформ\p{L}*\s+(бронь|брони|бронирование)|подтверд\p{L}*\s+(бронь|брони|бронирование)|bron\s*qil|ariza|\bbook\b|make a (booking|reservation)|(the|your) (booking|reservation)\b|\breserve\b)/iu;
 const OFFER_INVITE =
-  /(\?|напиши|дайте знать|сообщите|готов|хотите|можем|оформим|примем|продолжим|istaysiz|mumkin|yozing|xabar bering|would you like|shall|let (me|us) know|ready|want to|reply|write)/iu;
+  /(\?|напиши|дайте знать|сообщите|готов|хотите|можем|оформим|примем|продолжим|прямо здесь|прямо тут|(здесь|тут),? в чате|в этом чате|istaysiz|mumkin|yozing|xabar bering|shu (yerda|çatda|chatda)|would you like|shall|let (me|us) know|ready|want to|reply|write|right here|in this chat)/iu;
 /** «Сейчас откроется форма для внесения ваших данных» — формы нет, есть вопрос бота. */
 const FORM_PROMISE = /(откро\p{L}*\s+форм|форм[аеуы]\s+для\s+(внесени|заполнени|ввода)|forma\s+oçil|form will open)/iu;
 

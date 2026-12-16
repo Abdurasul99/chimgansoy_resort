@@ -917,6 +917,13 @@ describe("предложение заявки и выбор домика — п�
     expect(dropModelBookingOffer("Юрта — 2 050 000 сум.\n\nЕсли хотите забронировать, напишите, и мы оформим заявку прямо здесь 😊")).toBe(
       "Юрта — 2 050 000 сум.",
     );
+    // Прогон 16.12.2026: дубль кнопки «Оставить заявку» от модели.
+    expect(dropModelBookingOffer("Глэмпинг — 6 000 000 сум за 3 ночи.\n\nОформить заявку на бронь можно прямо здесь в чате.")).toBe(
+      "Глэмпинг — 6 000 000 сум за 3 ночи.",
+    );
+    expect(dropModelBookingOffer("Глэмпинг — 6 000 000 сум.\n\nЗабронировать можно только с предоплатой.")).toBe(
+      "Глэмпинг — 6 000 000 сум.\n\nЗабронировать можно только с предоплатой.",
+    );
     expect(
       dropModelBookingOffer("Yurt — 2 050 000 UZS.\n\nWould you like to proceed with the booking? Please let us know how many guests will be staying."),
     ).toBe("Yurt — 2 050 000 UZS.\n\nPlease let us know how many guests will be staying.");
