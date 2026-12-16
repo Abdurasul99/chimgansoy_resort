@@ -121,7 +121,7 @@ export async function Footer({ locale }: FooterProps) {
                 WhatsApp
               </a>
               <a
-                href={contacts.telegram}
+                href={contacts.telegramBot}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300"

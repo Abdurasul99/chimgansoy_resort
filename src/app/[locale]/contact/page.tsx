@@ -90,7 +90,7 @@ export default async function ContactPage({ params }: PageProps) {
                   WhatsApp
                 </a>
                 <a
-                  href={contacts.telegram}
+                  href={contacts.telegramBot}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-press flex items-center justify-center gap-2.5 rounded-full bg-[#229ED9]/10 border border-[#229ED9]/20 px-6 py-3.5 text-sm font-bold text-[#0a5f8f] transition-all duration-300 hover:bg-[#229ED9]/18"

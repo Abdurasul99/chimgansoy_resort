@@ -21,7 +21,7 @@ export function ContactActions({ locale, compact = false }: ContactActionsProps)
       <ButtonLink href={contacts.whatsapp} variant="ghost" icon="whatsapp" external>
         {dict.writeWhatsapp}
       </ButtonLink>
-      <ButtonLink href={contacts.telegram} variant="ghost" icon="telegram" external>
+      <ButtonLink href={contacts.telegramBot} variant="ghost" icon="telegram" external>
         {dict.writeTelegram}
       </ButtonLink>
       <ButtonLink href={contacts.instagram} variant="ghost" icon="instagram" external>

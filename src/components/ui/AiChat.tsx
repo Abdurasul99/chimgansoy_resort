@@ -93,7 +93,7 @@ const COPY: Record<
     greeting:
       "Здравствуйте! Я ИИ-помощник CHIMGAN DARBAZA. Отвечу про отдых, цены, свободные даты, бронирование и как добраться. Чем помочь?",
     placeholder: "Спросите что угодно…",
-    error: "Не получилось ответить. Напишите нам напрямую:",
+    error: "Не получилось ответить. Свяжитесь с нами:",
     thinking: "Печатает…",
     disclaimer: "ИИ может ошибаться · точную информацию подтвердит администратор",
     send: "Отправить",
@@ -101,13 +101,13 @@ const COPY: Record<
     introText:
       "Вы будете общаться с искусственным интеллектом — помощником CHIMGAN DARBAZA. Он мгновенно отвечает про цены, свободные даты, бронирование и как добраться. Точную информацию всегда подтверждает администратор.",
     startButton: "Поговорить с ИИ",
-    humanLabel: "Или свяжитесь с администратором:",
+    humanLabel: "Или свяжитесь с нами:",
   },
   uz: {
     greeting:
       "Assalomu alaykum! Men CHIMGAN DARBAZA AI-yordamçisiman. Dam oliş, narxlar, böş sanalar, bron va yöl haqida javob beraman. Nima bilan yordam beray?",
     placeholder: "Istalgan narsani sörang…",
-    error: "Javob berib bölmadi. Bizga töğridan-töğri yozing:",
+    error: "Javob berib bölmadi. Biz bilan boğlaning:",
     thinking: "Yozmoqda…",
     disclaimer: "AI xato qilişi mumkin · aniq ma'lumotni administrator tasdiqlaydi",
     send: "Yuboriş",
@@ -115,13 +115,13 @@ const COPY: Record<
     introText:
       "Siz sun'iy intellekt — CHIMGAN DARBAZA yordamçisi bilan suhbatlaşasiz. U narxlar, böş sanalar, bron va yöl haqida darhol javob beradi. Aniq ma'lumotni har doim administrator tasdiqlaydi.",
     startButton: "AI bilan suhbatlaşiş",
-    humanLabel: "Yoki administrator bilan boğlaning:",
+    humanLabel: "Yoki biz bilan boğlaning:",
   },
   en: {
     greeting:
       "Hi! I'm the CHIMGAN DARBAZA AI assistant. Ask me about the visit, prices, available dates, booking, or how to get here. How can I help?",
     placeholder: "Ask anything…",
-    error: "Couldn't answer just now. Message us directly:",
+    error: "Couldn't answer just now. Contact us:",
     thinking: "Typing…",
     disclaimer: "AI can make mistakes · the administrator confirms exact details",
     send: "Send",
@@ -129,7 +129,7 @@ const COPY: Record<
     introText:
       "You'll be chatting with an artificial intelligence — the CHIMGAN DARBAZA assistant. It replies instantly about prices, available dates, booking and directions. The administrator always confirms exact details.",
     startButton: "Chat with the AI",
-    humanLabel: "Or contact the administrator:",
+    humanLabel: "Or contact us:",
   },
 };
 
@@ -266,7 +266,7 @@ export function AiChat({ locale }: { locale: Locale }) {
                 WhatsApp
               </a>
               <a
-                href={contacts.telegram}
+                href={contacts.telegramBot}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full bg-[#229ED9]/10 px-3 py-1.5 text-[#0a5f8f] hover:bg-[#229ED9]/20"
@@ -314,7 +314,7 @@ export function AiChat({ locale }: { locale: Locale }) {
               <a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#25D366]/10 px-3 py-1 text-[#0b6b37] hover:bg-[#25D366]/20">
                 WhatsApp
               </a>
-              <a href={contacts.telegram} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#229ED9]/10 px-3 py-1 text-[#0a5f8f] hover:bg-[#229ED9]/20">
+              <a href={contacts.telegramBot} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#229ED9]/10 px-3 py-1 text-[#0a5f8f] hover:bg-[#229ED9]/20">
                 Telegram
               </a>
             </div>

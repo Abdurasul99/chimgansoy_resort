@@ -111,7 +111,7 @@ export function BookingEngineSlot({ copy }: { copy: SlotCopy }) {
             >
               {copy.call} {contacts.phone}
             </a>
-            <a href={contacts.telegram} target="_blank" rel="noopener noreferrer" className={`${failBtn} border border-[color:var(--line-strong)] text-[var(--ink)] hover:border-[var(--sun)]`}>
+            <a href={contacts.telegramBot} target="_blank" rel="noopener noreferrer" className={`${failBtn} border border-[color:var(--line-strong)] text-[var(--ink)] hover:border-[var(--sun)]`}>
               Telegram
             </a>
             <a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer" className={`${failBtn} border border-[color:var(--line-strong)] text-[var(--ink)] hover:border-[var(--sun)]`}>
