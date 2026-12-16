@@ -470,6 +470,85 @@ export function parsePhone(text: string): string | null {
   return null;
 }
 
+// Почта и номер внутри текста. Номер — от 9 цифр через пробелы, дефисы и скобки:
+// цены («9 810 000») и даты («20.01.2027») сюда не попадают.
+const EMAIL_IN = /[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[\p{L}]{2,}/gu;
+const PHONE_IN = /\+?\d(?:[\s()-]*\d){8,}/g;
+
+/** В тексте есть номер телефона или почта. */
+export function hasContact(text: string): boolean {
+  return new RegExp(EMAIL_IN.source, "u").test(text) || new RegExp(PHONE_IN.source).test(text);
+}
+
+/** Номер телефона из текста («Анна Иванова, +998 90 123-45-67»): первый, что разбирается. */
+export function phoneIn(text: string): string | null {
+  for (const m of text.match(PHONE_IN) ?? []) {
+    const phone = parsePhone(m);
+    if (phone) return phone;
+  }
+  return null;
+}
+
+/** Почта из текста («aziz@mail.ru — а чек придёт?»). */
+export function emailIn(text: string): string | null {
+  for (const m of text.match(EMAIL_IN) ?? []) {
+    const email = parseEmail(m);
+    if (email) return email;
+  }
+  return null;
+}
+
+/** Текст без номеров телефонов и почт. */
+export function withoutContacts(text: string): string {
+  return text.replace(EMAIL_IN, " ").replace(PHONE_IN, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * ФИО рядом с номером или почтой в одном сообщении: «Каримов Азиз, мой номер
+ * +998 90 123-45-67» → «Каримов Азиз».
+ */
+export function nameBesideContacts(text: string): string | null {
+  const rest = withoutContacts(text)
+    .replace(/(?<![\p{L}])((мой|моя|наш|наша)\s+)?(номер|телефон|тел\.?|почта|e-?mail|raqam(im)?|telefon(im)?|pochta(m)?|phone|number|my)(?![\p{L}])\s*[:\-—]?/giu, " ")
+    .replace(/[,;:]+/g, " ");
+  return parseName(rest);
+}
+
+/** ФИО, а не вопрос: каждое слово с большой буквы («Каримов Азиз?»), «завтрак входит?» — нет. */
+export function looksLikeName(text: string): boolean {
+  const name = parseName(text.replace(/[\s?!.]+$/, ""));
+  return Boolean(name) && name!.split(" ").every((w) => /^\p{Lu}/u.test(w));
+}
+
+function escRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Вопрос посреди анкеты — что из него можно отдать консьержу (ИИ, история
+ * разговора, журнал). Личные данные гостя туда не уходят: номера и почты
+ * вычеркнуты, уже вписанные в анкету ФИО и почта — тоже. На шагах ФИО, телефона
+ * и почты остаются только части с вопросом (`isQuestion`): «Иванова Анна, а
+ * завтрак входит?» → «а завтрак входит?». Пустая строка — вопроса нет.
+ */
+export function questionForAi(text: string, d: BookingDraft, isQuestion: (part: string) => boolean): string {
+  let t = withoutContacts(text);
+  // Уже вписанное: слова ФИО и имя почты до «@» («anna.karimova»).
+  const known = [d.name ?? "", (d.email ?? "").split("@")[0]].flatMap((v) => v.split(/[\s._-]+/));
+  for (const word of known.filter((w) => w.length >= 2)) {
+    t = t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escRe(word)}(?![\\p{L}\\p{N}])`, "giu"), " ");
+  }
+  if (d.step === "name" || d.step === "phone" || d.step === "email") {
+    // Части — по запятой, точке с пробелом, «!», «?», переносу строки, тире; «20.01» не делится.
+    t = t
+      .split(/[,;:!\n—–]+|\.(?=\s|$)|(?<=\?)/)
+      .map((part) => part.trim())
+      .filter((part) => part && isQuestion(part) && !looksLikeName(part))
+      .join(", ");
+  }
+  return t.replace(/\s+/g, " ").replace(/^[\s,.;:]+|[\s,;:]+$/g, "").trim();
+}
+
 /** Почта; «нет», «yo'q», «no» — почты нет (""). null — не почта. */
 export function parseEmail(text: string): string | null {
   const t = text.trim();

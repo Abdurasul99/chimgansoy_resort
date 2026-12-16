@@ -39,6 +39,12 @@ import {
   legalLinks,
   offersBooking,
   offTopic,
+  emailIn,
+  hasContact,
+  looksLikeName,
+  nameBesideContacts,
+  phoneIn,
+  questionForAi,
   type BookingDraft,
 } from "@/lib/assistant-booking";
 import {
@@ -1575,8 +1581,12 @@ async function agree(chatId: number): Promise<void> {
   await askStep(chatId);
 }
 
+/** Дата в сообщении: «27.12», «27-28», «27 декабря», «27 dekabr». */
+const DATE_LIKE = /\d{1,2}\s*[./]\s*\d{1,2}|\d{1,2}\s*[-–]\s*\d{1,2}(?!\d)|\d\s*(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр|yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)/i;
+
 /**
- * Вопрос посреди анкеты — консьержу; потом анкета с того же шага. Новый расчёт
+ * Вопрос посреди анкеты — консьержу; потом анкета с того же шага. `text` — уже
+ * без личных данных гостя (questionForAi). Новый расчёт
  * в ответе (гость назвал другие даты или состав) — старая анкета закрыта: под
  * ответом уже своё предложение заявки по новому расчёту.
  */
@@ -1638,39 +1648,77 @@ async function bookingInput(chatId: number, text: string, from?: TgUser): Promis
       return askStep(chatId);
     }
   }
-  // На последнем шаге вопрос — только с «?»: «приедем поздно, около 22:00» — комментарий.
-  const question = d.step === "confirm" ? text.includes("?") : offTopic(view) || (d.step === "name" && /\d/.test(text) && /\p{L}/u.test(text));
-  if (d.step === "name") {
-    const name = question ? null : parseName(text);
-    if (!name) return question ? midFormQuestion(chatId, text) : send(chatId, esc(c.badName));
+  // На шаге ФИО номер или почта в том же сообщении — это данные, не вопрос, и в ИИ
+  // они не уходят: «Каримов Азиз, +998 90 123-45-67» — ФИО и телефон сразу.
+  if (d.step === "name" && hasContact(text)) {
+    const name = nameBesideContacts(text);
+    if (!name) return send(chatId, esc(c.badName));
+    const phone = phoneIn(text);
     d.name = name;
-    d.step = "phone";
+    if (phone) d.phone = phone;
+    d.step = phone ? "email" : "phone";
+    return askStep(chatId);
+  }
+  // Вопрос не по шагу. На шаге ФИО — и даты без «?» («давайте лучше 27–28 декабря»).
+  const isQuestion = (part: string) => offTopic(latinView(part)) || (d.step === "name" && DATE_LIKE.test(part));
+  // На последнем шаге вопрос — только с «?»: «приедем поздно, около 22:00» — комментарий.
+  const question = d.step === "confirm" ? text.includes("?") : isQuestion(text);
+  // Консьержу (ИИ, история, журнал) — только сам вопрос, без ФИО, номеров и почт гостя.
+  const aiText = question ? questionForAi(text, d, isQuestion) : "";
+  const ask = aiText !== "";
+  if (d.step === "name") {
+    // «Каримов Азиз?» — ФИО с сомнением, а не вопрос; «завтрак входит?» — вопрос.
+    const name = !question ? parseName(text) : looksLikeName(text) ? parseName(text.replace(/[\s?!.]+$/, "")) : null;
+    if (name) {
+      d.name = name;
+      d.step = "phone";
+    } else {
+      if (!ask) return send(chatId, esc(c.badName));
+      // «Каримов Азиз, а завтрак входит?» — ФИО в анкету, вопрос консьержу.
+      const named = text.split(/[,;\n—–]+|\.(?=\s|$)/).map((part) => part.trim()).find(looksLikeName);
+      if (named) {
+        d.name = parseName(named.replace(/[\s?!.]+$/, "")) ?? undefined;
+        if (d.name) d.step = "phone";
+      }
+      return midFormQuestion(chatId, aiText);
+    }
   } else if (d.step === "phone") {
-    const phone = parsePhone(text);
-    if (!phone) return question ? midFormQuestion(chatId, text) : send(chatId, esc(c.badPhone));
+    // «+998 90 123-45-67, а когда позвоните?», «90 123 45 67, звоните после 18» — номер
+    // в анкету, вопрос консьержу.
+    const phone = parsePhone(text) ?? phoneIn(text);
+    if (!phone) return ask ? midFormQuestion(chatId, aiText) : send(chatId, esc(c.badPhone));
     d.phone = phone;
     d.step = "email";
+    if (ask) return midFormQuestion(chatId, aiText);
   } else if (d.step === "email") {
-    // Почта и «без почты» разобраны выше.
-    return question ? midFormQuestion(chatId, text) : send(chatId, esc(c.badEmail));
+    // Почта и «без почты» разобраны выше; «aziz@mail.ru — а чек придёт?» — почта в
+    // анкету, вопрос консьержу.
+    const email = emailIn(text);
+    if (email) {
+      d.email = email;
+      d.step = "confirm";
+      if (ask) return midFormQuestion(chatId, aiText);
+      return askStep(chatId);
+    }
+    return ask ? midFormQuestion(chatId, aiText) : send(chatId, esc(c.badEmail));
   } else if (d.step === "room") {
     // «Шале» словами вместо кнопки.
     const picked = chosenOption([text], d.meta.options);
     if (picked) {
       d.option = picked;
       d.step = "consent";
-    } else if (question) {
-      return midFormQuestion(chatId, text);
+    } else if (ask) {
+      return midFormQuestion(chatId, aiText);
     } else {
       await send(chatId, esc(c.finishFirst));
     }
   } else if (d.step === "consent") {
     if (agreesLoose(view)) return agree(chatId);
-    if (question) return midFormQuestion(chatId, text);
+    if (ask) return midFormQuestion(chatId, aiText);
     await send(chatId, esc(c.finishFirst));
   } else if (d.step === "confirm") {
     if (agreesLoose(view)) return submitBooking(chatId, from);
-    if (question) return midFormQuestion(chatId, text);
+    if (ask) return midFormQuestion(chatId, aiText);
     // Всё остальное на последнем шаге — комментарий администратору (Роман, 16.12.2026).
     d.comment = text.replace(/\s+/g, " ").trim().slice(0, 500);
   }

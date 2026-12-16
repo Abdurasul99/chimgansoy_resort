@@ -18,12 +18,17 @@ import {
   dropContactRedirects,
   dropModelBookingOffer,
   dropSiteLinks,
+  looksLikeName,
+  nameBesideContacts,
   offersBooking,
+  offTopic,
   ordersChatIds,
   parseEmail,
   parseName,
   parsePhone,
+  questionForAi,
   wantsToBook,
+  type BookingDraft,
 } from "@/lib/assistant-booking";
 import {
   adminLink,
@@ -1512,6 +1517,70 @@ describe("непоследовательный гость (Роман, 16.12.202
     expect(answerConcierge).toHaveBeenCalledTimes(1);
   });
 
+  /** Всё, что ушло консьержу (ИИ) за тест. */
+  const toAi = () => JSON.stringify(answerConcierge.mock.calls);
+
+  it("ФИО и номер одним сообщением — оба в анкету, в ИИ ничего", async () => {
+    await toNameStep();
+    const calls = answerConcierge.mock.calls.length;
+    await handleAssistantUpdate(msg("Каримов Азиз, мой номер +998 90 123-45-67"));
+    expect(last()).toMatch(/^Ваша электронная почта\?/);
+    expect(answerConcierge.mock.calls.length).toBe(calls);
+    await handleAssistantUpdate(msg("нет"));
+    expect(last()).toMatch(/👤 Каримов Азиз\n📞 \+998901234567/);
+  });
+
+  it("ФИО и вопрос одним сообщением — ФИО в анкету, консьержу только вопрос", async () => {
+    await toNameStep();
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Да, завтрак входит." });
+    await handleAssistantUpdate(msg("Каримов Азиз, а завтрак входит?"));
+    expect(texts().at(-3)).toBe("Да, завтрак входит.");
+    expect(last()).toMatch(/^Ваш номер телефона\?/);
+    expect(toAi()).toContain("а завтрак входит?");
+    expect(toAi()).not.toMatch(/Каримов|Азиз/);
+  });
+
+  it("номер и вопрос на шаге телефона — номер в анкету, консьержу без номера", async () => {
+    await toNameStep();
+    await handleAssistantUpdate(msg("Каримов Азиз"));
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Администратор звонит в течение часа." });
+    await handleAssistantUpdate(msg("+998 90 123 45 67, а когда позвоните? Азиз"));
+    expect(last()).toMatch(/^Ваша электронная почта\?/);
+    expect(toAi()).toContain("а когда позвоните?");
+    expect(toAi()).not.toMatch(/901234567|90 123 45 67|Азиз/);
+  });
+
+  it("почта и вопрос на шаге почты — почта в анкету, консьержу без неё; «Каримов Азиз?» на шаге ФИО — это ФИО", async () => {
+    await toNameStep();
+    await handleAssistantUpdate(msg("Каримов Азиз?"));
+    expect(last()).toMatch(/^Ваш номер телефона\?/);
+    await handleAssistantUpdate(msg("90 123 45 67"));
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Чек придёт на почту." });
+    await handleAssistantUpdate(msg("aziz.karimov@mail.ru — а чек придёт?"));
+    expect(toAi()).toContain("а чек придёт?");
+    expect(toAi()).not.toMatch(/aziz|karimov|mail\.ru|Каримов/i);
+    expect(last()).toMatch(/^Проверьте заявку:[\s\S]*aziz\.karimov@mail\.ru/);
+  });
+
+  it("на шаге ФИО «Каримов Азиз 1990» — не вопрос и не ФИО: в ИИ не уходит", async () => {
+    await toNameStep();
+    const calls = answerConcierge.mock.calls.length;
+    await handleAssistantUpdate(msg("Каримов Азиз 1990"));
+    expect(last()).not.toBe("Продолжим заявку 👇");
+    expect(answerConcierge.mock.calls.length).toBe(calls);
+  });
+
+  it("вопрос со «?» на последнем шаге — без ФИО и номера гостя", async () => {
+    await toNameStep();
+    await handleAssistantUpdate(msg("Каримов Азиз"));
+    await handleAssistantUpdate(msg("90 123 45 67"));
+    await handleAssistantUpdate(msg("нет"));
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Да, можно." });
+    await handleAssistantUpdate(msg("Азиз приедет позже, можно позвонить жене на 90 765 43 21?"));
+    expect(toAi()).not.toMatch(/Азиз|765/);
+    expect(toAi()).toContain("позвонить жене на");
+  });
+
   it("вопрос администратору без расчёта — в черновике пустые «Даты:» и «Гостей:», гость допишет", async () => {
     await handleAssistantUpdate(msg("Позовите администратора"));
     expect(draftOf(button(sent().at(-1)!).url!)).toBe("Здравствуйте!\nДаты:\nГостей:");
@@ -1532,6 +1601,34 @@ describe("анкета: разбор ответов (16.12.2026)", () => {
   ])("телефон: %s", (t, want) => expect(parsePhone(t)).toBe(want));
   it("номер со словами посередине — не номер", () => expect(parsePhone("90 123 звоните после 18")).toBeNull());
   it.each(["почты нет", "нет почты", "пропустить", "не хочу"])("без почты: %s", (t) => expect(parseEmail(t)).toBe(""));
+
+  const draft = (step: BookingDraft["step"], extra: Partial<BookingDraft> = {}) =>
+    ({ step, meta: {} as BookingDraft["meta"], at: 0, ...extra }) as BookingDraft;
+  const q = (t: string) => offTopic(t);
+  it.each([
+    ["Каримов Азиз, а завтрак входит?", "а завтрак входит?"],
+    ["Иванова Анна. А предоплату куда?", "А предоплату куда?"],
+    ["а можно 20.01 приехать?", "а можно 20.01 приехать?"],
+    // Вопрос без «?» и вопросительного слова в своей части — не отдаём: ФИО спросим снова.
+    ["Завтрак входит, Анна Иванова?", ""],
+    ["+998901234567 а когда позвоните?", "а когда позвоните?"],
+    ["Каримов Азиз 1990", ""],
+    ["anna@mail.ru", ""],
+  ])("ИИ на шаге ФИО: «%s» → «%s»", (text, want) => expect(questionForAi(text, draft("name"), q)).toBe(want));
+  it("ИИ на последнем шаге: без вписанных ФИО и почты, цены и даты не трогает", () => {
+    const d = draft("confirm", { name: "Каримов Азиз", phone: "+998901234567", email: "aziz.k@mail.ru" });
+    expect(questionForAi("Азиз спрашивает: 9 810 000 за 20.01–25.01 — это с завтраком? пишите на aziz.k@mail.ru", d, q)).toBe(
+      "спрашивает: 9 810 000 за 20.01–25.01 — это с завтраком? пишите на",
+    );
+  });
+  it("ФИО рядом с номером и почтой; ФИО со «?» — по большим буквам", () => {
+    expect(nameBesideContacts("Каримов Азиз, мой номер +998 90 123-45-67")).toBe("Каримов Азиз");
+    expect(nameBesideContacts("Karimov Aziz aziz@mail.ru")).toBe("Karimov Aziz");
+    expect(nameBesideContacts("+998901234567")).toBeNull();
+    expect(looksLikeName("Каримов Азиз?")).toBe(true);
+    expect(looksLikeName("завтрак входит?")).toBe(false);
+    expect(looksLikeName("Завтрак входит?")).toBe(false);
+  });
 });
 
 describe("состав гостей назван? (Роман, 16.12.2026: даты и число гостей — главное для менеджера)", () => {
