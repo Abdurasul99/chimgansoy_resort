@@ -416,25 +416,26 @@ function freeRanges(list: FreeNight[], counts = true): string {
   const parts: string[] = [];
   let start = free[0];
   let prev = free[0];
-  let lo = free[0].free ?? 0;
-  let hi = lo;
+  // Число неизвестно (движок не отдал квоту) — не печатаем: Infinity.
+  let lo = free[0].free ?? Infinity;
   let min = free[0].price;
   const flush = () => {
     const span = start.date === prev.date ? ddmm(start.date) : `${ddmm(start.date)}–${ddmm(prev.date)}`;
-    const qty = lo === hi ? `${lo} шт.` : `${lo}–${hi} шт.`;
-    parts.push(counts ? `${span} (${qty}, от ${sum(min)})` : `${span} (от ${sum(min)})`);
+    // Сколько свободно — только когда мало (до 3): «свободно 10 домиков» администратор
+    // гостю не пишет (прод 08.12, прогон 16.12.2026 — модель так и сказала).
+    // В промежутке — меньшее число: столько домиков есть на все его ночи.
+    parts.push(counts && lo <= 3 ? `${span} (осталось ${lo} шт., от ${sum(min)})` : `${span} (от ${sum(min)})`);
   };
   for (const n of free.slice(1)) {
     if (daysBetween(prev.date, n.date) === 1) {
       prev = n;
-      lo = Math.min(lo, n.free ?? 0);
-      hi = Math.max(hi, n.free ?? 0);
+      lo = Math.min(lo, n.free ?? Infinity);
       min = Math.min(min, n.price);
       continue;
     }
     flush();
     start = prev = n;
-    lo = hi = n.free ?? 0;
+    lo = n.free ?? Infinity;
     min = n.price;
   }
   flush();
@@ -507,7 +508,6 @@ function offerLine(
   const useBday = bdayStay !== null && bdayStay < earlyStay;
   const stay = useBday ? bdayStay : earlyStay;
   const kind = stay >= o.standard ? null : useBday ? "bday" : "early";
-  const discounted = kind !== null;
   const now = stay + extra;
   const line: Record<string, string | number> = {
     room: o.name,
@@ -517,10 +517,9 @@ function offerLine(
     // Итог со скидкой — без разбивки и без цены до скидки (Роман, 05.12 и 10.12.2026).
     price_total: `${sum(now)} сум за ${nightsRu(nights)}${kind === "bday" ? " — уже со скидкой на день рождения" : kind === "early" ? " — уже со скидкой раннего бронирования" : ""}`,
   };
-  // Цены по ночам — стандартные; рядом с итогом со скидкой они бы и были разбивкой.
-  if (!discounted && nights > 1 && nights <= 5 && new Set(o.nights.map((n) => n.price)).size > 1) {
-    line.per_night = o.nights.map((n) => `${ddmm(n.date)} ${weekday(n.date)} — ${sum(n.price)}`).join("; ");
-  }
+  // Цен по ночам модели не даём (Роман, 16.12.2026: «короткий ответ, не перечислять
+  // каждое число»): с ними она писала «6 000 000 (26.12 — 2 200 000, 27.12 — …)».
+  // Итог — одной строкой; цена одной ночи — отдельным расчётом, если гость спросит.
   if (kidsAges.length) line.children = childrenNote(o.slug, adults, kidsAges, live, nights);
   line.prepay_50 = `${sum(now * stayRules.prepayShare)} сум`;
   // Сколько возьмёт онлайн-модуль: его ранний тариф, если он есть и действует.
@@ -933,7 +932,7 @@ export async function quoteFreeNights(input: { from?: string; to?: string; room?
   const out: Record<string, unknown> = {
     ok: true,
     period: `ночи с ${ddmm(res.from)} по ${ddmm(new Date(Date.parse(`${res.to}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10))}`,
-    note: "Даты — ночи заезда; «шт.» — сколько домиков свободно по шахматке; цена за ночь на 2 гостей, стандартный тариф. Цену с детьми и доп. гостями даст check_availability — спроси, сколько взрослых и есть ли дети (возраст).",
+    note: "Даты — ночи заезда; промежуток подряд свободных ночей называй одним промежутком, по одной дате не перечисляй; «осталось N шт.» — домиков мало, иначе число домиков не называй; цена за ночь на 2 гостей, стандартный тариф. Цену с детьми и доп. гостями даст check_availability — спроси, сколько взрослых и есть ли дети (возраст).",
   };
   for (const s of want) out[NAME[s]] = freeRanges(res.byType[s]);
   // Ночи, на которые движок не вернул ничего, — «свободных нет»; новогодние — пакет через администратора.

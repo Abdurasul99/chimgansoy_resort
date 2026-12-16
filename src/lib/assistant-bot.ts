@@ -1,4 +1,4 @@
-import { answerConcierge, normalizeHistory, type ChatMsg } from "@/lib/concierge";
+import { answerConcierge, asksParty, guestsStated, normalizeHistory, partyMatches, type ChatMsg } from "@/lib/concierge";
 import { withAiRoute } from "@/lib/ai-provider";
 import { DISCLAIMER_ANY, replyLanguage } from "@/lib/ai-context";
 import { toOldUzbek } from "@/lib/uz-alphabet";
@@ -12,13 +12,14 @@ import { journal, journalText, type JournalKind, type JournalWho } from "@/lib/a
 import type { BookingMeta } from "@/lib/stay-quote";
 import {
   adminOrderHtml,
-  agrees,
+  agreesLoose,
   amountText,
   chosenOption,
   BOOKING_COPY,
   cancelsBooking,
   datesText,
   guestSummary,
+  guestsText,
   isOrdersAccount,
   linkOrdersChat,
   ordersChatIds,
@@ -37,6 +38,7 @@ import {
   dropSiteLinks,
   legalLinks,
   offersBooking,
+  offTopic,
   type BookingDraft,
 } from "@/lib/assistant-booking";
 import {
@@ -259,6 +261,8 @@ const COPY = {
     cancel: `Чтобы отменить или перенести бронь, напишите об этом в официальный Telegram ${HANDLE} (кнопка ниже — текст уже подготовлен) или в WhatsApp ${PHONE}. Срок считается от момента отправки туда. Этот чат для отмены и переноса официальным каналом не является.`,
     draft: "Здравствуйте!",
     draftQuestion: "Вопрос:",
+    draftDates: "Даты:",
+    draftGuests: "Гостей:",
     draftCancel: "Здравствуйте! Хочу отменить или перенести бронь.\nИмя:\nДаты брони:",
     hello: "Здравствуйте{name}! Чем помочь? Подскажу свободные домики и цены, ресторан, тюбинг и дорогу, пришлю фото, видео и локацию.",
     thanks: "Пожалуйста! Будут вопросы — пишите.",
@@ -293,6 +297,8 @@ const COPY = {
     cancel: `Bronni bekor qiliş yoki köçiriş uçun bu haqda rasmiy Telegram ${HANDLE} ga (quyidagi tugma — matn tayyor) yoki WhatsApp ${PHONE} ga yozing. Muddat öşa yerga yuborilgan paytdan hisoblanadi. Bu çat bekor qiliş va köçiriş uçun rasmiy kanal emas.`,
     draft: "Assalomu alaykum!",
     draftQuestion: "Savol:",
+    draftDates: "Sanalar:",
+    draftGuests: "Mehmonlar:",
     draftCancel: "Assalomu alaykum! Bronni bekor qilmoqçi yoki köçirmoqçiman.\nIsm:\nBron sanalari:",
     hello: "Assalomu alaykum{name}! Qanday yordam kerak? Böş uyçalar va narxlar, restoran, tyubing va yöl haqida aytib beraman, rasmlar, video va lokatsiyani yuboraman.",
     thanks: "Arzimaydi! Savollar bölsa — yozing.",
@@ -327,6 +333,8 @@ const COPY = {
     cancel: `To cancel or reschedule, send it in writing to our official Telegram ${HANDLE} (button below — the text is ready) or to WhatsApp ${PHONE}. The deadline counts from the moment you send it there. This chat is not an official channel for cancellations.`,
     draft: "Hello!",
     draftQuestion: "Question:",
+    draftDates: "Dates:",
+    draftGuests: "Guests:",
     draftCancel: "Hello! I'd like to cancel or reschedule my booking.\nName:\nBooking dates:",
     hello: "Hello{name}! How can I help? Free cabins and prices, the restaurant, tubing, directions, photos, videos and our location.",
     thanks: "You're welcome! Any questions — just write.",
@@ -507,16 +515,28 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Ссылка в чат @chimgandarbaza с готовым черновиком. Черновик — на языке
  * гостя: приветствие и его последний вопрос (или шаблон отмены).
  */
-export function adminLink(lang: Lang, question?: string, opts: { cancel?: boolean } = {}): string {
+/**
+ * Даты и состав в черновике администратору (Роман, 16.12.2026: «даты и
+ * количество персон — главная информация для перевода на менеджера»). Был
+ * расчёт — вписаны из него; не было — пустые строки «Даты:», «Гостей:», чтобы
+ * гость дописал. undefined — без этих строк.
+ */
+export type DraftStay = { dates: string; guests: string } | null;
+
+export function adminLink(lang: Lang, question?: string, opts: { cancel?: boolean; stay?: DraftStay } = {}): string {
   const q = question?.trim().replace(/\s+/g, " ") ?? "";
   const clipped = q.length > DRAFT_QUESTION_MAX ? `${q.slice(0, DRAFT_QUESTION_MAX).replace(/\s+\S*$/, "")}…` : q;
+  const stay =
+    opts.stay === undefined
+      ? []
+      : [`${copy(lang, "draftDates")} ${opts.stay?.dates ?? ""}`.trim(), `${copy(lang, "draftGuests")} ${opts.stay?.guests ?? ""}`.trim()];
   const draft = opts.cancel
     ? copy(lang, "draftCancel")
-    : [copy(lang, "draft"), clipped ? `${copy(lang, "draftQuestion")} ${clipped}` : ""].filter(Boolean).join("\n");
+    : [copy(lang, "draft"), ...stay, clipped ? `${copy(lang, "draftQuestion")} ${clipped}` : ""].filter(Boolean).join("\n");
   return `${contacts.telegram}?text=${encodeURIComponent(draft)}`;
 }
 
-function adminKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean } = {}) {
+function adminKeyboard(lang: Lang, question?: string, opts: { cancel?: boolean; stay?: DraftStay } = {}) {
   return { inline_keyboard: [[{ text: copy(lang, "button"), url: adminLink(lang, question, opts) }]] };
 }
 
@@ -642,7 +662,7 @@ export const MANAGER_NOTE =
   "- Шале — на 4 гостей; на двоих — глэмпинг (A-frame) или юрта. Просят «шале на двоих» — назови цену шале и вариант на двоих.\n" +
   "- Номер карты и реквизиты не называй и не придумывай: их даёт администратор после заявки. Гость пишет, что оплатит позже или частями, — прими заявку, оплату подтвердит администратор.\n" +
   "- Даты списком («16 17 18», «12-13 с ночёвкой») гости называют НОЧАМИ: 16, 17, 18 — три ночи, выезд 19-го. «С 20 до 23 декабря» — выезд 23-го. В ответе назови даты заезда и выезда — гость поправит, если понял иначе.\n" +
-  "- Цена — итог за все ночи и для скольких гостей: «3 ночи — <итог> сум, 6 гостей». Ночи по разной цене — по ночам: «12.12 — <цена>, 13.12 — <цена>». Цены — только из расчёта check_availability.\n" +
+  "- Цена — итог за все ночи и для скольких гостей: «3 ночи — <итог> сум, 6 гостей». Даты по одной не перечисляй — ни свободные, ни цены по ночам (Роман, 16.12.2026). Цены — только из расчёта check_availability.\n" +
   "- Гостей больше базовой вместимости — дополнительное место: матрас, его приносят в домик; доплата за место — по правилам.\n" +
   "- «Не холодно зимой?» — «Тепло»: в шале тёплый пол, в глэмпинге обогрев.\n" +
   "- «Что показать при заезде?» — на ресепшене достаточно назвать имя и фамилию: оформят и проводят до домика.\n" +
@@ -703,8 +723,11 @@ type ChatState = {
   videosSent?: PhotoSet[];
   /** Бот уже поздоровался (/start, «привет») — ИИ второй раз не здоровается. */
   greetedAt: number;
-  /** Последний расчёт с ценами — по нему гость оставляет заявку. */
-  quote?: { meta: BookingMeta; at: number };
+  /**
+   * Последний расчёт с ценами — по нему гость оставляет заявку. party — гость
+   * сам назвал состав (и он совпал с расчётом): без этого заявку не берём.
+   */
+  quote?: { meta: BookingMeta; at: number; party: boolean };
   /** Под последним ответом было «Хотите, приму заявку на бронь?» — ждём «да». */
   bookOfferAt: number;
   /** Анкета заявки: пока она открыта, сообщения гостя не идут к ИИ. */
@@ -1188,11 +1211,18 @@ const TO_ADMIN_EVENT = {
   limit: `⚠️ Больше ${MAX_ANSWERS_PER_HOUR} вопросов за час — бот дал контакты администратора`,
 } as const;
 
+/** Даты и состав для черновика администратору — из свежего расчёта, иначе пустые строки. */
+function draftStay(s: ChatState): DraftStay {
+  const q = s.quote && Date.now() - s.quote.at < HISTORY_TTL_MS ? s.quote : undefined;
+  // Состав гость не называл — «Гостей:» пустой: допишет сам.
+  return q ? { dates: datesText(q.meta, s.lang), guests: q.party ? guestsText(q.meta, s.lang) : "" } : null;
+}
+
 async function toAdmin(chatId: number, key: "handover" | "aiFailed" | "limit"): Promise<void> {
   const s = chat(chatId);
   logBot(chatId, TO_ADMIN_EVENT[key], "handover", "event");
   const parts = [copy(s.lang, key), copy(s.lang, "urgent")];
-  await send(chatId, esc(parts.filter(Boolean).join("\n")), adminKeyboard(s.lang, s.question));
+  await send(chatId, esc(parts.filter(Boolean).join("\n")), adminKeyboard(s.lang, s.question, { stay: draftStay(s) }));
 }
 
 /**
@@ -1273,11 +1303,18 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   const page = { text: redirects.text, removed: site.removed || redirects.removed, booking: site.booking || redirects.booking };
   // Ответ с ценой — под ним предложение заявки от бота; такое же предложение
   // модели над ним — повтор (проверка 10.12.2026), его убираем.
-  const bookOffer = !cancel && Boolean(out.booking);
+  //
+  // Заявку — только когда гость сам назвал, сколько их (Роман, 16.12.2026: даты и
+  // число гостей — главное для менеджера). Расчёт «на двоих по умолчанию» —
+  // цена для ориентира, а под ней вопрос о составе вместо кнопки заявки.
+  const partyOk = Boolean(out.booking) && confirmsParty(history, out.booking!);
+  const bookOffer = !cancel && partyOk;
   const body = page.text || (page.booking ? BOOKING_COPY[s.lang].bookHint : copy(s.lang, "askAgain"));
-  const reply = bookOffer ? dropModelBookingOffer(body) : body;
+  const reply = out.booking && !cancel ? dropModelBookingOffer(body) : body;
+  const askParty = !cancel && Boolean(out.booking) && !partyOk && !asksParty(reply);
   if (page.removed) console.log(`[assistant-bot] chat ${chatId}: из ответа убрана отсылка на сайт или к контактам`);
-  s.history = normalizeHistory([...history, { role: "assistant", content: reply }]);
+  // Свой вопрос о составе — тоже в историю: «3» в ответ на него — это число гостей.
+  s.history = normalizeHistory([...history, { role: "assistant", content: askParty ? `${reply}\n\n${BOOKING_COPY[s.lang].askParty}` : reply }]);
   s.at = Date.now();
 
   // Фото не на кнопке, а словами (владелец, 08.12.2026: «он должен сам
@@ -1285,20 +1322,25 @@ async function answer(chatId: number, text: string, current: () => boolean, opts
   // раз в PHOTO_OFFER_EVERY_MS и пока фото в этом чате не отправлялись.
   // Ответ с ценами — предложение заявки на бронь (владелец, 09.12.2026); оно
   // главнее предложения фото: «да» в ответ одно.
-  if (out.booking) s.quote = { meta: out.booking, at: s.at };
+  // Новый расчёт заменяет прежний, даже без состава: иначе «хочу забронировать»
+  // открыло бы анкету на даты, о которых гость уже не говорит. Расчёт без
+  // состава становится годным, когда гость назвал состав и он совпал с расчётом
+  // («2 взрослых» под ценой «на двоих» — модель может не пересчитывать).
+  if (out.booking) s.quote = { meta: out.booking, at: s.at, party: partyOk };
+  else if (s.quote && !s.quote.party && confirmsParty(history, s.quote.meta)) s.quote.party = true;
   // Цена посчитана раньше, а модель сама спросила «Готовы подтвердить
   // бронирование?» — «да» на это тоже ведёт в заявку (проверка 10.12.2026:
   // уходило консьержу). Своё предложение заявки не дописываем — вопрос уже есть.
-  const quoteFresh = Boolean(s.quote) && s.at - s.quote!.at < HISTORY_TTL_MS;
+  const quoteFresh = Boolean(s.quote?.party) && s.at - s.quote!.at < HISTORY_TTL_MS;
   const modelOffer = !cancel && !bookOffer && quoteFresh && offersBooking(reply);
   if (bookOffer || modelOffer) s.bookOfferAt = s.at;
   const offerSets =
-    !bookOffer && !modelOffer && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS
+    !bookOffer && !modelOffer && !askParty && !cancel && opts.offer && !s.photosSent && s.at - s.offeredAt > PHOTO_OFFER_EVERY_MS
       ? photoOffer(reply)
       : [];
   // Вырезали «бронируйте на сайте», а цен в ответе нет — как оставить заявку здесь.
   const hint = !bookOffer && !modelOffer && !cancel && page.booking && page.text ? `\n\n${esc(BOOKING_COPY[s.lang].bookHint)}` : "";
-  let offer = bookOffer ? `\n\n${esc(BOOKING_COPY[s.lang].offer)}` : hint;
+  let offer = bookOffer ? `\n\n${esc(BOOKING_COPY[s.lang].offer)}` : askParty ? `\n\n${esc(BOOKING_COPY[s.lang].askParty)}` : hint;
   if (offerSets.length) {
     offer = `\n\n${esc(copy(s.lang, offerSets[0] === "restaurant" ? "offerRestaurant" : "offerCabins"))}`;
     s.offer = { sets: offerSets, at: s.at };
@@ -1332,7 +1374,7 @@ async function onMessage(m: TgMessage): Promise<void> {
     // Фото, голосовое, стикер: ИИ их не прочтёт — подсказка и кнопка к администратору.
     if (Date.now() - s.nonTextAt > NON_TEXT_NOTE_EVERY_MS) {
       s.nonTextAt = Date.now();
-      await send(chatId, esc(copy(s.lang, "nonText")), adminKeyboard(s.lang, s.question));
+      await send(chatId, esc(copy(s.lang, "nonText")), adminKeyboard(s.lang, s.question, { stay: draftStay(s) }));
     }
     return;
   }
@@ -1392,10 +1434,19 @@ async function respond(chatId: number, text: string, from: TgUser | undefined, c
   // «Да» на «Хотите, приму заявку на бронь?» или «хочу забронировать» после
   // расчёта — анкета заявки (код, без ИИ). Без свежего расчёта — к консьержу:
   // он спросит даты и посчитает.
-  const quoteFresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
+  const recentQuote = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
   const yesToBooking = bookOfferAt > 0 && Date.now() - bookOfferAt < PHOTO_OFFER_TTL_MS && acceptsBookingOffer(view);
-  if (quoteFresh && (yesToBooking || wantsToBook(view))) {
-    await startBooking(chatId, view);
+  if (recentQuote && (yesToBooking || wantsToBook(view))) {
+    // «Хочу забронировать, нас двое» — состав в том же сообщении.
+    if (!s.quote!.party && confirmsParty([...s.history, { role: "user", content: view }], s.quote!.meta)) s.quote!.party = true;
+    if (s.quote!.party) {
+      await startBooking(chatId, view);
+      return true;
+    }
+    // Состав не назван — сначала он, без ИИ (Роман, 16.12.2026).
+    s.history = normalizeHistory([...s.history, { role: "user", content: text }, { role: "assistant", content: BOOKING_COPY[s.lang].askParty }]);
+    s.at = Date.now();
+    await send(chatId, esc(BOOKING_COPY[s.lang].askParty));
     return true;
   }
   if (offer && Date.now() - offer.at < PHOTO_OFFER_TTL_MS && saysYes(view)) {
@@ -1459,13 +1510,25 @@ async function startBooking(chatId: number, text: string): Promise<void> {
   await askStep(chatId);
 }
 
+/** Гость назвал состав, и он совпадает с расчётом (дети с возрастом — уже в расчёте). */
+function confirmsParty(history: ChatMsg[], meta: BookingMeta): boolean {
+  return guestsStated(history, meta.kids.length) && partyMatches(history, meta);
+}
+
+/** Первый шаг анкеты начинается с дат и состава — гость сразу видит, на что заявка. */
+function introLine(d: BookingDraft, lang: Lang): string {
+  if (d.introShown) return "";
+  d.introShown = true;
+  return `${BOOKING_COPY[lang].forDates(datesText(d.meta, lang), guestsText(d.meta, lang))}\n\n`;
+}
+
 /** Вопрос текущего шага анкеты. */
 async function askStep(chatId: number): Promise<void> {
   const s = chat(chatId);
   const d = s.booking!;
   const c = BOOKING_COPY[s.lang];
   if (d.step === "room") {
-    return send(chatId, esc(c.chooseRoom), {
+    return send(chatId, esc(`${introLine(d, s.lang)}${c.chooseRoom}`), {
       inline_keyboard: [
         ...d.meta.options.map((o, i) => [{ text: `${roomLabel(o, s.lang)} — ${amountText(o, s.lang)}`, callback_data: `bk:o:${i}` }]),
         [{ text: c.cancelBtn, callback_data: "bk:x" }],
@@ -1474,7 +1537,7 @@ async function askStep(chatId: number): Promise<void> {
   }
   if (d.step === "consent") {
     // Сначала оплата и согласие — потом данные (владелец: «дать информацию об оплате в этот момент»).
-    return send(chatId, toTelegramHtml(`${paymentInfo(d.option!, s.lang, d.meta)}\n\n${c.consent()}`), {
+    return send(chatId, toTelegramHtml(`${introLine(d, s.lang)}${paymentInfo(d.option!, s.lang, d.meta)}\n\n${c.consent()}`), {
       inline_keyboard: [[{ text: c.agree, callback_data: "bk:ok" }], [{ text: c.cancelBtn, callback_data: "bk:x" }]],
     });
   }
@@ -1507,13 +1570,36 @@ async function cancelBooking(chatId: number): Promise<void> {
 async function agree(chatId: number): Promise<void> {
   const d = chat(chatId).booking!;
   d.consentAt = tashkentStamp();
-  d.step = "name";
+  // Сменил домик посреди анкеты — уже введённое не спрашиваем заново.
+  d.step = !d.name ? "name" : !d.phone ? "phone" : d.email === undefined ? "email" : "confirm";
+  await askStep(chatId);
+}
+
+/**
+ * Вопрос посреди анкеты — консьержу; потом анкета с того же шага. Новый расчёт
+ * в ответе (гость назвал другие даты или состав) — старая анкета закрыта: под
+ * ответом уже своё предложение заявки по новому расчёту.
+ */
+async function midFormQuestion(chatId: number, text: string): Promise<void> {
+  const s = chat(chatId);
+  const d = s.booking!;
+  const before = s.quote;
+  s.booking = undefined;
+  await answer(chatId, text, () => true, { offer: false, view: latinView(text) });
+  if (s.quote !== before) {
+    console.log(`[assistant-bot] chat ${chatId}: посреди анкеты новый расчёт — анкета закрыта`);
+    return;
+  }
+  d.at = Date.now();
+  s.booking = d;
+  await send(chatId, esc(BOOKING_COPY[s.lang].backToForm));
   await askStep(chatId);
 }
 
 /**
  * Ответ гостя на шаг анкеты — текстом или контактом. Без ИИ, без истории
  * разговора и без строки «Q … | A …» в журнале: здесь его личные данные.
+ * Вопрос не по шагу («а завтрак входит?») — консьержу (midFormQuestion).
  */
 async function bookingInput(chatId: number, text: string, from?: TgUser): Promise<void> {
   const s = chat(chatId);
@@ -1521,34 +1607,72 @@ async function bookingInput(chatId: number, text: string, from?: TgUser): Promis
   const c = BOOKING_COPY[s.lang];
   // Команды («бекор», «ха») — латиницей; ФИО, телефон и почту — как написал гость.
   const view = latinView(text);
-  if (cancelsBooking(view)) return cancelBooking(chatId);
   d.at = Date.now();
+  // «Почты нет», «потом», «не хочу» на шаге почты — это «без почты», а не выход из анкеты.
+  if (d.step === "email") {
+    const email = parseEmail(text);
+    if (email !== null) {
+      d.email = email;
+      d.step = "confirm";
+      return askStep(chatId);
+    }
+  }
+  if (cancelsBooking(view)) return cancelBooking(chatId);
+  // «Позовите администратора» посреди анкеты — к человеку (раньше уходило в ФИО).
+  if (wantsHuman(view)) {
+    s.booking = undefined;
+    return toAdmin(chatId, "handover");
+  }
   // «Документы», «пришлите оферту» — ссылки на правовые документы, и тот же шаг заново.
   if (d.step !== "name" && asksLegalLink(view)) {
     await send(chatId, toTelegramHtml(`${c.legalIntro}\n${legalLinks(s.lang)}`));
     return askStep(chatId);
   }
+  // «Лучше юрту» посреди анкеты — другой домик из того же расчёта: снова его оплата и согласие.
+  if (d.step !== "room" && d.step !== "confirm" && text.length <= 40 && !text.includes("?")) {
+    const other = chosenOption([text], d.meta.options);
+    if (other && other !== d.option) {
+      d.option = other;
+      d.step = "consent";
+      d.consentAt = undefined;
+      return askStep(chatId);
+    }
+  }
+  // На последнем шаге вопрос — только с «?»: «приедем поздно, около 22:00» — комментарий.
+  const question = d.step === "confirm" ? text.includes("?") : offTopic(view) || (d.step === "name" && /\d/.test(text) && /\p{L}/u.test(text));
   if (d.step === "name") {
-    const name = parseName(text);
-    if (!name) return send(chatId, esc(c.badName));
+    const name = question ? null : parseName(text);
+    if (!name) return question ? midFormQuestion(chatId, text) : send(chatId, esc(c.badName));
     d.name = name;
     d.step = "phone";
   } else if (d.step === "phone") {
     const phone = parsePhone(text);
-    if (!phone) return send(chatId, esc(c.badPhone));
+    if (!phone) return question ? midFormQuestion(chatId, text) : send(chatId, esc(c.badPhone));
     d.phone = phone;
     d.step = "email";
   } else if (d.step === "email") {
-    const email = parseEmail(text);
-    if (email === null) return send(chatId, esc(c.badEmail));
-    d.email = email;
-    d.step = "confirm";
-  } else if (d.step === "consent" && agrees(view)) {
-    return agree(chatId);
-  } else if (d.step === "confirm" && agrees(view)) {
-    return submitBooking(chatId, from);
-  } else {
+    // Почта и «без почты» разобраны выше.
+    return question ? midFormQuestion(chatId, text) : send(chatId, esc(c.badEmail));
+  } else if (d.step === "room") {
+    // «Шале» словами вместо кнопки.
+    const picked = chosenOption([text], d.meta.options);
+    if (picked) {
+      d.option = picked;
+      d.step = "consent";
+    } else if (question) {
+      return midFormQuestion(chatId, text);
+    } else {
+      await send(chatId, esc(c.finishFirst));
+    }
+  } else if (d.step === "consent") {
+    if (agreesLoose(view)) return agree(chatId);
+    if (question) return midFormQuestion(chatId, text);
     await send(chatId, esc(c.finishFirst));
+  } else if (d.step === "confirm") {
+    if (agreesLoose(view)) return submitBooking(chatId, from);
+    if (question) return midFormQuestion(chatId, text);
+    // Всё остальное на последнем шаге — комментарий администратору (Роман, 16.12.2026).
+    d.comment = text.replace(/\s+/g, " ").trim().slice(0, 500);
   }
   await askStep(chatId);
 }
@@ -1612,7 +1736,7 @@ async function submitBooking(chatId: number, from?: TgUser): Promise<void> {
   );
   if (!directOk && !group.telegramOk) {
     s.booking = d;
-    await send(chatId, esc(c.failed), adminKeyboard(lang, s.question));
+    await send(chatId, esc(c.failed), adminKeyboard(lang, s.question, { stay: { dates: datesText(d.meta, lang), guests: guestsText(d.meta, lang) } }));
     return;
   }
   s.quote = undefined;
@@ -1654,7 +1778,7 @@ async function offerAnswer(chatId: number, yes: boolean, messageId?: number): Pr
   s.bookOfferAt = 0;
   if (!yes) return send(chatId, esc(c.offerDeclined));
   if (bookingActive(s)) return askStep(chatId);
-  const fresh = Boolean(s.quote) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
+  const fresh = Boolean(s.quote?.party) && Date.now() - s.quote!.at < HISTORY_TTL_MS;
   if (!fresh) return send(chatId, esc(c.offerStale));
   await startBooking(chatId, "");
 }

@@ -39,6 +39,7 @@ import {
   type AssistantUpdate,
 } from "@/lib/assistant-bot";
 import { venueFacts } from "@/lib/venue-facts";
+import { guestsStated, partyMatches } from "@/lib/concierge";
 
 const GUEST = 5550001;
 
@@ -65,6 +66,8 @@ const button = (c: Call) => keys(c).find((b) => b.url?.startsWith("https://t.me/
 const callbacks = (c: Call) => keys(c).map((b) => b.callback_data).filter(Boolean);
 /** Черновик, который увидит администратор: из ?text= ссылки кнопки. */
 const draftOf = (url: string) => decodeURIComponent(url.split("?text=")[1]);
+/** Первая строка анкеты — даты и состав (16.12.2026); где проверяется шаг анкеты, её срезаем. */
+const INTRO = /^(Заявка|Ariza|Ариза|Request): 📅[^\n]*\n\n/;
 
 beforeEach(() => {
   process.env.TELEGRAM_ASSISTANT_BOT_TOKEN = "123:test";
@@ -304,7 +307,8 @@ describe("чат с ботом", () => {
     await handleAssistantUpdate(msg("Administrator bilan bog'lanmoqchiman", { from: { id: GUEST, language_code: "uz" } }));
     const b = button(sent().at(-1)!);
     expect(b.text).toBe("👤 Administratorga yoziş");
-    expect(draftOf(b.url!)).toMatch(/^Assalomu alaykum!\nSavol: /);
+    // Даты и состав — главное для менеджера (Роман, 16.12.2026): расчёта не было — пустые строки, гость допишет.
+    expect(draftOf(b.url!)).toMatch(/^Assalomu alaykum!\nSanalar:\nMehmonlar:\nSavol: /);
   });
 
   it("ИИ занят — одна повторная попытка, гость получает ответ, а не отказ", async () => {
@@ -649,7 +653,8 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
         message: { message_id: 2, chat: { id: GUEST, type: "private" } },
       },
     });
-  const last = () => String(sent().at(-1)!.body.text);
+  const raw = () => String(sent().at(-1)!.body.text);
+  const last = () => raw().replace(INTRO, "");
   const to = (chatId: number | string) => sent().filter((c) => String(c.body.chat_id) === String(chatId));
 
   beforeEach(() => {
@@ -677,7 +682,8 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     expect(last()).not.toMatch(/фото/);
 
     await handleAssistantUpdate(msg("да"));
-    expect(last()).toBe("Какой домик бронируем? 👇");
+    // Анкета начинается с дат и состава — гость сразу видит, на что заявка.
+    expect(raw()).toBe("Заявка: 📅 20.12.2026 → 21.12.2026, 1 ночь · 👥 2 взр., дети: 6 лет\n\nКакой домик бронируем? 👇");
     expect(callbacks(sent().at(-1)!)).toEqual(["bk:o:0", "bk:o:1", "bk:x"]);
     expect(keys(sent().at(-1)!)[1].text).toBe("Шале — 3 400 000 сум");
 
@@ -707,14 +713,17 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     expect(last()).toMatch(/^Не похоже на почту/);
     await handleAssistantUpdate(msg("Aziz@Mail.uz"));
     expect(last()).toBe(
-      "Проверьте заявку:\n🏡 Шале — 3 400 000 сум\n📅 20.12.2026 → 21.12.2026, 1 ночь\n👥 2 взр., дети: 6 лет\n👤 Каримов Азиз Бахтиёрович\n📞 +998901234567\n✉️ aziz@mail.uz\n\nВсё верно?",
+      "Проверьте заявку:\n🏡 Шале — 3 400 000 сум\n📅 20.12.2026 → 21.12.2026, 1 ночь\n👥 2 взр., дети: 6 лет\n👤 Каримов Азиз Бахтиёрович\n📞 +998901234567\n✉️ aziz@mail.uz\n\nВсё верно?\n\nМожно добавить комментарий для администратора — время приезда, пожелания — одним сообщением.",
     );
+    // Комментарий гостя администратору (Роман, 16.12.2026) — одним сообщением на последнем шаге.
+    await handleAssistantUpdate(msg("Приедем поздно, около 22:00. Пока смотрим, но скорее всего берём"));
+    expect(last()).toMatch(/✉️ aziz@mail\.uz\n💬 Комментарий: Приедем поздно, около 22:00\. Пока смотрим, но скорее всего берём\n\nВсё верно\?$/);
 
     await press("bk:send");
     const order = String(to(ORDERS_CHAT).at(-1)!.body.text);
     expect(order).toMatch(/^📝 <b>Заявка на бронь — из Telegram-бота<\/b>\nПросим подтвердить бронь и получение оплаты на сумму <b>3 400 000 сум<\/b>/);
     expect(order).toMatch(/💳 К оплате: 3 400 000 сум, предоплата 50% — 1 700 000 сум, остаток при заселении/);
-    expect(order).toMatch(/👤 Каримов Азиз Бахтиёрович\n📞 \+998901234567\n✉️ aziz@mail\.uz\n💬 Telegram: @aziz_k/);
+    expect(order).toMatch(/👤 Каримов Азиз Бахтиёрович\n📞 \+998901234567\n✉️ aziz@mail\.uz\n🗒 Комментарий гостя: Приедем поздно, около 22:00\. Пока смотрим, но скорее всего берём\n💬 Telegram: @aziz_k/);
     expect(order).toMatch(/✅ Согласие на обработку персональных данных и с офертой: \d\d\.\d\d\.\d{4} \d\d:\d\d \(Ташкент\)/);
     // Копия — в группу заявок, как все заявки сайта.
     expect(String(to(GROUP).at(-1)!.body.text)).toBe(order);
@@ -737,7 +746,7 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
   });
 
   it("«отмена» посреди анкеты — выходим, дальше снова консьерж; «хочу забронировать» без расчёта — к консьержу", async () => {
-    await handleAssistantUpdate(msg("хочу забронировать"));
+    await handleAssistantUpdate(msg("хочу забронировать, нас двое и ребёнок 6 лет"));
     expect(answerConcierge).toHaveBeenCalledTimes(1);
     await handleAssistantUpdate(msg("хочу забронировать"));
     expect(last()).toBe("Какой домик бронируем? 👇");
@@ -752,7 +761,7 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
   it("основной аккаунт не подключён и группы нет — гость не остаётся с «отправлено»", async () => {
     delete process.env.TELEGRAM_ADMIN_CHAT_ID;
     answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум.", booking: { ...META, options: [META.options[1]] } });
-    await handleAssistantUpdate(msg("шале на 20 декабря?"));
+    await handleAssistantUpdate(msg("шале на 20 декабря? нас двое и ребёнок 6 лет"));
     await handleAssistantUpdate(msg("да"));
     // Один вариант — сразу оплата и согласие, без выбора домика.
     expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум/);
@@ -790,20 +799,20 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
     });
 
     it("домик назван в самом «да» — «да, давайте шале»", async () => {
-      await handleAssistantUpdate(msg("что свободно на 20 декабря?"));
+      await handleAssistantUpdate(msg("что свободно на 20 декабря? нас двое"));
       await handleAssistantUpdate(msg("да, давайте шале"));
       expect(last()).toMatch(/^💳 Оплата: Шале — 3 700 000 сум/);
     });
 
     it("последний названный домик главнее: спросил юрту, потом «а глэмпинг?»", async () => {
-      await handleAssistantUpdate(msg("юрта на 20 декабря"));
+      await handleAssistantUpdate(msg("юрта на 20 декабря, нас двое"));
       await handleAssistantUpdate(msg("а глэмпинг сколько?"));
       await handleAssistantUpdate(msg("да"));
       expect(last()).toMatch(/^💳 Оплата: Глэмпинг A-frame — 1 850 000 сум/);
     });
 
     it("назвал два домика или ни одного — выбор кнопками", async () => {
-      await handleAssistantUpdate(msg("юрта или шале — что лучше на 20 декабря?"));
+      await handleAssistantUpdate(msg("юрта или шале — что лучше на 20 декабря? Нас двое."));
       await handleAssistantUpdate(msg("да"));
       expect(last()).toBe("Какой домик бронируем? 👇");
       expect(callbacks(sent().at(-1)!)).toEqual(["bk:o:0", "bk:o:1", "bk:o:2", "bk:x"]);
@@ -816,7 +825,7 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
           "Юрта — 2 050 000 сум за ночь.\n\nПредоплата 50% — 1 025 000 сум.\n\nГотовы оформить бронь? Сейчас откроется форма для внесения ваших данных.",
         booking: THREE,
       });
-      await handleAssistantUpdate(msg("юрта на 20 декабря"));
+      await handleAssistantUpdate(msg("юрта на 20 декабря, 2 взрослых"));
       expect(last()).toBe(
         "Юрта — 2 050 000 сум за ночь.\n\nПредоплата 50% — 1 025 000 сум.\n\n📝 Оставить заявку на бронь? Администратор свяжется с вами и подтвердит бронь и оплату.",
       );
@@ -835,7 +844,7 @@ describe("заявка на бронь (владелец, 09.12.2026)", () => {
   it("узбекский гость — анкета новой латиницей", async () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: { ...META, options: [META.options[1]] } });
     const uz = (text: string) => handleAssistantUpdate(msg(text, { from: { id: GUEST, language_code: "uz" } }));
-    await uz("20-dekabrga şale bormi?");
+    await uz("20-dekabrga şale bormi? 2 katta va 6 yoşli bola");
     expect(last()).toMatch(/📝 Bronga ariza qoldirasizmi\?/);
     await uz("ha");
     expect(last()).toMatch(/^💳 Tölov: Şale — 3 400 000 söm\. Oldindan tölov 50% — 1 700 000 söm/);
@@ -924,7 +933,7 @@ describe("Telegram — справочная, а не путь на сайт (в�
     guestsRu: "2 взр.",
     options: [{ slug: "cottage" as const, houses: 1, amount: 3_400_000, approx: false, package: false }],
   };
-  const last = () => String(sent().at(-1)!.body.text);
+  const last = () => String(sent().at(-1)!.body.text).replace(INTRO, "");
 
   it("прод: цены → «да примите заявку» — анкета, а не «оформите через наш сайт»; ссылки на бронь в ответе нет", async () => {
     answerConcierge.mockResolvedValueOnce({
@@ -933,7 +942,7 @@ describe("Telegram — справочная, а не путь на сайт (в�
       reply:
         "Да, свободно 😊\n• Шале — 3 400 000 сум за 1 ночь\n\nДля бронирования перейдите на страницу онлайн‑бронирования: [страница бронирования](https://chimgandarbaza.uz/ru/bron).\n\nДля полного уточнения можете позвонить на номер [+998 70 176 00 11](tel:+998701760011)",
     });
-    await handleAssistantUpdate(msg("Есть шале на 20 декабря?"));
+    await handleAssistantUpdate(msg("Есть шале на 20 декабря? Нас двое"));
     expect(last()).not.toMatch(/бронирования|chimgandarbaza\.uz/);
     // Строка владельца — в Telegram номером без пробелов и с официальным Telegram (владелец, 12.12.2026).
     expect(last()).toMatch(/^Да, свободно 😊\n• Шале — 3 400 000 сум за 1 ночь\n\nУточнить можно по телефону \+998701760011 или в Telegram @chimgandarbaza\n/);
@@ -1030,7 +1039,7 @@ describe("без «оформите заявку у @chimgandarbaza / звони
       },
       reply: `Шале — 3 400 000 сум за 1 ночь.\n\nДля уточнения деталей и оформления заявки можете написать в Telegram @chimgandarbaza или позвонить по номеру +998 70 176 00 11.\n\n${OWNER}`,
     });
-    await handleAssistantUpdate(msg("Шале на 20 декабря?"));
+    await handleAssistantUpdate(msg("Шале на 20 декабря? Нас двое."));
     const text = String(sent().at(-1)!.body.text);
     // Отсылка модели «напишите @chimgandarbaza для заявки» вырезана; Telegram — только
     // в строке владельца, номер — один раз и без пробелов.
@@ -1057,7 +1066,7 @@ describe("проверка владельца 12.12.2026: язык, алфави
     handleAssistantUpdate({
       callback_query: { id: "q", from: { id: GUEST }, data, message: { message_id: 9, chat: { id: GUEST, type: "private" } } },
     });
-  const last = () => String(sent().at(-1)!.body.text);
+  const last = () => String(sent().at(-1)!.body.text).replace(INTRO, "");
 
   it("«узбеча гапир» — узбекский кириллицей: приветствие и ответы кириллицей, «ха» не сбивает язык", async () => {
     // Гость пишет без ў қ ғ ҳ — бот так же (как менеджер, переписки 11–12.12.2026).
@@ -1073,7 +1082,7 @@ describe("проверка владельца 12.12.2026: язык, алфави
       reply: "Ertaga şale böş, keça — 3 400 000 söm.\n\nTöliq ma’lumot uçun [+998 70 176 00 11](tel:+998701760011) raqamiga qönğiroq qilişingiz mumkin",
       booking: META,
     });
-    await handleAssistantUpdate(msg("Эртага шале борми?", ru));
+    await handleAssistantUpdate(msg("Эртага шале борми? 2 кишимиз", ru));
     // Модель пишет латиницей, бот решает язык сам.
     expect(answerConcierge.mock.calls[0][2]).toMatchObject({ lang: "uz", uzScript: "latn" });
     expect(last()).toMatch(/^Эртага шале буш, кеча — 3 400 000 сум\.\n\nАниклаштириш учун: \+998701760011 ёки Телеграм @chimgandarbaza/);
@@ -1103,8 +1112,8 @@ describe("проверка владельца 12.12.2026: язык, алфави
     answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: META });
     await handleAssistantUpdate(msg("Salom, 20-dekabrga şale bormi?", ru));
     // «2 kattalar 1 bola» у гостя с русским Telegram раньше становилось английским.
-    answerConcierge.mockResolvedValue({ ok: true, reply: "2 katta va 1 bola uçun şale — 3 400 000 söm.", booking: META });
-    await handleAssistantUpdate(msg("2 kattalar 1 bola", ru));
+    answerConcierge.mockResolvedValue({ ok: true, reply: "2 katta va 1 bola uçun şale — 3 400 000 söm.", booking: { ...META, kids: [6] } });
+    await handleAssistantUpdate(msg("2 kattalar 1 bola 6 yoşda", ru));
     expect(answerConcierge.mock.calls[1][2]).toMatchObject({ lang: "uz" });
     expect(last()).toMatch(/📝 Bronga ariza qoldirasizmi\?/);
     expect(last()).not.toMatch(/[а-яё]|Leave a booking|Shall I/i);
@@ -1112,7 +1121,7 @@ describe("проверка владельца 12.12.2026: язык, алфави
 
   it("непонятная латиница в начале разговора — язык выбирает модель, тексты бота — под её ответ", async () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "Yes, the chalet is free — 3 400 000 UZS.", booking: META });
-    await handleAssistantUpdate(msg("chalet 20.12?", { from: { id: GUEST, language_code: "ru" } }));
+    await handleAssistantUpdate(msg("chalet 20.12? 2 pax", { from: { id: GUEST, language_code: "ru" } }));
     expect(answerConcierge.mock.calls[0][2]).not.toHaveProperty("lang");
     expect(last()).toMatch(/📝 Leave a booking request\?/);
   });
@@ -1344,5 +1353,213 @@ describe("инструменты менеджера: видео, точка на
       await handleAssistantUpdate(msg(q));
       expect(venue(), q).toBe(false);
     }
+  });
+});
+
+describe("непоследовательный гость (Роман, 16.12.2026: «путь может ломать логику людей — нужно тестить»)", () => {
+  const META = {
+    checkin: "2026-12-20",
+    checkout: "2026-12-21",
+    nights: 1,
+    adults: 2,
+    kids: [] as number[],
+    guestsRu: "2 взр.",
+    options: [
+      { slug: "glamping" as const, houses: 1, amount: 1_700_000, approx: false, package: false },
+      { slug: "yurt" as const, houses: 1, amount: 1_900_000, approx: false, package: false },
+      { slug: "cottage" as const, houses: 1, amount: 3_400_000, approx: false, package: false },
+    ],
+  };
+  const press = (data: string) =>
+    handleAssistantUpdate({
+      callback_query: { id: "q", from: { id: GUEST, first_name: "Азиз" }, data, message: { message_id: 2, chat: { id: GUEST, type: "private" } } },
+    });
+  const texts = () => sent().map((c) => String(c.body.text));
+  const last = () => String(sent().at(-1)!.body.text).replace(INTRO, "");
+  /** Расчёт с составом → «да» → шале → «Согласен»: анкета на шаге ФИО. */
+  async function toNameStep() {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Свободно: глэмпинг — 1 700 000, юрта — 1 900 000, шале — 3 400 000 сум.", booking: META });
+    await handleAssistantUpdate(msg("Что свободно на 20 декабря? Нас двое"));
+    await handleAssistantUpdate(msg("да"));
+    await press("bk:o:2");
+    await press("bk:ok");
+    expect(last()).toBe("Напишите, пожалуйста, ФИО — как в паспорте.");
+  }
+
+  beforeEach(() => {
+    process.env.TELEGRAM_STAFF_BOT_TOKEN = "456:staff";
+    process.env.TELEGRAM_ADMIN_CHAT_ID = "-1001234567890";
+  });
+  afterEach(() => {
+    delete process.env.TELEGRAM_STAFF_BOT_TOKEN;
+    delete process.env.TELEGRAM_ADMIN_CHAT_ID;
+  });
+
+  it("прогон 16.12: «Есть места на 20–25?» без состава — цена для ориентира и вопрос «сколько вас», кнопки заявки нет", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Да, места есть. Шале — 3 400 000 сум за ночь (на двоих).", booking: META });
+    await handleAssistantUpdate(msg("Есть места на 20-21 декабря?"));
+    expect(last()).toMatch(/\n\nСколько вас будет — взрослых и детей \(возраст детей\)\? Посчитаю на ваш состав и приму заявку на бронь\.$/);
+    expect(callbacks(sent().at(-1)!)).toEqual([]);
+    // «да» — не согласие на заявку: анкета не открылась, вопрос ушёл консьержу.
+    await handleAssistantUpdate(msg("да"));
+    expect(answerConcierge).toHaveBeenCalledTimes(2);
+    expect(texts().some((t) => /Какой домик бронируем|Оплата:/.test(t))).toBe(false);
+    // Назвал состав — новый расчёт и кнопки заявки.
+    answerConcierge.mockResolvedValue({ ok: true, reply: "На троих — шале 3 400 000 сум.", booking: { ...META, adults: 3, guestsRu: "3 взр." } });
+    await handleAssistantUpdate(msg("нас трое"));
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:go", "bk:no"]);
+  });
+
+  it("на «сколько вас?» ответил просто «3» — это состав", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум за ночь.", booking: META });
+    await handleAssistantUpdate(msg("Шале на 20 декабря"));
+    expect(last()).toMatch(/Сколько вас будет/);
+    answerConcierge.mockResolvedValue({ ok: true, reply: "На троих — шале 3 400 000 сум.", booking: { ...META, adults: 3, guestsRu: "3 взр." } });
+    await handleAssistantUpdate(msg("3"));
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:go", "bk:no"]);
+  });
+
+  it("назвал 4, а модель посчитала на двоих — заявку не предлагаем: состав не сходится", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум за ночь.", booking: META });
+    await handleAssistantUpdate(msg("Шале на 20 декабря, нас 4 человека"));
+    expect(callbacks(sent().at(-1)!)).toEqual([]);
+    expect(last()).toMatch(/Сколько вас будет/);
+  });
+
+  it("«хочу забронировать» после расчёта без состава — сразу вопрос о составе, без ИИ", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Шале — 3 400 000 сум за ночь. Сколько вас будет?", booking: META });
+    await handleAssistantUpdate(msg("Шале на 20 декабря"));
+    // Модель сама спросила — свою строку бот не дописывает.
+    expect(last().match(/Сколько вас/g)).toHaveLength(1);
+    await handleAssistantUpdate(msg("хочу забронировать"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(last()).toBe("Сколько вас будет — взрослых и детей (возраст детей)? Посчитаю на ваш состав и приму заявку на бронь.");
+    // «Хочу забронировать, нас двое» — состав в том же сообщении, совпал с расчётом: анкета
+    // (шале гость назвал раньше — домик не переспрашиваем).
+    await handleAssistantUpdate(msg("хочу забронировать, нас двое"));
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+    expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум/);
+  });
+
+  it("вопрос посреди анкеты — ответ консьержа, потом анкета с того же шага", async () => {
+    await toNameStep();
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Да, завтрак входит в стоимость." });
+    await handleAssistantUpdate(msg("а завтрак входит?"));
+    const t = texts();
+    expect(t.at(-3)).toBe("Да, завтрак входит в стоимость.");
+    expect(t.at(-2)).toBe("Продолжим заявку 👇");
+    expect(t.at(-1)).toBe("Напишите, пожалуйста, ФИО — как в паспорте.");
+    await handleAssistantUpdate(msg("Каримов Азиз"));
+    expect(last()).toMatch(/^Ваш номер телефона\?/);
+  });
+
+  it("посреди анкеты — другие даты: новый расчёт, старая анкета закрыта", async () => {
+    await toNameStep();
+    answerConcierge.mockResolvedValue({
+      ok: true,
+      reply: "На 27 декабря шале — 3 600 000 сум.",
+      booking: { ...META, checkin: "2026-12-27", checkout: "2026-12-28", options: [{ ...META.options[2], amount: 3_600_000 }] },
+    });
+    await handleAssistantUpdate(msg("а можно на 27-28 декабря?"));
+    expect(callbacks(sent().at(-1)!)).toEqual(["bk:go", "bk:no"]);
+    expect(texts()).not.toContain("Продолжим заявку 👇");
+    // Анкета закрыта: следующее сообщение — консьержу, а не в ФИО.
+    const calls = answerConcierge.mock.calls.length;
+    await handleAssistantUpdate(msg("а парковка есть"));
+    expect(answerConcierge.mock.calls.length).toBe(calls + 1);
+  });
+
+  it("«лучше юрту» — другой домик, а не ФИО; оплата юрты и согласие заново", async () => {
+    await toNameStep();
+    await handleAssistantUpdate(msg("лучше юрту"));
+    expect(last()).toMatch(/^💳 Оплата: Юрта — 1 900 000 сум/);
+    await press("bk:ok");
+    expect(last()).toBe("Напишите, пожалуйста, ФИО — как в паспорте.");
+  });
+
+  it.each(["не сейчас", "потом", "я подумаю", "передумал, спасибо"])("«%s» посреди анкеты — выход, а не ФИО", async (text) => {
+    await toNameStep();
+    await handleAssistantUpdate(msg(text));
+    expect(last()).toMatch(/^Хорошо, заявку не отправляю/);
+  });
+
+  it("«позовите администратора» посреди анкеты — к человеку, в черновике даты и состав", async () => {
+    await toNameStep();
+    await handleAssistantUpdate(msg("позовите администратора"));
+    const b = button(sent().at(-1)!);
+    expect(draftOf(b.url!)).toMatch(/^Здравствуйте!\nДаты: 20\.12\.2026 → 21\.12\.2026, 1 ночь\nГостей: 2 взр\./);
+    // Анкета закрыта.
+    await handleAssistantUpdate(msg("Каримов Азиз"));
+    expect(answerConcierge).toHaveBeenCalledTimes(2);
+  });
+
+  it("как люди пишут на шагах: «мой номер …», «почты нет», «да, отправляйте», «согласен с условиями», домик словами", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Свободно: глэмпинг, юрта, шале.", booking: META });
+    await handleAssistantUpdate(msg("Что свободно на 20 декабря? Нас двое"));
+    await handleAssistantUpdate(msg("хочу забронировать"));
+    await handleAssistantUpdate(msg("шале"));
+    expect(last()).toMatch(/^💳 Оплата: Шале — 3 400 000 сум/);
+    await handleAssistantUpdate(msg("согласен с условиями"));
+    expect(last()).toBe("Напишите, пожалуйста, ФИО — как в паспорте.");
+    await handleAssistantUpdate(msg("Меня зовут Каримов Азиз"));
+    await handleAssistantUpdate(msg("мой номер 90 123 45 67"));
+    expect(last()).toMatch(/^Ваша электронная почта\?/);
+    await handleAssistantUpdate(msg("почты нет"));
+    expect(last()).toMatch(/^Проверьте заявку:\n🏡 Шале — 3 400 000 сум\n📅 20\.12\.2026 → 21\.12\.2026, 1 ночь\n👥 2 взр\.\n👤 Каримов Азиз\n📞 \+998901234567\n\nВсё верно\?/);
+    await handleAssistantUpdate(msg("да, отправляйте"));
+    expect(last()).toMatch(/^✅ Заявка отправлена! Администратор позвонит вам на \+998901234567/);
+    // Данные гостя к ИИ не уходили.
+    expect(answerConcierge).toHaveBeenCalledTimes(1);
+  });
+
+  it("вопрос администратору без расчёта — в черновике пустые «Даты:» и «Гостей:», гость допишет", async () => {
+    await handleAssistantUpdate(msg("Позовите администратора"));
+    expect(draftOf(button(sent().at(-1)!).url!)).toBe("Здравствуйте!\nДаты:\nГостей:");
+  });
+});
+
+describe("анкета: разбор ответов (16.12.2026)", () => {
+  it.each(["лучше юрту", "Спасибо большое", "позовите администратора", "не знаю"])("не ФИО: %s", (t) => expect(parseName(t)).toBeNull());
+  it.each([
+    ["Меня зовут Каримов Азиз", "Каримов Азиз"],
+    ["ФИО: Karimov Aziz", "Karimov Aziz"],
+    ["Каримов Азиз Бахтиёрович", "Каримов Азиз Бахтиёрович"],
+  ])("ФИО: %s", (t, want) => expect(parseName(t)).toBe(want));
+  it.each([
+    ["мой номер 90 123 45 67", "+998901234567"],
+    ["Номер: +998 90 123 45 67", "+998901234567"],
+    ["my number is +998901234567", "+998901234567"],
+  ])("телефон: %s", (t, want) => expect(parsePhone(t)).toBe(want));
+  it("номер со словами посередине — не номер", () => expect(parsePhone("90 123 звоните после 18")).toBeNull());
+  it.each(["почты нет", "нет почты", "пропустить", "не хочу"])("без почты: %s", (t) => expect(parseEmail(t)).toBe(""));
+});
+
+describe("состав гостей назван? (Роман, 16.12.2026: даты и число гостей — главное для менеджера)", () => {
+  const u = (content: string) => ({ role: "user" as const, content });
+  const a = (content: string) => ({ role: "assistant" as const, content });
+  const TWO = { adults: 2, kids: [] as number[] };
+  it.each([
+    ["2 взрослых и всё", TWO, true],
+    ["Эртага шале борми? 2 кишимиз", TWO, true],
+    ["chalet 20.12? 2 pax", TWO, true],
+    ["мы с женой", TWO, true],
+    ["нас трое", { adults: 3, kids: [] }, true],
+    ["нас 3: двое взрослых и ребёнок 6 лет", { adults: 2, kids: [6] }, true],
+    ["нас 4 человека", TWO, false],
+  ] as const)("«%s» — состав назван, совпадение с расчётом: %s", (text, quote, match) => {
+    expect(guestsStated([u(text)], quote.kids.length)).toBe(true);
+    expect(partyMatches([u(text)], { adults: quote.adults, kids: [...quote.kids] })).toBe(match);
+  });
+  it.each(["Есть места на 20-25 января?", "мы с женой и друзьями", "Шале на выходные"])("«%s» — состав не назван", (text) =>
+    expect(guestsStated([u(text)], 0)).toBe(false),
+  );
+  it("дети без возраста — ещё не состав; с возрастом в расчёте — состав", () => {
+    expect(guestsStated([u("2 взрослых и ребёнок")], 0)).toBe(false);
+    expect(guestsStated([u("2 взрослых и ребёнок")], 1)).toBe(true);
+  });
+  it("на «Сколько вас будет?» — «3» это состав, а «20-25 января» — нет", () => {
+    expect(guestsStated([a("Шале свободно. Сколько вас будет?"), u("3")], 0)).toBe(true);
+    expect(partyMatches([a("Шале свободно. Сколько вас будет?"), u("3")], { adults: 3, kids: [] })).toBe(true);
+    expect(guestsStated([a("Шале свободно. Сколько вас будет?"), u("20-25 января")], 0)).toBe(false);
   });
 });

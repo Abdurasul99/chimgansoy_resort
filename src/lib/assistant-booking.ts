@@ -35,6 +35,14 @@ export type BookingDraft = {
   /** "" — гость сказал, что почты нет. */
   email?: string;
   consentAt?: string;
+  /**
+   * Комментарий гостя администратору — время приезда, пожелания, «пока
+   * думаем» (Роман, 16.12.2026: «данные или комментарии о готовности оставить
+   * заявку»). Пишется на последнем шаге одним сообщением.
+   */
+  comment?: string;
+  /** Даты и состав уже показаны гостю в начале анкеты. */
+  introShown?: boolean;
   at: number;
 };
 
@@ -92,7 +100,7 @@ export function datesText(meta: BookingMeta, lang: Lang): string {
   return `${ddmmyyyy(meta.checkin)} → ${ddmmyyyy(meta.checkout)}, ${nightsText(meta.nights, lang)}`;
 }
 
-function guestsText(meta: BookingMeta, lang: Lang): string {
+export function guestsText(meta: BookingMeta, lang: Lang): string {
   const kids = meta.kids.length;
   if (lang === "uz") return `${meta.adults} katta${kids ? `, ${kids} bola (${meta.kids.join(", ")} yoş)` : ""}`;
   if (lang === "en") return `${meta.adults} adult${meta.adults === 1 ? "" : "s"}${kids ? `, ${kids} child${kids === 1 ? "" : "ren"} (${meta.kids.join(", ")} y.o.)` : ""}`;
@@ -114,6 +122,15 @@ export const BOOKING_COPY = {
     offerDeclined: "Хорошо. Надумаете — напишите «хочу забронировать».",
     offerStale: "Расчёт устарел — напишите даты и сколько вас, посчитаю заново.",
     chooseRoom: "Какой домик бронируем? 👇",
+    // Первая строка анкеты: гость сразу видит, на что заявка (прогон 16.12.2026 —
+    // люди непоследовательны: спросили про другие даты, а «да» — на старый расчёт).
+    forDates: (dates: string, guests: string) => `Заявка: 📅 ${dates} · 👥 ${guests}`,
+    // Расчёт был на «2 взрослых по умолчанию», а гость не сказал, сколько их (Роман,
+    // 16.12.2026: даты и число гостей — главное для менеджера).
+    askParty: "Сколько вас будет — взрослых и детей (возраст детей)? Посчитаю на ваш состав и приму заявку на бронь.",
+    backToForm: "Продолжим заявку 👇",
+    commentLabel: "💬 Комментарий:",
+    commentHint: "Можно добавить комментарий для администратора — время приезда, пожелания — одним сообщением.",
     consent: () =>
       "Для этого мне нужны ваши ФИО, email и номер телефона.\n\nНажимая «Согласен», вы даёте согласие на обработку персональных данных по Политике конфиденциальности и принимаете условия Публичной оферты. Хотите прочитать документы — напишите «документы», пришлю ссылки.",
     legalIntro: "Документы курорта:",
@@ -149,6 +166,11 @@ export const BOOKING_COPY = {
     offerDeclined: "Yaxşi. Qaror qilsangiz — «bron qilmoqçiman» deb yozing.",
     offerStale: "Hisob eskirgan — sanalarni va neça kişi ekaningizni yozing, qaytadan hisoblayman.",
     chooseRoom: "Qaysi uyçani bron qilamiz? 👇",
+    forDates: (dates: string, guests: string) => `Ariza: 📅 ${dates} · 👥 ${guests}`,
+    askParty: "Neça kişi bölasiz — kattalar va bolalar (bolalarning yoşi)? Tarkibingizga hisoblab, bronga arizani qabul qilaman.",
+    backToForm: "Arizani davom ettiramiz 👇",
+    commentLabel: "💬 Izoh:",
+    commentHint: "Administratorga izoh qoldiriş mumkin — keliş vaqti, istaklar — bitta xabar bilan.",
     consent: () =>
       "Buning uçun F.I.Ş., email va telefon raqamingiz kerak.\n\n«Roziman» tugmasini bosib, siz Maxfiylik siyosati böyiça şaxsiy ma'lumotlaringizni qayta işlaşga rozilik berasiz va Ommaviy oferta şartlarini qabul qilasiz. Hujjatlarni öqimoqçi bölsangiz — «hujjatlar» deb yozing, havolalarni yuboraman.",
     legalIntro: "Kurort hujjatlari:",
@@ -184,6 +206,11 @@ export const BOOKING_COPY = {
     offerDeclined: "Okay. If you decide — write “I want to book”.",
     offerStale: "That quote is out of date — send your dates and how many of you, and I'll recalculate.",
     chooseRoom: "Which cabin shall we book? 👇",
+    forDates: (dates: string, guests: string) => `Request: 📅 ${dates} · 👥 ${guests}`,
+    askParty: "How many of you will there be — adults and children (children's ages)? I'll price it for your group and take your booking request.",
+    backToForm: "Let's continue with the request 👇",
+    commentLabel: "💬 Comment:",
+    commentHint: "You can add a comment for the administrator — arrival time, wishes — in one message.",
     consent: () =>
       "For this I'll need your full name, email and phone number.\n\nBy tapping “I agree” you consent to the processing of your personal data under our Privacy Policy and accept the terms of the Public Offer. Want to read the documents? Write “documents” and I'll send the links.",
     legalIntro: "The resort's documents:",
@@ -241,8 +268,10 @@ export function guestSummary(d: BookingDraft, lang: Lang): string {
     `👤 ${d.name}`,
     `📞 ${d.phone}`,
     ...(d.email ? [`✉️ ${d.email}`] : []),
+    ...(d.comment ? [`${BOOKING_COPY[lang].commentLabel} ${d.comment}`] : []),
     "",
     BOOKING_COPY[lang].correct,
+    ...(d.comment ? [] : ["", BOOKING_COPY[lang].commentHint]),
   ].join("\n");
 }
 
@@ -276,9 +305,36 @@ export function acceptsBookingOffer(text: string): boolean {
   );
 }
 
-/** «Отмена», «стоп», «bekor», «cancel» — выйти из анкеты. */
+/**
+ * Согласие посреди фразы: «да, отправляйте», «согласен с условиями», «всё
+ * верно» (прогон 16.12.2026 — точное «да» люди пишут редко). Без «?» и без
+ * отрицания: «да нет, не надо» — не согласие.
+ */
+export function agreesLoose(text: string): boolean {
+  if (agrees(text)) return true;
+  if (text.includes("?") || text.length > 60) return false;
+  const t = norm(text);
+  if (/(^| )(не|нет|неа|yo'q|yoq|emas|no|not|dont|don't)( |$)/.test(t)) return false;
+  return /^(да|ага|угу|конечно|согласен|согласна|согласны|принимаю|подтверждаю|верно|все верно|всё верно|правильно|отправляй|отправляйте|отправить|отправьте|отправь|ок|окей|хорошо|ha|xa|roziman|rozimiz|albatta|to'g'ri|hammasi to'g'ri|yubor|yuboring|yes|yep|yeah|sure|agree|i agree|correct|all correct|send|send it|ok|okay)( |$)/.test(t);
+}
+
+/**
+ * «Отмена», «стоп», «bekor», «cancel» — выйти из анкеты. С 16.12.2026 и
+ * «не сейчас», «потом», «подумаю»: раньше они записывались как ФИО.
+ */
 export function cancelsBooking(text: string): boolean {
-  return /^(отмена|отменить|отмени|стоп|выйти|выход|не надо|передумал|передумала|bekor|bekor qilish|bekor qiling|to'xtat|kerak emas|cancel|stop|exit|never mind)$/.test(norm(text));
+  return /^(отмена|отменить|отмени|стоп|выйти|выход|не надо|передумал|передумала|передумали|не сейчас|потом|позже|подумаю|я подумаю|мы подумаем|подумаем|пока не надо|пока нет|не буду бронировать|не хочу бронировать|bekor|bekor qilish|bekor qiling|to'xtat|kerak emas|keyin|hozir emas|o'ylab ko'raman|cancel|stop|exit|never mind|not now|later|maybe later|no thanks|no thank you)( спасибо| rahmat| thanks| thank you)?$/.test(norm(text));
+}
+
+/**
+ * Посреди анкеты гость спросил о другом («а завтрак входит?», «можно на
+ * 27-е?»): это вопрос консьержу, а не ФИО или телефон. Люди непоследовательны
+ * (Роман, 16.12.2026) — раньше бот отвечал «напишите ФИО» и держал анкету
+ * 30 минут.
+ */
+export function offTopic(text: string): boolean {
+  if (text.includes("?")) return true;
+  return /^(а |а можно|сколько|можно|есть ли|как |где |когда|что |почему|какой|какая|какие|какое|подскажите|скажите|uzr|nima|qanday|qachon|qayerda|necha|qancha|bormi|mumkinmi|how|what|when|where|is there|are there|can i|can we|do you|does)/.test(norm(text) + " ");
 }
 
 /**
@@ -374,18 +430,40 @@ export function dropModelBookingOffer(reply: string): string {
   return out || reply;
 }
 
-/** ФИО: буквы, от двух слов. */
+/**
+ * Слова, которых в ФИО не бывает. Прогон 16.12.2026: «лучше юрту», «позовите
+ * администратора», «спасибо большое» записывались как ФИО — две буквенные части.
+ */
+const NOT_NAME = new Set(
+  (
+    "да нет не ни хочу хотим можно лучше давайте давай спасибо потом позже сейчас подумаю ок окей хорошо привет здравствуйте " +
+    "сколько когда где как что какой какая какие есть мне нам мы вы ты это и или а ну в на с по за для если " +
+    "юрта юрту юрты шале глэмпинг глемпинг домик домика бронь брони бронирование заявка заявку номер телефон почта " +
+    "позовите позвоните администратор администратора менеджер оператор человек отправьте отправить согласен верно " +
+    "ha yoq rahmat kerak iltimos yes no please thanks thank book booking chalet yurt glamping the and also"
+  ).split(" "),
+);
+
+/** ФИО: буквы, от двух слов. «Меня зовут …», «ФИО: …» — без вступления. */
 export function parseName(text: string): string | null {
-  const t = text.trim().replace(/\s+/g, " ");
+  const t = text
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^(меня зовут|моё имя|мое имя|ф\.?\s?и\.?\s?о\.?|я|ismim|mening ismim|my name is|i am|i'm)\s*[:\-—]?\s*/i, "");
   if (t.length < 4 || t.length > 80 || /[\d?@]/.test(t)) return null;
   if (!/^[\p{L}][\p{L}'’ʻ.\- ]+$/u.test(t)) return null;
-  return t.split(" ").filter(Boolean).length >= 2 ? t : null;
+  const words = t.split(" ").filter(Boolean);
+  if (words.some((w) => NOT_NAME.has(w.toLowerCase().replace(/ё/g, "е").replace(/[.]/g, "")))) return null;
+  return words.length >= 2 ? t : null;
 }
 
-/** Телефон — в виде, который Telegram сделает ссылкой для звонка. */
+/** Телефон — в виде, который Telegram сделает ссылкой для звонка. «Мой номер …» — без вступления. */
 export function parsePhone(text: string): string | null {
-  const digits = text.replace(/\D/g, "");
-  if (/\p{L}/u.test(text)) return null;
+  const t = text
+    .trim()
+    .replace(/^((мой|наш)\s+)?(номер|телефон|тел\.?)(\s+телефона)?\s*[:\-—]?\s*|^((mening|telefon)\s+)?raqam(im)?\s*[:\-—]?\s*|^(my\s+)?(phone\s+)?number(\s+is)?\s*[:\-—]?\s*|^phone\s*[:\-—]?\s*/i, "");
+  const digits = t.replace(/\D/g, "");
+  if (/\p{L}/u.test(t)) return null;
   if (digits.length === 12 && digits.startsWith("998")) return `+${digits}`;
   if (digits.length === 9) return `+998${digits}`;
   if (digits.length >= 10 && digits.length <= 15) return `+${digits}`;
@@ -395,7 +473,7 @@ export function parsePhone(text: string): string | null {
 /** Почта; «нет», «yo'q», «no» — почты нет (""). null — не почта. */
 export function parseEmail(text: string): string | null {
   const t = text.trim();
-  if (/^(нет|нету|не имею|без почты|yo'q|yoq|yöq|mavjud emas|no|none|-|—)$/i.test(norm(t) || t)) return "";
+  if (/^(нет|нету|не имею|без почты|нет почты|почты нет|почты нету|не хочу|не нужно|не надо|не обязательно|пропустить|пропусти|потом|yo'q|yoq|yöq|mavjud emas|pochta yo'q|no|none|no email|skip|-|—)$/i.test(norm(t) || t)) return "";
   return /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@.]{2,}$/.test(t) && t.length <= 254 ? t.toLowerCase() : null;
 }
 
@@ -437,6 +515,7 @@ export function adminOrderHtml(
     `👤 ${escHtml(d.name ?? "")}`,
     `📞 ${escHtml(d.phone ?? "")}`,
     `✉️ ${d.email ? escHtml(d.email) : "почты нет"}`,
+    ...(d.comment ? [`🗒 Комментарий гостя: ${escHtml(d.comment)}`] : []),
     `💬 Telegram: ${tg}`,
     `🌐 Язык гостя: ${LANG_NAME[lang]}`,
     `✅ Согласие на обработку персональных данных и с офертой: ${escHtml(d.consentAt ?? "")} (Ташкент)`,

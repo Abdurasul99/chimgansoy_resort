@@ -362,6 +362,106 @@ export function partyKnown(history: ChatMsg[]): boolean {
   return said.some((t) => PARTY.test(t)) && !guestMentionedKids(history);
 }
 
+/** «С женой», «с мужем» — двое взрослых, если не «с друзьями» / «с семьёй». */
+const COMPANION = /(^|\s)(с|со)\s+(женой|мужем|супругой|супругом|девушкой|парнем|подругой|другом)(\s|$)|xotinim\s+bilan|erim\s+bilan|with\s+my\s+(wife|husband|partner|girlfriend|boyfriend)/i;
+const GROUP_WORDS = /(друз|компани|семь|родител|коллег|do'st|oila|friends|family|colleagues)/i;
+/** Бот или модель спросили, сколько гостей: следующее «3» или «нас трое» — ответ. */
+const ASKED_PARTY =
+  /(сколько\s+(вас|гостей|человек|взрослых)|на\s+сколько\s+(человек|гостей)|necha\s+(kishi|mehmon|odam|nafar)|nechta|how\s+many\s+(guests|people|of\s+you|adults))/i;
+const MONTH_AFTER_NUMBER =
+  /\d{1,2}\s*(янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек|yan|fev|mar|apr|may|iyun|iyul|avg|sen|okt|noy|dek|jan|feb|jun|jul|aug|sep|oct|nov|dec)\p{L}*/giu;
+
+/**
+ * Текст для разбора состава: как написан и, если гость пишет по-узбекски
+ * кириллицей («2 кишимиз»), латиницей — шаблоны ниже записаны латиницей.
+ */
+function partyText(m: ChatMsg): string {
+  const t = guestText(m);
+  return /[а-яёўқғҳ]/i.test(m.content) ? `${t} | ${toOldUzbek(uzCyrillicToLatin(m.content).toLowerCase())}` : t;
+}
+
+/** Ответ-количество: «3», «нас будет 4», «трое» — не дата («20-25», «20 января»). */
+function countReply(t: string): boolean {
+  const rest = t.replace(/\d{1,2}\s*[.\-–/]\s*\d{1,2}([.\-–/]\d{2,4})?/g, " ").replace(MONTH_AFTER_NUMBER, " ");
+  return /(^|\D)([1-9]|1\d|20)(\D|$)/.test(rest) || /(один|одна|двое|трое|четверо|пятеро|шестеро|вдвоем|втроем|вчетвером|ikki|uch|to'rt|besh|olti|\bone\b|\btwo\b|three|four|five|six)/.test(rest);
+}
+
+/**
+ * Гость сам сказал, сколько их, — и возраст детей, если они едут.
+ *
+ * Роман, 16.12.2026: «у клиента нужно запросить даты и количество персон — это
+ * главная информация для перевода на менеджера». Прогон в тот же день: на «Есть
+ * места на 20–25 января?» модель посчитала на двоих по умолчанию, спросила
+ * «Сколько вас будет?» и тут же получила кнопку заявки — «да» открывало анкету
+ * с «2 взр.», которых гость не называл. Без этого заявку не предлагаем.
+ *
+ * kidsInQuote — сколько детей с возрастом вошло в расчёт: «2 взрослых и двое
+ * детей» без возраста ещё не состав.
+ */
+export function guestsStated(history: ChatMsg[], kidsInQuote: number): boolean {
+  const said = history.filter((m) => m.role === "user").map(partyText);
+  let adults = said.some((t) => PARTY.test(t) || (COMPANION.test(t) && !GROUP_WORDS.test(t)));
+  for (let i = 1; !adults && i < history.length; i++) {
+    const q = history[i - 1];
+    const a = history[i];
+    if (q.role === "assistant" && a.role === "user" && ASKED_PARTY.test(guestText(q)) && countReply(partyText(a))) adults = true;
+  }
+  if (!adults) return false;
+  if (said.some((t) => NO_KIDS.test(t))) return true;
+  return !guestMentionedKids(history) || kidsInQuote > 0;
+}
+
+const WORD_COUNT: [RegExp, number][] = [
+  [/(^|\s)(я\s+(один|одна)|только\s+я|just\s+me|one\s+person)(\s|$)/, 1],
+  [/(двое|вдвоем|на\s+двоих|двух\s+взросл|два\s+взросл|ikkimiz|ikki\s+(ta\s+)?(katta|kishi|nafar|odam|mehmon)|two\s+of\s+us|for\s+two|a\s+couple|two\s+(adults|people|guests))/, 2],
+  [/(трое|втроем|на\s+троих|трех\s+взросл|три\s+взросл|uchimiz|uch\s+(ta\s+)?(katta|kishi|nafar|odam|mehmon)|three\s+of\s+us|for\s+three|three\s+(adults|people|guests))/, 3],
+  [/(четверо|вчетвером|на\s+четверых|четыре\s+взросл|to'rtimiz|to'rt\s+(ta\s+)?(katta|kishi|nafar|odam|mehmon)|four\s+of\s+us|for\s+four|four\s+(adults|people|guests))/, 4],
+  [/(пятеро|впятером|на\s+пятерых|beshimiz|besh\s+(ta\s+)?(katta|kishi|nafar|odam|mehmon)|five\s+(adults|people|guests))/, 5],
+  [/(шестеро|вшестером|на\s+шестерых|oltimiz|olti\s+(ta\s+)?(katta|kishi|nafar|odam|mehmon)|six\s+(adults|people|guests))/, 6],
+];
+
+/** Сколько гостей назвал гость в одном сообщении: взрослых или всего; null — числа нет. */
+function countIn(t: string, afterQuestion: boolean): { adults?: number; total?: number } | null {
+  const adults = /(\d+)\s*(-?х\s*)?(взросл|взр\b|katta|adults?\b|grown)/.exec(t);
+  if (adults) return { adults: Number(adults[1]) };
+  const total = /(\d+)\s*(-?х\s*)?(чел\b|человек|гост|персон|kishi|nafar|odam|mehmon|people|persons?\b|guests?\b|pax\b)/.exec(t);
+  if (total) return { total: Number(total[1]) };
+  const us = /нас\s+(будет\s+)?(\d+)/.exec(t);
+  if (us) return { total: Number(us[2]) };
+  for (const [re, n] of WORD_COUNT) if (re.test(t)) return /взросл|katta|adults/.test(t) ? { adults: n } : { total: n };
+  if (COMPANION.test(t) && !GROUP_WORDS.test(t)) return { adults: 2 };
+  if (afterQuestion && countReply(t)) {
+    const rest = t.replace(/\d{1,2}\s*[.\-–/]\s*\d{1,2}([.\-–/]\d{2,4})?/g, " ").replace(MONTH_AFTER_NUMBER, " ");
+    const n = /(^|\D)([1-9]|1\d|20)(\D|$)/.exec(rest);
+    if (n) return { total: Number(n[2]) };
+  }
+  return null;
+}
+
+/**
+ * Состав, который назвал гость, совпадает с расчётом. Расчёт «на двоих по
+ * умолчанию», потом гость: «2 взрослых и всё» — модель может не пересчитывать
+ * (цена та же), и такой расчёт годится для заявки. «Нас 4» — нет: нужен новый
+ * расчёт. Берётся последнее сообщение гостя, где есть число.
+ */
+export function partyMatches(history: ChatMsg[], quote: { adults: number; kids: number[] }): boolean {
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].role !== "user") continue;
+    const prev = history[i - 1];
+    const c = countIn(partyText(history[i]), Boolean(prev && prev.role === "assistant" && ASKED_PARTY.test(guestText(prev))));
+    if (!c) continue;
+    if (c.adults !== undefined) return c.adults === quote.adults;
+    return c.total === quote.adults || c.total === quote.adults + quote.kids.length;
+  }
+  return false;
+}
+
+/** В ответе уже есть вопрос о составе или возрасте детей — свой не дописываем. */
+export function asksParty(reply: string): boolean {
+  const t = guestText({ role: "assistant", content: reply });
+  return ASKED_PARTY.test(t) || /(возраст|yoshi|ages?\b)/.test(t);
+}
+
 /**
  * Что из «спроси о детях и назови их цены» модель уже сделала.
  *
