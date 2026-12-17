@@ -1,5 +1,5 @@
 import { buildSystemPrompt, DISCLAIMER_ANY, languageDirective, languageDirectiveFor, matchDisclaimerLanguage, replyLanguage, uzWithholdingWording } from "@/lib/ai-context";
-import { cleanGuestText, isUzbekCyrillic, toUzbekCyrillic, uzCyrillicToLatin, uzLatinOnly } from "@/lib/guest-text";
+import { cleanGuestText, isRussianCyrillic, isUzbekCyrillic, toUzbekCyrillic, uzCyrillicToLatin, uzLatinOnly } from "@/lib/guest-text";
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
@@ -907,7 +907,11 @@ export async function answerConcierge(
     if (!reply) return { ok: false, error: "ai_failed" };
 
     // Оговорка на чужом языке (узбекский ответ с «I may be wrong…», 04.12.2026).
-    const lang = forced ?? replyLanguage(lastUser, locale);
+    const asked = forced ?? replyLanguage(lastUser, locale);
+    // Узбекский разговор, а модель ответила целиком по-русски (гость написал «Кашелёг»,
+    // прод 15.12.2026) — дальше это русский ответ: в узбекскую латиницу его не переводим,
+    // иначе «Вы забыли кошелёк» доходит до гостя как «Ви забили кошелёк».
+    const lang = asked === "uz" && isRussianCyrillic(reply) ? "ru" : asked;
     reply = answerFirst(matchDisclaimerLanguage(reply, lang), lastUser);
     if (lang === "uz") reply = uzWithholdingWording(reply);
     // Узбекский сайт с 07.12.2026 пишет новой латиницей (ö ğ ş ç), а модель —

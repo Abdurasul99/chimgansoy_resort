@@ -124,6 +124,21 @@ describe("справка к вопросу — по словам гостя, б�
     expect(facts()).not.toMatch(/Сазанчик|Лагман/);
   });
 
+  it("узбекский разговор, ответ модели по-русски — остаётся русским, в латиницу не переводится (прод 15.12.2026)", async () => {
+    const history = [
+      { role: "user" as const, content: "Ассаламу алейкум" },
+      { role: "assistant" as const, content: "Vaalaykum assalom! Sizga qanday yordam bera olaman?" },
+      { role: "user" as const, content: "Кашелёг" },
+    ];
+    seen.reply = "Здравствуйте! Вы потеряли или забыли кошелёк на территории курорта? Сообщите цвет и приметы кошелька — проверим среди найденных вещей.";
+    const ru = await answerConcierge(history, "uz", { lang: "uz", uzScript: "latn" });
+    expect(ru.ok && ru.reply).toMatch(/Вы потеряли или забыли кошелёк[\s\S]*цвет и приметы кошелька[\s\S]*найденных вещей/);
+    // Узбекская кириллица от модели — по-прежнему латиницей (новый алфавит).
+    seen.reply = "Сизга қандай ёрдам бера оламан?";
+    const uz = await answerConcierge(history, "uz", { lang: "uz", uzScript: "latn" });
+    expect(uz.ok && uz.reply).toMatch(/^Sizga qanday yordam bera olaman\?/);
+  });
+
   it("«Uyçada oşxona bormi?» — удобства с сайта: в глэмпинге кухни нет, в шале плита электрическая", async () => {
     // Прод 09.12.2026: «маленькая кухня с газовой плитой» в глэмпинге и юрте, «газовая плита» в шале.
     await answerConcierge([{ role: "user", content: "Wifi bormi? Uyçada oşxona bormi?" }], "uz");

@@ -140,6 +140,20 @@ export function isUzbekCyrillic(text: string): boolean {
   return uz > 0 && uz > ru;
 }
 
+/**
+ * Текст по-русски кириллицей, а не узбекская кириллица: «Вы потеряли кошелёк?».
+ * Прод 15.12.2026: гость в узбекском разговоре написал «Кашелёг», модель ответила
+ * по-русски, а ответ ушёл в узбекскую латиницу и обратно — «Ви забили кошелёк»,
+ * «найденних вешей», «тсвет».
+ */
+export function isRussianCyrillic(text: string): boolean {
+  const t = text.slice(0, 500);
+  const cyr = count(CYR, t);
+  if (cyr < 12 || cyr < count(LAT, t)) return false;
+  const { uz, ru } = cyrillicScore(t);
+  return ru > uz;
+}
+
 const CYR_TO_LAT: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r",
   с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "'", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ё: "yo",

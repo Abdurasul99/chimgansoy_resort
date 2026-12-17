@@ -1120,6 +1120,17 @@ describe("проверка владельца 12.12.2026: язык, алфави
     expect(last()).toBe("Да, глэмпинг свободен.");
   });
 
+  it("прод 15.12: узбекский кириллицей, потом «Кашелёг» по-русски — русский ответ доходит без искажений", async () => {
+    answerConcierge.mockResolvedValue({ ok: true, reply: "Ваалайкум ассалом! Сизга қандай ёрдам бера оламан?" });
+    await handleAssistantUpdate(msg("Ассаламу алейкум, бугун бўш жой борми?", ru));
+    const reply =
+      "Вы потеряли или забыли кошелёк на территории курорта? Позвоните администратору — мы проверим среди найденных вещей. Сообщите цвет и приметы кошелька.";
+    answerConcierge.mockResolvedValue({ ok: true, reply });
+    await handleAssistantUpdate(msg("Кашелёг", ru));
+    expect(last()).toContain(reply);
+    expect(last()).not.toMatch(/Ви |забили|вешей|тсвет/);
+  });
+
   it("латиница пишет — латиница отвечает (новый алфавит), без английских строк бота", async () => {
     answerConcierge.mockResolvedValue({ ok: true, reply: "Şale — 3 400 000 söm.", booking: META });
     await handleAssistantUpdate(msg("Salom, 20-dekabrga şale bormi?", ru));

@@ -3,6 +3,7 @@ import {
   cleanGuestText,
   fixKeyboardLayout,
   fixMixedScript,
+  isRussianCyrillic,
   isRussianTranslit,
   isUzbekCyrillic,
   isUzbekLatin,
@@ -18,6 +19,19 @@ import { languageDirective, replyLanguage } from "@/lib/ai-context";
  * Владелец, 12.12.2026, по проверке бота: узбекский кириллицей, один алфавит в
  * ответе, ломаный текст (раскладка, буквы-двойники, транслит).
  */
+
+describe("ответ по-русски кириллицей — не узбекский (прод 15.12.2026: «Ви забили кошелёк»)", () => {
+  it.each([
+    "Здравствуйте! Вы потеряли или забыли кошелёк на территории курорта? Пожалуйста, сразу позвоните нашему администратору.",
+    "Сообщите цвет, приметы кошелька и где примерно вы могли его оставить.",
+  ])("«%s» — русский", (text) => expect(isRussianCyrillic(text)).toBe(true));
+  it.each([
+    "Ваалайкум ассалом! Chimgan Darbaza дам олиш масканига хуш келибсиз. Сизга кандай ёрдам бера оламан?",
+    "Эртага шале бўш, кеча — 3 400 000 сўм.",
+    "Ertaga şale böş, keça — 3 400 000 söm.",
+    "Потерял",
+  ])("«%s» — не русский ответ", (text) => expect(isRussianCyrillic(text)).toBe(false));
+});
 
 describe("узбекский кириллицей", () => {
   it.each([
