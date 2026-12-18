@@ -20,7 +20,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok, info }); conso
     const ctx = await mobile(); const pg = await ctx.newPage();
     await pg.goto(B + "/uz/nomera/penthouse");
     const h1 = await pg.locator("h1").first().innerText();
-    const home = await pg.locator("a", { hasText: /Bosh sahifaga/ }).first().getAttribute("href");
+    const home = await pg.locator("a", { hasText: /Bo(sh|ş) sahifaga/ }).first().getAttribute("href");
     check("404 на /uz — по-узбекски и ведёт на /uz", /topilmadi/i.test(h1) && home === "/uz", `h1="${h1}", ссылка=${home}`);
     await ctx.close();
   }
@@ -48,9 +48,10 @@ const check = (name, ok, info = "") => { results.push({ name, ok, info }); conso
   for (const loc of ["ru", "uz"]) {
     const ctx = await mobile(); const pg = await ctx.newPage();
     await pg.goto(`${B}/${loc}/nomera`, { waitUntil: "load" }); await pg.waitForTimeout(800);
-    const burger = pg.locator("button[aria-expanded]").first();
+    const burger = pg.locator("header button[aria-expanded]:visible").first();
     await burger.click(); await pg.waitForTimeout(600);
-    const nav = pg.locator('nav[aria-label="Mobile navigation"]');
+    // Подпись меню — на языке страницы («Меню», «Menyu»); открытое меню — последний видимый nav.
+    const nav = pg.locator("nav:visible").last();
     const vis = await nav.isVisible();
     const box = vis ? await nav.boundingBox() : null;
     const links = vis ? await nav.locator("a").count() : 0;
@@ -65,7 +66,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok, info }); conso
   {
     const ctx = await desktop(); const pg = await ctx.newPage();
     await pg.goto(`${B}/ru/nomera/cottage`, { waitUntil: "load" });
-    const uzLink = pg.locator('[aria-label="Language switcher"] a', { hasText: /^uz$/i }).first();
+    const uzLink = pg.locator('[aria-label="Выбор языка"] a', { hasText: /^uz$/i }).first();
     const href = await uzLink.getAttribute("href").catch(() => null);
     check("переключатель языка с /ru/nomera/cottage ведёт на /uz/nomera/cottage", href === "/uz/nomera/cottage", `href=${href}`);
     await ctx.close();
@@ -80,8 +81,8 @@ const check = (name, ok, info = "") => { results.push({ name, ok, info }); conso
     check("галерея шале на /uz: подпись кадра по-узбекски", !!label && !/[А-Яа-яЁё]/.test(label), label);
     await tile.click(); await pg.waitForTimeout(700);
     const lb = pg.locator('[role="dialog"][aria-modal="true"]');
-    const closeLabel = await lb.locator('button[aria-label="Yopish"]').count();
-    check("полноэкранный просмотр на /uz: открыт, кнопка «Yopish»", (await lb.count()) > 0 && closeLabel > 0);
+    const closeLabel = await lb.locator('button[aria-label="Yopiş"], button[aria-label="Yopish"]').count();
+    check("полноэкранный просмотр на /uz: открыт, кнопка «Yopiş»", (await lb.count()) > 0 && closeLabel > 0);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(1500);
     check("полноэкранный просмотр закрывается Escape", (await lb.count()) === 0);
     await ctx.close();
@@ -95,7 +96,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok, info }); conso
     await pg.goto(`${B}/uz/bron`, { waitUntil: "load" }); await pg.waitForTimeout(11000);
     const txt = await pg.evaluate(() => document.body.innerText);
     const hrefs = await pg.locator("a[href='/uz/nomera/glamping'], a[href='/uz/nomera/cottage']").count();
-    check("/uz/bron без Exely: понятный текст и ссылки на заявки по домикам", /Onlayn bron hozircha ishlamayapti/.test(txt) && hrefs >= 2, `ссылок: ${hrefs}`);
+    check("/uz/bron без Exely: понятный текст и ссылки на заявки по домикам", /Onlayn bron hozir(ch|ç)a i(sh|ş)lamayapti/.test(txt) && hrefs >= 2, `ссылок: ${hrefs}`);
     if (OUT) await pg.screenshot({ path: OUT + "/bron-fallback-uz-390.png" });
     await ctx.close();
   }
