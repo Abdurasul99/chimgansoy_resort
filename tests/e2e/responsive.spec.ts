@@ -72,7 +72,8 @@ test.describe("buttons by viewport", () => {
 
   test("desktop main navigation is visible inline", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop nav hidden on small screens");
-    const desktopNav = page.locator('nav[aria-label="Main navigation"]').first();
+    // Подпись меню на языке страницы (Header.tsx): «Главное меню» / «Asosiy menyu» / «Main navigation».
+    const desktopNav = page.locator('nav[aria-label="Главное меню"], nav[aria-label="Asosiy menyu"], nav[aria-label="Main navigation"]').first();
     await expect(desktopNav).toBeVisible({ timeout: 10_000 });
   });
 
