@@ -190,7 +190,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
           ...(room.slug === "cottage"
             ? [`Гостевой визит в шале (без ночёвки) — ${group(livePricing.extraGuest.guestVisitCottage)} сум.`]
             : []),
-          `Туристский сбор платят только иностранные граждане и лица без гражданства — ${group(livePricing.touristTax.nonResident)} сум за ночь с человека по действующей ставке. Вносится при заселении, отдельно от стоимости проживания. С граждан и резидентов Узбекистана сбор не взимается.`,
+          `Туристский сбор с иностранных граждан и лиц без гражданства — ${group(livePricing.touristTax.nonResident)} сум за ночь с человека по ставке на дату заезда. Вносится при заселении, отдельно от стоимости проживания. Для граждан и резидентов Узбекистана сбор уже включён в стоимость проживания; дети до 16 лет освобождены по закону.`,
           "При заселении нужны паспорта всех проживающих.",
         ],
         uz: [
@@ -201,7 +201,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
           ...(room.slug === "cottage"
             ? [`Şalega mehmon taşrifi (tunab qolmasdan) — ${group(livePricing.extraGuest.guestVisitCottage)} söm.`]
             : []),
-          `Turistik yiğimni faqat çet el fuqarolari va fuqaroligi bölmagan şaxslar tölaydi — amaldagi stavka böyiça bir keça uçun har bir mehmondan ${group(livePricing.touristTax.nonResident)} söm. Joylaşiş paytida, yaşaş narxidan alohida tölanadi. Özbekiston fuqarolari va rezidentlaridan yiğim olinmaydi.`,
+          `Çet el fuqarolari va fuqaroligi bölmagan şaxslar uçun turistik yiğim — kiriş sanasidagi stavka böyiça bir keça uçun har bir kişidan ${group(livePricing.touristTax.nonResident)} söm. Joylaşiş paytida, yaşaş narxidan alohida tölanadi. Özbekiston fuqarolari va rezidentlari uçun yiğim yaşaş narxiga allaqaçon kiritilgan; 16 yoşgaça bolalar qonun böyiça ozod qilingan.`,
           "Joylaşiş paytida barça yaşovçilarning pasporti kerak böladi.",
         ],
         en: [
@@ -212,7 +212,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
           ...(room.slug === "cottage"
             ? [`A guest visit to a chalet (no overnight stay) — ${group(livePricing.extraGuest.guestVisitCottage)} UZS.`]
             : []),
-          `The tourist levy is paid only by foreign nationals and stateless persons — ${group(livePricing.touristTax.nonResident)} UZS per person per night at the rate in force. It is collected at check-in, separately from the room rate. Uzbek citizens and residents are not charged.`,
+          `The tourist levy for foreign nationals and stateless persons is ${group(livePricing.touristTax.nonResident)} UZS per person per night at the rate in force on the arrival date. It is collected at check-in, separately from the room rate. For citizens and residents of Uzbekistan it is already included in the room rate; children under 16 are exempt by law.`,
           "Passports of every guest are required at check-in.",
         ],
       }[locale];

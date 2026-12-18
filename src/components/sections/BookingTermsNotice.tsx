@@ -5,8 +5,11 @@ import { bookingTermsCopy as COPY } from "@/content/booking-terms";
 import { clock } from "@/components/ui/Clock";
 import { TermsDialog } from "@/components/ui/TermsDialog";
 
-/** Цвет ступени: полный возврат → частичный → без возврата. */
-const STEP_TONE = ["bg-[var(--green)]", "bg-[var(--sun)]", "bg-rose-400"] as const;
+/**
+ * Цвет карточки: полный возврат → 50 % → 100 % удержания, затем раннее
+ * бронирование (удержание, но даты переносятся) и праздники (ни возврата, ни переноса).
+ */
+const STEP_TONE = ["bg-[var(--green)]", "bg-[var(--sun)]", "bg-rose-400", "bg-sky-400", "bg-rose-600"] as const;
 
 /**
  * Что заявка значит, а чего не значит.
@@ -26,6 +29,7 @@ export function BookingTermsNotice({
   locale,
   variant = "request",
   className = "",
+  levy: levy_,
 }: {
   locale: Locale;
   /**
@@ -35,11 +39,22 @@ export function BookingTermsNotice({
    */
   variant?: "request" | "booking";
   className?: string;
+  /**
+   * Туристский сбор с иностранцев за ночь (живое число из /admin → Цены).
+   * Передан — блок показывает раздел «Туристский сбор» (страница бронирования,
+   * черновик владельца 18.12.2026); не передан — раздела нет.
+   */
+  levy?: number;
 }) {
   const t = COPY[locale];
   const booking = variant === "booking";
   const title = booking ? t.bookingTitle : t.title;
-  const lines = [booking ? t.firstBooking : t.first, booking ? t.contactBooking : t.contact, ...t.lines];
+  // Порядок — как в черновике владельца 18.12.2026: «действительна после
+  // оплаты», условия оплаты, и последним — «с вами свяжется сотрудник».
+  const lines = booking
+    ? [t.firstBooking, ...t.bookingLines, t.contactBooking]
+    : [t.first, t.contact, ...t.lines];
+  const levy = typeof levy_ === "number" && levy_ > 0 ? levy_.toLocaleString("ru-RU").replace(/[\u00a0\u202f ]/g, "\u00a0") : null;
   const link =
     "font-semibold text-[var(--accent-ink)] underline underline-offset-2 transition-colors hover:text-[var(--ink)]";
 
@@ -72,6 +87,7 @@ export function BookingTermsNotice({
       <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
         {t.refundTitle}
       </p>
+      <p className="mt-2 text-sm leading-6 text-[var(--ink)]">{clock(t.refundIntro)}</p>
       <TermsDialog
         title={t.refundTitle}
         more={t.refundMore}
@@ -79,11 +95,12 @@ export function BookingTermsNotice({
         close={t.refundClose}
         summary={
           <div data-refund-summary>
-            <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {/* Три ступени по сроку — в ряд, под ними раннее бронирование и праздники. */}
+            <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-6">
               {t.refundSteps.map((step, i) => (
                 <li
                   key={step.when}
-                  className="relative overflow-hidden rounded-xl border border-[color:var(--line)] bg-[var(--surface)] py-3 pl-4 pr-3 sm:px-3.5 sm:pb-3.5 sm:pt-4"
+                  className={`relative overflow-hidden rounded-xl border border-[color:var(--line)] bg-[var(--surface)] py-3 pl-4 pr-3 sm:px-3.5 sm:pb-3.5 sm:pt-4 ${i < 3 ? "sm:col-span-2" : "sm:col-span-3"}`}
                 >
                   <span aria-hidden className={`absolute left-0 top-0 h-full w-1 sm:h-1 sm:w-full ${STEP_TONE[i]}`} />
                   <span className="block text-xs leading-5 text-[var(--muted)]">{step.when}</span>
@@ -91,7 +108,7 @@ export function BookingTermsNotice({
                 </li>
               ))}
             </ol>
-            {list([t.refundExceptions, t.refundWritten])}
+            {list([t.refundWritten])}
           </div>
         }
       >
@@ -114,6 +131,13 @@ export function BookingTermsNotice({
         </Link>
         . {booking ? t.agreeBooking : t.agree}
       </p>
+
+      {levy && (
+        <>
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-ink)]">{t.taxTitle}</p>
+          {list(t.taxLines(levy))}
+        </>
+      )}
     </div>
   );
 }

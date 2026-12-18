@@ -10,13 +10,14 @@ import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
  * Что держит домик и что вернут при отмене — теми же фразами, что в блоке
  * «Важно перед бронированием». До 23.10.2026 здесь стояло «Предоплата
  * невозвратная» — на сайте и в разметке для Google, — хотя подписанная Политика
- * возврата возвращает всё за 5 суток до заезда. С оферты ред. № 4 (05.12.2026,
- * п. 6.4): за 5 суток — полный возврат, позже — нет, раннее бронирование и
- * праздники — без возврата при любом сроке.
+ * возврата возвращает всё за 5 суток до заезда. С оферты ред. № 6 (18.12.2026,
+ * п. 6.4): за 5 суток — полный возврат, до 48 часов — удерживается 50 %, позже
+ * — 100 %; раннее бронирование и праздники — без возврата при любом сроке.
  */
 const stayRefund = (locale: keyof typeof bookingTermsCopy) => {
   const t = bookingTermsCopy[locale];
-  return [t.lines[2], ...t.refundLines.slice(0, 4)].join(" ");
+  // Срок, удержание от внесённого, три ступени, раннее бронирование, праздники.
+  return [t.bookingLines[2], ...t.refundLines.slice(0, 6)].join(" ");
 };
 
 export type FaqItem = {
@@ -156,9 +157,9 @@ export function faqItems(live: LivePricing = resolvePricing()): FaqItem[] {
       // Онлайн-движок на /bron оператор скрыл: бронь — через «Забронировать в
       // один клик» на странице домика, а подтверждает администратор.
       answer: {
-        ru: `Выберите домик и нажмите «Забронировать в один клик» на его странице: даты, число гостей и телефон — администратор перезвонит и подтвердит бронь. Предоплата за проживание — ${P.prepayPct} % стоимости, вносится в срок ${P.prepay.ru} с момента оформления брони (точный срок сообщат в подтверждении) — неоплаченная в срок бронь автоматически аннулируется. ${stayRefund("ru")} Туристский сбор платят только иностранные граждане и лица без гражданства — ${P.taxForeign} сум за ночь с человека по ставке, действующей на дату заезда. Он не входит в стоимость и вносится при заселении; с граждан и резидентов Узбекистана не взимается. Можно также написать в WhatsApp или Telegram.`,
-        uz: `Uyçani tanlang va uning sahifasida «Bir bosişda bron qiliş» tugmasini bosing: sanalar, mehmonlar soni va telefon — administrator qönğiroq qilib bronni tasdiqlaydi. Yaşaş uçun oldindan tölov — narxning ${P.prepayPct} foizi, bron rasmiylaştirilgandan keyin ${P.prepay.uz} bölgan muddatda kiritiladi (aniq muddat tasdiqda aytiladi) — muddatida tölanmagan bron avtomatik bekor qilinadi. ${stayRefund("uz")} Turistik yiğimni faqat çet el fuqarolari va fuqaroligi bölmagan şaxslar tölaydi — kiriş sanasida amal qiluvçi stavka böyiça bir keça uçun har bir mehmondan ${P.taxForeign} söm. U narxga kirmaydi va joylaşiş paytida tölanadi; Özbekiston fuqarolari va rezidentlaridan olinmaydi. WhatsApp yoki Telegram orqali ham yozişingiz mumkin.`,
-        en: `Choose a cabin and press "Book in one click" on its page: dates, number of guests and a phone number — the administrator will call back and confirm. A prepayment of ${P.prepayPct}% of the stay is due within ${P.prepay.en} of making the booking (the exact deadline is given in the confirmation) — an unpaid booking is cancelled automatically. ${stayRefund("en")} The tourist levy is paid only by foreign nationals and stateless persons — ${P.taxForeign} UZS per person per night at the rate in force on the arrival date. It is not part of the rate and is collected at check-in; Uzbek citizens and residents are not charged. You can also message us on WhatsApp or Telegram.`,
+        ru: `Выберите домик и нажмите «Забронировать в один клик» на его странице: даты, число гостей и телефон — администратор перезвонит и подтвердит бронь. Предоплата за проживание — ${P.prepayPct} % стоимости, вносится в срок ${P.prepay.ru} с момента оформления брони (точный срок сообщат в подтверждении) — неоплаченная в срок бронь автоматически аннулируется. ${stayRefund("ru")} Туристский сбор с иностранных граждан и лиц без гражданства — ${P.taxForeign} сум за ночь с человека по ставке на дату заезда: он не входит в стоимость проживания, не оплачивается онлайн и вносится на ресепшене при заселении. Для граждан и резидентов Узбекистана сбор уже включён в стоимость проживания; дети до 16 лет освобождены от сбора по закону. Можно также написать в WhatsApp или Telegram.`,
+        uz: `Uyçani tanlang va uning sahifasida «Bir bosişda bron qiliş» tugmasini bosing: sanalar, mehmonlar soni va telefon — administrator qönğiroq qilib bronni tasdiqlaydi. Yaşaş uçun oldindan tölov — narxning ${P.prepayPct} foizi, bron rasmiylaştirilgandan keyin ${P.prepay.uz} bölgan muddatda kiritiladi (aniq muddat tasdiqda aytiladi) — muddatida tölanmagan bron avtomatik bekor qilinadi. ${stayRefund("uz")} Çet el fuqarolari va fuqaroligi bölmagan şaxslar uçun turistik yiğim — kiriş sanasidagi stavka böyiça bir keça uçun har bir kişidan ${P.taxForeign} söm: u yaşaş narxiga kirmaydi, onlayn tölanmaydi va joylaşiş paytida qabulxonada tölanadi. Özbekiston fuqarolari va rezidentlari uçun yiğim yaşaş narxiga allaqaçon kiritilgan; 16 yoşgaça bolalar qonun böyiça yiğimdan ozod qilingan. WhatsApp yoki Telegram orqali ham yozişingiz mumkin.`,
+        en: `Choose a cabin and press "Book in one click" on its page: dates, number of guests and a phone number — the administrator will call back and confirm. A prepayment of ${P.prepayPct}% of the stay is due within ${P.prepay.en} of making the booking (the exact deadline is given in the confirmation) — an unpaid booking is cancelled automatically. ${stayRefund("en")} The tourist levy for foreign nationals and stateless persons is ${P.taxForeign} UZS per person per night at the rate in force on the arrival date: it is not part of the room rate, is not paid online and is collected at reception on check-in. For citizens and residents of Uzbekistan it is already included in the room rate; children under 16 are exempt by law. You can also message us on WhatsApp or Telegram.`,
       },
     },
     {

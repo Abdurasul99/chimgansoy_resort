@@ -14,10 +14,11 @@ import type { LivePricing } from "@/lib/pricing-resolve";
  * домиков по шахматке и условия отмены для его срока. Модель только
  * пересказывает.
  *
- * Условия отмены — по оферте (ред. № 5 от 10.12.2026, п. 6.4; лестница та же,
- * что в ред. № 4), а не по тарифу Exely: в движке до сих пор старая лестница
- * «бесплатно за 5 дней, 50 % до 48 часов» (сверено 08.12.2026), и гостю её
- * называть нельзя. Скидку раннего бронирования тоже считает код — см.
+ * Условия отмены — по оферте (ред. № 6 от 18.12.2026, п. 6.4, и Политике
+ * возврата ред. № 2, п. 2.1), а не по тарифу Exely: за 5 суток — полный
+ * возврат, до 48 часов — удерживается 50 % внесённого, позже и при неявке —
+ * 100 %; раннее бронирование и праздники — 100 % при любом сроке. Удержание —
+ * от внесённой суммы (через сайт — вся оплата). Скидку раннего бронирования тоже считает код — см.
  * earlyBookingDiscount в pricing.ts.
  */
 
@@ -342,29 +343,35 @@ export function birthdayStayTotal(o: StayOffer, checkin: string, nights: number,
 /** Условия отмены и переноса для брони, оформленной сегодня на эти даты. */
 export function termsFor(checkin: string, today: string, checkout = addDays(checkin, 1)): string {
   const ahead = daysBetween(today, checkin);
-  const pct = Math.round(stayRules.prepayShare * 100);
+  const { fullRefundDays: full, partialRefundHours: hours, partialHoldShare, earlyBookingDays } = accommodationCancellation;
+  const hold = Math.round(partialHoldShare * 100);
   /*
-   * Крайний срок — готовой датой и временем (отсчёт от 15:00 дня заезда).
+   * Крайние сроки — готовой датой и временем (отсчёт от 15:00 дня заезда).
    * 09.12.2026 на «Бронь менее чем за 15 дней до заезда: отмена не позднее чем
    * за 5 суток — возвращается» модель склеила числа и ответила «при отмене
    * менее 5 суток до заезда предоплата возвращается полностью» — наоборот.
    */
-  const deadline = `${ddmm(addDays(checkin, -accommodationCancellation.fullRefundDays))} 15:00`;
+  const deadline = `${ddmm(addDays(checkin, -full))} 15:00`;
+  const deadline48 = `${ddmm(addDays(checkin, -hours / 24))} 15:00`;
+  const paid = "внесённой суммы (предоплаты через администратора или всей оплаты при брони на сайте)";
   // Праздники главнее раннего бронирования и общих правил (Роман, 10.12.2026,
   // п. 4): 2–10 января консьерж считал обычными датами.
   if (holidayStay(checkin, checkout)) {
-    return `Даты попадают на праздничный период 31.12–10.01: предоплата ${pct}% НЕ возвращается при любом сроке отмены и при неявке, перенос не производится; на праздничные ночи скидки не действуют.`;
+    return `Даты попадают на праздничный период 31.12–10.01: при любом сроке отмены и при неявке удерживается 100% ${paid}, перенос не производится; на праздничные ночи скидки не действуют.`;
   }
-  if (ahead >= accommodationCancellation.earlyBookingDays) {
-    return `Это раннее бронирование (бронь за ${accommodationCancellation.earlyBookingDays}+ дней до заезда): предоплата ${pct}% НЕ возвращается ни при отмене, ни при неявке. Даты можно один раз перенести (в пределах 3 месяцев), если написать до ${deadline}.`;
+  if (ahead >= earlyBookingDays) {
+    return `Это раннее бронирование (бронь за ${earlyBookingDays}+ дней до заезда): бесплатной отмены нет — и при отмене, и при неявке удерживается 100% ${paid}. Даты можно один раз перенести (в пределах 3 месяцев), если написать до ${deadline}.`;
   }
   // До заезда меньше 5 суток — «отмена за 5 суток» уже невозможна. Раньше
   // модель на «номера на завтра» пересказывала общее правило, да ещё и
   // приплетала раннее бронирование (прод, 08.12.2026).
-  if (ahead < accommodationCancellation.fullRefundDays) {
-    return `До заезда меньше ${accommodationCancellation.fullRefundDays} суток: если бронь отменить или не приехать, предоплата не возвращается. Раннего бронирования здесь нет.`;
+  if (ahead * 24 < hours) {
+    return `До заезда меньше ${hours} часов: если бронь отменить или не приехать, удерживается 100% ${paid}. Раннего бронирования здесь нет.`;
   }
-  return `Отмена до ${deadline} (за ${accommodationCancellation.fullRefundDays} суток до заезда) — предоплата ${pct}% возвращается полностью или переносится на другие даты. Отмена после ${deadline} или неявка — предоплата не возвращается.`;
+  if (ahead < full) {
+    return `До заезда меньше ${full} суток: отмена до ${deadline48} (за ${hours} часов до заезда) — удерживается ${hold}% ${paid}, остальное возвращается; позже или при неявке — удерживается 100%. Раннего бронирования здесь нет.`;
+  }
+  return `Отмена до ${deadline} (за ${full} суток до заезда) — ${paid.replace(/^внесённой суммы/, "внесённая сумма")} возвращается полностью или переносится на другие даты. С ${deadline} до ${deadline48} — удерживается ${hold}%, остальное возвращается. Позже ${deadline48} или неявка — удерживается 100%.`;
 }
 
 /**
@@ -374,34 +381,41 @@ export function termsFor(checkin: string, today: string, checkout = addDays(chec
  * латиницей и словами плашки сайта (booking-terms.ts).
  */
 export function cancelTermsLine(checkin: string, checkout: string, today: string, lang: "ru" | "uz" | "en"): string {
-  const days = accommodationCancellation.fullRefundDays;
+  const { fullRefundDays: days, partialRefundHours: hours, partialHoldShare, earlyBookingDays } = accommodationCancellation;
+  const hold = Math.round(partialHoldShare * 100);
   const ahead = daysBetween(today, checkin);
   const deadline = `${ddmm(addDays(checkin, -days))} 15:00`;
+  const deadline48 = `${ddmm(addDays(checkin, -hours / 24))} 15:00`;
   const kind = holidayStay(checkin, checkout)
     ? "holiday"
-    : ahead >= accommodationCancellation.earlyBookingDays
+    : ahead >= earlyBookingDays
       ? "early"
-      : ahead < days
+      : ahead * 24 < hours
         ? "late"
-        : "normal";
+        : ahead < days
+          ? "partial"
+          : "normal";
   const text = {
     ru: {
-      holiday: "↩️ Отмена: даты попадают на праздничный период 31.12–10.01 — предоплата не возвращается, даты не переносятся.",
-      early: `↩️ Отмена: это раннее бронирование — предоплата не возвращается ни при отмене, ни при неявке; даты можно перенести, если написать до ${deadline}.`,
-      late: `↩️ Отмена: до заезда меньше ${days} суток — если отменить бронь или не приехать, предоплата не возвращается.`,
-      normal: `↩️ Отмена до ${deadline} — предоплата возвращается полностью; позже или при неявке — не возвращается.`,
+      holiday: "↩️ Отмена: даты попадают на праздничный период 31.12–10.01 — удерживается 100 % внесённой суммы, даты не переносятся.",
+      early: `↩️ Отмена: это раннее бронирование — бесплатной отмены нет, при отмене и неявке удерживается 100 % внесённой суммы; даты можно перенести, если написать до ${deadline}.`,
+      late: `↩️ Отмена: до заезда меньше ${hours} часов — если отменить бронь или не приехать, удерживается 100 % внесённой суммы.`,
+      partial: `↩️ Отмена до ${deadline48} — удерживается ${hold} % внесённой суммы, остальное возвращается; позже или при неявке — удерживается 100 %.`,
+      normal: `↩️ Отмена до ${deadline} — внесённая сумма возвращается полностью; до ${deadline48} — удерживается ${hold} %; позже или при неявке — 100 %.`,
     },
     uz: {
-      holiday: "↩️ Bekor qiliş: sanalar 31.12–10.01 bayram davriga töğri keladi — oldindan tölov qaytarilmaydi, sanalar köçirilmaydi.",
-      early: `↩️ Bekor qiliş: bu erta bron — bekor qilinganda ham, kelinmaganda ham oldindan tölov qaytarilmaydi; ${deadline} gaça yozsangiz, sanani köçiriş mumkin.`,
-      late: `↩️ Bekor qiliş: kirişga ${days} kundan kam qoldi — bron bekor qilinsa yoki kelinmasa, oldindan tölov qaytarilmaydi.`,
-      normal: `↩️ Bekor qiliş: ${deadline} gaça — oldindan tölov töliq qaytariladi; undan keyin yoki kelinmasa — qaytarilmaydi.`,
+      holiday: "↩️ Bekor qiliş: sanalar 31.12–10.01 bayram davriga töğri keladi — kiritilgan summaning 100 foizi uşlab qolinadi, sanalar köçirilmaydi.",
+      early: `↩️ Bekor qiliş: bu erta bron — bepul bekor qiliş yöq, bekor qilinganda ham, kelinmaganda ham kiritilgan summaning 100 foizi uşlab qolinadi; ${deadline} gaça yozsangiz, sanani köçiriş mumkin.`,
+      late: `↩️ Bekor qiliş: kirişga ${hours} soatdan kam qoldi — bron bekor qilinsa yoki kelinmasa, kiritilgan summaning 100 foizi uşlab qolinadi.`,
+      partial: `↩️ Bekor qiliş: ${deadline48} gaça — kiritilgan summaning ${hold} foizi uşlab qolinadi, qolgani qaytariladi; undan keyin yoki kelinmasa — 100 foizi uşlab qolinadi.`,
+      normal: `↩️ Bekor qiliş: ${deadline} gaça — kiritilgan summa töliq qaytariladi; ${deadline48} gaça — ${hold} foizi uşlab qolinadi; undan keyin yoki kelinmasa — 100 foizi.`,
     },
     en: {
-      holiday: "↩️ Cancellation: these dates fall in the holiday period 31.12–10.01 — the prepayment is non-refundable and the dates can't be moved.",
-      early: `↩️ Cancellation: this is an early booking — the prepayment is non-refundable if you cancel or don't arrive; you can move the dates if you write by ${deadline}.`,
-      late: `↩️ Cancellation: it is less than ${days} days before arrival — if you cancel or don't arrive, the prepayment is non-refundable.`,
-      normal: `↩️ Cancellation by ${deadline} — the prepayment is refunded in full; later or no-show — not refunded.`,
+      holiday: "↩️ Cancellation: these dates fall in the holiday period 31.12–10.01 — 100% of the amount paid is kept and the dates can't be moved.",
+      early: `↩️ Cancellation: this is an early booking — no free cancellation, 100% of the amount paid is kept if you cancel or don't arrive; you can move the dates if you write by ${deadline}.`,
+      late: `↩️ Cancellation: it is less than ${hours} hours before arrival — if you cancel or don't arrive, 100% of the amount paid is kept.`,
+      partial: `↩️ Cancellation by ${deadline48} — ${hold}% of the amount paid is kept and the rest refunded; later or no-show — 100% is kept.`,
+      normal: `↩️ Cancellation by ${deadline} — the amount paid is refunded in full; by ${deadline48} — ${hold}% is kept; later or no-show — 100%.`,
     },
   } as const;
   return text[lang][kind];
@@ -830,8 +844,9 @@ export async function quoteStay(input: QuoteInput, live: Pick<LivePricing, "extr
       // Онлайн на /bron модуль Exely списывает всю сумму — так задумано
       // (владелец, 09.12.2026); 50 % по оферте — бронь через администратора.
       // Роман, 10.12.2026, пп. 7–8: доплата за гостей — в общей сумме, 50 % от
-      // неё; невозвратная предоплата при онлайн-оплате 100 % — это 50 %, а не всё.
-      out.prepay = `Через администратора домик закрепляет предоплата ${Math.round(stayRules.prepayShare * 100)}% от общей суммы (вносится в течение ${stayRules.prepayWithin.ru} после брони): ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}. Онлайн на странице бронирования сразу оплачивается вся сумма; если по правилам отмены предоплата не возвращается, удерживается только 50% стоимости, остальные 50% возвращаются.`;
+      // неё. С 18.12.2026 (Политика возврата ред. № 2, п. 1.2) при брони на сайте
+      // вся оплата считается предоплатой — «удерживается только 50 %» больше нет.
+      out.prepay = `Через администратора домик закрепляет предоплата ${Math.round(stayRules.prepayShare * 100)}% от общей суммы (вносится в течение ${stayRules.prepayWithin.ru} после брони): ${shown.map((r) => `${r.room} — ${r.prepay_50}`).join(", ")}. Онлайн на странице бронирования сразу оплачивается вся сумма, и вся она считается предоплатой: удержания при отмене считаются от неё.`;
       for (const r of shown) delete r.prepay_50;
     }
     /*

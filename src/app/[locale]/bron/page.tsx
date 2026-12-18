@@ -8,7 +8,6 @@ import { pageSeo } from "@/content/seo";
 import { getLocaleParam } from "@/lib/content";
 import { getPricing } from "@/lib/pricing-live";
 import { buildMetadata } from "@/lib/metadata";
-import type { Locale } from "@/i18n/config";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -30,6 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BookingPage({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   const dict = dictionaries[locale];
+  const live = await getPricing();
 
   return (
     <>
@@ -43,56 +43,16 @@ export default async function BookingPage({ params }: PageProps) {
 
             <ExelyBookingEngine locale={locale} />
 
-      {/* Условия — сразу под движком, до сбора: гость дочитал цену и должен
-          понимать, что домик держится за ним оплатой, а не выбором даты. */}
-      <section className="px-4 pb-6 sm:px-6 lg:px-8">
+      {/* Условия — сразу под движком: гость дочитал цену и должен понимать, что
+          домик держится за ним оплатой, а не выбором даты. Туристский сбор — в
+          том же блоке (черновик владельца 18.12.2026); до этого — отдельной
+          плашкой под ним. Сбор в сумму движка не входит и платится на ресепшене,
+          поэтому стоит там, где человек смотрит на сумму. Число живое: /admin → Цены. */}
+      <section className="px-4 pb-14 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-3xl">
-          <BookingTermsNotice locale={locale} variant="booking" />
+          <BookingTermsNotice locale={locale} variant="booking" levy={live.touristTax.nonResident} />
         </div>
       </section>
-
-      <StayLevyNote locale={locale} />
     </>
-  );
-}
-
-/**
- * Туристский сбор — под движком бронирования.
- *
- * Движок Exely показывает цену за проживание и берёт оплату онлайн; сбор в эту
- * сумму не входит и платится наличными на ресепшене. Гость, увидевший итог на
- * экране и заплативший его целиком, при заселении встречает ещё один платёж —
- * и узнаёт о нём от администратора, что читается как «досчитали на месте».
- * Поэтому цифры стоят ровно там, где человек смотрит на сумму.
- *
- * Числа живые: оператор правит их в /admin → Цены, ставка для иностранцев
- * установлена законодательством и меняется без нашего участия.
- */
-async function StayLevyNote({ locale }: { locale: Locale }) {
-  const live = await getPricing();
-  const money = (n: number) => n.toLocaleString("ru-RU").replace(/ /g, " ");
-
-  const copy = {
-    ru: {
-      title: "Туристский сбор — с иностранных гостей, отдельно от проживания",
-      body: `Сбор взимается с иностранных граждан и лиц без гражданства при заселении — ${money(live.touristTax.nonResident)} сум за ночь с человека по ставке, действующей на дату заезда. Он не входит в стоимость проживания и не оплачивается онлайн: его вносят на ресепшене. С граждан и резидентов Узбекистана сбор не взимается.`,
-    },
-    uz: {
-      title: "Turistik yiğim — çet ellik mehmonlardan, yaşaş narxidan alohida",
-      body: `Yiğim joylaşayotgan çet el fuqarolari hamda fuqaroligi bölmagan şaxslardan olinadi — kiriş sanasida amal qiluvçi stavka böyiça bir keça uçun har bir mehmondan ${money(live.touristTax.nonResident)} söm. U yaşaş narxiga kirmaydi va onlayn tölanmaydi: qabulxonada tölanadi. Özbekiston fuqarolari va rezidentlaridan yiğim olinmaydi.`,
-    },
-    en: {
-      title: "The tourist levy — foreign guests only, paid separately",
-      body: `The levy is charged to foreign nationals and stateless persons at check-in — ${money(live.touristTax.nonResident)} UZS per person per night, at the rate in force on the arrival date. It is not part of the room rate and is not paid online: it is collected at reception. Uzbek citizens and residents are not charged.`,
-    },
-  }[locale];
-
-  return (
-    <section className="px-4 pb-14 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-5 sm:p-6">
-        <h2 className="font-serif text-lg font-semibold text-[var(--ink)]">{copy.title}</h2>
-        <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{copy.body}</p>
-      </div>
-    </section>
   );
 }

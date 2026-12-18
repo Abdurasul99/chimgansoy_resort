@@ -35,15 +35,17 @@ describe("concierge — the promise it must never make", () => {
     const prompt = buildSystemPrompt("ru");
     expect(prompt).toMatch(/инструмент бронирования НЕ является источником условий отмены/i);
     expect(prompt).toMatch(/free cancellation/i);
-    // Ред. № 4 убрала ступень «48 часов» — модель не должна её достраивать.
-    expect(prompt).toMatch(/Ступени «48 часов» и частичного удержания НЕТ/);
+    // Политика ред. № 2 (18.12.2026) вернула ступень «48 часов — 50 %»; лишних
+    // ступеней модель достраивать не должна.
+    expect(prompt).toMatch(/менее 5 суток, но не позднее чем за 48 часов — удерживается 50 % внесённой суммы, менее 48 часов или неявка — 100 %/);
+    expect(prompt).toMatch(/Других ступеней не выдумывай/);
   });
 
-  it("правила отмены — «50 %» это вся предоплата, а не «50 % вернут»", () => {
+  it("правила отмены — «50 % удерживается», а не «50 % вернут»", () => {
     // Живая проверка 03.12.2026: по краткой записи «48 часов → 50%» консьерж
-    // по-узбекски написал, что 50 % «qaytariladi» (возвращается). С ред. № 4
-    // (05.12.2026) частичного удержания нет: 50 % — это вся предоплата, и при
-    // поздней отмене она не возвращается. Узбекская формулировка — с сайта.
+    // по-узбекски написал, что 50 % «qaytariladi» (возвращается). С Политики
+    // ред. № 2 (18.12.2026) между 5 сутками и 48 часами удерживается 50 %
+    // внесённой суммы — не путать с предоплатой 50 %. Узбекская формулировка — с сайта.
     const prompt = buildSystemPrompt("uz");
     expect(prompt).not.toMatch(/48 часов → 50%/);
     // 03.12.2026: фразу в кавычках «Домик закрепляется…» модель вставляла
@@ -57,20 +59,20 @@ describe("concierge — the promise it must never make", () => {
     expect(prompt).toMatch(/ИСКЛЮЧЕНИЕ ГЛАВНЕЕ ОБЩИХ ПРАВИЛ: гость назвал праздник или раннее бронирование/);
     expect(prompt).not.toMatch(/гость назвал бронь с субботы на воскресенье/);
     expect(prompt).not.toMatch(/ПЕРВОЙ НОЧИ|первой ночи/);
-    expect(prompt).toContain("«50 % qaytariladi» — ошибка");
+    expect(prompt).toContain("«50 foizi uşlab qolinadi» — только между 5 kun и 48 soat до заезда, не путай с предоплатой 50 %");
     // «ko'pi bilan» срезает код (uzWithholdingWording) — место в подсказке не тратим (09.12.2026).
     expect(prompt).not.toContain("köpi bilan");
     expect(prompt).toContain("şanbadan yakşanbaga ötar keça");
     // Узбекская сводка — только узбекской странице: ключ Groq даёт 8000
     // токенов в минуту, лишние знаки на ru/en — это 413 и повтор.
-    const uzSteps = "Oldindan tölov töliq qaytariladi";
+    const uzSteps = "Kiritilgan summa töliq qaytariladi";
     expect(prompt).toContain(uzSteps);
-    expect(prompt).toContain("Erta bron — kirişdan 15 va undan köp kun oldin qilingan");
+    expect(prompt).toContain("Erta bron (kirişdan 15 kun va undan oldin qilingan)");
     expect(buildSystemPrompt("ru")).not.toContain(uzSteps);
     expect(buildSystemPrompt("en")).not.toContain(uzSteps);
     // «Bronni qanday bekor qilaman?» — правила были, а КАК отменить — нет.
     expect(prompt).toContain("faqat yozma ravişda: Telegram, WhatsApp");
-    expect(prompt).toContain("şaxsan Toşkentdagi ofisda");
+    expect(prompt).toContain("şaxsan Toşkentdagi ofisga topşiriladi");
   });
 
   it("не обещает свободный топчан или место у бассейна по приезде", () => {
