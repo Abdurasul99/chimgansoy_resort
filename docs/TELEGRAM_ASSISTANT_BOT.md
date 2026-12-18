@@ -481,9 +481,17 @@ stoit» — ответ по-русски). Опечатки модель пон�
 гость получает кнопку к администратору, анкета остаётся.
 
 **Чтобы заявки приходили в @chimgandarbaza**, этот аккаунт один раз открывает
-`https://t.me/ChimganDarbazaChatBot` и жмёт «Старт» — бот отвечает «Аккаунт @chimgandarbaza подключён» и
-запоминает чат (`assistant/orders-chat.json` в хранилище). Запасной путь — переменная
-`TELEGRAM_ASSISTANT_ORDERS_CHAT_ID`.
+`https://t.me/ChimganDarbazaChatBot` и пишет что угодно (или жмёт «Старт») — бот отвечает «Аккаунт
+@chimgandarbaza подключён» и запоминает чат в базе: таблица `assistant_settings`, ключ `orders_chat`
+(`saveAssistantSetting` в `assistant-journal.ts`). Запись переживает любую выкладку. Запасной путь —
+переменная `TELEGRAM_ASSISTANT_ORDERS_CHAT_ID`.
+
+До 18.12.2026 чат писался в `assistant/orders-chat.json` файлового хранилища. Запись была выключена с
+перезапуска 05.12: `storeConfigured()` проверял ключ Vercel `BLOB_READ_WRITE_TOKEN`, которого на своём
+сервере нет. Чат жил только в памяти и пропадал при каждой выкладке. Теперь хранилище подключено по
+`BLOB_DIR` (`blobStoreConfigured()` в `blob-store.ts`). Чат в файл больше не пишется вовсе: `/blob/` nginx
+отдаёт наружу, а номер чата менеджера туда не кладём, как и id группы заявок (`telegram.ts`). Тесты —
+`assistant-orders-chat.test.ts`, `storage-configured.test.ts`.
 
 **Бот — справочная, а не путь на сайт** (владелец, 09.12.2026: «Telegram вообще не должен иметь
 отношение к сайту»). Из ответа консьержа код вырезает фразы со ссылками на сайт и со словами «на сайте»,

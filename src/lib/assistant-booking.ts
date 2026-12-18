@@ -1,7 +1,6 @@
 import { contacts } from "@/content/contacts";
 import { stayRules } from "@/content/pricing";
-import { head, put } from "@/lib/blob-store";
-import { storeConfigured } from "@/lib/requests-store";
+import { loadAssistantSetting, saveAssistantSetting } from "@/lib/assistant-journal";
 import { cancelTermsLine, sum, type BookingMeta, type BookingOption } from "@/lib/stay-quote";
 import { todayTashkent } from "@/lib/promo-nights";
 import { toOldUzbek } from "@/lib/uz-alphabet";
@@ -613,12 +612,19 @@ export function tashkentStamp(now = Date.now()): string {
 
 /**
  * Бот может написать аккаунту, только если тот сам открыл чат с ботом. Когда
- * основной аккаунт (@chimgandarbaza) нажимает /start, бот запоминает его чат —
+ * основной аккаунт (@chimgandarbaza) пишет боту, бот запоминает его чат —
  * сюда и идут заявки. TELEGRAM_ASSISTANT_ORDERS_CHAT_ID (через запятую) —
- * запасной путь без нажатия /start.
+ * запасной путь без сообщения боту.
+ *
+ * Чат хранится в базе (assistant_settings), а не в файловом хранилище. До
+ * 18.12.2026 он писался в assistant/orders-chat.json — но запись была
+ * выключена ошибочной проверкой ключа Vercel (см. blobStoreConfigured), и чат
+ * жил только в памяти до ближайшей выкладки. А /blob/ nginx отдаёт наружу по
+ * ссылке — номер чата менеджера там лежать не должен (как и id группы заявок,
+ * telegram.ts).
  */
 export const ORDERS_USERNAME = contacts.telegram.replace(/^https:\/\/t\.me\//, "").toLowerCase();
-const LINK_PATH = "assistant/orders-chat.json";
+const ORDERS_KEY = "orders_chat";
 let linked: { ids: string[]; at: number } | null = null;
 
 export function isOrdersAccount(username?: string): boolean {
@@ -627,16 +633,9 @@ export function isOrdersAccount(username?: string): boolean {
 
 export async function linkOrdersChat(chatId: number): Promise<void> {
   linked = { ids: [String(chatId)], at: Date.now() };
-  if (!storeConfigured()) return;
-  try {
-    await put(LINK_PATH, JSON.stringify({ chatId, at: new Date().toISOString() }), {
-      access: "public",
-      contentType: "application/json",
-      allowOverwrite: true,
-    });
-  } catch (e) {
-    console.error("[assistant-booking] не удалось сохранить чат заявок:", e instanceof Error ? e.message : e);
-  }
+  // Ошибку базы пишет сама saveAssistantSetting; без DATABASE_URL (тесты,
+  // локальная сборка) чат живёт в памяти — как раньше.
+  await saveAssistantSetting(ORDERS_KEY, String(chatId));
 }
 
 export async function ordersChatIds(): Promise<string[]> {
@@ -644,16 +643,10 @@ export async function ordersChatIds(): Promise<string[]> {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  // Пустой ответ хранилища перечитываем через 10 минут: аккаунт мог нажать /start, пока процесс жил.
-  if ((!linked || (!linked.ids.length && Date.now() - linked.at > 600_000)) && storeConfigured()) {
-    try {
-      const meta = await head(LINK_PATH);
-      const res = await fetch(`${meta.url}?t=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(5_000) });
-      const raw = res.ok ? ((await res.json()) as { chatId?: number }) : null;
-      linked = { ids: raw?.chatId ? [String(raw.chatId)] : [], at: Date.now() };
-    } catch {
-      linked = { ids: [], at: Date.now() };
-    }
+  // Пустой ответ базы перечитываем через 10 минут: аккаунт мог написать боту в другом процессе.
+  if (!linked || (!linked.ids.length && Date.now() - linked.at > 600_000)) {
+    const saved = await loadAssistantSetting(ORDERS_KEY);
+    linked = { ids: saved && /^-?\d+$/.test(saved) ? [saved] : [], at: Date.now() };
   }
   return [...new Set([...fromEnv, ...(linked?.ids ?? [])])];
 }

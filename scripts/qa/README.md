@@ -10,11 +10,12 @@
 ```bash
 npm run build
 TELEGRAM_STAFF_BOT_TOKEN="" TELEGRAM_PARTNERS_BOT_TOKEN="" TELEGRAM_ADMIN_CHAT_ID="" \
-RESEND_API_KEY="" BLOB_READ_WRITE_TOKEN="" BLOB_DIR=/tmp/qa-blob \
+RESEND_API_KEY="" BLOB_DIR=/tmp/qa-blob \
 DATABASE_URL="postgres://x:y@127.0.0.1:1/none" DATABASE_URL_UNPOOLED="postgres://x:y@127.0.0.1:1/none" \
 npx next start -p 3123
 ```
 
+Архив тестовых заявок ляжет в `/tmp/qa-blob` — не в настоящее хранилище.
 Без базы ресторан и правки из админки показывают значения по умолчанию из
 `src/content`, а видео домиков (`/blob/...`) отвечают 404 — это не ошибки.
 

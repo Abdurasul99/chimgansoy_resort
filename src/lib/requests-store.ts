@@ -5,19 +5,19 @@
  * nothing could answer "who is coming on Saturday". Vercel functions keep no
  * state between invocations, so the archive has to live outside the app.
  *
- * Vercel Blob holds it: one JSON object per request, filed under the date of
+ * The blob store holds it: one JSON object per request, filed under the date of
  * the VISIT, which is what anyone asking about a date actually means. Listing a
  * date prefix answers "how many and who" directly, with no index to keep in
  * sync. The volume is a handful of requests a day, so a read per request is
  * cheap and there is nothing to shard.
  *
- * BLOB_READ_WRITE_TOKEN is injected by Vercel. Without it every function here
- * degrades quietly — a request still reaches Telegram and e-mail, it just isn't
- * archived, and the bot says so rather than reporting an empty day as if nobody
- * booked.
+ * Since 15.09.2026 the store is a directory on our own server (BLOB_DIR, see
+ * blob-store.ts). Without BLOB_DIR every function here degrades quietly — a
+ * request still reaches Telegram and e-mail, it just isn't archived, and the
+ * bot says so rather than reporting an empty day as if nobody booked.
  */
 
-import { list, put } from "@/lib/blob-store";
+import { blobStoreConfigured, list, put } from "@/lib/blob-store";
 
 /**
  * Which form the request came from.
@@ -66,7 +66,7 @@ export type StoredRequest = {
 };
 
 export function storeConfigured(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  return blobStoreConfigured();
 }
 
 /** Asia/Tashkent is UTC+5 year-round. */
@@ -106,7 +106,7 @@ export async function saveRequest(
   const id = `${stamp.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const record: StoredRequest = { ...input, phone: dialable(input.phone), id, createdAt };
   if (!storeConfigured()) {
-    console.warn("[store] BLOB_READ_WRITE_TOKEN missing — request not archived");
+    console.warn("[store] BLOB_DIR not set — request not archived");
     return record;
   }
 

@@ -5,6 +5,7 @@ import { resolveRooms } from "@/lib/rooms-live";
 import { readForEdit } from "@/lib/site-overrides";
 import { getRoomPrices } from "@/lib/room-price";
 import { resortImages } from "@/content/images";
+import { blobStoreConfigured } from "@/lib/blob-store";
 
 /**
  * Photographs the operator can choose from: everything registered on the site.
@@ -29,7 +30,7 @@ function photoOptions(uploaded: { id: string; url: string; alt: string }[]): Pho
 
 export default async function Page() {
   const overrides = await readForEdit();
-  const storeReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  const storeReady = blobStoreConfigured();
   const photos = photoOptions(overrides.photos);
   // Shown beside the field so the operator can see the number they override.
   const enginePrices = await getRoomPrices();

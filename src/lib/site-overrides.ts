@@ -497,7 +497,7 @@ export type SaveResult = { ok: true; rev: number } | { ok: false; error: string 
  * half-working precondition is worse than an honest absence of one.
  */
 export async function saveOverrides(data: OverrideData, by = "admin"): Promise<SaveResult> {
-  if (!configured()) return { ok: false, error: "Хранилище не подключено (BLOB_READ_WRITE_TOKEN)." };
+  if (!configured()) return { ok: false, error: "Хранилище не подключено (BLOB_DIR)." };
 
   /**
    * Номер ревизии — то, по чему видно, догнало ли хранилище нашу запись.

@@ -56,6 +56,13 @@ const DDL = [
    )`,
   `CREATE INDEX IF NOT EXISTS assistant_journal_chat_at ON assistant_journal (chat_id, at)`,
   `CREATE INDEX IF NOT EXISTS assistant_journal_at ON assistant_journal (at)`,
+  // Настройки бота, которые должны пережить выкладку (чат заявок @chimgandarbaza).
+  // Журнал их не чистит: purge() трогает только assistant_journal.
+  `CREATE TABLE IF NOT EXISTS assistant_settings (
+     key    text PRIMARY KEY,
+     value  text NOT NULL,
+     at     timestamptz NOT NULL DEFAULT now()
+   )`,
 ];
 
 /** Ключ замка, под которым создаётся схема (ресторан — 7 243 019, партнёры — 7 243 021). */
@@ -163,6 +170,43 @@ export function journalText(html: string, keyboard?: object): string {
 }
 
 // ── чтение (панель) ───────────────────────────────────────────────────────────
+
+// ── настройки бота ────────────────────────────────────────────────────────────
+
+/**
+ * Запомнить настройку бота в базе: переживает любую выкладку (chimgan-patch и
+ * chimgan-deploy) и не лежит в /blob/, который nginx отдаёт наружу. Без
+ * DATABASE_URL — false: вызывающий держит значение только в памяти.
+ */
+export async function saveAssistantSetting(key: string, value: string): Promise<boolean> {
+  const url = dbUrl();
+  if (!url) return false;
+  try {
+    await q(
+      url,
+      `INSERT INTO assistant_settings (key, value, at) VALUES ($1, $2, now())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, at = EXCLUDED.at`,
+      [key, value],
+    );
+    return true;
+  } catch (e) {
+    console.error(`[assistant-settings] не сохранилось «${key}»:`, e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
+/** Прочитать настройку бота; нет базы, нет строки или база не ответила — null. */
+export async function loadAssistantSetting(key: string): Promise<string | null> {
+  const url = dbUrl();
+  if (!url) return null;
+  try {
+    const rows = await q<{ value: string }>(url, `SELECT value FROM assistant_settings WHERE key = $1`, [key]);
+    return rows[0]?.value ?? null;
+  } catch (e) {
+    console.error(`[assistant-settings] не прочиталось «${key}»:`, e instanceof Error ? e.message : e);
+    return null;
+  }
+}
 
 export function journalConfigured(): boolean {
   return dbUrl() !== null;

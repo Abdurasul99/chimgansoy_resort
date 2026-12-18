@@ -2,6 +2,7 @@ import { effectiveFields } from "@/lib/price-catalog";
 import { readForEdit } from "@/lib/site-overrides";
 import { AdminHeading } from "../AdminShell";
 import { PriceForm } from "./PriceForm";
+import { blobStoreConfigured } from "@/lib/blob-store";
 
 /**
  * Price editing.
@@ -12,7 +13,7 @@ import { PriceForm } from "./PriceForm";
  */
 export default async function PricesPage() {
   const overrides = await readForEdit();
-  const storeReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  const storeReady = blobStoreConfigured();
 
   return (
     <>

@@ -53,7 +53,7 @@ export function ServicesForm({
     <div className="space-y-10">
       {!storeReady && (
         <div className="rounded-2xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-4 text-sm text-[var(--muted)]">
-          Хранилище не подключено: в проекте нет переменной <code>BLOB_READ_WRITE_TOKEN</code>.
+          Хранилище не подключено: на сервере не задана переменная <code>BLOB_DIR</code>.
           Пока её нет, изменения сохранить нельзя — сайт показывает то, что заложено в коде.
         </div>
       )}
