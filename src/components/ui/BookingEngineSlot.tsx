@@ -7,6 +7,14 @@ const failBtn =
   "btn-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition";
 
 /**
+ * Пустая константа, не объект в разметке: React сравнивает __html между
+ * рендерами и, пока строка та же, innerHTML блока не трогает — модуль Exely
+ * переживает смену состояния (loading → ready/failed). Внешнего текста здесь
+ * нет и не будет — только "".
+ */
+const EXELY_OWNS_CHILDREN = { __html: "" } as const;
+
+/**
  * Host element for the Exely booking engine (#be-booking-form), with graceful
  * loading + failure states so the page is never just an empty void.
  *
@@ -75,8 +83,16 @@ export function BookingEngineSlot({ copy }: { copy: SlotCopy }) {
 
   return (
     <div className="relative min-h-[420px]">
-      {/* Exely injects the engine here. */}
-      <div id="be-booking-form" ref={ref} suppressHydrationWarning />
+      {/* Exely injects the engine here.
+
+          Содержимое — не React (QA 21.12.2026). Загрузчик Exely в <head> иногда
+          вставляет модуль раньше, чем React доходит до этого блока при
+          гидратации: React видел «лишних» детей, падал с #418 и пересоздавал
+          блок пустым — модуля не было в 4 загрузках /bron из 8, гость видел
+          «Онлайн-бронь сейчас не работает». С dangerouslySetInnerHTML React
+          детей блока не сверяет и не трогает; suppressHydrationWarning гасит
+          предупреждение о разнице innerHTML в dev. */}
+      <div id="be-booking-form" ref={ref} suppressHydrationWarning dangerouslySetInnerHTML={EXELY_OWNS_CHILDREN} />
 
       {state === "loading" && (
         <div
