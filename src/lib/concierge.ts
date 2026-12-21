@@ -900,6 +900,15 @@ export async function answerConcierge(
         const again = (await retry.res.json()) as GroqResponse;
         logUsage("retry", retry.target.model, again.usage);
         reply = htmlToChat(stripDisclaimer(again.choices?.[0]?.message?.content?.trim() ?? "", toolsUsed, lastUser));
+        /*
+         * Повтор тоже упёрся в потолок — до последней законченной фразы, как и
+         * первый проход. QA 21.12.2026: бот ответил «…до заезда) удерживается» и
+         * оборвался — без процента, ради которого гость и спрашивал.
+         */
+        if (reply && again.choices?.[0]?.finish_reason === "length") {
+          console.warn(`[chat] ${retry.target.label} оборвал и повтор — шлём до последней законченной фразы`);
+          reply = dropCutTail(reply);
+        }
       }
     }
 

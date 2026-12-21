@@ -137,11 +137,29 @@ export function reasoningEffort(kind: AiKind): Effort {
   return kind === "hard" ? "medium" : "low";
 }
 
+/**
+ * Потолок ответа у clodex — не меньше этого (QA 21.12.2026).
+ *
+ * 900 и 1600 подобраны под минутную квоту Groq: у него вход и ответ одного
+ * запроса вместе не больше 8 000 токенов. У clodex такой квоты нет, а
+ * gemini-3.8-flash-low считает в ответ и рассуждение: за 18–21.12 первая
+ * попытка бота упёрлась в 900 в 37 ответах из 154 — повтор стоил гостю
+ * 10–20 секунд и второй вход в ~10 000 токенов, — а трижды повтор упёрся и в
+ * 1600, и гость получил оборванную фразу. Платим за фактические токены, так
+ * что высокий потолок ничего не стоит, пока не нужен. Не выше: запрос ждём
+ * 15 секунд, дальше — таймаут и следующий адресат.
+ */
+export const CLODEX_MIN_BUDGET = 2500;
+
 /** Тело запроса адресату: reasoning_effort — только gpt-oss у Groq, остальным он чужой. */
 export function requestBody(target: AiTarget, body: Record<string, unknown>): Record<string, unknown> {
   const { reasoning_effort: effort, ...rest } = body;
   const oss = target.url === GROQ_URL && /gpt-oss/.test(target.model);
-  return { ...rest, model: target.model, ...(oss && effort ? { reasoning_effort: effort } : {}) };
+  const roomy =
+    target.url === CLODEX_URL && typeof rest.max_tokens === "number"
+      ? { max_tokens: Math.max(rest.max_tokens, CLODEX_MIN_BUDGET) }
+      : {};
+  return { ...rest, ...roomy, model: target.model, ...(oss && effort ? { reasoning_effort: effort } : {}) };
 }
 
 /**
