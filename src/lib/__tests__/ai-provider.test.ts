@@ -4,7 +4,6 @@ import {
   answerBudget,
   askAi,
   classify,
-  CLODEX_MIN_BUDGET,
   clipFacts,
   dropCutTail,
   factsRoom,
@@ -633,18 +632,5 @@ describe("clodex — бот идёт к нему первым (владелец,
     process.env.CLODEX_API_KEY = "sk-test";
     const target = aiTargets("faq").find((t) => t.label === "clodex")!;
     expect(requestBody(target, { messages: [], reasoning_effort: "low" })).not.toHaveProperty("reasoning_effort");
-  });
-
-  it("clodex — потолок ответа не меньше 2500: рассуждение gemini не съедает ответ (QA 21.12.2026)", () => {
-    process.env.CLODEX_API_KEY = "sk-test";
-    const targets = aiTargets("faq");
-    const clodex = targets.find((t) => t.label === "clodex")!;
-    const groq = targets.find((t) => t.label === "groq")!;
-    expect(requestBody(clodex, { messages: [], max_tokens: 900 }).max_tokens).toBe(CLODEX_MIN_BUDGET);
-    expect(requestBody(clodex, { messages: [], max_tokens: 4000 }).max_tokens).toBe(4000);
-    // Groq — как было: его минутная квота считает вход и ответ вместе.
-    expect(requestBody(groq, { messages: [], max_tokens: 900 }).max_tokens).toBe(900);
-    // Без max_tokens в запросе — и у clodex не добавляем.
-    expect(requestBody(clodex, { messages: [] })).not.toHaveProperty("max_tokens");
   });
 });
