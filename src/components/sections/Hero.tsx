@@ -11,14 +11,17 @@ import { Icon } from "@/components/ui/Icon";
 import { poolClosure } from "@/content/pool-closure";
 import { topchanClosure } from "@/content/topchan-closure";
 import { promotions } from "@/content/promotions";
-import { discountMath, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
+import { activePromotions, discountMath, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
+import { SplitReveal } from "@/components/motion/SplitReveal";
+import { SnowRidge } from "@/components/motion/SnowRidge";
+import { NightSparkles } from "@/components/motion/NightSparkles";
 import { restaurantCopy } from "@/content/restaurant";
 import { RestIcon } from "@/components/restaurant/RestIcon";
 
 /** Подпись под кнопкой ресторана — что там есть, без обещания сроков и цен. */
 const restaurantHint: Record<Locale, string> = {
   ru: "Кухня на огне · меню и фото",
-  uz: "Olovda pishgan taomlar · menyu va suratlar",
+  uz: "Olovda pişgan taomlar · menyu va suratlar",
   en: "Cooked over fire · menu and photos",
 };
 
@@ -39,7 +42,7 @@ function poolHint(live: LivePricing, locale: Locale): string {
   const from = money(live.pool.adult.weekday);
   return {
     ru: `Тариф на целый день · от ${from} сум · заявка за минуту`,
-    uz: `Kun bo'yi tarif · ${from} so'mdan · bir daqiqada ariza`,
+    uz: `Kun böyi tarif · ${from} sömdan · bir daqiqada ariza`,
     en: `Full-day pass · from ${from} UZS · a one-minute request`,
   }[locale];
 }
@@ -69,10 +72,10 @@ function dayCtas(
       href: "/topchan#request",
       closed: topchanClosure.closed,
       icon: "topchan" as const,
-      label: { ru: "Топчан", uz: "Topchan", en: "Topchan" }[locale],
+      label: { ru: "Топчан", uz: "Topçan", en: "Topchan" }[locale],
       hint: {
         ru: `до ${cap} гостей · от ${topchan} сум`,
-        uz: `${cap} kishigacha · ${topchan} so'mdan`,
+        uz: `${cap} kişigaça · ${topchan} sömdan`,
         en: `up to ${cap} guests · from ${topchan} UZS`,
       }[locale],
     },
@@ -83,7 +86,7 @@ function dayCtas(
       label: { ru: "Тюбинг горка", uz: "Tyubing tepaligi", en: "Tubing hill" }[locale],
       hint: {
         ru: `${rides} спуска · от ${ride} сум`,
-        uz: `${rides} marta · ${ride} so'mdan`,
+        uz: `${rides} marta uçiş · ${ride} sömdan`,
         en: `${rides} rides · from ${ride} UZS`,
       }[locale],
     },
@@ -107,6 +110,31 @@ export function Hero({ locale, pricing }: HeroProps) {
   // форма ниже выбрать не даст.
   const showPromo = promoBookable();
   /**
+   * Когда «2+1» нет (снята 01.12.2026), место карточки занимает ведущая из
+   * действующих акций — новогодний пакет, после 31.12 раннее бронирование.
+   * Подпись собирается из чисел акции, а не вписана текстом.
+   */
+  const winterLead = showPromo
+    ? null
+    : activePromotions().find((p) => p.slug === "new-year-package" || p.slug === "early-booking") ?? null;
+  const winterLeadCard = winterLead
+    ? winterLead.packagePrices
+      ? {
+          badge: "31.12",
+          title: winterLead.title[locale],
+          hint: {
+            ru: `2 ночи с программой · от ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} сум с гостя`,
+            uz: `Dasturli 2 keça · har bir mehmonga ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} sömdan`,
+            en: `2 nights with a programme · from ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} UZS per guest`,
+          }[locale],
+        }
+      : {
+          badge: winterLead.sticker?.label ?? "",
+          title: winterLead.title[locale],
+          hint: (winterLead.tiers ?? []).map((t) => `${t.value} ${t.when[locale]}`).join(" · "),
+        }
+    : null;
+  /**
    * Акция на шале — второй карточкой под «2+1» (оператор, 30.09.2026: «−20% на
    * Chalet весь октябрь», в октябре идут обе; 30.10 продлена на ноябрь). Гаснет
    * по сроку акции — 1 декабря её здесь уже нет.
@@ -120,7 +148,7 @@ export function Hero({ locale, pricing }: HeroProps) {
   const chaletHint = chalet
     ? {
         ru: `Ночь от ${money(chalet.d.price)} сум вместо ${money(chalet.d.base)} · при ${chalet.d.guests} гостях — ${money(chalet.d.perPerson)} с человека`,
-        uz: `Bir kecha ${money(chalet.d.price)} so'mdan, ${money(chalet.d.base)} o'rniga · ${chalet.d.guests} kishiga — kishi boshiga ${money(chalet.d.perPerson)}`,
+        uz: `Bir keça ${money(chalet.d.price)} sömdan, ${money(chalet.d.base)} örniga · ${chalet.d.guests} kişiga — kişi boşiga ${money(chalet.d.perPerson)}`,
         en: `A night from ${money(chalet.d.price)} UZS instead of ${money(chalet.d.base)} · ${money(chalet.d.perPerson)} per person for ${chalet.d.guests}`,
       }[locale]
     : "";
@@ -128,7 +156,7 @@ export function Hero({ locale, pricing }: HeroProps) {
   // карточкой «2+1» снята (оператор, 30.09.2026: «убери этот текст»). Условия
   // заезда — в блоке акций, куда ведёт карточка.
   const heroPromo = {
-    title: { ru: "Третья ночь в подарок", uz: "Uchinchi kecha sovg'a", en: "Third night free" }[locale],
+    title: { ru: "Третья ночь в подарок", uz: "Uçinçi keça sovğa", en: "Third night free" }[locale],
     /*
      * «Ночь от 1 000 000 сум» — формулировка самого оператора: так он продаёт
      * акцию в рекламе. Цифра считается из тарифа (две ночи из трёх), а не
@@ -136,7 +164,7 @@ export function Hero({ locale, pricing }: HeroProps) {
      */
     hint: {
       ru: `Ночь от ${money(promoCheapestNight())} сум`,
-      uz: `Bir kecha ${money(promoCheapestNight())} so'mdan`,
+      uz: `Bir keça ${money(promoCheapestNight())} sömdan`,
       en: `A night from ${money(promoCheapestNight())} UZS`,
     }[locale],
     slug: lead.slug,
@@ -152,7 +180,7 @@ export function Hero({ locale, pricing }: HeroProps) {
       // the screen. Safe with min-h (not h): when the stack is taller than the
       // viewport the section grows instead of centring and clipping the top.
       className="relative isolate flex min-h-[100svh] items-center overflow-hidden -mt-[4.5rem] bg-[#0f1928]"
-      aria-label="Hero"
+      aria-label={locale === "uz" ? "Boş ekran" : locale === "en" ? "Welcome" : "Главный экран"}
       // Marks this section for the scroll engine: it publishes --hero-shift /
       // --hero-fade / --hero-media here as the hero leaves the viewport.
       data-hero-fx
@@ -162,7 +190,12 @@ export function Hero({ locale, pricing }: HeroProps) {
 
       {/* Cinematic scrim — stronger through the title band so the white
           headline stays legible on any slide (bright sky included) */}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(10,17,28,0.42)_0%,rgba(10,17,28,0.22)_20%,rgba(10,17,28,0.42)_48%,rgba(10,17,28,0.68)_72%,rgba(10,17,28,0.92)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,12,23,0.55)_0%,rgba(10,20,40,0.24)_22%,rgba(10,17,28,0.42)_48%,rgba(10,17,28,0.7)_72%,rgba(11,20,36,0.96)_100%)]" />
+      {/* Северное сияние над кадром и заснеженный край внизу — переход в ночь
+          страницы («Ночь в горах», 02.12.2026). */}
+      <div aria-hidden="true" className="ny-aurora" />
+      <NightSparkles />
+      <SnowRidge />
 
       {/* pb-36 on phones. The concierge launcher is fixed at bottom-[4.5rem]
           (72px) and stands ~56px tall, so it occupies the last ~128px of the
@@ -194,13 +227,17 @@ export function Hero({ locale, pricing }: HeroProps) {
               single-column fallback did not. */}
           <div className="hero-title-col min-w-0">
             {/* Heading — split display: last word in italic gold, oversized */}
+            {/* Буквы поднимаются по одной (framer-motion, «Ночь в горах»):
+                сначала первое слово, за ним золотое второе. */}
             <h1
-              className="hero-title motion-rise font-serif font-bold text-white"
-              style={{ animationDelay: "80ms", textShadow: "0 2px 30px rgba(0,0,0,0.35)" }}
+              className="hero-title font-serif font-bold text-white"
+              style={{ textShadow: "0 2px 30px rgba(0,0,0,0.35)" }}
             >
-              {dict.home.title.split(" ").slice(0, -1).join(" ")}
+              <SplitReveal text={dict.home.title.split(" ").slice(0, -1).join(" ")} by="char" immediate delay={0.15} />
               <br />
-              <em className="text-[var(--sun)]">{dict.home.title.split(" ").at(-1)}</em>
+              <em className="hero-gold text-[var(--sun)]">
+                <SplitReveal text={dict.home.title.split(" ").at(-1) ?? ""} by="char" immediate delay={0.5} />
+              </em>
             </h1>
 
             {/* What you actually book here, in three words each. The hero used
@@ -288,7 +325,7 @@ export function Hero({ locale, pricing }: HeroProps) {
             <a
               data-hero-promo
               href="#offers"
-              className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--ink)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+              className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.82rem] font-black leading-none sm:h-12 sm:w-12 sm:text-[0.92rem]">
                 −33%
@@ -309,11 +346,36 @@ export function Hero({ locale, pricing }: HeroProps) {
               </span>
             </a>
             )}
+            {winterLeadCard && (
+              <a
+                data-hero-promo
+                href="#offers"
+                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.78rem] font-black leading-none tabular-nums sm:h-12 sm:w-12 sm:text-[0.86rem]">
+                  {winterLeadCard.badge}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.95rem] font-extrabold leading-tight sm:text-[1.1rem]">
+                    {winterLeadCard.title}
+                  </span>
+                  <span className="mt-0.5 block text-[0.72rem] font-semibold leading-snug opacity-75 sm:text-[0.82rem]">
+                    {winterLeadCard.hint}
+                  </span>
+                </span>
+                <span
+                  aria-hidden
+                  className="shrink-0 text-2xl font-bold transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </a>
+            )}
             {chalet && (
               <a
                 data-hero-promo
                 href="#offers"
-                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--ink)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
+                className="btn-press group mb-3 flex items-center gap-3 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-4 py-3.5 text-[var(--on-accent)] shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-shadow duration-300 hover:shadow-[0_14px_38px_rgba(0,0,0,.36)] sm:px-5 sm:py-4"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/12 text-[0.82rem] font-black leading-none sm:h-12 sm:w-12 sm:text-[0.92rem]">
                   −{chalet.d.percent}%

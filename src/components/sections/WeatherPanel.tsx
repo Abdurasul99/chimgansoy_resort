@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { poolClosure } from "@/content/pool-closure";
 import {
   formatTemp,
@@ -31,33 +31,33 @@ const ICON: Record<number, string> = {
 
 /* Bug fix: added missing WMO codes 48, 53, 55, 65, 73, 75, 81, 82, 96, 99 */
 const COND: Record<number,{ru:string;uz:string;en:string}> = {
-  0:{ru:"Ясно",uz:"Ochiq",en:"Clear"},
-  1:{ru:"Преимущественно ясно",uz:"Asosan ochiq",en:"Mostly clear"},
-  2:{ru:"Переменная облачность",uz:"O'zgaruvchan bulutli",en:"Partly cloudy"},
+  0:{ru:"Ясно",uz:"Oçiq",en:"Clear"},
+  1:{ru:"Преимущественно ясно",uz:"Asosan oçiq",en:"Mostly clear"},
+  2:{ru:"Переменная облачность",uz:"Özgaruvçan bulutli",en:"Partly cloudy"},
   3:{ru:"Пасмурно",uz:"Bulutli",en:"Overcast"},
   45:{ru:"Туман",uz:"Tuman",en:"Foggy"},
   48:{ru:"Изморозь",uz:"Qirovli tuman",en:"Icy fog"},
-  51:{ru:"Лёгкая морось",uz:"Mayda yomg'ir",en:"Light drizzle"},
-  53:{ru:"Морось",uz:"Shivalama yomg'ir",en:"Drizzle"},
-  55:{ru:"Сильная морось",uz:"Kuchli shivalama yomg'ir",en:"Dense drizzle"},
-  61:{ru:"Небольшой дождь",uz:"Yengil yomg'ir",en:"Light rain"},
-  63:{ru:"Дождь",uz:"Yomg'ir",en:"Rain"},
-  65:{ru:"Сильный дождь",uz:"Kuchli yomg'ir",en:"Heavy rain"},
+  51:{ru:"Лёгкая морось",uz:"Mayda yomğir",en:"Light drizzle"},
+  53:{ru:"Морось",uz:"Şivalama yomğir",en:"Drizzle"},
+  55:{ru:"Сильная морось",uz:"Kuçli şivalama yomğir",en:"Dense drizzle"},
+  61:{ru:"Небольшой дождь",uz:"Yengil yomğir",en:"Light rain"},
+  63:{ru:"Дождь",uz:"Yomğir",en:"Rain"},
+  65:{ru:"Сильный дождь",uz:"Kuçli yomğir",en:"Heavy rain"},
   71:{ru:"Снег",uz:"Qor",en:"Snow"},
-  73:{ru:"Умеренный снег",uz:"O'rtacha qor",en:"Moderate snow"},
-  75:{ru:"Сильный снег",uz:"Kuchli qor",en:"Heavy snow"},
+  73:{ru:"Умеренный снег",uz:"Örtaça qor",en:"Moderate snow"},
+  75:{ru:"Сильный снег",uz:"Kuçli qor",en:"Heavy snow"},
   80:{ru:"Ливень",uz:"Jala",en:"Shower"},
-  81:{ru:"Умеренный ливень",uz:"O'rtacha jala",en:"Moderate shower"},
-  82:{ru:"Сильный ливень",uz:"Kuchli jala",en:"Heavy shower"},
+  81:{ru:"Умеренный ливень",uz:"Örtaça jala",en:"Moderate shower"},
+  82:{ru:"Сильный ливень",uz:"Kuçli jala",en:"Heavy shower"},
   95:{ru:"Гроза",uz:"Momaqaldiroq",en:"Thunderstorm"},
-  96:{ru:"Гроза с градом",uz:"Do'l bilan momaqaldiroq",en:"Thunderstorm with hail"},
-  99:{ru:"Сильная гроза",uz:"Kuchli momaqaldiroq",en:"Heavy thunderstorm"},
+  96:{ru:"Гроза с градом",uz:"Döl bilan momaqaldiroq",en:"Thunderstorm with hail"},
+  99:{ru:"Сильная гроза",uz:"Kuçli momaqaldiroq",en:"Heavy thunderstorm"},
 };
 
 /* ── Day / month names ──────────────────────────────────── */
 const DAYS:Record<string,string[]> = {
   ru:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],
-  uz:["Ya","Du","Se","Ch","Pa","Ju","Sh"],
+  uz:["Ya","Du","Se","Ço","Pa","Ju","Şa"],
   en:["Su","Mo","Tu","We","Th","Fr","Sa"],
 };
 const MONTHS:Record<string,string[]> = {
@@ -83,18 +83,18 @@ const T:{[l:string]:{[k:string]:string}} = {
     desc:`CHIMGAN DARBAZA — в горах Чимгана. Шале, глэмпинг, ${poolClosure.closed ? "ресторан и тюбинг-горка" : "бассейн и ресторан"} в 45 минутах от Ташкента.`,
   },
   uz:{
-    badge:"KURORT ATMOSFERASI",location:"Chimgan Darbaza, O'zbekiston",
-    sunrise:"Quyosh chiqishi",sunset:"Quyosh botishi",aqi:"AQI",
-    feelsLike:"Seziladi",todayFor:"Bugun uchun yaxshi",
-    humidity:"Namlik",wind:"Shamol",pressure:"Bosim",uv:"UV Indeksi",
+    badge:"KURORT ATMOSFERASI",location:"Chimgan Darbaza, Özbekiston",
+    sunrise:"Quyoş çiqişi",sunset:"Quyoş botişi",aqi:"AQI",
+    feelsLike:"Seziladi",todayFor:"Bugun eng yaxşisi",
+    humidity:"Namlik",wind:"Şamol",pressure:"Bosim",uv:"UV indeksi",
     moonLabel:"Oy fazasi",altitude:"Kurort balandligi",
     forecast:"Haftalik prognoz",today:"Bugun",
-    bestBadge:"★ Eng yaxshi kun",
-    stargazing:"Yulduzlarni kuzatish uchun ajoyib sharoit",
+    bestBadge:"★ Eng yaxşi kun",
+    stargazing:"Yulduzlarni kuzatiş uçun ajoyib şaroit",
     kmh:"km/soat",hpa:"gPa",masl:"m (dengiz sathidan)",
-    openedYear:"Ochilgan yil",formats:"Formatlar",territory:"Hudud",ha:"ga",
-    title:"Toshkent yaqinidagi tog' kurorti",
-    desc:`CHIMGAN DARBAZA — Chimyon tog'larida. Shale, glemping, ${poolClosure.closed ? "restoran va tyubing tepaligi" : "basseyn va restoran"} Toshkentdan 45 daqiqada.`,
+    openedYear:"Oçilgan yil",formats:"Formatlar",territory:"Hudud",ha:"ga",
+    title:"Toşkent yaqinidagi toğ kurorti",
+    desc:`CHIMGAN DARBAZA — Çimyon toğlarida. Şale, glemping, ${poolClosure.closed ? "restoran va tyubing tepaligi" : "basseyn va restoran"} Toşkentdan 45 daqiqada.`,
   },
   en:{
     badge:"RESORT ATMOSPHERE",location:"Chimgan Darbaza, Uzbekistan",
@@ -127,6 +127,21 @@ let _wxCache: WeatherData | null = null;
 let _wxCacheAt = 0;
 const WX_TTL = 10 * 60 * 1000; // 10 minutes
 
+/**
+ * «Сегодня» на курорте — только в браузере.
+ *
+ * Главная кешируется на сервере (revalidate = 900), и дата, вписанная в HTML при
+ * сборке, к приходу гостя могла смениться: копия собрана в 23:55 по Ташкенту,
+ * открыта в 00:05. Браузер считал другую дату и фазу луны, React видел
+ * расхождение текста с HTML (ошибка #418) и перестраивал блок заново. На
+ * сервере и при гидратации здесь null — HTML и первый кадр совпадают; дата
+ * появляется следующим рендером.
+ */
+const noSubscribe = () => () => {};
+function useResortTodayIso(): string | null {
+  return useSyncExternalStore(noSubscribe, () => getResortTodayMeta().isoDate, () => null);
+}
+
 /* ── Main component ─────────────────────────────────────── */
 export function WeatherPanel({ locale }: { locale: string }) {
   const [data, setData] = useState<WeatherData|null>(_wxCache);
@@ -135,11 +150,9 @@ export function WeatherPanel({ locale }: { locale: string }) {
   const months = MONTHS[locale] ?? MONTHS.ru;
 
   useEffect(() => {
-    // Serve cache instantly — no re-fetch on language switch
-    if (_wxCache && Date.now() - _wxCacheAt < WX_TTL) {
-      setData(_wxCache);
-      return;
-    }
+    // Свежий кеш уже в состоянии: useState(_wxCache) взял его при монтировании.
+    // Повторный setData здесь только добавлял лишний рендер.
+    if (_wxCache && Date.now() - _wxCacheAt < WX_TTL) return;
 
     const base = "https://api.open-meteo.com/v1/forecast?latitude=41.6117&longitude=70.0133";
     const params = "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,surface_pressure,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Asia%2FTashkent&forecast_days=7";
@@ -177,14 +190,16 @@ export function WeatherPanel({ locale }: { locale: string }) {
     }).catch(()=>{});
   },[]);
 
-  const resortToday = getResortTodayMeta();
-  const moon = moonPhase(new Date(`${resortToday.isoDate}T12:00:00`));
+  const todayIso = useResortTodayIso();
+  const resortToday = todayIso ? getIsoDateMeta(todayIso) : null;
+  const moon = resortToday ? moonPhase(new Date(`${resortToday.isoDate}T12:00:00`)) : null;
   // По-узбекски дата пишется «11-noyabr»: число через дефис, месяц со строчной.
-  const todayDate =
-    locale === "uz"
+  const todayDate = !resortToday
+    ? ""
+    : locale === "uz"
       ? `${resortToday.day}-${months[resortToday.monthIndex].toLowerCase()}, ${days[resortToday.dayIndex]}`
       : `${days[resortToday.dayIndex]}, ${resortToday.day} ${months[resortToday.monthIndex]}`;
-  const todayForecast = data?.daily.find((day)=>day.date === resortToday.isoDate) ?? data?.daily[0];
+  const todayForecast = data?.daily.find((day)=>day.date === resortToday?.isoDate) ?? data?.daily[0];
   const bestIdx = data ? bestDayIdx(data.daily) : 0;
   const aqi = data ? aqiLabel(data.aqi, locale) : {text:"",color:"#22c55e"};
 
@@ -196,7 +211,7 @@ export function WeatherPanel({ locale }: { locale: string }) {
           {/* ── LEFT — resort info (hidden on mobile) ──── */}
           <div className="hidden lg:flex flex-col justify-between gap-8 bg-[var(--paper)] p-8 lg:p-10">
             <div>
-              <span className="inline-block rounded-full border border-[color:var(--line)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--accent-strong)]">
+              <span className="inline-block rounded-full border border-[color:var(--line)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">
                 CHIMGAN DARBAZA
               </span>
               <h2 className="mt-4 font-serif text-3xl font-bold leading-tight text-[var(--ink)] lg:text-4xl">
@@ -220,17 +235,17 @@ export function WeatherPanel({ locale }: { locale: string }) {
             </div>
 
             {/* Moon phase — unique feature */}
-            <div className={`rounded-2xl border px-5 py-4 ${moon.stargazing ? "border-yellow-400/40 bg-yellow-50/60 dark:bg-yellow-900/20" : "border-[color:var(--line)] bg-[var(--surface)]"}`}>
+            <div className={`rounded-2xl border px-5 py-4 ${moon?.stargazing ? "border-yellow-400/40 bg-yellow-50/60 dark:bg-yellow-900/20" : "border-[color:var(--line)] bg-[var(--surface)]"}`}>
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{moon.icon}</span>
+                <span className="text-2xl">{moon ? moon.icon : <span className="inline-block h-7 w-7 animate-pulse rounded-full bg-[var(--line)]" />}</span>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">{l.moonLabel}</p>
                   <p className="font-semibold text-[var(--ink)]">
-                    {(locale === "uz" ? moon.uz : locale === "en" ? moon.en : moon.ru)}
+                    {moon ? (locale === "uz" ? moon.uz : locale === "en" ? moon.en : moon.ru) : " "}
                   </p>
                 </div>
               </div>
-              {moon.stargazing && (
+              {moon?.stargazing && (
                 <p className="mt-2 text-xs font-semibold text-yellow-700 dark:text-yellow-400">
                   ✦ {l.stargazing}
                 </p>
@@ -346,7 +361,7 @@ export function WeatherPanel({ locale }: { locale: string }) {
               <div className="grid grid-cols-7 gap-1 overflow-x-auto">
                 {data ? data.daily.map((d,i)=>{
                   const dayMeta = getIsoDateMeta(d.date);
-                  const isToday = d.date === resortToday.isoDate;
+                  const isToday = d.date === resortToday?.isoDate;
                   const isBest = i === bestIdx;
                   return (
                     <div

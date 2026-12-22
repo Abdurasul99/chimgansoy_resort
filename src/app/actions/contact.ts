@@ -3,6 +3,7 @@
 import { saveRequest } from "@/lib/requests-store";
 import { adminChatIds } from "@/lib/request-delivery";
 import { esc, sendMessage } from "@/lib/telegram";
+import { alertDeliveryFailure } from "@/lib/alerts";
 import { validateLegalConsents } from "@/lib/legal-consent";
 import { pageLine, trafficSource } from "@/lib/request-context";
 import { escapeHtml, sendEmail } from "@/lib/send-email";
@@ -22,11 +23,11 @@ const MESSAGES = {
   uz: {
     nameRequired: "Ismingizni kiriting",
     phoneRequired: "Telefon raqamingizni kiriting",
-    phoneInvalid: "Telefon raqamini tekshiring",
-    dateInvalid: "Ketish sanasi kelish sanasidan keyin bo'lishi kerak",
-    messageRequired: "Savolingizni yozing — aks holda administrator qo'ng'iroq qilib qaytadan so'rashiga to'g'ri keladi",
+    phoneInvalid: "Telefon raqamini tekşiring",
+    dateInvalid: "Çiqiş sanasi kiriş sanasidan keyin bölişi kerak",
+    messageRequired: "Savolingizni yozing — aks holda administrator qönğiroq qilib qaytadan söraşiga töğri keladi",
     deliveryFailed:
-      "Arizani yuborib bo'lmadi. Iltimos, bizga qo'ng'iroq qiling: +998 70 176 00 11",
+      "Arizani yuborib bölmadi. Iltimos, bizga qönğiroq qiling: +998 70 176 00 11",
   },
   en: {
     nameRequired: "Please enter your name",
@@ -222,6 +223,8 @@ export async function submitContact(formData: FormData): Promise<ContactResult> 
   ]);
 
   const delivered = emailStatus === "sent" || sent.some((r) => r !== null);
+  // Группа заявок не приняла — заявка письмом на ALERT_EMAIL_TO (lib/alerts.ts).
+  if (!sent.some((r) => r !== null)) await alertDeliveryFailure(`Форма «${formType === "booking" ? "бронь" : "вопрос"}» на сайте`, telegramHtml);
 
   console.log(
     `[contact:${formType}] email=${emailStatus} → ${emailTo || "no-email"} | name: ${name}, phone: ${phone}, dates: ${dates || "—"}, guests: ${guests || "—"}, room: ${room || "—"}`,

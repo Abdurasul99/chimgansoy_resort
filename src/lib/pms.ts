@@ -284,19 +284,34 @@ export async function occupancy(from: string, to: string): Promise<BookingRow[]>
 export async function freeUnits(roomSlug: string, checkin: string, checkout: string | null): Promise<number> {
   const out = checkout ?? checkin;
   try {
+    /**
+     * `total` — все единицы этого типа в базе, включая выключенные.
+     *
+     * Ноль единиц значит «этот тип наша база не ведёт», а не «всё занято».
+     * Юрта (07.12.2026) появилась на сайте раньше, чем в таблице units, и без
+     * этой проверки её форма отвечала бы «на эти даты мест нет» на любые
+     * даты. Занятость такого типа знает только Exely — его спрашивает
+     * /api/availability. Выключенные единицы в `total` считаются нарочно:
+     * оператор, закрывший продажу всех домиков типа, должен видеть «мест нет».
+     */
     const rows = (await sql().query(
-      `SELECT count(*)::int AS n FROM units u
-        WHERE u.room_slug = $1 AND u.active
-          AND NOT EXISTS (
-            SELECT 1 FROM bookings b
-             WHERE b.unit_id = u.id
-               AND b.status NOT IN ('cancelled', 'declined')
-               AND b.checkin < $3::date
-               AND coalesce(b.checkout, b.checkin + 1) > $2::date
-          )`,
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (
+                WHERE u.active
+                  AND NOT EXISTS (
+                    SELECT 1 FROM bookings b
+                     WHERE b.unit_id = u.id
+                       AND b.status NOT IN ('cancelled', 'declined')
+                       AND b.checkin < $3::date
+                       AND coalesce(b.checkout, b.checkin + 1) > $2::date
+                  )
+              )::int AS n
+         FROM units u
+        WHERE u.room_slug = $1`,
       [roomSlug, checkin, out],
-    )) as { n: number }[];
-    return rows[0]?.n ?? 0;
+    )) as { total: number; n: number }[];
+    if (!rows[0]?.total) return 99;
+    return rows[0].n ?? 0;
   } catch (e) {
     console.error("[pms] проверка занятости не удалась:", e);
     return 99;

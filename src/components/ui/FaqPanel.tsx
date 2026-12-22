@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AiChat } from "@/components/ui/AiChat";
 
@@ -26,13 +26,13 @@ const TOGGLE_LABEL: Record<Locale, string> = {
 
 const CLOSE_LABEL: Record<Locale, string> = {
   ru: "Закрыть",
-  uz: "Yopish",
+  uz: "Yopiş",
   en: "Close",
 };
 
 const HINT: Record<Locale, string> = {
   ru: "Спросите меня — цены и свободные даты 👋",
-  uz: "Mendan so'rang — narx va bo'sh sanalar 👋",
+  uz: "Mendan sörang — narx va böş sanalar 👋",
   en: "Ask me — prices & free dates 👋",
 };
 
@@ -46,11 +46,21 @@ function toLocale(raw: string): Locale {
   return "ru";
 }
 
+const noSubscribe = () => () => {};
+
 export function FaqPanel({ locale: rawLocale }: { locale: string }) {
   const locale = toLocale(rawLocale);
   const [open, setOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // true только в браузере: на сервере и при гидратации — false, без эффекта.
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
+  // Открыли панель — подсказка больше не нужна. Подстройка прямо в рендере
+  // (так React советует для состояния, зависящего от пропа), а не эффектом.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setShowHint(false);
+  }
   // Arrival choreography.
   //   mode    — decided the instant we mount, BEFORE the star is due to launch.
   //             Deciding late let the launcher spring in, then snap back to
@@ -89,6 +99,47 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
     return () => io.disconnect();
   }, []);
 
+  /**
+   * Та же уступка — у кнопок отправки форм. На телефоне звезда лежала на
+   * правом краю «Ariza yuborish» в заявке на домик (02.12.2026): гость тянется
+   * отправить заявку и попадает в консьержа. Пока кнопка отправки любой формы
+   * в нижней части экрана, звезда прячется; прокрутил дальше — вернулась.
+   * Формы появляются и после загрузки (переходы по сайту, успех заявки
+   * заменяет форму), поэтому список кнопок пересобирается при изменениях DOM.
+   */
+  const [overSubmit, setOverSubmit] = useState(false);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const seen = new Map<Element, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target, e.isIntersecting);
+        setOverSubmit([...seen].some(([el, on]) => on && el.isConnected));
+      },
+      // Только нижняя треть экрана — там, где стоит звезда.
+      { rootMargin: "-66% 0px 0px 0px" },
+    );
+    const scan = () => {
+      for (const el of seen.keys()) if (!el.isConnected) { io.unobserve(el); seen.delete(el); }
+      document.querySelectorAll('form button[type="submit"]').forEach((b) => {
+        if (!seen.has(b)) { seen.set(b, false); io.observe(b); }
+      });
+      setOverSubmit([...seen].some(([el, on]) => on && el.isConnected));
+    };
+    scan();
+    let pending = 0;
+    const mo = new MutationObserver(() => {
+      if (pending) return;
+      pending = window.requestAnimationFrame(() => { pending = 0; scan(); });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io.disconnect();
+      if (pending) window.cancelAnimationFrame(pending);
+    };
+  }, []);
+
   // Held back until the arrival has resolved one way or the other.
   const hideLauncher = mode === "pending" || (mode === "star" && !landed);
 
@@ -100,7 +151,6 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
   // like a small event, and an event that repeats on every page view is an
   // irritation. Repeat views just get the launcher, popped in quickly.
   useEffect(() => {
-    setMounted(true);
 
     const reduced =
       typeof window.matchMedia === "function" &&
@@ -118,7 +168,10 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
       timers.push(window.setTimeout(() => setShowHint(false), ms + 7000));
     };
 
+    // Режим решается по внешнему состоянию браузера (sessionStorage,
+    // prefers-reduced-motion), доступному только после монтирования.
     if (reduced || alreadyFlown) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMode("plain");
       hintAfter(2000);
       return () => timers.forEach(window.clearTimeout);
@@ -161,10 +214,6 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
     timers.push(window.setTimeout(launch, 420));
     return () => timers.forEach(window.clearTimeout);
   }, []);
-
-  useEffect(() => {
-    if (open) setShowHint(false);
-  }, [open]);
 
   // Close on Escape + trap Tab focus inside the panel while open (WCAG 2.4.3).
   useEffect(() => {
@@ -230,7 +279,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
               transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.9 }}
             >
               {/* Header */}
-              <div className="flex items-start justify-between gap-3 border-b border-[color:var(--line)] bg-[var(--ink)] px-5 py-4 text-[var(--paper)]">
+              <div className="flex items-start justify-between gap-3 border-b border-[color:var(--line)] bg-[#13233b] px-5 py-4 text-[#eef3fa]">
                 <div className="flex items-center gap-3">
                   <motion.span
                     initial={{ scale: 0, rotate: -20 }}
@@ -244,7 +293,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
                   </motion.span>
                   <div>
                     <p className="font-serif text-lg font-semibold leading-tight">{TITLES[locale]}</p>
-                    <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--paper)]/55">
+                    <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#eef3fa]/55">
                       {SUBTITLES[locale]}
                     </p>
                   </div>
@@ -253,7 +302,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label={CLOSE_LABEL[locale]}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--paper)]/70 transition-colors hover:bg-[var(--paper)]/10 hover:text-[var(--paper)]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#eef3fa]/70 transition-colors hover:bg-[var(--paper)]/10 hover:text-[var(--paper)]"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -271,7 +320,7 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
       {/* Launcher cluster (hint + button) */}
       <div
         className={`fixed bottom-[4.5rem] right-4 z-40 flex items-center gap-2.5 transition-opacity duration-300 sm:bottom-6 sm:right-6 sm:!opacity-100 ${
-          overHero && !open ? "pointer-events-none opacity-0 sm:pointer-events-auto" : "opacity-100"
+          (overHero || overSubmit) && !open ? "pointer-events-none opacity-0 sm:pointer-events-auto" : "opacity-100"
         }`}
       >
         <AnimatePresence>

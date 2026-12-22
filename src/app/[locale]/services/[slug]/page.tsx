@@ -39,6 +39,17 @@ type PageProps = {
 };
 
 
+/**
+ * У этих услуг есть своя полная страница — она и должна быть в поиске.
+ * Без canonical на неё Яндекс.Вебмастер (22.12.2026) показывал /tubing и
+ * /services/tubing дублями: одна услуга, одно описание, два адреса.
+ */
+const CANONICAL: Record<string, string> = {
+  tubing: "/tubing",
+  pool: "/nomera/pool",
+  restaurant: "/restaurant",
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocaleParam(params);
@@ -49,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (card && !services.some((s) => s.slug === slug)) {
     const one = { ru: card.title, uz: card.title, en: card.title };
     const lead = { ru: card.shortDescription, uz: card.shortDescription, en: card.shortDescription };
-    return buildMetadata(locale, { title: one, description: lead }, `/services/${slug}`);
+    return buildMetadata(locale, { title: one, description: lead }, CANONICAL[slug] ?? `/services/${slug}`);
   }
 
   const service = getService(slug);
@@ -64,7 +75,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
       description: service.shortDescription,
     },
-    `/services/${service.slug}`,
+    CANONICAL[service.slug] ?? `/services/${service.slug}`,
   );
 }
 
@@ -80,10 +91,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * Услуги без записи здесь (прогулки рядом) остаются при брони проживания.
  */
 const DAY_BOOKING: Record<string, { href: string; label: { ru: string; uz: string; en: string } }> = {
-  "picnic-zone": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topchan bron qilish", en: "Book a topchan" } },
+  "picnic-zone": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
   // Мангал и казан берут вместе с топчаном — заявка та же.
-  "outdoor-cooking": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topchan bron qilish", en: "Book a topchan" } },
-  tubing: { href: "/tubing#request", label: { ru: "Купить билет", uz: "Chipta sotib olish", en: "Buy a ticket" } },
+  "outdoor-cooking": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
+  tubing: { href: "/tubing#request", label: { ru: "Купить билет", uz: "Çipta sotib oliş", en: "Buy a ticket" } },
   // Ресторан на сайте — меню и фото (с 12.10.2026), брони стола нет.
   restaurant: { href: "/restaurant", label: { ru: "Меню и фото ресторана", uz: "Restoran menyusi va suratlari", en: "Restaurant menu and photos" } },
   // Бассейн закрыт — страница бассейна объясняет это вместо формы.
@@ -138,7 +149,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
           <div className="mx-auto max-w-3xl">
             <SectionHeader title={card.title} text={live.custom!.description} />
             {card.priceNote ? (
-              <p className="mt-6 text-lg font-bold text-[var(--sun-dark)]">{card.priceNote}</p>
+              <p className="mt-6 text-lg font-bold text-[var(--accent-ink)]">{card.priceNote}</p>
             ) : null}
 
             {/* Форма — только если оператор её собрал. Пустая форма без полей

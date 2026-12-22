@@ -60,8 +60,8 @@ export type Rate = {
   stock: string;
   /** Ставка первого партнёра в месяц, сум. */
   monthly: number;
-  /** Плановая ставка в месяц, сум. */
-  planned: number;
+  /** Плановая ставка в месяц, сум. Нет — скидка первого партнёра у строки не указывается. */
+  planned?: number;
   unit: "ед." | "лок." | "блок";
   /** Минимальный срок, мес. */
   months: number;
@@ -82,7 +82,7 @@ export const RATES: Rate[] = [
   { id: "tubing", name: "Тюбинг", stock: "Локация целиком", monthly: 18_000_000, planned: 30_000_000, unit: "лок.", months: 12, total: 216_000_000, points: ["tubing"] },
   { id: "winter-track", name: "Зимняя трасса", stock: "Локация целиком", monthly: 12_000_000, planned: 20_000_000, unit: "лок.", months: 3, total: 36_000_000, points: ["winter-track"] },
   { id: "aqua", name: "Аквазона и бассейн-бар", stock: "Оформление бара и зонты", monthly: 12_000_000, planned: 20_000_000, unit: "лок.", months: 3, total: 36_000_000, points: ["aqua"] },
-  { id: "topchan", name: "Пикник-зона / Топчаны", stock: "40 топчанов · щит и оформление стола", monthly: 900_000, planned: 1_500_000, unit: "ед.", months: 6, total: 216_000_000, points: ["topchan"] },
+  { id: "topchan", name: "Пикник-зона / Топчаны", stock: "Локация целиком: 40 топчанов, щит и оформление стола", monthly: 25_000_000, unit: "лок.", months: 6, total: 150_000_000, points: ["topchan"] },
 ];
 
 export const RATES_TOTAL = RATES.reduce((s, r) => s + r.total, 0);
@@ -91,6 +91,25 @@ export const STAY_POINTS = ["glamping", "chalet", "yurts"];
 export function rateForPoint(pointId: string): Rate | undefined {
   return RATES.find((r) => r.points.includes(pointId));
 }
+
+/**
+ * Соседство брендов в одной зоне (управляющий, 22.12.2026): зона не закрепляется
+ * за одним брендом, но прямые конкуренты рядом не стоят, а вид зоны остаётся
+ * единым. Один текст для всех страниц.
+ */
+export const BRAND_MIX = {
+  title: "Одна зона — несколько брендов",
+  lead: "Размещение не закрепляет зону за одним брендом. В одном пространстве могут работать несколько партнёров из разных категорий, если они естественно дополняют друг друга.",
+  short: "В одной зоне могут быть представлены несколько брендов из разных категорий. Прямых конкурентов рядом не размещаем, оформление согласуем со всеми партнёрами.",
+  rules: [
+    { title: "Без прямых конкурентов", text: "Бренды в одной зоне представляют разные категории и не соперничают за одного покупателя." },
+    { title: "Порядок в кадре", text: "Количество носителей ограничиваем, чтобы не создавать визуальный шум." },
+    { title: "Общая эстетика", text: "Цвета, материалы и размер логотипов согласуем с интерьером и природой вокруг." },
+  ],
+  /** Управляющий, 22.12.2026: цена от числа брендов не меняется, меняется объём. */
+  price: "Цена площадки не меняется от числа партнёров. Каждый бренд получает свой объём пространства: он зависит от стоимости площадки и запроса.",
+  exampleTitle: "Например, в номере",
+};
 
 /* ───────────── Отрасли: подборки ───────────── */
 
@@ -186,6 +205,6 @@ export function selectedRateTotals(ids: readonly string[]) {
     }, 0),
     total: chosen.reduce((sum, rate) => sum + rate.total, 0),
     /** Разница с плановыми ставками за минимальные сроки. */
-    saving: chosen.reduce((sum, rate) => sum + Math.round(rate.total * (rate.planned / rate.monthly - 1)), 0),
+    saving: chosen.reduce((sum, rate) => sum + (rate.planned ? Math.round(rate.total * (rate.planned / rate.monthly - 1)) : 0), 0),
   };
 }

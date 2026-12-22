@@ -1,6 +1,5 @@
 import {
   dayUse,
-  depositPricing,
   extraGuestPricing,
   parkingPricing,
   poolPricing,
@@ -40,14 +39,15 @@ export type LivePricing = {
     extras: { towel: number; bungalow4: number; bungalow10: number };
   };
   topchan: { weekday: number; weekend: number };
-  /** Одна ставка всю неделю — у парковки нет тарифных полос. */
+  /** Парковка Пн–Чт, за автомобиль (ключ админки — parking.flat). Проживающим бесплатно. */
   parking: number;
+  /** Парковка Пт–Вс и праздничные дни (Роман, 10.12.2026). */
+  parkingWeekend: number;
   tubing: { packages: { rides: number; price: number }[] };
   dayUse: { key: string; weekday: number; weekend: number }[];
   extras: { key: string; weekday: number; weekend: number }[];
   extraGuest: { adult: number; child: number; guestVisitCottage: number };
   touristTax: { resident: number; nonResident: number };
-  deposit: number;
 };
 
 /** A patched value, or the code's own — anything invalid falls back silently. */
@@ -87,6 +87,7 @@ export function resolvePricing(patch: Record<string, number> = {}): LivePricing 
       weekend: pick(patch, "topchan.rent.weekend", topchanPricing.rent.weekend),
     },
     parking: pick(patch, "parking.flat", parkingPricing.flat),
+    parkingWeekend: pick(patch, "parking.weekend", parkingPricing.weekend),
     // The LIST of packages is code, only the price is editable — the request
     // form renders packages by index and the server action trusts that index.
     tubing: {
@@ -118,7 +119,6 @@ export function resolvePricing(patch: Record<string, number> = {}): LivePricing 
       resident: pick(patch, "touristTax.resident", touristTax.resident),
       nonResident: pick(patch, "touristTax.nonResident", touristTax.nonResident),
     },
-    deposit: pick(patch, "deposit.perCabin", depositPricing.perCabin),
   };
 }
 

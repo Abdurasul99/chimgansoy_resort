@@ -37,7 +37,14 @@ type HeaderProps = {
  */
 // Бассейн закрыт (pool-closure.ts) и убран из меню — подсвечивать нечего.
 // Топчаны закрыты (topchan-closure.ts) — их страница без формы, якорь вёл бы в пустоту.
-const DAY_PRODUCT_PATHS = (topchanClosure.closed ? ["/tubing"] : ["/topchan", "/tubing"]) as readonly ("/topchan" | "/tubing")[];
+/** Подписи для экранного диктора — на языке страницы (до 02.12.2026 везде по-английски). */
+const A11Y = {
+  ru: { main: "Главное меню", lang: "Выбор языка", mobile: "Меню" },
+  uz: { main: "Asosiy menyu", lang: "Tilni tanlaş", mobile: "Menyu" },
+  en: { main: "Main navigation", lang: "Language", mobile: "Menu" },
+} as const;
+
+const DAY_PRODUCT_PATHS =(topchanClosure.closed ? ["/tubing"] : ["/topchan", "/tubing"]) as readonly ("/topchan" | "/tubing")[];
 
 /**
  * Страницы услуг, которые продаются формой дневного продукта. С них кнопка
@@ -59,7 +66,7 @@ const SERVICE_DAY_PRODUCT: Record<string, (typeof DAY_PRODUCT_PATHS)[number]> = 
  */
 const HEADER_CTA: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 
@@ -116,13 +123,31 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
   useEffect(() => {
     if (!isOpen) return;
     lock();
-    return () => unlock();
+    // Escape закрывает меню — как любое полноэкранное окно (WCAG 2.1.2).
+    // До 17.11.2026 с клавиатуры и экранного диктора меню закрывалось
+    // только поиском кнопки «Закрыть».
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      unlock();
+    };
   }, [isOpen]);
 
-  // Прозрачная шапка — только над фото первого экрана главной. Ресторан с
-  // 28.09.2026 светлая витрина без тёмной обложки, у него обычная шапка.
-  const isHeroPage = pathname.split("/").length <= 2;
+  // Прозрачная шапка — над фото первого экрана главной и ресторана. Ресторан
+  // с 24.11.2026 тёмный, в стиле его Instagram (владелец): после прокрутки
+  // шапка там не белая, а тёмное стекло — белая полоса над тёмной страницей
+  // резала бы её пополам. Буквы и логотип на ней светлые, как над фото.
+  // Новогодний экран — ночное небо, шапка над ним такая же, как над рестораном.
+  // С 02.12.2026 весь сайт — «Ночь в горах» (тёмный): шапка везде тёмное
+  // стекло со светлым логотипом. Ресторан — со своим ореховым стеклом.
+  const restaurantPage = /\/restaurant$/.test(pathname);
+  const darkPage = true;
+  const isHeroPage = pathname.split("/").length <= 2 || restaurantPage;
   const isHeaderOnHero = isHeroPage && !scrolled;
+  const onDark = isHeaderOnHero || darkPage;
   // The burger lives in the bar, so the bar has to stay put while the drawer is
   // open. Derived rather than pushed into state via an effect.
   const isHidden = hidden && !isOpen;
@@ -141,7 +166,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 ${isHeaderOnHero ? "bg-transparent" : "glass-nav"}`}
+        className={`sticky top-0 z-50 ${isHeaderOnHero ? "bg-transparent" : restaurantPage ? "glass-nav-dark" : "glass-nav-night"}`}
         style={{
           // `translate` rather than a transform utility, so the slide is a cheap
           // composited move that can't be clobbered by Tailwind transforms.
@@ -178,7 +203,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                   src="/images/resort/chimgan_darbaza.svg"
                   alt="CHIMGAN DARBAZA Resort"
                   className={`logo-img absolute inset-0 block h-auto w-full transition-opacity duration-500 ${
-                    isHeaderOnHero ? "opacity-0" : "opacity-100"
+                    onDark ? "opacity-0" : "opacity-100"
                   }`}
                 />
                 <img
@@ -186,7 +211,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                   alt=""
                   aria-hidden="true"
                   className={`logo-img logo-img-light absolute inset-0 block h-auto w-full transition-opacity duration-500 ${
-                    isHeaderOnHero ? "opacity-100" : "opacity-0"
+                    onDark ? "opacity-100" : "opacity-0"
                   }`}
                 />
               </div>
@@ -194,7 +219,10 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
+          <nav
+            className="hidden items-center gap-8 lg:flex"
+            aria-label={A11Y[locale].main}
+          >
             {nav.map((item) => {
               const href = localizePath(locale, item.href);
               const isActive = pathname === href || (item.href !== "/" && pathname.startsWith(href));
@@ -204,12 +232,12 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                   href={href}
                   prefetch={false}
                   className={`nav-link text-[13px] font-semibold tracking-wide transition-colors duration-300 ${
-                    isHeaderOnHero
+                    onDark
                       ? isActive
                         ? "text-white active"
                         : "text-white/85 hover:text-white"
                       : isActive
-                        ? "text-[var(--sun-dark)] active"
+                        ? "text-[var(--accent-ink)] active"
                         : "text-[var(--ink)] hover:text-[var(--sun)]"
                   }${heroShadow}`}
                 >
@@ -228,15 +256,12 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                 «Забронировать» is the longest of the three labels. The toggle
                 is the one decorative item here; the language switcher and the
                 booking button both have to stay. */}
-            <div className="hidden xl:block">
-            </div>
-
             {/* Language switcher */}
-            <div className="flex items-center gap-1" aria-label="Language switcher">
+            <div className="flex items-center gap-1" aria-label={A11Y[locale].lang}>
               {languageOptions.map((item, i) => (
                 <span key={item} className="flex items-center gap-1">
                   {i > 0 && (
-                    <span className={`text-[10px] ${isHeaderOnHero ? "text-white/50" : "text-[var(--muted)]/40"}`}>{"\u00B7"}</span>
+                    <span className={`text-[10px] ${onDark ? "text-white/50" : "text-[var(--muted)]/40"}`}>{"\u00B7"}</span>
                   )}
                   {/* Full navigation — the Exely widget must reload in the new language */}
                   {/* min-h-11 + px: the label is 19×20 px of text, which is
@@ -248,8 +273,8 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                     aria-current={item === locale ? "true" : undefined}
                     className={`inline-flex min-h-11 items-center px-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 ${
                       item === locale
-                        ? isHeaderOnHero ? "text-white" : "text-[var(--ink)]"
-                        : isHeaderOnHero ? "text-white/75 hover:text-white" : "text-[var(--muted)] hover:text-[var(--ink)]"
+                        ? onDark ? "text-white" : "text-[var(--ink)]"
+                        : onDark ? "text-white/75 hover:text-white" : "text-[var(--muted)] hover:text-[var(--ink)]"
                     }${heroShadow}`}
                   >
                     {item.toUpperCase()}
@@ -290,7 +315,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
           <button
             type="button"
             className={`-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 lg:hidden ${
-              isHeaderOnHero ? "text-white" : "text-[var(--ink)]"
+              onDark ? "text-white" : "text-[var(--ink)]"
             }`}
             aria-expanded={isOpen}
             aria-label={isOpen ? dict.close : dict.menu}
@@ -312,6 +337,9 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
             </svg>
           </button>
         </div>
+        {/* Гирлянда вдоль нижнего края шапки — только в зимний сезон (CSS по
+            data-season, «Ночь в горах»). У ресторана свой стиль. */}
+        {!restaurantPage ? <span aria-hidden="true" className="header-garland" /> : null}
       </header>
 
       {/* Full-screen mobile overlay */}
@@ -330,9 +358,11 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
               style={{ display: "block", width: "100px", height: "auto" }}
             />
           </div>
+          {/* -mr-2 — как у кнопки «☰» в шапке: шапка прозрачная и лежит поверх
+              меню, её крестик и этот должны совпасть, иначе видны два (02.12.2026). */}
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
             onClick={() => setIsOpen(false)}
             aria-label={dict.close}
           >
@@ -342,7 +372,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
           </button>
         </div>
 
-        <nav className="flex flex-1 flex-col justify-center px-6" aria-label="Mobile navigation">
+        <nav className="flex flex-1 flex-col justify-center px-6" aria-label={A11Y[locale].mobile}>
           <ul className="space-y-1">
             {nav.map((item, i) => {
               const href = localizePath(locale, item.href);

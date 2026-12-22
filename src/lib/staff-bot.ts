@@ -297,9 +297,9 @@ async function renderPrices(): Promise<View> {
       `🛷 <b>Тюбинг-горка</b> — ${tubingPricing.packages
         .map((p) => `${p.rides} ${ridesRu(p.rides)} <b>${money(p.price)}</b>`)
         .join(" · ")} <i>(цена одна всю неделю)</i>`,
-      // Parking is charged to tubing visitors only, so it is stated beside
-      // tubing rather than as a line everyone reads as applying to them.
-      `🚗 <b>Парковка</b> (1 авто, только тюбинг) — <b>${money(live.parking)}</b> <i>(одна цена всю неделю)</i>`,
+      // Парковка платная для гостей без проживания: Пн–Чт и Пт–Вс с
+      // праздниками — разные цены (Роман, 10.12.2026); проживающим бесплатно.
+      `🚗 <b>Парковка</b> (1 авто, гости без проживания) — <b>${money(live.parking)}</b> Пн–Чт / <b>${money(live.parkingWeekend)}</b> Пт–Вс и праздники`,
       poolClosure.closed && topchanClosure.closed
         ? "<i>Проживающим парковка бесплатна.</i>"
         : "<i>Проживающим, гостям бассейна и топчана парковка бесплатна (топчану — по наличию мест).</i>",
@@ -686,8 +686,9 @@ function needsNightNote(chatId: number): boolean {
 /**
  * Telegram Business: the bot answering in the hotel account's own DMs.
  *
- * A guest who taps "Telegram" on the site lands on t.me/+998701760011 — the
- * hotel's personal account, not this bot — and until now nothing answered
+ * A guest who taps "Telegram" on the site lands on the hotel's own account —
+ * t.me/chimgandarbaza since 03.12.2026 (before that the phone link
+ * t.me/+998701760011) — not this bot, and until now nothing answered
  * there. With Business mode connected, those messages arrive here as
  * `business_message` instead of `message`, and replies must carry the
  * connection id or Telegram doesn't know whose voice to use.

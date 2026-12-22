@@ -32,16 +32,16 @@ const COPY: Record<Locale, Copy> = {
   },
   uz: {
     title: "Majburiy roziliklar",
-    offer: (link) => <>{link} bilan tanishdim va uning shartlarini qabul qilaman.</>,
-    privacy: (link) => <>Shaxsiy ma'lumotlarimni {link}ga muvofiq qayta ishlashga roziman.</>,
-    tubingRules: (link) => <>{link} bilan tanishdim va ularga rioya qilishga roziman.</>,
-    poolRules: (link) => <>{link} bilan tanishdim va ularga rioya qilishga roziman.</>,
-    refund: (link) => <>{link} bilan tanishdim va ularni qabul qilaman.</>,
+    offer: (link) => <>{link} bilan tanişdim va uning şartlarini qabul qilaman.</>,
+    privacy: (link) => <>{"Şaxsiy ma'lumotlarimni "}{link}{"ga muvofiq qayta işlaşga roziman."}</>,
+    tubingRules: (link) => <>{link} bilan tanişdim va ularga rioya qilişga roziman.</>,
+    poolRules: (link) => <>{link} bilan tanişdim va ularga rioya qilişga roziman.</>,
+    refund: (link) => <>{link} bilan tanişdim va ularni qabul qilaman.</>,
     offerLink: "Ommaviy oferta",
     privacyLink: "Maxfiylik siyosati",
-    tubingRulesLink: "Tyubing tepaligidan foydalanish qoidalari",
-    poolRulesLink: "Basseynga tashrif qoidalari",
-    refundLink: "Bekor qilish va qaytarish qoidalari",
+    tubingRulesLink: "Tyubing tepaligidan foydalaniş qoidalari",
+    poolRulesLink: "Basseynga taşrif qoidalari",
+    refundLink: "Bekor qiliş va qaytariş qoidalari",
   },
   en: {
     title: "Required consents",
@@ -99,7 +99,7 @@ export function LegalConsentFields({
   const linkClass =
     tone === "dark"
       ? "font-semibold text-[#f0c26a] underline decoration-[#f0c26a]/45 underline-offset-2 transition-colors hover:text-white"
-      : "font-semibold text-[var(--accent-strong)] underline decoration-[var(--accent-strong)]/35 underline-offset-2 transition-colors hover:text-[var(--sun-dark)]";
+      : "font-semibold text-[var(--accent-ink)] underline decoration-[var(--glow)]/35 underline-offset-2 transition-colors hover:text-[var(--ink)]";
   const link = (href: string, label: string) => (
     <a
       href={localizePath(locale, href)}

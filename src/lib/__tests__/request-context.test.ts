@@ -74,6 +74,11 @@ describe("откуда пришёл гость", () => {
     expect(trafficSource(fd)).toBe("визитка из шапки Instagram");
   });
 
+  it("визитку узнаёт и по новой метке social", () => {
+    const fd = withPage("/ru/bron?utm_source=vizitka&utm_medium=social&utm_campaign=instagram");
+    expect(trafficSource(fd)).toBe("визитка из шапки Instagram");
+  });
+
   it("убирает метки из адреса страницы — там они только мешают", () => {
     const fd = withPage("/ru/topchan?utm_source=vizitka&utm_medium=bio&utm_campaign=instagram");
     expect(pageLine(fd)).toBe("топчан (/ru/topchan)");

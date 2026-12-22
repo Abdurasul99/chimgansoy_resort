@@ -89,13 +89,13 @@ describe("GuestSelect", () => {
     const user = userEvent.setup();
     render(<GuestSelect name="guests" label="g" locale="en" defaultValue="3" />);
     await user.click(screen.getByRole("button", { name: /3 guests/ }));
-    // The selected option button should have the bg-[var(--accent)]/10 class
-    const opts = screen.getAllByRole("button");
-    const selected = opts.find((b) =>
-      b !== opts[0] && // not the trigger
-      b.textContent?.includes("3 guests") &&
-      b.className.includes("bg-[var(--accent)]/10"),
-    );
-    expect(selected).toBeDefined();
+    // The selected option carries the highlight wash (--glow: gold in summer,
+    // ice in the winter palette) and the checkmark; the others carry neither.
+    const opts = screen.getAllByRole("button").filter((b, i) => i > 0); // not the trigger
+    const selected = opts.filter((b) => b.className.includes("bg-[var(--glow)]/10"));
+    expect(selected).toHaveLength(1);
+    expect(selected[0].textContent).toContain("3 guests");
+    expect(selected[0].querySelector("svg")).not.toBeNull();
+    expect(opts.filter((b) => b.querySelector("svg"))).toHaveLength(1);
   });
 });

@@ -17,6 +17,7 @@ import { text } from "@/lib/localize";
 import { isWeekendISO, money } from "@/lib/tariff";
 import type { Locale } from "@/i18n/config";
 import { PageContextFields } from "@/components/ui/PageContextFields";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 /**
  * Имя, вместимость и наличный фонд каждого типа бунгало.
@@ -104,32 +105,32 @@ const COPY: Record<
   uz: {
     eyebrow: "Basseyn · yozgi mavsum",
     title: "Ariza qoldiring",
-    lead: "Sana va mehmonlar sonini tanlang — administrator qo'ng'iroq qilib, bo'sh vaqtni tasdiqlaydi va joy band qiladi.",
-    date: "Tashrif sanasi",
+    lead: "Sana va mehmonlar sonini tanlang — administrator qönğiroq qilib, böş vaqtni tasdiqlaydi va joy band qiladi.",
+    date: "Taşrif sanasi",
     guests: "Mehmonlar",
     name: "Ismingiz",
     namePh: "Sizga qanday murojaat qilaylik",
     phone: "Telefon",
     message: "Izoh",
-    messagePh: "Tilaklar, kelish vaqti, bolalar…",
-    send: "Arizani yuborish",
+    messagePh: "Tilaklar, keliş vaqti, bolalar…",
+    send: "Arizani yuboriş",
     sending: "Yuborilmoqda…",
     successTitle: "Ariza qabul qilindi",
-    successText: "Administrator tez orada bog'lanib, bronni tasdiqlaydi.",
-    note: "Ariza — bu hali to'lov emas. Joyni administrator biriktiradi: u tasdiqlamaguncha bron rasmiylashtirilmagan. Arizasiz kelganlarga basseynda bo'sh joy kafolatlanmaydi.",
-    failed: `Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: ${contacts.phone}`,
+    successText: "Administrator tez orada boğlanib, bronni tasdiqlaydi.",
+    note: "Ariza — bu hali tölov emas. Joyni administrator biriktiradi: u tasdiqlamagunça bron rasmiylaştirilmagan. Arizasiz kelganlarga basseynda böş joy kafolatlanmaydi.",
+    failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
     priceTitle: "Narxi",
     adults: "Kattalar va 15+ bolalar",
-    kids: "5–15 yoshli bolalar",
-    toddlers: "5 yoshgacha bolalar",
-    towels: "Sochiq (30 000)",
-    bungalowSmall: `${B.small.name} bungalo, ${B.small.capacity} kishigacha`,
-    bungalowLarge: `${B.large.name} bungalo, ${B.large.capacity} kishigacha`,
-    total: "Taxminiy to'lov",
-    freeNote: `Basseyn mehmonlari uchun kirish BEPUL. Shale va glempingda turuvchilar uchun kirish ham bepul. 5 yoshgacha bolalar — kattalar bilan bepul. Hududda ${B.small.count} ta ${B.small.name} bungalo (${B.small.capacity} kishigacha) va ${B.large.count} ta ${B.large.name} (${B.large.capacity} kishigacha) bor; bundan ko'pini buyurtma qilib bo'lmaydi. Bungalo ijarasi kirish chiptalarini o'z ichiga olmaydi. Basseyn tashrif buyuruvchilar uchun har kuni ${poolPricing.hours}, shale va glempingda yashovchilar uchun ${poolPricing.hoursForStayingGuests}. Basseyn hududiga o'z ovqatingiz va ichimliklaringiz bilan kirish mumkin emas — hududda bar va restoran ishlaydi.`,
-    parkingNote: "Basseyn mehmonlari uchun avtoturargoh bepul.",
+    kids: "5–15 yoşli bolalar",
+    toddlers: "5 yoşgaça bolalar",
+    towels: "Soçiq (30 000)",
+    bungalowSmall: `${B.small.name} bungalo, ${B.small.capacity} kişigaça`,
+    bungalowLarge: `${B.large.name} bungalo, ${B.large.capacity} kişigaça`,
+    total: "Taxminiy tölov",
+    freeNote: `Basseyn mehmonlari uçun kiriş BEPUL. Şale va glempingda turuvçilar uçun kiriş ham bepul. 5 yoşgaça bolalar — kattalar bilan bepul. Hududda ${B.small.count} ta ${B.small.name} bungalo (${B.small.capacity} kişigaça) va ${B.large.count} ta ${B.large.name} (${B.large.capacity} kişigaça) bor; bundan köpini buyurtma qilib bölmaydi. Bungalo ijarasi kiriş çiptalarini öz içiga olmaydi. Basseyn taşrif buyuruvçilar uçun har kuni ${poolPricing.hours}, şale va glempingda yaşovçilar uçun esa ${poolPricing.hoursForStayingGuests} işlaydi. Basseyn hududiga öz ovqatingiz va içimliklaringiz bilan kiriş mumkin emas — hududda bar va restoran işlaydi.`,
+    parkingNote: "Basseyn mehmonlari uçun avtoturargoh bepul.",
     dressCode:
-      "Hududdagi dress-kod: cho'milish kiyimida faqat basseyn zonasida bo'lish mumkin. Kurort hududi bo'ylab — kafe, qabulxona, do'kon, umumiy zonalar — kiyim va oyoq kiyimda yuriladi.",
+      "Hududdagi dress-kod: çömiliş kiyimida faqat basseyn zonasida böliş mumkin. Kurort hududi böylab — kafe, qabulxona, dökon, umumiy zonalar — kiyim va oyoq kiyimda yuriladi.",
   },
   en: {
     eyebrow: "The pool · summer season",
@@ -179,7 +180,7 @@ async function formAction(_prev: State, formData: FormData): Promise<State> {
 }
 
 const field =
-  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15";
+  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/80 focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/15";
 const labelCls =
   "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]";
 
@@ -234,7 +235,7 @@ export function PoolRequestForm({
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">{t.successText}</p>
         <a
           href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-strong)]"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-ink)]"
         >
           <Icon name="phone" className="h-4 w-4" />
           {contacts.phone}
@@ -245,7 +246,7 @@ export function PoolRequestForm({
 
   return (
     <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-6 shadow-[var(--shadow-card)] sm:p-9">
-      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-strong)]">{clock(t.eyebrow)}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]">{clock(t.eyebrow)}</p>
       <h3 className="mt-3 font-serif text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">{t.title}</h3>
       <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted)] sm:text-base sm:leading-7">{t.lead}</p>
 
@@ -265,7 +266,7 @@ export function PoolRequestForm({
             <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--muted)]">
               {text(poolPricing.weekdayLabel, locale)}
             </span>
-            <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--accent-strong)]">
+            <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--accent-ink)]">
               {text(poolPricing.weekendLabel, locale)}
             </span>
 
@@ -278,7 +279,7 @@ export function PoolRequestForm({
                 <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]">
                   {money(band.weekday)}
                 </span>
-                <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif text-lg font-bold text-[var(--accent-strong)]">
+                <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif text-lg font-bold text-[var(--accent-ink)]">
                   {money(band.weekend)}
                 </span>
               </Fragment>
@@ -290,18 +291,18 @@ export function PoolRequestForm({
         </div>
       </div>
 
-      <p className="mt-4 rounded-2xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
+      <p className="mt-4 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
         <strong>{clock(t.parkingNote)}</strong>
       </p>
 
       {/* Дресс-код рядом с парковкой, а не в мелком тексте тарифа: правило, о
           котором узнают на ресепшене, — это испорченный день гостю и разговор
           администратору. Оба уведомления одинаково заметны. */}
-      <p className="mt-3 rounded-2xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
+      <p className="mt-3 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
         <strong>{clock(t.dressCode)}</strong>
       </p>
 
-      <form action={action} className="mt-7 space-y-4">
+      <form onSubmit={submitKeepingFields(action)} className="mt-7 space-y-4">
         <input type="hidden" name="locale" value={locale} />
         <PageContextFields />
         {/* Honeypot — invisible to humans, filled only by bots */}

@@ -36,7 +36,7 @@ const SERVICES_LABEL = {
 };
 const SERVICES_HINT = {
   ru: "Аренда, активности и сервисы — цены и заявка",
-  uz: "Ijara, ko'ngilochar mashg'ulotlar va xizmatlar — narxlar va ariza",
+  uz: "Ijara, faol dam oliş va xizmatlar — narxlar va ariza",
   en: "Rentals, activities and services — prices and requests",
 };
 
@@ -69,7 +69,9 @@ export async function Footer({ locale }: FooterProps) {
   };
 
   return (
-    <footer className="relative overflow-hidden bg-[var(--mountain)]">
+    // «Ночь в горах» (02.12.2026): подвал — глубже фона страницы, над ним
+    // хребет с инеем по гребню и северное сияние.
+    <footer className="relative overflow-hidden bg-[#070d18]">
       {/* Aurora band — animated aurora glow at the top in winter */}
       <div className="aurora-band pointer-events-none absolute left-0 right-0 top-0 h-32" aria-hidden="true" />
 
@@ -81,7 +83,7 @@ export async function Footer({ locale }: FooterProps) {
           xmlns="http://www.w3.org/2000/svg"
           preserveAspectRatio="none"
           className="absolute inset-0 h-full w-full"
-          style={{ opacity: 0.12, color: "rgba(255,255,255,0.9)" }}
+          style={{ opacity: 0.16, color: "rgba(214,228,248,0.95)" }}
         >
           <path
             d="M0 120 L0 80 L80 40 L160 70 L240 20 L320 60 L400 10 L480 50 L560 5 L640 45 L720 0 L800 40 L880 15 L960 55 L1040 8 L1120 48 L1200 22 L1280 62 L1360 30 L1440 70 L1440 120 Z"
@@ -95,9 +97,9 @@ export async function Footer({ locale }: FooterProps) {
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--muted)]">
-                {locale === "ru" ? "Горный курорт" : locale === "uz" ? "Tog' kurorti" : "Mountain resort"}
+                {locale === "ru" ? "Горный курорт" : locale === "uz" ? "Toğ kurorti" : "Mountain resort"}
                 {" · "}
-                {locale === "ru" ? "Узбекистан" : locale === "uz" ? "O'zbekiston" : "Uzbekistan"}
+                {locale === "ru" ? "Узбекистан" : locale === "uz" ? "Özbekiston" : "Uzbekistan"}
               </p>
               <p className="text-glow-brand mt-3 font-serif text-[clamp(2.5rem,7vw,5rem)] font-bold leading-none tracking-tight text-[var(--ink)]">
                 CHIMGAN DARBAZA
@@ -119,7 +121,7 @@ export async function Footer({ locale }: FooterProps) {
                 WhatsApp
               </a>
               <a
-                href={contacts.telegram}
+                href={contacts.telegramBot}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300"
@@ -144,7 +146,7 @@ export async function Footer({ locale }: FooterProps) {
           <div className="space-y-6">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
-                {locale === "ru" ? "Контакты" : locale === "uz" ? "Kontaktlar" : "Contact"}
+                {locale === "ru" ? "Контакты" : locale === "uz" ? "Aloqa" : "Contact"}
               </p>
               <div className="mt-4 space-y-2 text-sm text-[var(--muted)]">
                 <p>{text(contacts.address, locale)}</p>
@@ -186,10 +188,10 @@ export async function Footer({ locale }: FooterProps) {
               className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[var(--sun)]/30 bg-[var(--sun)]/10 px-5 py-4 transition-colors hover:border-[var(--sun)]/60 hover:bg-[var(--sun)]/15"
             >
               <span className="min-w-0">
-                <span className="block text-sm font-bold text-[var(--paper)]">
+                <span className="block text-sm font-bold text-white">
                   {text(SERVICES_LABEL, locale)}
                 </span>
-                <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                <span className="mt-0.5 block text-xs text-white/70">
                   {text(SERVICES_HINT, locale)}
                 </span>
               </span>
@@ -214,7 +216,7 @@ export async function Footer({ locale }: FooterProps) {
           <p className="text-xs text-[var(--muted)]">
             © 2026 CHIMGAN DARBAZA. {dict.footer.legalNote}
           </p>
-          <p className="text-xs text-[var(--muted)]/60">chimgandarbaza.uz</p>
+          <p className="text-xs text-[var(--muted)]">chimgandarbaza.uz</p>
         </div>
       </div>
     </footer>

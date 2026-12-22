@@ -20,12 +20,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: topchanClosure.closed
         ? {
             ru: "Топчаны закрыты до нового сезона — CHIMGAN DARBAZA",
-            uz: "Topchanlar yangi mavsumgacha yopiq — CHIMGAN DARBAZA",
+            uz: "Topçanlar yangi mavsumgaça yopiq — CHIMGAN DARBAZA",
             en: "Topchans closed until the new season — CHIMGAN DARBAZA",
           }
         : {
             ru: "Аренда топчана — CHIMGAN DARBAZA",
-            uz: "Topchan ijarasi — CHIMGAN DARBAZA",
+            uz: "Topçan ijarasi — CHIMGAN DARBAZA",
             en: "Topchan rental — CHIMGAN DARBAZA",
           },
       description: topchanClosure.closed ? topchanClosure.text : product.lead,

@@ -45,6 +45,7 @@ const ALLOWED: Record<string, string> = {
   "components/sections/ServicesGrid.tsx": "пример в комментарии",
   "content/assistant-knowledge.ts": "мёртвый файл, его никто не импортирует",
   "content/partners-portal.ts": "B2B-прайс спонсорских пакетов из данных владельца — не цена для гостя, в админке её нет",
+  "content/policies-legal.ts": "дословный текст оферты ред. № 3: доплаты «на дату введения редакции» и пример расчёта удержания из самого документа; актуальные цены оферта отсылает в Прейскурант на сайте, а совпадение доплат с прайсом проверяет stay-rules.test",
   "lib/ai-context.ts": "примеры форматирования чисел в правилах ответа",
   "lib/staff-ai.ts": "примеры форматирования чисел в правилах бота",
 };
@@ -78,7 +79,9 @@ describe("правка цены доходит до каждой витрины"
     "pool.adult.weekday": 424_242,
     "topchan.rent.weekday": 313_131,
     "parking.flat": 121_212,
-    "deposit.perCabin": 989_898,
+    // До 05.12.2026 здесь стоял депозит за домик — его отменила оферта ред. № 4
+    // (п. 5.1.6). Сбор с иностранцев так же назван в обоих брифингах.
+    "touristTax.nonResident": 98_765,
   });
 
   it("FAQ на главной — и он же уходит в Google как FAQPage", () => {
@@ -94,15 +97,17 @@ describe("правка цены доходит до каждой витрины"
 
   it("краткий брифинг ИИ", () => {
     const text = venueCore(patched);
-    expect(text).toContain(money(424_242));
-    expect(text).toContain(money(989_898));
+    // Закрытый бассейн краткий брифинг не продаёт — цена остаётся в полном
+    // (lookup_facts), см. тест ниже.
+    if (!poolClosure.closed) expect(text).toContain(money(424_242));
+    expect(text).toContain(money(98_765));
   });
 
   it("полный брифинг ИИ", () => {
     const text = venueFacts(patched);
     expect(text).toContain(money(424_242));
     expect(text).toContain(money(121_212));
-    expect(text).toContain(money(989_898));
+    expect(text).toContain(money(98_765));
   });
 
   it("правила ответа консьержа", () => {

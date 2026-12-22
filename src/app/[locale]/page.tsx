@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HERO_SLIDES } from "@/content/hero-slides";
 import Link from "next/link";
 import { Hero } from "@/components/sections/Hero";
 import { RoomCatalog } from "@/components/sections/RoomCatalog";
@@ -24,7 +25,7 @@ import { dictionaries } from "@/content/translations";
 import { pageSeo } from "@/content/seo";
 import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
-import { imageStyle } from "@/lib/images";
+import { imageStyle, optimizedSrc } from "@/lib/images";
 import { text } from "@/lib/localize";
 import { localizePath } from "@/i18n/routing";
 import { getRoomPrices, priceChip } from "@/lib/room-price";
@@ -62,17 +63,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // open" used to sit here — both describe a venue you leave before dinner.
 // Unit count comes from venueFacts(): 10 A-frames + 10 chalets.
 const stats = [
-  { value: "1700", label: { ru: "м над уровнем моря", uz: "m balandlikda", en: "m above sea level" } },
-  { value: "20", label: { ru: "домиков на территории", uz: "hududdagi uychalar", en: "cabins on the grounds" } },
+  { value: "1700", label: { ru: "м над уровнем моря", uz: "m dengiz sathidan balandlikda", en: "m above sea level" } },
+  { value: "20", label: { ru: "домиков на территории", uz: "uyça hududda", en: "cabins on the grounds" } },
   // 9, not 6 — corrected by the operator 2026-08-02 along with the pool area.
   { value: "9", label: { ru: "гектаров территории", uz: "gektar hudud", en: "hectares of grounds" } },
-  { value: "45", label: { ru: "мин от Ташкента", uz: "daqiqa Toshkentdan", en: "min from Tashkent" } },
+  { value: "45", label: { ru: "мин от Ташкента", uz: "daqiqa Toşkentdan", en: "min from Tashkent" } },
 ] as const;
 
 /** Everything a guest can book or visit, each on its own page. */
 const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
   { href: "/nomera/glamping", label: { ru: "Глэмпинг", uz: "Glemping", en: "Glamping" } },
-  { href: "/nomera/cottage", label: { ru: "Шале", uz: "Shale", en: "Chalet" } },
+  { href: "/nomera/cottage", label: { ru: "Шале", uz: "Şale", en: "Chalet" } },
+  { href: "/nomera/yurt", label: { ru: "Юрта", uz: "Yurta", en: "Yurt" } },
   { href: "/tubing", label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } },
   // The topchan keeps its own page and its own hero button; here the row names
   // the place rather than the product, which is what a guest scanning this
@@ -86,7 +88,7 @@ const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
 const fmt = (n: number) => n.toLocaleString("ru-RU").replaceAll(",", " ");
 const poolPriceLine: Record<string, string> = {
   ru: `Пн–Чт ${fmt(poolPricing.adult.weekday)} · Пт–Вс ${fmt(poolPricing.adult.weekend)} сум со взрослого · дети 5–15 вдвое дешевле`,
-  uz: `Du–Pa ${fmt(poolPricing.adult.weekday)} · Ju–Ya ${fmt(poolPricing.adult.weekend)} so'm kattalar uchun · 5–15 yosh ikki barobar arzon`,
+  uz: `Du–Pa ${fmt(poolPricing.adult.weekday)} · Ju–Ya ${fmt(poolPricing.adult.weekend)} söm kattalar uçun · 5–15 yoşli bolalarga ikki baravar arzon`,
   en: `Mon–Thu ${fmt(poolPricing.adult.weekday)} · Fri–Sun ${fmt(poolPricing.adult.weekend)} UZS per adult · ages 5–15 half price`,
 };
 
@@ -105,9 +107,9 @@ const poolBand = {
   },
   uz: {
     label: "Basseyn",
-    title: "Yashash narxiga kiritilgan",
-    copy: "Shale va glemping mehmonlari uchun basseyn narxga kiritilgan. Alohida ham bron qilish mumkin — kun bo'yi tarif, mehmonlar soni cheklanmagan.",
-    book: "Basseynni bron qilish",
+    title: "Yaşaş narxiga kiritilgan",
+    copy: "Şale va glemping mehmonlari uçun basseyn narxga kiritilgan. Alohida ham bron qiliş mumkin — kun böyi tarif, mehmonlar soni çeklanmagan.",
+    book: "Basseynni bron qiliş",
     cta: "Basseyn haqida",
   },
   en: {
@@ -137,11 +139,20 @@ export default async function HomePage({ params }: PageProps) {
     <>
       {/* Preload the first hero photo at high priority so it paints fast (LCP)
           and the dark hero base shows for as little time as possible.
-          (React 19 hoists this <link> into <head>.) */}
+          (React 19 hoists this <link> into <head>.) Тот же вариант, что выберет
+          CSS фона (lib/images.ts): до 640 px — 1080, шире — 1920. */}
       <link
         rel="preload"
         as="image"
-        href="/images/resort/2026-08/pool-panorama.jpg"
+        href={optimizedSrc(HERO_SLIDES[0], 1080)}
+        media="(max-width: 639px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href={optimizedSrc(HERO_SLIDES[0], 1920)}
+        media="(min-width: 640px)"
         fetchPriority="high"
       />
 
@@ -168,7 +179,7 @@ export default async function HomePage({ params }: PageProps) {
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="motion-reveal max-w-2xl">
-              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-strong)]">
+              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]">
                 <span>{dict.home.stayEyebrow}</span>
                 <span className="h-px w-10 bg-[var(--accent-strong)]/40" />
                 {/* Часы заезда собираются из stayRules, а не вписаны цифрами:
@@ -178,7 +189,7 @@ export default async function HomePage({ params }: PageProps) {
                     locale === "ru"
                       ? `заезд ${stayRules.checkIn} · выезд ${stayRules.checkOut}`
                       : locale === "uz"
-                        ? `kirish ${stayRules.checkIn} · chiqish ${stayRules.checkOut}`
+                        ? `kiriş ${stayRules.checkIn} · çiqiş ${stayRules.checkOut}`
                         : `check-in ${stayRules.checkIn} · check-out ${stayRules.checkOut}`,
                   )}
                 </span>
@@ -196,7 +207,7 @@ export default async function HomePage({ params }: PageProps) {
                   <li key={c.href}>
                     <Link
                       href={localizePath(locale, c.href)}
-                      className="inline-flex min-h-10 items-center rounded-full border border-[color:var(--line-strong)] bg-[var(--surface-warm)] px-4 py-1.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                      className="inline-flex min-h-10 items-center rounded-full border border-[color:var(--line-strong)] bg-[var(--surface-warm)] px-4 py-1.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
                     >
                       {c.label[locale]}
                     </Link>
@@ -214,7 +225,9 @@ export default async function HomePage({ params }: PageProps) {
             </ButtonLink>
           </div>
 
-          <RoomCatalog locale={locale} limit={2} priceChips={priceChips} />
+          {/* Три домика в ряд: глэмпинг, шале и юрта (владелец, 10.12.2026 —
+              «добавить третью, как юрта»). */}
+          <RoomCatalog locale={locale} limit={3} priceChips={priceChips} />
 
           {/* Ресторан, пикник-зона и тюбинг — под домиками, тем же видом
               карточек (оператор, 30.09.2026). Ресторан — крупным баннером:
@@ -306,7 +319,7 @@ export default async function HomePage({ params }: PageProps) {
                 className="motion-reveal flex flex-col gap-1.5 sm:gap-2 lg:px-8 lg:first:pl-0 lg:last:pr-0"
                 data-delay={String(i * 80)}
               >
-                <span className="font-serif text-sm italic text-[var(--muted)]/70">
+                <span className="font-serif text-sm italic text-[var(--muted)]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <p className="motion-reveal-mask font-serif text-[clamp(2.75rem,11vw,5.5rem)] font-bold leading-none tracking-tight text-[var(--ink)]">
@@ -324,7 +337,7 @@ export default async function HomePage({ params }: PageProps) {
       {/* ── Editorial showcase ────────────────────────── */}
       {/* Один слайд. Второй — «Шале с кухней-залом — для семьи и компании» —
           владелец снял 30.09.2026; запись осталась в home-showcase.ts. */}
-      <section className="overflow-hidden bg-[var(--ink)]" aria-label="Showcase">
+      <section className="overflow-hidden bg-[#070d18]" aria-label={locale === "uz" ? "Kurort lavhalari" : locale === "en" ? "Resort highlights" : "Курорт в кадрах"}>
         {homeShowcase.slice(0, 1).map((item, index) => {
           const image = resortImages[item.image];
           const isEven = index % 2 === 0;
@@ -431,9 +444,15 @@ export default async function HomePage({ params }: PageProps) {
 
       {/* ── Emotion photo strip ───────────────────────── */}
       <section className="overflow-hidden bg-[var(--surface)] py-2">
+        {/* tabIndex + role=region: на телефоне лента прокручивается вбок, а
+            внутри только фото — без фокуса её нельзя было листать с клавиатуры
+            (axe scrollable-region-focusable, 17.11.2026). */}
         <div
           data-lenis-prevent-touch
-          className={`flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-none lg:grid ${topchanClosure.closed ? "lg:grid-cols-4" : "lg:grid-cols-5"} lg:overflow-visible`}
+          tabIndex={0}
+          role="region"
+          aria-label={locale === "uz" ? "Suratlar: kurortdagi bir kun" : locale === "en" ? "Photos: a day at the resort" : "Фото: день на курорте"}
+          className={`flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sun)] lg:grid ${topchanClosure.closed ? "lg:grid-cols-4" : "lg:grid-cols-5"} lg:overflow-visible`}
         >
           {/* A day here in five frames: wake up, breakfast, the afternoon on a
               topchan, the grill, the kids' room.
@@ -445,20 +464,20 @@ export default async function HomePage({ params }: PageProps) {
               told, with the same photographs. The arc is the same; only the
               frames that were already spoken for had to move. */}
           {([
-            { image: "aframeBed", caption: locale === "uz" ? "Tog'larda\nuyg'onish" : locale === "en" ? "Waking up\nin the mountains" : "Просыпаться\nв горах" },
+            { image: "aframeBed", caption: locale === "uz" ? "Toğlarda\nuyğoniş" : locale === "en" ? "Waking up\nin the mountains" : "Просыпаться\nв горах" },
             // Подпись говорила «Завтрак в шале», а в кадре чайник, вода, чипсы
             // и холодильник — минибар, а не завтрак. Завтрак у нас и правда
             // включён, но показывать его этим снимком значит обещать не то:
             // гость ждёт накрытый стол, а получает набор снеков.
-            { image: "chaletKitchen", caption: locale === "uz" ? "Shaleda\ngazaklar" : locale === "en" ? "Snacks\nin the chalet" : "Снеки\nв шале" },
+            { image: "chaletKitchen", caption: locale === "uz" ? "Şaleda\ngazaklar" : locale === "en" ? "Snacks\nin the chalet" : "Снеки\nв шале" },
             // Топчаны закрыты до сезона (topchan-closure.ts) — кадр с ними не показываем.
             ...(topchanClosure.closed
               ? []
-              : [{ image: "galTopchanSwing", caption: locale === "uz" ? "Topchanda\nkun" : locale === "en" ? "A day\non the topchan" : "День\nна топчане" }] as const),
-            { image: "galMangalFire", caption: locale === "uz" ? "Mangal yonida\noqshom" : locale === "en" ? "An evening\nat the grill" : "Вечер\nу мангала" },
+              : [{ image: "galTopchanSwing", caption: locale === "uz" ? "Topçanda\nkun" : locale === "en" ? "A day\non the topchan" : "День\nна топчане" }] as const),
+            { image: "galMangalFire", caption: locale === "uz" ? "Mangal yonida\noqşom" : locale === "en" ? "An evening\nat the grill" : "Вечер\nу мангала" },
             // Was galKidsSwing — a stranger sitting on a swing looking at his
             // phone, which is not a picture of anything we sell.
-            { image: "chaletBedroomTwin", caption: locale === "uz" ? "Bolalar uchun\nalohida xona" : locale === "en" ? "A room of\ntheir own" : "Детям —\nсвоя комната" },
+            { image: "chaletBedroomTwin", caption: locale === "uz" ? "Bolalar uçun\nalohida xona" : locale === "en" ? "A room of\ntheir own" : "Детям —\nсвоя комната" },
           ] as const).map(({ image, caption }) => {
             const img = resortImages[image];
             return (

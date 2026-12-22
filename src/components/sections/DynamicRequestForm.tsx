@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import type { FormField } from "@/lib/site-overrides";
 import { PageContextFields } from "@/components/ui/PageContextFields";
 import { trackEvent } from "@/lib/analytics";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 /**
  * Форма заявки, собранная по описанию из панели.
@@ -33,15 +34,15 @@ const COPY: Record<Locale, Record<string, string>> = {
     choose: "— выберите —",
   },
   uz: {
-    title: "Ariza qoldirish",
-    lead: "Javob beramiz va bo'sh vaqtni tasdiqlaymiz.",
+    title: "Ariza qoldiriş",
+    lead: "Javob beramiz va böş vaqtni tasdiqlaymiz.",
     name: "Ismingiz",
     namePh: "Sizga qanday murojaat qilaylik",
     phone: "Telefon",
-    send: "Ariza yuborish",
+    send: "Ariza yuboriş",
     sending: "Yuborilmoqda…",
     done: "Ariza qabul qilindi",
-    doneLead: "Vaqtni tasdiqlash uchun siz bilan bog'lanamiz.",
+    doneLead: "Vaqtni tasdiqlaş uçun siz bilan boğlanamiz.",
     required: "majburiy",
     choose: "— tanlang —",
   },
@@ -61,7 +62,7 @@ const COPY: Record<Locale, Record<string, string>> = {
 };
 
 const field =
-  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--sun)] focus:ring-2 focus:ring-[var(--sun)]/30";
+  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/30";
 const labelCls = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--muted)]";
 
 /**
@@ -91,7 +92,7 @@ function Field({ f, t }: { f: FormField; t: Record<string, string> }) {
     <label className={f.type === "textarea" ? "block sm:col-span-2" : "block"}>
       <span className={labelCls}>
         {f.label}
-        {f.required ? <span className="ml-1 font-normal normal-case text-[var(--sun-dark)]">· {t.required}</span> : null}
+        {f.required ? <span className="ml-1 font-normal normal-case text-[var(--accent-ink)]">· {t.required}</span> : null}
       </span>
 
       {f.type === "textarea" ? (
@@ -146,7 +147,7 @@ export function DynamicRequestForm({
   if (state.ok) {
     return (
       <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-8 text-center">
-        <Icon name="check" className="mx-auto h-10 w-10 text-[var(--accent-strong)]" />
+        <Icon name="check" className="mx-auto h-10 w-10 text-[var(--accent-ink)]" />
         <p className="mt-4 font-serif text-2xl font-bold text-[var(--ink)]">{t.done}</p>
         <p className="mt-2 text-sm text-[var(--muted)]">{t.doneLead}</p>
       </div>
@@ -154,7 +155,7 @@ export function DynamicRequestForm({
   }
 
   return (
-    <form action={action} className="rounded-3xl border border-[color:var(--line)] bg-[var(--paper)] p-6 sm:p-8">
+    <form onSubmit={submitKeepingFields(action)} className="rounded-3xl border border-[color:var(--line)] bg-[var(--paper)] p-6 sm:p-8">
       <h3 className="font-serif text-2xl font-bold text-[var(--ink)]">{t.title}</h3>
       <p className="mt-1 text-sm text-[var(--muted)]">{t.lead}</p>
 

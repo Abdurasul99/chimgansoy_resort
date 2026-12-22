@@ -103,16 +103,19 @@ describe("что показать гостю под датами", () => {
 describe("срок акций", () => {
   // Правила при заданном сроке — в promo-deadline.test.ts (срок там подставлен).
   // Поведение акции без срока — в promo-open.test.ts (срок там снят).
-  it("«2+1» без срока — в октябре идёт вместе с «−20% на Chalet»", () => {
-    // Оператор, 30.09.2026: «2+1» идёт и в октябре, без срока.
-    expect(promotions.find((p) => p.slug === "2plus1")?.until).toBeUndefined();
+  it("«2+1» шла в октябре и ноябре, снята с 01.12.2026", () => {
+    // Оператор, 30.09.2026: «2+1» идёт и в октябре. Владелец, 01.12.2026:
+    // «убери акцию 2+1» — срок 30.11, как закрыл её Exely.
+    expect(promotions.find((p) => p.slug === "2plus1")?.until).toBe("2026-11-30");
     expect(promoActive("2026-10-01")).toBe(true);
     expect(promoBookable("2026-10-15")).toBe(true);
     expect(rangeQualifies("2026-10-04", "2026-10-07", "2026-10-01")).toBe(true);
+    expect(promoActive("2026-12-01")).toBe(false);
+    expect(promoBookable("2026-12-01")).toBe(false);
   });
 
-  it("две акции: «Всё включено» и «Выходной без спешки» сняты 29.10.2026", () => {
-    expect(promotions.map((p) => p.slug).sort()).toEqual(["2plus1", "birthday", "chalet-october"]);
+  it("«Всё включено» и «Выходной без спешки» сняты 29.10.2026; зимние — новогодний пакет и раннее бронирование (01.12.2026)", () => {
+    expect(promotions.map((p) => p.slug).sort()).toEqual(["2plus1", "birthday", "chalet-october", "early-booking", "new-year-package"]);
   });
 
   it("условия без срока не называют срок", () => {
@@ -161,7 +164,7 @@ describe("расчёт «2+1» — как его объясняет операт
     const promo = promotions.find((p) => p.slug === "2plus1")!;
     const per = String(promoCheapestPerPerson()).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     expect(promo.terms.ru.join(" ")).toContain(`от ${per} сум с человека за ночь`);
-    expect(promo.terms.uz.join(" ")).toContain(`kechasiga ${per} so'mdan`);
+    expect(promo.terms.uz.join(" ")).toContain(`keçasiga ${per} sömdan`);
     expect(promo.terms.en.join(" ")).toContain(`from ${per} UZS per person per night`);
     expect(promo.terms.ru.join(" ")).toContain("Завтраки включены");
     expect(JSON.stringify(promo.terms)).not.toContain("сверх двоих");

@@ -13,6 +13,7 @@ to the site.
 | Folder | What's in it |
 | --- | --- |
 | `2026-08/` | August-2026 shoot: the finished pool (11 frames) and the chalets (5). The homepage hero, gallery, mosaic and photo strip all come from here. |
+| `yurt-2026-12/` | The yurt, owner's phone photos of 10.12.2026: ten interiors and the view from its terrace (`scripts/import-yurt.js`). No exterior yet. |
 | `rooms/` | Interiors and exteriors of the A-frames and the chalets, by room. |
 | `gallery/` | June-2026 grounds shoot: topchans, food, paths, the ridge. |
 | `hero/` | Wide frames cut to 3:2 for full-bleed use. |

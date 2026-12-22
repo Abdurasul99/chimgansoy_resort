@@ -24,6 +24,24 @@ import path from "node:path";
  */
 const ROOT = process.env.BLOB_DIR?.trim() || "/var/lib/chimgan-blob";
 
+/**
+ * Подключено ли хранилище: на сервере задан BLOB_DIR (/etc/chimgandarbaza.env).
+ *
+ * До 18.12.2026 архив заявок и формы панели проверяли BLOB_READ_WRITE_TOKEN —
+ * ключ Vercel Blob, которого на своём сервере нет и не нужно. С перезапуска
+ * 05.12.2026 архив `/zayavki` не пополнялся, формы «Цены», «Услуги»,
+ * «Новости», «Домики» стояли заблокированными, а бот терял чат
+ * @chimgandarbaza при каждой выкладке. Ключ Vercel больше ничего не значит —
+ * проверяется только BLOB_DIR.
+ *
+ * Без BLOB_DIR (локальная машина) — не подключено: путь по умолчанию
+ * /var/lib/chimgan-blob на Windows превратился бы в C:\var\lib\…, и тестовые
+ * заявки ложились бы на диск разработчика.
+ */
+export function blobStoreConfigured(): boolean {
+  return Boolean(process.env.BLOB_DIR?.trim());
+}
+
 function base(kind: "public" | "internal") {
   if (kind === "internal") {
     const raw = process.env.BLOB_INTERNAL_BASE?.trim() || "http://127.0.0.1/blob";

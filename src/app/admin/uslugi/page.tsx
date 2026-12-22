@@ -2,6 +2,7 @@ import { AdminHeading } from "../AdminShell";
 import { ServicesForm } from "./ServicesForm";
 import { resolveServices, type LiveService } from "@/lib/services-live";
 import { readForEditWithRev } from "@/lib/site-overrides";
+import { blobStoreConfigured } from "@/lib/blob-store";
 
 /**
  * Reads uncached, like the price screen: an operator must never edit a copy
@@ -11,7 +12,7 @@ import { readForEditWithRev } from "@/lib/site-overrides";
 export default async function Page() {
   const { rev, data: overrides } = await readForEditWithRev();
   const items: LiveService[] = resolveServices(overrides);
-  const storeReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  const storeReady = blobStoreConfigured();
   // Фото для своей услуги выбираются из того, что уже загружено в «Домиках».
   const photos = overrides.photos;
 

@@ -54,9 +54,9 @@ const copy = {
     perksTitle: "Har bir turar joyda",
     perks: [
       "Basseyn narxga kiritilgan",
-      "Derazadan Chimyon panoramasi",
-      "Xususiy terrasa va uycha yonida avtoturargoh",
-      "Hududda oshxona va tayyor menyu",
+      "Derazadan Çimyon panoramasi",
+      "Xususiy terrasa va uyça yonida avtoturargoh",
+      "Hududda oşxona va tayyor menyu",
     ],
   },
   en: {

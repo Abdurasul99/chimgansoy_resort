@@ -10,7 +10,7 @@ const LABEL: Record<Locale, string> = {
 
 const ARIA: Record<Locale, string> = {
   ru: "Перейти к содержимому",
-  uz: "Asosiy qismga o'tish",
+  uz: "Asosiy qismga ötiş",
   en: "Scroll to content",
 };
 

@@ -38,64 +38,64 @@ type LL = Record<Locale, string[]>;
 const COPY = {
   heading: {
     eyebrow: { ru: "Без ночёвки", uz: "Tunamasdan", en: "No overnight stay needed" } as L,
-    title: { ru: "Ресторан и отдых на день", uz: "Restoran va kunlik dam", en: "Restaurant and day visits" } as L,
+    title: { ru: "Ресторан и отдых на день", uz: "Restoran va bir kunlik dam oliş", en: "Restaurant and day visits" } as L,
   },
   restaurant: {
-    badge: { ru: "Открыт для всех", uz: "Hamma uchun ochiq", en: "Open to everyone" } as L,
-    eyebrow: { ru: "Ресторан · открыт для всех", uz: "Restoran · hamma uchun ochiq", en: "Restaurant · open to everyone" } as L,
+    badge: { ru: "Открыт для всех", uz: "Hamma uçun oçiq", en: "Open to everyone" } as L,
+    eyebrow: { ru: "Ресторан · открыт для всех", uz: "Restoran · hamma uçun oçiq", en: "Restaurant · open to everyone" } as L,
     text: {
       ru: "Приезжайте просто пообедать или поужинать: ресторан открыт для всех гостей, а не только для тех, кто живёт в комплексе. Плов, шашлык и блюда на огне — с видом на горы Чимгана.",
-      uz: "Shunchaki tushlik yoki kechki ovqat uchun keling: restoran majmuada yashovchilar uchungina emas, barcha mehmonlar uchun ochiq. Palov, shashlik va olovda pishgan taomlar — Chimyon tog'lari manzarasi bilan.",
+      uz: "Şunçaki tuşlik yoki keçki ovqat uçun keling: restoran majmuada yaşovçilar uçungina emas, barça mehmonlar uçun oçiq. Palov, şaşlik va olovda pişgan taomlar — Çimyon toğlari manzarasi bilan.",
       en: "Come just for lunch or dinner: the restaurant is open to everyone, not only to guests staying with us. Plov, kebabs and dishes cooked over fire — with a view of the Chimgan mountains.",
     } as L,
-    plaque: { ru: "Для всех гостей", uz: "Barcha mehmonlar uchun", en: "For every guest" } as L,
+    plaque: { ru: "Для всех гостей", uz: "Barça mehmonlar uçun", en: "For every guest" } as L,
     open: {
       ru: "Не только для проживающих",
-      uz: "Faqat yashovchilar uchun emas",
+      uz: "Faqat yaşovçilar uçun emas",
       en: "Not only for staying guests",
     } as L,
     facts: {
       ru: ["Плов и шашлык", "Блюда на мангале", "Вид на горы Чимгана"],
-      uz: ["Palov va shashlik", "Mangalda pishgan taomlar", "Chimyon tog'lari manzarasi"],
+      uz: ["Palov va şaşlik", "Mangalda pişgan taomlar", "Çimyon toğlari manzarasi"],
       en: ["Plov and kebabs", "Dishes from the grill", "Chimgan mountain views"],
     } as LL,
     hours: { ru: "Ежедневно", uz: "Har kuni", en: "Daily" } as L,
     menu: { ru: "Меню и фото", uz: "Menyu va suratlar", en: "Menu and photos" } as L,
   },
   picnic: {
-    eyebrow: { ru: "Отдых на день · без ночёвки", uz: "Bir kunlik dam · tunamasdan", en: "A day out · no overnight stay" } as L,
+    eyebrow: { ru: "Отдых на день · без ночёвки", uz: "Bir kunlik dam oliş · tunamasdan", en: "A day out · no overnight stay" } as L,
     title: { ru: "Пикник-зона", uz: "Piknik zonasi", en: "Picnic area" } as L,
     guests: {
       ru: `до ${topchanPricing.capacity} гостей на топчан`,
-      uz: `topchanga ${topchanPricing.capacity} kishigacha`,
+      uz: `topçanga ${topchanPricing.capacity} kişigaça`,
       en: `up to ${topchanPricing.capacity} guests per topchan`,
     } as L,
     plaque: { ru: "Что есть на месте", uz: "Joyida nimalar bor", en: "On site" } as L,
     facts: {
       ru: ["Топчан с курпачами", "Мангал и казан в аренду", "Дрова и уголь на месте", "Можно со своими продуктами", "Блюда из ресторана"],
-      uz: ["Kurpachali topchan", "Mangal va qozon ijaraga", "O'tin va ko'mir joyida", "O'z mahsulotlaringiz bilan mumkin", "Restoran taomlari"],
+      uz: ["Kurpaçali topçan", "Mangal va qozon ijaraga", "Ötin va kömir joyida", "Öz mahsulotlaringiz bilan keliş mumkin", "Restoran taomlari"],
       en: ["Topchan with kurpacha cushions", "Mangal and kazan to rent", "Firewood and charcoal on site", "Bring your own food", "Dishes from the restaurant"],
     } as LL,
-    book: { ru: "Забронировать топчан", uz: "Topchan bron qilish", en: "Book a topchan" } as L,
+    book: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } as L,
   },
   tubing: {
-    eyebrow: { ru: "Активности · круглый год", uz: "Faol dam olish · yil davomida", en: "Activities · all year" } as L,
+    eyebrow: { ru: "Активности · круглый год", uz: "Faol dam oliş · yil davomida", en: "Activities · all year" } as L,
     title: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } as L,
     plaque: { ru: "Главное", uz: "Asosiysi", en: "Key facts" } as L,
     // Проживающим — один спуск на гостя (оператор, 17.08.2026): то же, что
     // «Тюбинг: спуск каждому гостю» в плашке домиков.
-    guests: { ru: "Гостям домиков — спуск бесплатно", uz: "Yashovchilarga bir marta bepul", en: "Cabin guests ride once free" } as L,
+    guests: { ru: "Гостям домиков — спуск бесплатно", uz: "Uyça mehmonlariga bir marta uçiş bepul", en: "Cabin guests ride once free" } as L,
     facts: {
-      ru: ["Трасса 160 м", "Автоматический подъём", "Подсветка вечером", "Ватрушка выдаётся на месте", "Детям — с 5 лет и от 110 см"],
-      uz: ["160 m trassa", "Avtomatik ko'targich", "Kechqurun yoritiladi", "Tyubing joyida beriladi", "Bolalar — 5 yoshdan va 110 sm dan"],
-      en: ["160 m track", "Powered lift", "Lit in the evening", "Tube provided on site", "Children from age 5 and 110 cm"],
+      ru: ["Трасса 160 м", "Автоматический подъём", "Подсветка вечером", "Ватрушка выдаётся на месте", "Спуск парами, детям — с 5 лет и от 110 см"],
+      uz: ["160 m trassa", "Avtomatik kötargiç", "Keçqurun yoritiladi", "Tyubing joyida beriladi", "Juft bölib uçiladi, bolalar — 5 yoşdan va 110 sm dan"],
+      en: ["160 m track", "Powered lift", "Lit in the evening", "Tube provided on site", "Rides in pairs, children from age 5 and 110 cm"],
     } as LL,
-    book: { ru: "Купить билет", uz: "Chipta sotib olish", en: "Buy a ticket" } as L,
+    book: { ru: "Купить билет", uz: "Çipta sotib oliş", en: "Buy a ticket" } as L,
   },
   daily: { ru: "Ежедневно", uz: "Har kuni", en: "Daily" } as L,
 };
 
-const CUR: L = { ru: "сум", uz: "so'm", en: "UZS" };
+const CUR: L = { ru: "сум", uz: "söm", en: "UZS" };
 const FROM: L = { ru: "от", uz: "", en: "from" };
 
 /** «от 300 000 сум / топчан» / «300 000 so'mdan / topchan» — как в карточках домиков. */
@@ -119,11 +119,11 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
 
   const minRide = Math.min(...pricing.tubing.packages.map((p) => p.price));
   const rides = pricing.tubing.packages.map((p) => p.rides).join(locale === "en" ? " or " : locale === "uz" ? " yoki " : " или ");
-  const ridesLabel: L = { ru: `${rides} спуска`, uz: `${rides} marta`, en: `${rides} rides` };
+  const ridesLabel: L = { ru: `${rides} спуска`, uz: `${rides} marta uçiş`, en: `${rides} rides` };
 
   return (
     <div className="mt-14 sm:mt-20">
-      <div className="motion-reveal mb-8 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-strong)]">
+      <div className="motion-reveal mb-8 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]">
         <span>{COPY.heading.eyebrow[locale]}</span>
         <span className="h-px w-10 bg-[var(--accent-strong)]/40" />
       </div>
@@ -155,7 +155,7 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
           <div className="mt-6 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">{r.plaque[locale]}</p>
             <ul className="mt-2.5 flex flex-wrap gap-1.5">
-              <li className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sun)]/60 bg-[var(--sun)]/20 px-3 py-1.5 text-[13px] font-bold text-[var(--sun)]">
+              <li className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sun)]/60 bg-[var(--sun)]/20 px-3 py-1.5 text-[13px] font-bold text-[#ffcf73]">
                 <Icon name="check" className="h-3.5 w-3.5 shrink-0" />
                 {r.open[locale]}
               </li>
@@ -191,7 +191,7 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
           title={COPY.picnic.title[locale]}
           lead={topchan ? text(topchan.lead, locale) : ""}
           chips={[COPY.picnic.guests[locale], `${COPY.daily[locale]} ${topchanPricing.hours}`]}
-          price={fromPrice(pricing.topchan.weekday, locale, { ru: "топчан", uz: "topchan", en: "topchan" })}
+          price={fromPrice(pricing.topchan.weekday, locale, { ru: "топчан", uz: "topçan", en: "topchan" })}
           plaque={COPY.picnic.plaque[locale]}
           facts={COPY.picnic.facts[locale]}
           detailsHref={localizePath(locale, "/services/picnic-zone")}
@@ -253,7 +253,7 @@ function DayCard({
   bookLabel: string;
 }) {
   return (
-    <article className="editorial-card group relative flex flex-col overflow-hidden rounded-3xl bg-[var(--ink)] shadow-[var(--shadow-card)]">
+    <article className="editorial-card group relative flex flex-col overflow-hidden rounded-3xl bg-[var(--mountain)] shadow-[var(--shadow-card)]">
       <div className="relative h-[56vw] max-h-[340px] min-h-[220px] overflow-hidden sm:min-h-[280px]">
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
@@ -277,7 +277,7 @@ function DayCard({
               {clock(c)}
             </span>
           ))}
-          <span className="rounded-full bg-[var(--sun)]/15 px-4 py-2 text-sm font-bold text-[var(--sun-dark)]">{price}</span>
+          <span className="rounded-full bg-[var(--glow)]/15 px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">{price}</span>
         </div>
 
         {/* Плашка — в той же рамке, что «Включено в стоимость» у домиков. */}

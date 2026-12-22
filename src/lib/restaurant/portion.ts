@@ -14,8 +14,8 @@ type Rule = [RegExp, Record<Exclude<Locale, "ru">, string>];
 const END = "(?=$|[\\s.,;)])";
 const RULES: Rule[] = [
   [new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*порци[яий]${END}`, "giu"), { uz: "$1 porsiya", en: "$1 portion" }],
-  [new RegExp(`на\\s+(\\d+)\\s*персон[ыа]?${END}`, "giu"), { uz: "$1 kishi uchun", en: "for $1" }],
-  [new RegExp(`(\\d+)\\s*персон[ыа]?${END}`, "giu"), { uz: "$1 kishilik", en: "for $1" }],
+  [new RegExp(`на\\s+(\\d+)\\s*персон[ыа]?${END}`, "giu"), { uz: "$1 kişi uçun", en: "for $1" }],
+  [new RegExp(`(\\d+)\\s*персон[ыа]?${END}`, "giu"), { uz: "$1 kişilik", en: "for $1" }],
   [new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*кг${END}`, "giu"), { uz: "$1 kg", en: "$1 kg" }],
   [new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*г${END}`, "giu"), { uz: "$1 g", en: "$1 g" }],
   [new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*мл${END}`, "giu"), { uz: "$1 ml", en: "$1 ml" }],

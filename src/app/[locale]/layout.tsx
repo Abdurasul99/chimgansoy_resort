@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { Cormorant, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import "../globals.css";
+import "../fonts.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollObserver } from "@/components/ui/ScrollObserver";
@@ -11,29 +10,25 @@ import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { FaqPanel } from "@/components/ui/FaqPanel";
 import { AnalyticsEvents } from "@/components/ui/AnalyticsEvents";
 import { LogoIntro } from "@/components/ui/LogoIntro";
+import { SeasonSnow } from "@/components/motion/SeasonSnow";
 import { YandexMetrica } from "@/components/ui/YandexMetrica";
 import { HideOnBron } from "@/components/ui/HideOnBron";
 import { HideOnPartners, PartnersFooter, PartnersHeader } from "@/components/layout/PartnersChrome";
 import { restaurantListed } from "@/lib/restaurant/live";
 import { restaurantCopy } from "@/content/restaurant";
+import { poolClosure } from "@/content/pool-closure";
+import { lazyBackgroundsScript } from "@/lib/lazy-backgrounds";
+import { winterPaletteScript } from "@/lib/winter-palette";
 import { dictionaries } from "@/content/translations";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { localizedUrl, originForLocale } from "@/i18n/domains";
+import { SANS_CLASS, SANS_PRELOAD, SERIF_CLASS, SERIF_PRELOAD, preloadFonts } from "@/lib/site-fonts";
 
-const sans = Manrope({
-  variable: "--font-sans",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
-
-const serif = Cormorant({
-  variable: "--font-serif",
-  subsets: ["latin", "cyrillic"],
-  weight: ["600", "700"],
-  style: ["normal", "italic"], // real italic — the elegant gold hero word + editorial accents
-  display: "swap",
-  preload: true,
-});
+/*
+ * Manrope (текст) и Cormorant 600/700 с настоящим курсивом (золотое слово
+ * героя, редакционные акценты) — с нашего сервера, см. src/app/fonts.css:
+ * next/font/google 14.12.2026 перестал собираться на сервере.
+ */
 
 /**
  * GA4 measurement id.
@@ -96,20 +91,24 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     notFound();
   }
 
+  // Те же шесть файлов, что предзагружал next/font: latin и cyrillic.
+  preloadFonts([...SANS_PRELOAD, ...SERIF_PRELOAD]);
+
   // Ресторан в меню сайта — только когда владелец открыл раздел. Чтение из
   // кэша с тегом: переключатель в панели сбрасывает его сразу.
-  const [listed, requestHeaders] = await Promise.all([restaurantListed(), headers()]);
-  const shortPartnerRoutes = requestHeaders.get("host") === "partners.chimgandarbaza.uz";
+  const listed = await restaurantListed();
 
   const schemaJson = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
+    // Один и тот же курорт на всех страницах и языках — на него ссылаются домики.
+    "@id": `${originForLocale(locale)}/#resort`,
     name: "CHIMGAN DARBAZA Resort",
     url: localizedUrl(locale, "/"),
     telephone: "+998701760011",
     sameAs: [
       "https://www.instagram.com/chimgandarbaza/",
-      "https://t.me/+998701760011",
+      "https://t.me/chimgandarbaza",
       "https://wa.me/998701760011",
     ],
     // These must be live URLs — the previous single entry pointed at
@@ -141,7 +140,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     checkinTime: "15:00",
     checkoutTime: "12:00",
     amenityFeature: [
-      { "@type": "LocationFeatureSpecification", name: "Swimming pool", value: true },
+      ...(poolClosure.closed ? [] : [{ "@type": "LocationFeatureSpecification", name: "Swimming pool", value: true }]),
       { "@type": "LocationFeatureSpecification", name: "Free WiFi", value: true },
       { "@type": "LocationFeatureSpecification", name: "Air conditioning", value: true },
       { "@type": "LocationFeatureSpecification", name: "Free parking", value: true },
@@ -155,7 +154,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   return (
     <html
       lang={locale}
-      className={`${sans.variable} ${serif.variable}`}
+      // site-night — палитра «Ночь в горах» (globals.css); на партнёрских
+      // страницах её снимает скрипт из src/lib/winter-palette.ts.
+      className={`${SANS_CLASS} ${SERIF_CLASS} site-night`}
       // The pre-hydration intro-gate script sets data-intro on <html> before
       // React hydrates. Without this, React 19 sees an attribute mismatch on
       // <html> and re-renders the whole tree on the client — which swaps out the
@@ -168,12 +169,23 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             React loads so the logo intro is always the first thing seen.
             Plain inline <script> (not next/script) — must run synchronously
             during HTML parsing, before first paint. The 4s failsafe unhides
-            the site if the JS bundle ever fails to load. */}
+            the site if the JS bundle ever fails to load.
+            Once per browser session (27.11.2026): the gate holds the home page
+            blank until the JS bundle arrives and then for 3.2 s of intro, so a
+            reload or a second visit from the same tab read as "the site is
+            slow". The first visit of a session still gets the intro. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;var p=location.pathname.replace(/\\/+$/,"")||"/";var h=!${shortPartnerRoutes}&&/^\\/(ru|uz|en)$/.test(p);var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(h&&!rm){d.setAttribute("data-intro","pending");setTimeout(function(){if(d.getAttribute("data-intro")==="pending"){d.removeAttribute("data-intro")}},4000);setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro")}},6000)}}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;var p=location.pathname.replace(/\\/+$/,"")||"/";var h=!/^partners\\./.test(location.hostname)&&/^\\/(ru|uz|en)$/.test(p);var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var seen=false;try{seen=sessionStorage.getItem("cd-intro-seen")==="1";if(h&&!rm&&!seen)sessionStorage.setItem("cd-intro-seen","1")}catch(e){}if(h&&!rm&&!seen){d.setAttribute("data-intro","pending");setTimeout(function(){if(d.getAttribute("data-intro")==="pending"){d.removeAttribute("data-intro")}},4000);setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro")}},6000)}}catch(e){}})();`,
           }}
         />
+        {/* Фоновые фото — только рядом с экраном: src/lib/lazy-backgrounds.ts.
+            Здесь, в <head>, чтобы правило «фон выключен» стояло до первой
+            отрисовки — иначе браузер успеет запросить все кадры страницы. */}
+        <script dangerouslySetInnerHTML={{ __html: lazyBackgroundsScript }} />
+        {/* Зимняя палитра (снег вместо бежевого) с 1.12 по 10.01 — src/lib/winter-palette.ts.
+            До первой отрисовки, иначе мелькнёт кремовый фон. */}
+        <script dangerouslySetInnerHTML={{ __html: winterPaletteScript }} />
         {/* Resource hints — establish connections to external domains early */}
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://cbu.uz" />
@@ -203,23 +215,29 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
           }}
         />
 
-        <Script
+        {/* Обычный <script>, не next/script: тот вставлял разметку только после
+            гидратации, и в HTML от сервера LodgingBusiness не было — боты без
+            JavaScript (Яндекс и др.) не видели название, адрес и координаты
+            курорта (найдено 17.11.2026). «<» экранирован — текст не закроет тег. */}
+        <script
           id="schema-org"
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: schemaJson }}
+          dangerouslySetInnerHTML={{ __html: schemaJson.replace(/</g, "\\u003c") }}
         />
       </head>
       <body suppressHydrationWarning>
         <a href="#main" className="skip-link">
-          {locale === "uz" ? "Asosiy qismga o'tish" : locale === "en" ? "Skip to content" : "К содержимому"}
+          {locale === "uz" ? "Asosiy qismga ötiş" : locale === "en" ? "Skip to content" : "К содержимому"}
         </a>
         {/* Reading-progress rail — pure CSS off --scroll-progress, so it costs
             one composited scaleX per frame and works with or without Lenis. */}
         <div className="scroll-progress" aria-hidden="true" />
+        {/* Снег по всему сайту в зимний сезон («Ночь в горах», 02.12.2026). */}
+        <SeasonSnow />
         {/* Tick rail on the right edge — same --scroll-progress, no extra JS.
             Hidden on /bron so nothing floats over the Exely booking cart. */}
         <HideOnBron>
-          <HideOnPartners shortRoutes={shortPartnerRoutes}>
+          <HideOnPartners>
           <div className="scroll-ticks" aria-hidden="true">
             {Array.from({ length: 22 }, (_, i) => (
               <span
@@ -233,7 +251,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         </HideOnBron>
         {/* Партнёрский раздел (B2B) — без гостевой шапки, подвала и консьержа,
             со своей шапкой: components/layout/PartnersChrome.tsx. */}
-        <HideOnPartners shortRoutes={shortPartnerRoutes}>
+        <HideOnPartners>
           <Header
             locale={locale as Locale}
             restaurant={
@@ -243,25 +261,27 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             }
           />
         </HideOnPartners>
-        <PartnersHeader shortRoutes={shortPartnerRoutes} />
+        <PartnersHeader />
         <main id="main">{children}</main>
-        <PartnersFooter shortRoutes={shortPartnerRoutes} />
+        <PartnersFooter />
         {/* Footer + FAQ widget hidden on /bron (Exely: no distractions on the
             booking page; the floating widget also overlaps the cart on mobile). */}
         <HideOnBron>
-          <HideOnPartners shortRoutes={shortPartnerRoutes}>
+          <HideOnPartners>
             <Footer locale={locale as Locale} />
           </HideOnPartners>
         </HideOnBron>
         <SmoothScroll />
         <ScrollObserver />
         <HideOnBron>
-          <HideOnPartners shortRoutes={shortPartnerRoutes}>
+          <HideOnPartners>
             <FaqPanel key={locale} locale={locale} />
           </HideOnPartners>
         </HideOnBron>
         <AnalyticsEvents />
-        {!shortPartnerRoutes && <LogoIntro locale={locale as Locale} />}
+        <HideOnPartners>
+          <LogoIntro locale={locale as Locale} />
+        </HideOnPartners>
         {/* GA4 — afterInteractive, not lazyOnload.
             lazyOnload waits for window.load, which on a page this photo-heavy
             lands seconds in; every visitor who bounced before that was simply

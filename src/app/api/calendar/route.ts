@@ -22,6 +22,7 @@ const MONTH = /^\d{4}-\d{2}$/;
 const EXELY_NAME: Record<string, string> = {
   glamping: "Глэмпинг A-frame",
   cottage: "Шале",
+  yurt: "Юрта",
 };
 
 type Day = { date: string; price: number | null; free: boolean };

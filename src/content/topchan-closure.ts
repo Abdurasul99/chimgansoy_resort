@@ -21,19 +21,19 @@ export const topchanClosure = {
   /** Срок открытия не назван намеренно: обещанная дата, которую сдвинут, хуже её отсутствия. */
   title: {
     ru: "Топчаны закрыты до нового сезона",
-    uz: "Topchanlar yangi mavsumgacha yopiq",
+    uz: "Topçanlar yangi mavsumgaça yopiq",
     en: "The topchans are closed until the new season",
   } satisfies LocalizedString,
 
   text: {
     ru: "Пикник-зона с топчанами работает в тёплый сезон. Сейчас заявки на топчан не принимаются. Об открытии сообщим на сайте и в Instagram.",
-    uz: "Topchanli piknik zonasi issiq mavsumda ishlaydi. Hozircha topchanga arizalar qabul qilinmaydi. Ochilishi haqida saytda va Instagramda xabar beramiz.",
+    uz: "Topçanli piknik zonasi issiq mavsumda işlaydi. Hozirça topçanga arizalar qabul qilinmaydi. Oçilişi haqida saytda va Instagramda xabar beramiz.",
     en: "The picnic area with topchans is open in the warm season. We are not accepting topchan requests at the moment. We will announce the reopening on the site and on Instagram.",
   } satisfies LocalizedString,
 
   formError: {
     ru: "Топчаны закрыты до нового сезона — заявки не принимаются.",
-    uz: "Topchanlar yangi mavsumgacha yopiq — arizalar qabul qilinmaydi.",
+    uz: "Topçanlar yangi mavsumgaça yopiq — arizalar qabul qilinmaydi.",
     en: "The topchans are closed until the new season — requests are not accepted.",
   } satisfies LocalizedString,
 } as const;
@@ -44,6 +44,6 @@ export const topchanPhotos: readonly string[] = ["galTopchanPeaks", "galTopchanR
 /** Что работает, пока закрыты бассейн и топчаны, — гость пришёл отдыхать, а не читать отказ. */
 export const openInstead: LocalizedString = {
   ru: "Тюбинг-горка и ресторан работают как обычно.",
-  uz: "Tyubing tepaligi va restoran odatdagidek ishlaydi.",
+  uz: "Tyubing tepaligi va restoran odatdagidek işlaydi.",
   en: "The tubing hill and the restaurant are open as usual.",
 };

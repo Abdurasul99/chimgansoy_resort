@@ -63,6 +63,16 @@ describe("Header", () => {
     expect(burger).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("Escape закрывает мобильное меню", async () => {
+    const user = userEvent.setup();
+    render(<Header locale="ru" />);
+    const burger = screen.getAllByRole("button").find((b) => b.getAttribute("aria-expanded") !== null)!;
+    await user.click(burger);
+    expect(burger).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(burger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("burger click locks body scroll (overflow: hidden)", async () => {
     const user = userEvent.setup();
     render(<Header locale="ru" />);
@@ -101,5 +111,15 @@ describe("Header", () => {
     window.scrollY = 900;
     window.dispatchEvent(new Event("scroll"));
     await waitFor(() => expect(header.style.translate).toBe("0 0"));
+  });
+
+  it("кнопки «Зима» нет: зимний экран снят 02.12.2026, меню с обычными промежутками", () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-20T07:00:00Z"));
+    const { container } = render(<Header locale="uz" />);
+    expect(container.querySelectorAll("[data-new-year-link]")).toHaveLength(0);
+    expect(container.querySelector('a[href$="/novyi-god"]')).toBeNull();
+    expect(screen.queryByText("Qish")).toBeNull();
+    expect(container.querySelector('nav[aria-label="Asosiy menyu"]')!.className).toContain("gap-8");
+    now.mockRestore();
   });
 });

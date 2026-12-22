@@ -45,7 +45,7 @@ type Props = {
 const MOBILE_TILES = 6;
 const SHOW_ALL: Record<Locale, (n: number) => string> = {
   ru: (n) => `Показать все ${n} фото`,
-  uz: (n) => `Barcha ${n} ta suratni ko'rsatish`,
+  uz: (n) => `Barça ${n} ta suratni körsatiş`,
   en: (n) => `Show all ${n} photos`,
 };
 
@@ -67,7 +67,7 @@ export function MediaArchive({ locale, images, videos = [], exclude = [] }: Prop
         <>
           <div className="flex items-baseline justify-between">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">{t.photos}</p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]/70">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--muted)]">
               {t.count(assets.length)}
             </p>
           </div>

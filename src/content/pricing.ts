@@ -35,8 +35,8 @@ export const dayUse: PriceItem[] = [
   {
     key: "topchan",
     icon: "topchan",
-    title: { ru: "Топчан", uz: "Topchan", en: "Topchan" },
-    subtitle: { ru: "аренда, до 8 чел.", uz: "ijara, 8 kishigacha", en: "rental, up to 8 people" },
+    title: { ru: "Топчан", uz: "Topçan", en: "Topchan" },
+    subtitle: { ru: "аренда, до 8 чел.", uz: "ijara, 8 kişigaça", en: "rental, up to 8 people" },
     // Единый тариф по постеру оператора: полос Пн–Чт / Пт–Вс у топчана нет.
     weekday: 300_000,
     weekend: 300_000,
@@ -164,7 +164,7 @@ export const priceList: PriceItem[] = [
   {
     key: "firewood",
     icon: "firewood",
-    title: { ru: "Дрова", uz: "O'tin", en: "Firewood" },
+    title: { ru: "Дрова", uz: "Ötin", en: "Firewood" },
     subtitle: { ru: "1 пучок", uz: "1 dasta", en: "1 bundle" },
     weekday: 50_000,
     weekend: 50_000,
@@ -172,7 +172,7 @@ export const priceList: PriceItem[] = [
   {
     key: "charcoal",
     icon: "charcoal",
-    title: { ru: "Уголь", uz: "Ko'mir", en: "Charcoal" },
+    title: { ru: "Уголь", uz: "Kömir", en: "Charcoal" },
     subtitle: { ru: "1 кг", uz: "1 kg", en: "1 kg" },
     weekday: 30_000,
     weekend: 30_000,
@@ -254,29 +254,37 @@ export const poolPricing = {
 
   weekdayLabel: { ru: "Пн–Чт", uz: "Du–Pa", en: "Mon–Thu" } satisfies LocalizedString,
   weekendLabel: { ru: "Пт–Вс и праздники", uz: "Ju–Ya va bayramlar", en: "Fri–Sun & holidays" } satisfies LocalizedString,
-  perPersonLabel: { ru: "с человека", uz: "kishi boshiga", en: "per person" } satisfies LocalizedString,
+  perPersonLabel: { ru: "с человека", uz: "kişi boşiga", en: "per person" } satisfies LocalizedString,
 };
 
 /**
- * Parking for one car — charged to TUBING visitors only.
+ * Parking for one car — charged to guests WITHOUT a stay (Роман, 10.12.2026;
+ * until then — to tubing visitors only, one price all week).
  *
  * Entry to the grounds is free for everyone, and parking is free for staying
- * guests, for pool bookings and for topchan visitors. This briefly appeared on
- * the pool and topchan forms and overstated both totals by the day band; those
- * forms have no car field now, and only TubingRequestForm reads this.
+ * guests. The price once appeared on the pool and topchan forms and overstated
+ * both totals; those forms have no car field, and only TubingRequestForm shows
+ * it as a separate note.
  */
 export const parkingPricing = {
   /**
-   * Одна цена всю неделю (оператор, 2026-08-08). Раньше было 50 000 в будни и
-   * 100 000 в выходные; тарифных полос у парковки больше нет.
+   * Пн–Чт, за автомобиль. Ключ `flat` остался с 08.08.2026, когда цена была
+   * одной на всю неделю: под ним в админке может лежать правка оператора, и
+   * переименование её осиротило бы.
+   *
+   * Роман (CMO/CEO), 10.12.2026 — сверка онлайн-консьержа, п. 6: Пн–Чт
+   * 50 000, Пт–Вс и праздничные дни 100 000 сум за машину; проживающие гости
+   * за парковку не платят.
    */
   flat: 50_000,
+  /** Пт–Вс и праздничные дни, за автомобиль (Роман, 10.12.2026). */
+  weekend: 100_000,
 };
 
 export const priceLabels = {
   weekdaysLabel: { ru: "Пн–Чт", uz: "Du–Pa", en: "Mon–Thu" } satisfies LocalizedString,
   weekendLabel: { ru: "Пт–Вс", uz: "Ju–Ya", en: "Fri–Sun" } satisfies LocalizedString,
-  currencyShort: { ru: "сум", uz: "so'm", en: "UZS" } satisfies LocalizedString,
+  currencyShort: { ru: "сум", uz: "söm", en: "UZS" } satisfies LocalizedString,
 };
 
 /**
@@ -330,6 +338,9 @@ export function stayNightBand(iso: string): StayNightBand {
 export const cabinOccupancy = {
   glamping: { base: 2, max: 3 },
   cottage: { base: 4, max: 6 },
+  // Юрта (07.12.2026): «до 3 с доплатой» у владельца, максимум 3 в Exely —
+  // тариф на двоих, как у глэмпинга.
+  yurt: { base: 2, max: 3 },
 } as const;
 
 /**
@@ -394,7 +405,8 @@ export const extraGuestPricing = {
 /**
  * The stay terms a guest needs before booking, not at the door.
  *
- * Every figure here comes from the operator's signed documents of 5 August 2026
+ * Сегодня эталон — Публичная оферта ред. № 4 от 05.12.2026. Исторически:
+ * every figure here came from the operator's signed documents of 5 August 2026
  * — Публичная оферта and Политика возврата и отмены, Редакция № 1 — which are
  * reproduced verbatim on /legal/* from those same .docx files (see
  * scripts/build-legal.js). Where an informal message from the operator and the
@@ -408,7 +420,8 @@ export const extraGuestPricing = {
  *    wrong once about the extra-guest rate.
  *
  *  • The prepayment was described as flatly non-refundable. The signed policy
- *    grants a FULL refund five days out and half of it up to 48 hours — see
+ *    grants a FULL refund five days out and keeps at most 50 % of the first
+ *    night up to 48 hours — see
  *    `accommodationCancellation`. The site was refusing refunds the contract
  *    gives, which is the worse direction of the two to be wrong in.
  */
@@ -418,14 +431,19 @@ export const stayRules = {
   /** Оферта, п. 4.2: расчётный час. */
   checkOut: "12:00",
   /**
-   * Сколько есть на предоплату после оформления брони (оператор, 2026-08-17).
-   *
-   * ВНИМАНИЕ: подписанная оферта, пп. 1.2 и 3.6, говорит про 24 часа — этот
-   * текст воспроизводится дословно из .docx и здесь не правится. Пока оператор
-   * не выпустит новую редакцию, сайт и документ расходятся; выбрано указание
-   * оператора, потому что по нему работает ресепшен.
+   * Срок на предоплату после оформления брони — оферта ред. № 4, п. 3.6: от 1
+   * до 24 часов, точный срок зависит от спроса и сообщается в информации о
+   * бронировании, по платёжной ссылке — не больше 24 часов. Всё это время
+   * домик удерживается за гостем (с 1 августа по 04.12.2026 был ровно час, и
+   * домик за гостем НЕ держали).
    */
-  prepayWithin: { ru: "1 часа", uz: "1 soat", en: "1 hour" },
+  prepayWithin: { ru: "от 1 до 24 часов", uz: "1 soatdan 24 soatgaça", en: "1 to 24 hours" },
+  /**
+   * Доля предоплаты за ПРОЖИВАНИЕ — оферта ред. № 4, п. 3.5 (до 05.12.2026 —
+   * 100 %). Остаток вносится при заселении (п. 3.9). Дневной отдых оплачивается
+   * полностью (100 %).
+   */
+  prepayShare: 0.5,
   /**
    * Завтрак. Стоял цифрами в семи местах — меню, перки домиков, FAQ, оба
    * брифинга и шторка бронирования: ровно та россыпь, из-за которой время
@@ -447,14 +465,13 @@ export const stayRules = {
  *
  * Figures from the operator, 2026-08-06.
  */
-/**
- * Возвратный депозит за домик — оферта, п. 5.1.6.
- *
- * Не предоплата: возвращается целиком при выезде, если ничего не повреждено.
- * Оказался единственной суммой, которую гость видит на странице, а оператор не
- * мог изменить нигде — она была вписана прозой в брифинги ИИ.
+/*
+ * Возвратного депозита за домик больше нет: оферта ред. № 4 (05.12.2026),
+ * п. 5.1.6 — «Депозит при заселении не взимается», ущерб оформляется актом и
+ * возмещается по разделу 9. Константа и поле админки «Возвратный депозит за
+ * домик» удалены вместе с ним, чтобы ни сайт, ни ИИ не называли платёж,
+ * которого нет.
  */
-export const depositPricing = { perCabin: 500_000 } as const;
 
 /**
  * Туристский сбор.
@@ -476,31 +493,38 @@ export const touristTax = {
    * больше не печатает.
    */
   resident: 0,
-  /** Иностранные граждане и лица без гражданства, за ночь с человека. */
-  nonResident: 61_800,
+  /**
+   * Иностранные граждане и лица без гражданства, за ночь с человека.
+   *
+   * 44 000 = 10 % БРВ (440 000 сум с 01.09.2026) — ставка для отеля на 11–40
+   * номеров; дети-иностранцы до 16 лет освобождены (рабочий контекст Романа,
+   * раздел 8; сверка консьержа 10.12.2026, п. 1). До 10.12.2026 стояло
+   * 61 800 — бот называл его гостям.
+   */
+  nonResident: 44_000,
 } as const;
 
 /**
- * Ранний заезд и поздний выезд — оферта, пп. 5.2.1–5.2.3.
+ * Ранний заезд и поздний выезд — оферта ред. № 4, пп. 5.2.1–5.2.2.
  *
  * Priced as a share of one night rather than a flat sum, so there is nothing to
  * keep in sync with the nightly rate. Subject to availability and prior
  * agreement in every case — the share is what it costs when granted, not a
  * promise that it will be.
+ *
+ * Ред. № 4: заезд с 00:00 до 13:00 — 50 % суток, с 13:00 до 15:00 — без
+ * доплаты, если домик свободен. Особого тарифа на ночной приезд (00:00–06:00 —
+ * «как 21 час») больше нет: п. 5.2.3 из оферты удалён.
  */
 export const earlyLateCheck = {
-  /** Заезд 06:00–15:00 — доля стоимости суток. Окно кончается заездом. */
+  /** Заезд 00:00–13:00 — доля стоимости суток. */
   earlyShare: 0.5,
+  /** С этого часа до расчётного заезда — без доплаты, при свободном домике. */
+  earlyFreeFrom: "13:00",
   /** Выезд 12:00–18:00 — доля стоимости суток. */
   lateShare: 0.5,
   /** После 18:00 выезд оплачивается как полные сутки. */
   lateFullAfter: "18:00",
-  /**
-   * Заезд 00:00–06:00 оплачивается как 22 часа проживания, и плата за ранний
-   * заезд сверх этого НЕ взимается (п. 5.2.3). Ночной приезд дешевле утреннего
-   * — контринтуитивно, и поэтому стоит отдельного упоминания.
-   */
-  nightArrivalHours: 22,
 } as const;
 
 const latePct = Math.round(earlyLateCheck.lateShare * 100);
@@ -513,42 +537,108 @@ const latePct = Math.round(earlyLateCheck.lateShare * 100);
  */
 export const lateCheckOutNote: LocalizedString = {
   ru: `Поздний выезд до ${earlyLateCheck.lateFullAfter} — ${latePct} % тарифа на день заезда, при наличии свободных мест и по согласованию с администратором.`,
-  uz: `Kech chiqish ${earlyLateCheck.lateFullAfter} gacha — kirish kunidagi tarifning ${latePct}%, bo'sh joy bo'lsa va administrator bilan kelishilgan holda.`,
+  uz: `Keç çiqiş ${earlyLateCheck.lateFullAfter} gaça — kiriş kunidagi tarifning ${latePct}%, böş joy bölsa va administrator bilan kelişilgan holda.`,
   en: `Late check-out until ${earlyLateCheck.lateFullAfter} costs ${latePct}% of the check-in day's rate, subject to availability and agreed with the administrator.`,
 };
 
 /**
- * Отмена бронирования ПРОЖИВАНИЯ — оферта п. 6.4 и Политика возврата п. 2.1.
+ * Отмена бронирования ПРОЖИВАНИЯ — оферта ред. № 6 (18.12.2026), п. 6.4, и
+ * Политика возврата и отмены ред. № 2 (18.12.2026), п. 2.1.
  *
- * A ladder, not a blanket rule. Stated here as data so the room pages, the FAQ
- * and both AI briefings quote one set of numbers.
+ * Stated here as data so the room pages, the FAQ and both AI briefings quote
+ * one set of numbers. Сроки считаются от 15:00 дня заезда, удержание — от
+ * внесённой суммы (при брони через сайт это вся оплата, 100 %; через
+ * Telegram/WhatsApp — предоплата 50 %):
+ *  • за 5 суток и раньше — внесённое возвращается полностью (или переносится);
+ *  • меньше 5 суток, но не позже чем за 48 часов — удерживается 50 %
+ *    внесённого, остальное возвращается (ступень вернулась в ред. № 6; в
+ *    ред. № 4–5 её не было);
+ *  • меньше 48 часов или неявка — удерживается 100 %;
+ *  • раннее бронирование — бронь, ОФОРМЛЕННАЯ за 15+ дней до заезда, —
+ *    100 % при любом сроке; можно только перенести даты, обратившись не
+ *    позднее чем за 5 суток;
+ *  • праздничные дни (официальные праздники РУз и 31.12–10.01) и праздничные
+ *    предложения — 100 % при любом сроке, без переноса.
+ * Правило одинаково для всех дней недели, включая ночи Пт→Сб и Сб→Вс.
  *
- * Day-use services (бассейн, топчан, тюбинг) are NOT on this ladder: they are
- * non-refundable and non-transferable outright — оферта п. 6.5. The only
- * exceptions to either rule are force majeure/weather (п. 6.12–6.13) and the
- * resort's own fault (п. 6.11).
+ * Day-use services (бассейн, топчан, тюбинг) are NOT on this ladder: payment is
+ * non-refundable on cancellation, no-show, lateness or unused time and is never
+ * moved to another date (п. 6.5). The exceptions are the resort's own fault
+ * (п. 6.11), force majeure (п. 6.12) and weather/closures (п. 6.13).
  */
 export const accommodationCancellation = {
-  /** Не позднее этого срока до заезда — возврат 100 %. */
+  /** Не позднее этого срока до заезда — возврат 100 % (кроме раннего бронирования и праздников). */
   fullRefundDays: 5,
-  /** От 5 суток до этого срока — удерживается 50 %. */
-  halfRefundHours: 48,
-  halfRefundShare: 0.5,
-  /** Позже — удерживается всё. */
+  /** От fullRefundDays до этого числа часов до заезда — удерживается partialHoldShare внесённого. */
+  partialRefundHours: 48,
+  /** Доля внесённой суммы, которая удерживается между 5 сутками и 48 часами. */
+  partialHoldShare: 0.5,
+  /** Бронь, оформленная за столько дней до заезда и раньше, — «раннее бронирование»: невозвратна. */
+  earlyBookingDays: 15,
 } as const;
 
 /**
- * Перенос дат — оферта п. 6.8, Политика возврата раздел 4.
+ * Скидка раннего бронирования — считает код, а не Exely (Роман, сверка
+ * онлайн-консьержа 10.12.2026, п. 3; рабочий контекст, раздел 6).
  *
- * Not a right: granted by agreement, subject to availability, and blocked
- * entirely on peak days in BOTH directions — a booking that falls on Fri/Sat/Sun
- * or a public holiday cannot be moved, and nothing can be moved onto one.
+ * −10 % при брони за 15–30 дней до заезда, −15 % — больше чем за 30 дней.
+ * Не действует на ночь с субботы на воскресенье (на остальные ночи той же брони
+ * действует), на праздничные ночи и на пакеты. В Exely она заведена не так:
+ * брони с субботней ночью он даёт без скидки целиком, а у юрты тарифы раннего
+ * бронирования заведены без скидки (сверено 08.12.2026). Гостю называется
+ * итоговая сумма со скидкой, без разбивки.
+ *
+ * lastCheckin — прайс «Декабрь 2026 – март 2027»: скидки и акции действуют
+ * для заездов по 31.03.2027 включительно, дальше условия публикуются заново.
+ */
+export const earlyBookingDiscount = {
+  /** От стольких дней до заезда — −15 % («более чем за 30 дней»). */
+  topFromDays: 31,
+  topPercent: 15,
+  /** От accommodationCancellation.earlyBookingDays (15) до 30 дней — −10 %. */
+  percent: 10,
+  lastCheckin: "2027-03-31",
+} as const;
+
+/**
+ * Скидка именинникам (владелец, 12.12.2026, памятка «Скидки: когда действуют»):
+ * 15 % на ОДНУ ночь и только на номер, где живёт именинник. Ночь — в окне ±3 дня
+ * от дня рождения: есть в брони ночь дня рождения (заезд в этот день) — скидка
+ * на неё, иначе на одну ночь из окна; остальные ночи по тарифу. Действует и в
+ * праздники 2–10 января; на новогодний пакет 31.12–02.01 — нет. С ранним
+ * бронированием не суммируется. Гостю — итог со скидкой, без разбивки.
+ */
+export const birthdayDiscount = {
+  percent: 15,
+  windowDays: 3,
+  lastCheckin: earlyBookingDiscount.lastCheckin,
+} as const;
+
+/**
+ * Праздничный период — ночи с 31.12 по 10.01 включительно: новогодний пакет
+ * (31.12–02.01) и каникулы 2–10 января (Роман, 10.12.2026, п. 4). Без возврата
+ * и переноса, раннее бронирование не действует; скидка именинникам на 2–10
+ * января действует (владелец, 12.12.2026). Государственные праздники РУз 2027 года
+ * сюда НЕ вписаны: их даты владелец внесёт сам, до этого консьерж говорит о
+ * них только общей фразой.
+ */
+export function isHolidayNight(iso: string): boolean {
+  const md = iso.slice(5, 10);
+  return md === "12-31" || (md >= "01-01" && md <= "01-10");
+}
+
+/**
+ * Перенос дат — оферта ред. № 4, п. 6.8.
+ *
+ * Not a right: granted by agreement and subject to availability. Ред. № 4 сняла
+ * запрет переноса с выходных (Пт–Вс) и на выходные; закрыты только праздничные
+ * дни и праздничные/пакетные предложения. Переносить можно и на более позднюю,
+ * и на более раннюю дату; если новые даты дешевле, стоимость остаётся прежней
+ * и разница не возвращается (ваучера на разницу больше нет).
  */
 export const dateTransfer = {
   maxTimes: 1,
   withinMonths: 3,
-  /** Пятница, суббота, воскресенье — выходные для целей переноса. */
-  blockedWeekdays: [5, 6, 0] as const,
-  /** Ваучер на разницу, если новые даты дешевле. */
+  /** Срок действия внутреннего ваучера (п. 6.8, последний абзац; пп. 6.4 и 6.9). */
   voucherMonths: 6,
 } as const;

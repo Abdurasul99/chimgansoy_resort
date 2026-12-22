@@ -17,6 +17,7 @@ import { list, text } from "@/lib/localize";
 import { money, ridesRu } from "@/lib/tariff";
 import type { Locale } from "@/i18n/config";
 import { PageContextFields } from "@/components/ui/PageContextFields";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 const COPY: Record<
   Locale,
@@ -39,7 +40,7 @@ const COPY: Record<
     failed: string;
     priceTitle: string;
     packLabel: (rides: number) => string;
-    parkingNote: (price: string) => string;
+    parkingNote: (weekday: string, weekend: string) => string;
     total: string;
     seasonNote: string;
   }
@@ -63,7 +64,7 @@ const COPY: Record<
     failed: `Не удалось отправить заявку. Позвоните нам: ${contacts.phone}`,
     priceTitle: "Тариф",
     packLabel: (r) => `${r} ${ridesRu(r)}`,
-    parkingNote: (price) => `Парковка платная — ${price} сум за автомобиль. Оплачивается отдельно и не входит в сумму заявки.`,
+    parkingNote: (weekday, weekend) => `Парковка платная — ${weekday} сум за автомобиль в Пн–Чт, ${weekend} сум в Пт–Вс и праздничные дни. Оплачивается отдельно и не входит в сумму заявки.`,
     total: "Предварительно к оплате",
     seasonNote:
       "Цена пакетов одинаковая в будни и выходные. Трасса всесезонная, 160 м, с автоматическим подъёмом — одновременно спускаются до 5 человек.",
@@ -71,26 +72,26 @@ const COPY: Record<
   uz: {
     eyebrow: `Tyubing tepaligi · ${tubingPricing.hours}`,
     title: "Ariza qoldiring",
-    lead: "Sana va uchishlar sonini tanlang — administrator qo'ng'iroq qilib, vaqtni va trassa holatini tasdiqlaydi.",
-    date: "Tashrif sanasi",
+    lead: "Sana va uçişlar sonini tanlang — administrator qönğiroq qilib, vaqtni va trassa holatini tasdiqlaydi.",
+    date: "Taşrif sanasi",
     guests: "Mehmonlar",
     name: "Ismingiz",
     namePh: "Sizga qanday murojaat qilaylik",
     phone: "Telefon",
     message: "Izoh",
-    messagePh: "Kelish vaqti, bolalar yoshi…",
-    send: "Arizani yuborish",
+    messagePh: "Keliş vaqti, bolalar yoşi…",
+    send: "Arizani yuboriş",
     sending: "Yuborilmoqda…",
     successTitle: "Ariza qabul qilindi",
-    successText: "Administrator tez orada bog'lanib, bronni tasdiqlaydi.",
-    note: `Ariza — bu hali to'lov emas. Bronni administrator tasdiqlaydi. Tepalik ${tubingPricing.hours} ishlaydi; uchish faqat instruktor ishtirokida va uning ruxsati bilan.`,
-    failed: `Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: ${contacts.phone}`,
+    successText: "Administrator tez orada boğlanib, bronni tasdiqlaydi.",
+    note: `Ariza — bu hali tölov emas. Bronni administrator tasdiqlaydi. Tepalik ${tubingPricing.hours} işlaydi; uçiş faqat instruktor iştirokida va uning ruxsati bilan.`,
+    failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
     priceTitle: "Tarif",
-    packLabel: (r) => `${r} marta uchish`,
-    parkingNote: (price) => `Avtoturargoh pullik — har bir avtomobil uchun ${price} so'm. Alohida to'lanadi va ariza summasiga kiritilmaydi.`,
-    total: "Taxminiy to'lov",
+    packLabel: (r) => `${r} marta uçiş`,
+    parkingNote: (weekday, weekend) => `Avtoturargoh pullik — Du–Pa har bir avtomobil uçun ${weekday} söm, Ju–Ya va bayram kunlari ${weekend} söm. Alohida tölanadi va ariza summasiga kiritilmaydi.`,
+    total: "Taxminiy tölov",
     seasonNote:
-      "Paket narxi ish kunlari va dam olish kunlarida bir xil. Trassa har faslda ishlaydigan, 160 m, avtomatik ko'targich bilan — bir vaqtda 5 kishigacha tushadi.",
+      "Paket narxi iş kunlari va dam oliş kunlarida bir xil. Trassa har faslda işlaydi, uzunligi 160 m, avtomatik kötargiç bor — bir vaqtda 5 kişigaça tuşadi.",
   },
   en: {
     eyebrow: `Tubing hill · ${tubingPricing.hours}`,
@@ -111,7 +112,7 @@ const COPY: Record<
     failed: `We couldn't send your request. Please call us: ${contacts.phone}`,
     priceTitle: "Tariff",
     packLabel: (r) => `${r} rides`,
-    parkingNote: (price) => `Parking is paid — ${price} UZS per car. It is paid separately and is not included in the request total.`,
+    parkingNote: (weekday, weekend) => `Parking is paid — ${weekday} UZS per car Mon–Thu, ${weekend} UZS Fri–Sun and on public holidays. It is paid separately and is not included in the request total.`,
     total: "Estimated total",
     seasonNote:
       "Package prices are the same all week. The track is all-season, 160 m, with a powered lift — up to 5 people descend at once.",
@@ -134,7 +135,7 @@ async function formAction(_prev: State, formData: FormData): Promise<State> {
 }
 
 const field =
-  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15";
+  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/80 focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/15";
 const labelCls =
   "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]";
 export function TubingRequestForm({
@@ -176,7 +177,7 @@ export function TubingRequestForm({
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">{t.successText}</p>
         <a
           href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-strong)]"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-ink)]"
         >
           <Icon name="phone" className="h-4 w-4" />
           {contacts.phone}
@@ -187,7 +188,7 @@ export function TubingRequestForm({
 
   return (
     <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-6 shadow-[var(--shadow-card)] sm:p-9">
-      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-strong)]">{clock(t.eyebrow)}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]">{clock(t.eyebrow)}</p>
       <h3 className="mt-3 font-serif text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">{t.title}</h3>
       <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted)] sm:text-base sm:leading-7">{t.lead}</p>
 
@@ -207,11 +208,11 @@ export function TubingRequestForm({
         </div>
       </div>
 
-      <p className="mt-4 rounded-2xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
-        <strong>{t.parkingNote(money(live.parking))}</strong>
+      <p className="mt-4 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
+        <strong>{t.parkingNote(money(live.parking), money(live.parkingWeekend))}</strong>
       </p>
 
-      <form action={action} className="mt-7 space-y-4">
+      <form onSubmit={submitKeepingFields(action)} className="mt-7 space-y-4">
         <input type="hidden" name="locale" value={locale} />
         <PageContextFields />
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -290,12 +291,12 @@ export function TubingRequestForm({
           <textarea name="message" rows={3} placeholder={t.messagePh} className={`${field} resize-none`} />
         </label>
 
-        <div className="rounded-2xl border border-[color:var(--sun)]/55 bg-[var(--sun)]/10 px-4 py-4 text-[var(--ink)]">
+        <div className="rounded-2xl border border-[color:var(--glow)]/55 bg-[var(--glow)]/10 px-4 py-4 text-[var(--ink)]">
           <p className="text-sm font-extrabold">{text(tubing100cmSummaryTitle, locale)}</p>
           <ul className="mt-2 space-y-1.5 text-sm leading-6">
             {list(tubing100cmFormSummary, locale).map((item) => (
               <li key={item} className="flex gap-2">
-                <span aria-hidden="true" className="font-bold text-[var(--sun-dark)]">•</span>
+                <span aria-hidden="true" className="font-bold text-[var(--accent-ink)]">•</span>
                 <span>{item}</span>
               </li>
             ))}

@@ -101,3 +101,26 @@ describe("страница домика — правки одного не за�
     );
   });
 });
+
+describe("фото, убранные владельцем 14.12.2026 «отовсюду»", () => {
+  const RETIRED = ["chaletFront", "chaletLawn", "chaletRowTall", "aframeBulbs"];
+
+  it("их нет в библиотеке — значит, нет и в выборе фото в панели", async () => {
+    const { resortImages } = await import("@/content/images");
+    for (const key of RETIRED) expect(key in resortImages).toBe(false);
+  });
+
+  it("галерея глэмпинга, сохранённая в панели 13.10.2026, лампочки больше не показывает", () => {
+    // Ровно этот список лежит в overrides.json: лампочки шестые.
+    const saved = [
+      "aframeTerraceRail", "aframeRoom", "aframeBed", "aframeChairsWindow", "aframeLounge",
+      "aframeBulbs", "aframeRobes", "aframeBathroom", "aframeMinibar", "aframeTerraceView",
+    ];
+    const live = resolveRoom(glamping, patch({ glamping: { gallery: saved } }));
+    expect(live.galleryKeys).not.toContain("aframeBulbs");
+    expect(live.gallery.length).toBe(saved.length - 1);
+    expect(live.gallery.some((f) => f.src.includes("aframe-bulbs"))).toBe(false);
+    // Следующее сохранение в панели запишет список уже без него.
+    expect(live.edited.gallery).toBe(true);
+  });
+});

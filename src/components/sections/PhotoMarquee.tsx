@@ -31,13 +31,28 @@ import { text } from "@/lib/localize";
  * tower crane in the sky, which nobody had caught while it sat in a strip
  * that never stops moving.
  */
+/*
+ * 10.12.2026, владелец по скриншоту ленты: убрать терраса шале крупным планом
+ * (chaletDuskFacade), голую вершину без курорта (mountainRidge) и пустую
+ * дорогу между домиками (galPathway) — «заменить их на юрту». На их места —
+ * три интерьера юрты, каждый между двумя наружными кадрами, чтобы ряд не
+ * слипся в бежевое пятно (см. выше). Кровать под куполом (yurtBedCrown) —
+ * карточка юрты в «Проживании», вид с террасы и стену-решётку забрала
+ * «Фотогалерея»: один кадр — одна зона.
+ */
+/*
+ * 14.12.2026 владелец: chaletLawn и chaletRowTall «убрать отовсюду». На их
+ * места — шале на фоне гор и A-frame с горами за ним: лента не короче экрана
+ * (ряды 5 и 4, пока топчаны закрыты), интерьеры по-прежнему через один, два
+ * A-frame — в разных рядах.
+ */
 const ROW_A = [
-  "chaletDuskFacade",
-  "chaletLawn",
-  "mountainRidge",
-  "chaletRowTall",
-  "aframeTwoPeaks",
+  "yurtBedCurtains",
+  "chaletRowMountains",
+  "yurtArmchairsTv",
+  "aframeRowRoad",
   "chaletExterior",
+  "aframeTwoPeaks",
 ] as const;
 
 const ROW_B = [
@@ -45,7 +60,7 @@ const ROW_B = [
   "chaletDining",
   "galTopchanRidge",
   "aframeLounge",
-  "galPathway",
+  "yurtBedTv",
   "galTopchanRow",
 ] as const;
 
@@ -126,7 +141,7 @@ const rows = (): [readonly (keyof typeof resortImages)[], readonly (keyof typeof
 export function PhotoMarquee({ locale }: { locale: Locale }) {
   const [rowA, rowB] = rows();
   return (
-    <section className="overflow-hidden py-4 sm:py-6" aria-label="Photo strip">
+    <section className="overflow-hidden py-4 sm:py-6" aria-label={locale === "uz" ? "Kurort suratlari" : locale === "en" ? "Resort photos" : "Фото курорта"}>
       <Strip keys={rowA} locale={locale} />
       <div className="h-3 sm:h-4" />
       <Strip keys={rowB} reverse locale={locale} />

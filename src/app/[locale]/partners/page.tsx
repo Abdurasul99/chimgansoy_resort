@@ -6,11 +6,14 @@ import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { instagramReportHref, instagramSnapshot } from "@/content/partners-instagram";
+import { EVENT_GUESTS, eventsHref } from "@/content/partners-events";
 import { DIGITAL_CARD, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
 
+import { BrandMix } from "@/components/partners/BrandMix";
 import { InstagramGrowth } from "@/components/partners/InstagramGrowth";
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
+import { isPartnersHost } from "@/lib/partners-host";
 import { buildMetadata } from "@/lib/metadata";
 import { localizePath } from "@/i18n/routing";
 
@@ -38,7 +41,7 @@ const btnPrimary =
 
 export default async function PartnersLanding({ params }: PageProps) {
   const locale = await getLocaleParam(params);
-  const detail = locale === "ru" && (await headers()).get("host") === "partners.chimgandarbaza.uz"
+  const detail = locale === "ru" && isPartnersHost((await headers()).get("host"))
     ? "/ru/detail"
     : localizePath(locale, "/partners/detail");
 
@@ -171,6 +174,7 @@ export default async function PartnersLanding({ params }: PageProps) {
               </article>
             ))}
           </div>
+          <BrandMix />
           <article className="mt-4 rounded-3xl bg-[#e0ebe1] p-6 sm:p-8">
             <h3 className="font-serif text-3xl font-bold">{DIGITAL_CARD.title}</h3>
             <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/85">{DIGITAL_CARD.text}</p>
@@ -222,6 +226,17 @@ export default async function PartnersLanding({ params }: PageProps) {
           <p className={lead}>У каждой зоны свой характер и свой момент в поездке гостя. Выберите те, что близки вашей аудитории, а мы поможем собрать их в единый маршрут.</p>
           <PlacementGallery detail={detail} />
           <Link href={`${detail}#map`} className={`mt-5 ${btnPrimary}`}>Посмотреть все 13 зон →</Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="events-teaser" className="bg-[#1f2a33] text-white">
+        <div className={`${wrap} grid items-center gap-8 py-14 sm:py-20 lg:grid-cols-2`}>
+          <Image src="/images/resort/2026-08/pool-panorama.jpg" alt="Бассейн и летняя территория курорта" width={900} height={676} sizes="(max-width: 1024px) 100vw, 50vw" className="aspect-[4/3] w-full rounded-3xl object-cover" />
+          <div>
+            <h2 id="events-teaser" className="font-serif text-4xl font-bold leading-[1.05] sm:text-5xl">Большие мероприятия летом</h2>
+            <p className="mt-4 leading-7 text-white/85">Фестиваль, праздник компании или вечеринка на {EVENT_GUESTS} гостей в течение дня. Аквазона, два ресторана и большая открытая площадка, реклама, билеты с QR-кодом и отчёт для спонсоров в одном проекте.</p>
+            <Link href={eventsHref} className={`mt-6 ${btnPrimary}`}>Провести мероприятие →</Link>
+          </div>
         </div>
       </section>
 

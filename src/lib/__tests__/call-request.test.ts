@@ -38,7 +38,7 @@ describe("просьба позвонить — бот не обещает зв�
     const ru = cannotCallReply("@ChimganDarbaza позвоните");
     expect(ru).toContain("звонить не могу");
     expect(ru).toContain(contacts.phone);
-    expect(cannotCallReply("qo'ng'iroq qiling")).toContain("qo'ng'iroq qila olmayman");
+    expect(cannotCallReply("qo'ng'iroq qiling")).toContain("qönğiroq qila olmayman");
     expect(cannotCallReply("please call me")).toContain("can't make calls");
     for (const t of ["позвоните", "qo'ng'iroq qiling", "call me"]) {
       expect(cannotCallReply(t)).toContain(contacts.phone);

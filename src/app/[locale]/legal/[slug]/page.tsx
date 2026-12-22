@@ -18,14 +18,44 @@ export function generateStaticParams() {
   return policies.map((policy) => ({ slug: policy.slug }));
 }
 
+/**
+ * Заголовки для поиска у документов, которые есть только на русском
+ * (policies-legal.ts собирает build-legal.js, руками его не правим). Без них у
+ * трёх языковых версий были одинаковые title и description — Яндекс.Вебмастер
+ * 22.12.2026 показал их как дубли. Сам текст документа не меняется.
+ */
+const LEGAL_SEO: Record<string, { title: { uz: string; en: string }; description: { uz: string; en: string } }> = {
+  "payment-refund": {
+    title: { uz: "Qaytariş va bekor qiliş siyosati", en: "Cancellation and refund policy" },
+    description: {
+      uz: "CHIMGAN DARBAZA toğ kurortida bronni özgartiriş, bekor qiliş va pulni qaytariş tartibi. Hujjat rus tilida.",
+      en: "How bookings at the CHIMGAN DARBAZA mountain resort are changed, cancelled and refunded. Document in Russian.",
+    },
+  },
+  "privacy-policy": {
+    title: { uz: "Maxfiylik siyosati", en: "Privacy policy" },
+    description: {
+      uz: "Sayt foydalanuvçilari va CHIMGAN DARBAZA mehmonlarining şaxsiy ma'lumotlarini qayta işlaş va himoya qiliş tartibi. Hujjat rus tilida.",
+      en: "How personal data of website users and CHIMGAN DARBAZA guests is processed and protected. Document in Russian.",
+    },
+  },
+  "public-offer": {
+    title: { uz: "Ommaviy oferta", en: "Public offer agreement" },
+    description: {
+      uz: "CHIMGAN DARBAZA toğ kurortida yaşaş va kunlik dam oliş xizmatlarini körsatiş şartlari. Hujjat rus tilida.",
+      en: "Terms for accommodation and day-visit services at the CHIMGAN DARBAZA mountain resort. Document in Russian.",
+    },
+  },
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocaleParam(params);
   const policy = getPolicy(slug);
 
   const meta = buildMetadata(locale, {
-    title: policy.title,
-    description: policy.description,
+    title: { ...policy.title, ...LEGAL_SEO[policy.slug]?.title },
+    description: { ...policy.description, ...LEGAL_SEO[policy.slug]?.description },
   }, `/legal/${policy.slug}`);
   // Real legal documents are marked indexable; remaining placeholder pages
   // (thin content) stay out of the index until their final copy lands.
@@ -85,11 +115,14 @@ export default async function LegalPage({ params }: PageProps) {
           {policy.sections.map((section, index) => (
             <section key={text(section.title, locale)} className={index === policy.sections.length - 1 ? "" : "mb-10"}>
               <h2 className="font-serif text-2xl font-semibold text-[var(--ink)] [overflow-wrap:anywhere] sm:text-3xl">{text(section.title, locale)}</h2>
-              <ul className="mt-5 space-y-3 text-sm leading-7 text-[var(--muted)]">
-                {list(section.items, locale).map((item) => (
-                  <li key={item}>{clock(item)}</li>
-                ))}
-              </ul>
+              {/* Заголовок приложения без своих абзацев — без пустого списка. */}
+              {list(section.items, locale).length > 0 && (
+                <ul className="mt-5 space-y-3 text-sm leading-7 text-[var(--muted)]">
+                  {list(section.items, locale).map((item) => (
+                    <li key={item}>{clock(item)}</li>
+                  ))}
+                </ul>
+              )}
             </section>
           ))}
           <div className="mt-10">

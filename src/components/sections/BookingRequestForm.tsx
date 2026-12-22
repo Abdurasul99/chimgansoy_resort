@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DatePicker } from "@/components/ui/DatePicker";
+import { DateRangeFields } from "@/components/ui/DateRangeFields";
 import { GuestSelect } from "@/components/ui/GuestSelect";
 import { rooms, EXELY_ROOM_TYPE } from "@/content/rooms";
 import { localizePath } from "@/i18n/routing";
@@ -48,7 +48,7 @@ type Props = {
 
 const SUBTITLE: Record<Locale, string> = {
   ru: "Выберите что и когда — откроется онлайн-бронирование, там подтвердите даты и оформите бронь.",
-  uz: "Nimani va qachon — tanlang, onlayn bron oynasi ochiladi, u yerda sanalarni tasdiqlab bron qilasiz.",
+  uz: "Nimani va qaçon bron qilişni tanlang — onlayn bron oynasi oçiladi, u yerda sanalarni tasdiqlab, bronni rasmiylaştirasiz.",
   en: "Pick what and when — the online booking opens where you confirm the dates and complete the reservation.",
 };
 
@@ -100,8 +100,8 @@ export function BookingRequestForm({
                   aria-pressed={active}
                   className={`rounded-xl border px-3.5 py-3 text-left transition ${
                     active
-                      ? "border-[var(--accent)] bg-[var(--accent)]/8 ring-2 ring-[var(--accent)]/15"
-                      : "border-[color:var(--line)] bg-[var(--surface)] hover:border-[var(--accent)]/40"
+                      ? "border-[var(--glow)] bg-[var(--glow)]/8 ring-2 ring-[var(--glow)]/15"
+                      : "border-[color:var(--line)] bg-[var(--surface)] hover:border-[var(--glow)]/40"
                   }`}
                 >
                   <span className="block text-sm font-bold text-[var(--ink)]">{text(o.title, locale)}</span>
@@ -113,8 +113,7 @@ export function BookingRequestForm({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <DatePicker name="checkin" label={labels.checkIn} defaultValue={defaultCheckin} locale={locale} minToday />
-          <DatePicker name="checkout" label={labels.checkOut} defaultValue={defaultCheckout} locale={locale} minToday />
+          <DateRangeFields locale={locale} checkinLabel={labels.checkIn} checkoutLabel={labels.checkOut} defaultCheckin={defaultCheckin} defaultCheckout={defaultCheckout} />
         </div>
 
         <GuestSelect name="guests" label={labels.guests} defaultValue={defaultGuests || "2"} locale={locale} />

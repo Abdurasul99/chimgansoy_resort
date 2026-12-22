@@ -21,7 +21,7 @@ function sources(): string[] {
     }
   };
   walk("src/components/partners");
-  files.push("src/app/[locale]/partners/page.tsx", "src/app/[locale]/partners/detail/page.tsx");
+  files.push("src/app/[locale]/partners/page.tsx", "src/app/[locale]/partners/detail/page.tsx", "src/app/[locale]/partners/events/page.tsx", "src/content/partners-events.ts");
   return files;
 }
 

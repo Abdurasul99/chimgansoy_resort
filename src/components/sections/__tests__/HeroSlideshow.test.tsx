@@ -10,15 +10,20 @@
  */
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, act, fireEvent } from "@testing-library/react";
+import { HERO_SLIDES } from "@/content/hero-slides";
 import { HeroSlideshow } from "../HeroSlideshow";
 
 // Indicator dots live in an aria-hidden container ({hidden:true} required to query)
 const getDotButtons = () => screen.getAllByRole("button", { hidden: true });
 
-/** Slide layers are plain divs; count them by the inline background-image. */
+/**
+ * Slide layers are plain divs; count them by the background variable. Since
+ * 18.11.2026 the photo is set as --bg-sm/--bg-lg (optimizer URLs, the CSS rule
+ * in globals.css picks one), not as an inline background-image.
+ */
 const countSlides = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLElement>("div[style]")).filter((el) =>
-    el.style.backgroundImage.includes("/images/resort/"),
+    el.style.getPropertyValue("--bg-sm").includes(encodeURIComponent("/images/resort/")),
   ).length;
 
 /**
@@ -55,10 +60,11 @@ describe("HeroSlideshow", () => {
   });
 
   describe("desktop", () => {
-    it("renders all 3 slides and 3 indicator dots", () => {
+    // С 02.12.2026 («Ночь в горах») кадров два — оба вечерние.
+    it("renders every slide and one indicator dot per slide", () => {
       const { container } = render(<HeroSlideshow />);
-      expect(countSlides(container)).toBe(3);
-      expect(getDotButtons()).toHaveLength(3);
+      expect(countSlides(container)).toBe(HERO_SLIDES.length);
+      expect(getDotButtons()).toHaveLength(HERO_SLIDES.length);
     });
 
     it("clicking a dot switches to that slide", () => {
@@ -67,8 +73,8 @@ describe("HeroSlideshow", () => {
       // Slide 0 active initially — first dot has w-8 class
       expect(buttons[0].querySelector(".w-8")).toBeInTheDocument();
 
-      fireEvent.click(buttons[2]);
-      expect(buttons[2].querySelector(".w-8")).toBeInTheDocument();
+      fireEvent.click(buttons[1]);
+      expect(buttons[1].querySelector(".w-8")).toBeInTheDocument();
       expect(buttons[0].querySelector(".w-8")).not.toBeInTheDocument();
     });
 

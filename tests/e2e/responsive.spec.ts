@@ -72,7 +72,8 @@ test.describe("buttons by viewport", () => {
 
   test("desktop main navigation is visible inline", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop nav hidden on small screens");
-    const desktopNav = page.locator('nav[aria-label="Main navigation"]').first();
+    // Подпись меню на языке страницы (Header.tsx): «Главное меню» / «Asosiy menyu» / «Main navigation».
+    const desktopNav = page.locator('nav[aria-label="Главное меню"], nav[aria-label="Asosiy menyu"], nav[aria-label="Main navigation"]').first();
     await expect(desktopNav).toBeVisible({ timeout: 10_000 });
   });
 
@@ -172,10 +173,11 @@ test.describe("performance", () => {
 
 // ─── Booking page reachability ─────────────────────────
 test.describe("booking page", () => {
-  test("booking page loads + contains a form element", async ({ page }) => {
+  // На /bron своей формы нет — там модуль Exely (#be-booking-form), а если он
+  // не загрузился, запасной экран со ссылками на заявку по домикам.
+  test("booking page loads the Exely slot", async ({ page }) => {
     await gotoAndHydrate(page, "/uz/bron");
-    const forms = await page.locator("form").count();
-    expect(forms).toBeGreaterThan(0);
+    await expect(page.locator("#be-booking-form")).toHaveCount(1);
   });
 
   test("contact page loads", async ({ page }) => {

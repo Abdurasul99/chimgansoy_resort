@@ -22,6 +22,8 @@ import { cabinOccupancy, extraGuestPricing, lateCheckOutNote, stayRules, tourist
 import { dictionaries } from "@/content/translations";
 import { getLocaleParam, getRoom } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
+import { BreadcrumbJsonLd, RoomJsonLd } from "@/components/seo/JsonLd";
+import { mainNavigation } from "@/content/navigation";
 import { list, text } from "@/lib/localize";
 import { clock } from "@/components/ui/Clock";
 import { imageStyle } from "@/lib/images";
@@ -57,13 +59,13 @@ type PageProps = {
 /** Та же надпись, что в карточке сбоку: ведёт к форме ниже на странице. */
 const oneClickCta: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 
 const poolCta: Record<string, string> = {
   ru: "Забронировать бассейн",
-  uz: "Basseynni bron qilish",
+  uz: "Basseynni bron qiliş",
   en: "Book the pool",
 };
 
@@ -75,7 +77,7 @@ function poolPriceChip(live: LivePricing, locale: string): string {
   return (
     {
       ru: `от ${from} сум с человека`,
-      uz: `kishi boshiga ${from} so'mdan`,
+      uz: `kişi boşiga ${from} sömdan`,
       en: `from ${from} UZS per person`,
     }[locale] ?? `от ${from} сум`
   );
@@ -125,6 +127,25 @@ function roomOr404(slug: string) {
   return room;
 }
 
+/** Заголовки для поиска: что ищут («глэмпинг Чимган»), а не одно название. Бренд допишет layout. */
+const SEO_TITLE: Record<string, Record<"ru" | "uz" | "en", string>> = {
+  glamping: {
+    ru: "Глэмпинг A-frame в Чимгане: цены и бронь",
+    uz: "Çimyonda A-frame glemping: narxlar va bron",
+    en: "A-frame glamping in Chimgan: rates and booking",
+  },
+  cottage: {
+    ru: "Шале в Чимгане: две спальни и кухня",
+    uz: "Çimyonda şale: ikki yotoqxona va oşxona",
+    en: "Chalet in Chimgan: two bedrooms and a kitchen",
+  },
+  yurt: {
+    ru: "Юрта в Чимгане с террасой и видом на закат",
+    uz: "Çimyonda terrasali yurta, quyoş botişi manzarasi",
+    en: "Yurt in Chimgan with a terrace and sunset view",
+  },
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocaleParam(params);
@@ -133,7 +154,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const meta = buildMetadata(
     locale,
     {
-      title: {
+      title: SEO_TITLE[room.slug] ?? {
         ru: `${text(room.title, "ru")} CHIMGAN DARBAZA`,
         uz: `${text(room.title, "uz")} CHIMGAN DARBAZA`,
         en: `${text(room.title, "en")} at CHIMGAN DARBAZA`,
@@ -173,11 +194,11 @@ export default async function RoomDetailPage({ params }: PageProps) {
   // Resolved once: either the operator's selection or the code's gallery,
   // already turned into renderable frames by lib/rooms-live.ts.
   const galleryFrames = live?.gallery ?? [];
-  const isCabin = room.slug === "glamping" || room.slug === "cottage";
+  const isCabin = room.slug === "glamping" || room.slug === "cottage" || room.slug === "yurt";
   const { adult, childFrom, childTo, adultFromAge, freeThroughAge, guestVisitCottage } = extraGuestPricing;
   // Base occupancy leads the list, because it is the number the rate covers —
   // the one a guest needs before they can work out whether they owe anything.
-  const occ = isCabin ? cabinOccupancy[room.slug as "glamping" | "cottage"] : null;
+  const occ = isCabin ? cabinOccupancy[room.slug as keyof typeof cabinOccupancy] : null;
   const stayNotes: string[] = !isCabin || !occ
     ? []
     : {
@@ -190,19 +211,19 @@ export default async function RoomDetailPage({ params }: PageProps) {
           ...(room.slug === "cottage"
             ? [`Гостевой визит в шале (без ночёвки) — ${group(livePricing.extraGuest.guestVisitCottage)} сум.`]
             : []),
-          `Туристский сбор платят только иностранные граждане и лица без гражданства — ${group(livePricing.touristTax.nonResident)} сум за ночь с человека по действующей ставке. Вносится при заселении, отдельно от стоимости проживания. С граждан и резидентов Узбекистана сбор не взимается.`,
+          `Туристский сбор с иностранных граждан и лиц без гражданства — ${group(livePricing.touristTax.nonResident)} сум за ночь с человека по ставке на дату заезда. Вносится при заселении, отдельно от стоимости проживания. Для граждан и резидентов Узбекистана сбор уже включён в стоимость проживания; дети до 16 лет освобождены по закону.`,
           "При заселении нужны паспорта всех проживающих.",
         ],
         uz: [
-          `Standart sig'im — ${occ.base} mehmon, maksimum ${occ.max}. Standartdan ortiq joylar — qo'shimcha to'lov evaziga.`,
-          `Kirish ${stayRules.checkIn} dan, chiqish ${stayRules.checkOut} gacha. ${lateCheckOutNote.uz} Erta kirish — bandlikka qarab va qo'shimcha to'lov evaziga.`,
-          ...(poolClosure.closed ? [] : [`Basseyn: kirishdan oldin, joylashishni kutib turganda — tasdiqlangan bron bilan bepul; chiqishdan keyin — bir kun uchun ${group(livePricing.pool.afterCheckOut)} so'm. Administratorni oldindan ogohlantiring.`]),
-          `Bir kechaga qo'shimcha joy — ${adultFromAge} yoshdan katta mehmon uchun ${group(livePricing.extraGuest.adult)} so'm, ${childFrom}–${childTo} yoshdagi bola uchun ${group(livePricing.extraGuest.child)} so'm. 0–${freeThroughAge} yoshdagi bolalar — bepul.`,
+          `Standart siğim — ${occ.base} mehmon, maksimum ${occ.max}. Standartdan ortiq örinlar — qöşimça tölov evaziga.`,
+          `Kiriş ${stayRules.checkIn} dan, çiqiş ${stayRules.checkOut} gaça. ${lateCheckOutNote.uz} Erta kiriş — bandlikka qarab va qöşimça tölov evaziga.`,
+          ...(poolClosure.closed ? [] : [`Basseyn: kirişdan oldin, joylaşişni kutib turganda — tasdiqlangan bron bilan bepul; çiqişdan keyin — bir kun uçun ${group(livePricing.pool.afterCheckOut)} söm. Administratorni oldindan ogohlantiring.`]),
+          `Bir keçaga qöşimça örin — ${adultFromAge} yoş va undan katta mehmon uçun ${group(livePricing.extraGuest.adult)} söm, ${childFrom}–${childTo} yoşdagi bola uçun ${group(livePricing.extraGuest.child)} söm. 0–${freeThroughAge} yoşdagi bolalar — bepul.`,
           ...(room.slug === "cottage"
-            ? [`Shalega mehmon tashrifi (tunab qolmasdan) — ${group(livePricing.extraGuest.guestVisitCottage)} so'm.`]
+            ? [`Şalega mehmon taşrifi (tunab qolmasdan) — ${group(livePricing.extraGuest.guestVisitCottage)} söm.`]
             : []),
-          `Turistik yig'imni faqat chet el fuqarolari va fuqaroligi bo'lmagan shaxslar to'laydi — amaldagi stavka bo'yicha bir kecha uchun har bir mehmondan ${group(livePricing.touristTax.nonResident)} so'm. Joylashish paytida, yashash narxidan alohida to'lanadi. O'zbekiston fuqarolari va rezidentlaridan yig'im olinmaydi.`,
-          "Joylashish paytida barcha yashovchilarning pasporti kerak bo'ladi.",
+          `Çet el fuqarolari va fuqaroligi bölmagan şaxslar uçun turistik yiğim — kiriş sanasidagi stavka böyiça bir keça uçun har bir kişidan ${group(livePricing.touristTax.nonResident)} söm. Joylaşiş paytida, yaşaş narxidan alohida tölanadi. Özbekiston fuqarolari va rezidentlari uçun yiğim yaşaş narxiga allaqaçon kiritilgan; 16 yoşgaça bolalar qonun böyiça ozod qilingan.`,
+          "Joylaşiş paytida barça yaşovçilarning pasporti kerak böladi.",
         ],
         en: [
           `The rate covers ${occ.base} guests; the cabin holds up to ${occ.max}. Places beyond the standard are charged.`,
@@ -212,7 +233,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
           ...(room.slug === "cottage"
             ? [`A guest visit to a chalet (no overnight stay) — ${group(livePricing.extraGuest.guestVisitCottage)} UZS.`]
             : []),
-          `The tourist levy is paid only by foreign nationals and stateless persons — ${group(livePricing.touristTax.nonResident)} UZS per person per night at the rate in force. It is collected at check-in, separately from the room rate. Uzbek citizens and residents are not charged.`,
+          `The tourist levy for foreign nationals and stateless persons is ${group(livePricing.touristTax.nonResident)} UZS per person per night at the rate in force on the arrival date. It is collected at check-in, separately from the room rate. For citizens and residents of Uzbekistan it is already included in the room rate; children under 16 are exempt by law.`,
           "Passports of every guest are required at check-in.",
         ],
       }[locale];
@@ -224,12 +245,30 @@ export default async function RoomDetailPage({ params }: PageProps) {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        locale={locale}
+        items={[
+          { name: text(mainNavigation[0].label, locale), path: "/" },
+          { name: dict.pages.rooms.title, path: "/nomera" },
+          { name: text(room.title, locale), path: `/nomera/${room.slug}` },
+        ]}
+      />
+      {occ && (
+        <RoomJsonLd
+          locale={locale}
+          name={text(room.title, locale)}
+          description={text(room.shortDescription, locale)}
+          path={`/nomera/${room.slug}`}
+          image={resortImages[room.image].localSrc}
+          occupancy={occ}
+        />
+      )}
       {/* ── Cinematic full-viewport hero ──────────────── */}
       {/* Shorter on the pool page: its request form sits in the next section
           and an 80vh hero pushed the form a full screen below the fold, so a
           guest opening the page saw a photo and nothing to act on. */}
       <section
-        className={`relative isolate flex items-end overflow-hidden bg-[var(--ink)] -mt-[4.5rem] ${
+        className={`relative isolate flex items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem] ${
           isPool
             ? "min-h-[52vh] sm:min-h-[54vh] lg:min-h-[56vh]"
             : "min-h-[65vh] sm:min-h-[75vh] lg:min-h-[80vh]"
@@ -355,8 +394,8 @@ export default async function RoomDetailPage({ params }: PageProps) {
             <div>
               {/* Description */}
               <div className="motion-reveal">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-strong)]">
-                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Xona haqida" : "About the room"}
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">
+                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Uyça haqida" : "About the room"}
                 </p>
                 <p className="mt-4 text-lg leading-8 text-[var(--muted)]">{text(room.description, locale)}</p>
               </div>
@@ -511,7 +550,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
       <section className="bg-[var(--paper)] px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 motion-reveal">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-strong)]">CHIMGAN DARBAZA</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
             <h2 className="mt-2 font-serif text-4xl font-semibold text-[var(--ink)]">{dict.detailLabels.relatedServices}</h2>
           </div>
           <ServicesGrid

@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import { isPartnersHost } from "@/lib/partners-host";
 import { PARTNER_CONTACTS as C } from "@/content/partners-offer";
 
 /**
@@ -21,9 +23,26 @@ export function isPartnersPath(pathname: string, shortRoutes = false): boolean {
   return PARTNERS_PATH.test(pathname) || (shortRoutes && /^\/ru(?:\/detail)?\/?$/.test(pathname));
 }
 
-export function HideOnPartners({ children, shortRoutes = false }: { children: React.ReactNode; shortRoutes?: boolean }) {
+/**
+ * Адрес partners.… узнаём в браузере, а не через headers() в layout: чтение
+ * заголовков там переводило весь гостевой сайт со статики на сборку страницы
+ * при каждом запросе. На сервере nginx уже подставил полный путь /ru/partners,
+ * поэтому раздел узнаётся и без имени хоста, и разметка совпадает.
+ */
+function onPartnersHost(): boolean {
+  return typeof window !== "undefined" && isPartnersHost(window.location.hostname);
+}
+
+const noop = () => () => {};
+
+/** Короткие ссылки — сразу после гидратации: на сервере имя хоста неизвестно. */
+function useShortRoutes(): boolean {
+  return useSyncExternalStore(noop, onPartnersHost, () => false);
+}
+
+export function HideOnPartners({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (isPartnersPath(pathname, shortRoutes)) return null;
+  if (isPartnersPath(pathname, onPartnersHost())) return null;
   return <>{children}</>;
 }
 
@@ -39,6 +58,7 @@ function b2bNav(locale: string, shortRoutes: boolean) {
     { href: l, label: "Главная" },
     { href: `${detail}#map`, label: "Зоны размещения" },
     { href: `${detail}#formats`, label: "Форматы и цены" },
+    { href: `/${locale}/partners/events`, label: "Мероприятия" },
   ];
 }
 
@@ -60,9 +80,10 @@ function Logo({ href, className = "" }: { href: string; className?: string }) {
   );
 }
 
-export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean }) {
+export function PartnersHeader() {
   const pathname = usePathname();
-  if (!isPartnersPath(pathname, shortRoutes)) return null;
+  const shortRoutes = useShortRoutes();
+  if (!isPartnersPath(pathname, onPartnersHost())) return null;
   const { current, rest, admin, offerPage } = parts(pathname);
 
   if (admin) {
@@ -83,9 +104,9 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
       <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo href={shortRoutes && current === "ru" ? "/ru/" : `/${current}/partners`} />
         {!offerPage && (
-          <nav aria-label="Разделы для партнёров" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Разделы для партнёров" className="hidden items-center lg:gap-1 md:flex">
             {b2bNav(current, shortRoutes).map((n) => (
-              <NavItem key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-semibold text-white/75 transition hover:bg-white/10 hover:text-white">{n.label}</NavItem>
+              <NavItem key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-1.5 py-2 text-xs font-semibold lg:px-3 lg:text-sm text-white/75 transition hover:bg-white/10 hover:text-white">{n.label}</NavItem>
             ))}
           </nav>
         )}
@@ -122,9 +143,10 @@ export function PartnersHeader({ shortRoutes = false }: { shortRoutes?: boolean 
   );
 }
 
-export function PartnersFooter({ shortRoutes = false }: { shortRoutes?: boolean }) {
+export function PartnersFooter() {
   const pathname = usePathname();
-  if (!isPartnersPath(pathname, shortRoutes)) return null;
+  const shortRoutes = useShortRoutes();
+  if (!isPartnersPath(pathname, onPartnersHost())) return null;
   const { current, admin, offerPage } = parts(pathname);
   if (admin) return null;
   const linkCls = "text-white/75 transition hover:text-[var(--sun)]";

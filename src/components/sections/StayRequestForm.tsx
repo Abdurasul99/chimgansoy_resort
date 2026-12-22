@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { checkoutDays, checkoutStillValid, nextDayISO } from "@/lib/date-range";
 import { submitStayRequest, type StayRequestState } from "@/app/actions/stay-request";
 import { CountInput } from "@/components/ui/CountInput";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -11,6 +12,7 @@ import type { Locale } from "@/i18n/config";
 import { PageContextFields } from "@/components/ui/PageContextFields";
 import { trackEvent } from "@/lib/analytics";
 import { promoHint } from "@/lib/promo-nights";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 /**
  * Заявка на проживание, прямо на странице домика.
@@ -68,36 +70,36 @@ const COPY: Record<Locale, Record<string, string>> = {
     promoTooLate: "Акция «2+1» действует до {until}: последний заезд по ней — {last}",
   },
   uz: {
-    title: "Bir bosishda bron qilish",
-    lead: "Ariza qoldiring — qo'ng'iroq qilamiz, bo'sh sanalarni tasdiqlaymiz va narxni hisoblaymiz.",
-    checkin: "Kirish",
-    checkout: "Chiqish",
+    title: "Bir bosişda bron qiliş",
+    lead: "Ariza qoldiring — qönğiroq qilamiz, böş sanalarni tasdiqlaymiz va narxni hisoblaymiz.",
+    checkin: "Kiriş",
+    checkout: "Çiqiş",
     optional: "majburiy emas",
     adults: "Kattalar",
     kids: "Bolalar",
     name: "Ismingiz",
     namePh: "Sizga qanday murojaat qilaylik",
     phone: "Telefon",
-    email: "Pochta",
+    email: "Poçta",
     comment: "Izoh",
-    commentPh: "Istaklar: kirish vaqti, qo'shimcha joy",
-    send: "Ariza yuborish",
+    commentPh: "Istaklar: kiriş vaqti, qöşimça örin",
+    send: "Ariza yuboriş",
     sending: "Yuborilmoqda…",
     done: "Ariza qabul qilindi",
-    doneLead: "Sanalar va narxni tasdiqlash uchun siz bilan bog'lanamiz.",
-    note: "Ariza bron emas: uycha to'lovdan keyin sizga biriktiriladi.",
-    opens: "Kirish 15-avgustdan qabul qilinadi — undan oldingi sanalar yopiq.",
-    checking: "Bo'sh uychalarni tekshiryapmiz…",
-    free: "Tanlangan sanalarga bo'sh",
-    busy: "Bu sanalarga hammasi band — boshqasini tanlang",
-    priceFrom: "dan",
-    sum: "so'm",
-    promoOffer: "Uchinchi kechani qo'shing — «2+1» aksiyasi bo'yicha u bepul",
-    promoOfferCta: "Bir kechaga uzaytirish",
-    promoFree: "Uchinchi kecha bepul — «2+1» aksiyasi",
-    promoNote: "Chegirmani bronni tasdiqlashda administrator qo'llaydi",
-    promoExplain: "«2+1» aksiyasi: faqat 3 kecha — yakshanba→chorshanba, dushanba→payshanba yoki seshanba→juma — uchinchi kecha bepul",
-    promoTooLate: "«2+1» aksiyasi {until}gacha amal qiladi: u bo'yicha oxirgi kirish kuni — {last}",
+    doneLead: "Sanalar va narxni tasdiqlaş uçun siz bilan boğlanamiz.",
+    note: "Ariza bron emas: uyça tölovdan keyin sizga biriktiriladi.",
+    opens: "Kiriş 15-avgustdan qabul qilinadi — undan oldingi sanalar yopiq.",
+    checking: "Böş uyçalarni tekşiryapmiz…",
+    free: "Tanlangan sanalarga böş",
+    busy: "Bu sanalarga hammasi band — boşqa sanalarni tanlang",
+    // «от» по-узбекски — окончание: «1 700 000 so'mdan» (см. priceFromText).
+    sum: "söm",
+    promoOffer: "Uçinçi keçani qöşing — «2+1» aksiyasi böyiça u bepul",
+    promoOfferCta: "Bir keçaga uzaytiriş",
+    promoFree: "Uçinçi keça bepul — «2+1» aksiyasi",
+    promoNote: "Çegirmani bronni tasdiqlaşda administrator qöllaydi",
+    promoExplain: "«2+1» aksiyasi: faqat 3 keça — yakşanba→çorşanba, duşanba→payşanba yoki seşanba→juma — uçinçi keça bepul",
+    promoTooLate: "«2+1» aksiyasi {until}gaça amal qiladi: u böyiça oxirgi kiriş kuni — {last}",
   },
   en: {
     title: "Book in one click",
@@ -133,8 +135,19 @@ const COPY: Record<Locale, Record<string, string>> = {
   },
 };
 
+/**
+ * «от 1 700 000 сум» / «1 700 000 so'mdan» / «from 1,700,000 UZS».
+ * По-узбекски «от» — окончание после валюты, а не слово перед числом: прежняя
+ * сборка давала «dan 1 700 000 so'm» (02.12.2026).
+ */
+function priceFromText(price: number, locale: Locale): string {
+  const n = price.toLocaleString("ru-RU").replaceAll(",", " ");
+  const t = COPY[locale];
+  return locale === "uz" ? `${n} ${t.sum}dan` : `${t.priceFrom} ${n} ${t.sum}`;
+}
+
 const field =
-  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--sun)] focus:ring-2 focus:ring-[var(--sun)]/30";
+  "w-full rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/30";
 const labelCls = "mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--muted)]";
 
 export function StayRequestForm({
@@ -238,6 +251,17 @@ export function StayRequestForm({
     };
   }, [room, month]);
 
+  /**
+   * Календарь выезда: открыт со дня после заезда, а занятость в нём — по
+   * ночам между заездом и выездом. Выехать в день, когда заезжает следующий
+   * гость, можно; перепрыгнуть через чужую бронь — нельзя.
+   */
+  const outDays = useMemo(() => checkoutDays(checkin, calendar), [checkin, calendar]);
+  const onCheckin = (v: string) => {
+    setCheckin(v);
+    if (!checkoutStillValid(v, checkout, calendar)) setCheckout("");
+  };
+
   /** Занято — единственное состояние, при котором отправка блокируется. */
   const busy = avail?.status === "busy";
 
@@ -254,7 +278,7 @@ export function StayRequestForm({
   if (state.ok) {
     return (
       <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-8 text-center">
-        <Icon name="check" className="mx-auto h-10 w-10 text-[var(--accent-strong)]" />
+        <Icon name="check" className="mx-auto h-10 w-10 text-[var(--accent-ink)]" />
         <p className="mt-4 font-serif text-2xl font-bold text-[var(--ink)]">{t.done}</p>
         <p className="mt-2 text-sm text-[var(--muted)]">{t.doneLead}</p>
       </div>
@@ -262,13 +286,13 @@ export function StayRequestForm({
   }
 
   return (
-    <form action={action} className="rounded-3xl border border-[color:var(--line)] bg-[var(--paper)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+    <form onSubmit={submitKeepingFields(action)} className="rounded-3xl border border-[color:var(--line)] bg-[var(--paper)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <h2 className="font-serif text-2xl font-bold text-[var(--ink)] sm:text-3xl">{t.title}</h2>
       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t.lead}</p>
       {/* Правило видно до того, как гость начал заполнять: календарь ранние даты
           и так не предложит, но человек должен понимать почему. */}
       {now < STAY_OPENS_AT && (
-        <p className="mt-3 rounded-xl bg-[var(--sun)]/15 px-4 py-2.5 text-sm font-semibold text-[var(--sun-dark)]">
+        <p className="mt-3 rounded-xl bg-[var(--glow)]/15 px-4 py-2.5 text-sm font-semibold text-[var(--accent-ink)]">
           {t.opens}
         </p>
       )}
@@ -292,7 +316,7 @@ export function StayRequestForm({
             minToday
             days={calendar}
             onMonthChange={setMonth}
-            onChange={setCheckin}
+            onChange={onCheckin}
           />
         </label>
         <label className="block">
@@ -304,7 +328,8 @@ export function StayRequestForm({
             label={t.checkout}
             locale={locale}
             minToday
-            days={calendar}
+            minDate={checkin ? nextDayISO(checkin) : undefined}
+            days={outDays}
             onMonthChange={setMonth}
             onChange={setCheckout}
             // Кнопка «Продлить на ночь» ставит выезд сама — без этого в заявку
@@ -378,7 +403,7 @@ export function StayRequestForm({
       {!checking && avail?.status === "free" && (
         <p className="mt-5 rounded-xl bg-[var(--green,#3f7d52)]/12 px-4 py-2.5 text-sm font-bold text-[var(--green,#3f7d52)]">
           {t.free}
-          {avail.price ? ` · ${t.priceFrom} ${avail.price.toLocaleString("ru-RU").replaceAll(",", " ")} ${t.sum}` : ""}
+          {avail.price ? ` · ${priceFromText(avail.price, locale)}` : ""}
         </p>
       )}
       {/*
@@ -403,7 +428,7 @@ export function StayRequestForm({
       )}
 
       {promo && (promo.kind === "third-free" || promo.kind === "offer-third") && (
-        <div className="mt-3 rounded-xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/12 px-4 py-3">
+        <div className="mt-3 rounded-xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/12 px-4 py-3">
           <p className="text-sm font-bold text-[var(--ink)]">
             {promo.kind === "third-free" ? t.promoFree : t.promoOffer}
           </p>
@@ -412,7 +437,7 @@ export function StayRequestForm({
             <button
               type="button"
               onClick={() => setCheckout(promo.extendTo)}
-              className="btn-press mt-2.5 rounded-lg bg-[var(--ink)] px-3.5 py-2 text-xs font-bold text-white"
+              className="btn-press mt-2.5 rounded-lg bg-[var(--mountain)] px-3.5 py-2 text-xs font-bold text-white ring-1 ring-white/15"
             >
               {t.promoOfferCta}
             </button>

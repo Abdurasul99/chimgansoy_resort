@@ -53,14 +53,13 @@ next-env.d.ts
 
 # Related repositories and private handoff material kept locally in Hotel.
 /chimgan-link/
+/chimgan-showcase/
 /chimgan-uslugi/
 /Hotel.worktrees/
 /Hotel_photo/
-/CHIMGAN/
 /Инструкия Сайта Chimgan Darbaza/
-/Chimgan Darbaza — документация (для облака)/
-/Chimgan Darbaza — документация (для облака).zip
-/CHIMGAN DARBAZA — возможности сайта и админ-панели.pdf
+# Память Claude и хук закрытой копии — только для chimdandarbaza (см. README внутри)
+/Перенос Claude/
 
 # Ad-hoc verification scripts written by agents at the repo root so that
 # playwright resolves from node_modules. Never part of the app.
@@ -68,3 +67,6 @@ next-env.d.ts
 
 # Scratch Next.js projects agents build to probe routing behaviour.
 /.*-probe/
+
+# Личные настройки Claude Code на этом компьютере (хук синхронизации закрытой копии) — не публиковать
+.claude/settings.local.json

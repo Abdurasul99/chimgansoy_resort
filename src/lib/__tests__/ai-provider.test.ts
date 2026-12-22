@@ -4,9 +4,18 @@ import {
   answerBudget,
   askAi,
   classify,
+  clipFacts,
+  dropCutTail,
+  factsRoom,
+  GROQ_TPM as QUOTA,
+  htmlToChat,
+  shrinkBody,
   isHardQuestion,
+  reasoningEffort,
+  requestBody,
   resetXaiPause,
   retryAfterMs,
+  withAiRoute,
   xaiPausedUntil,
 } from "../ai-provider";
 
@@ -25,6 +34,10 @@ beforeEach(() => {
   process.env.GROQ_API_KEY = "gsk_test";
   process.env.XAI_API_KEY = "xai_test";
   process.env.AI_GATEWAY_API_KEY = "vck_test";
+  // clodex — только там, где тест его ставит сам: ключ в окружении машины
+  // не должен менять ожидаемые цепочки.
+  delete process.env.CLODEX_API_KEY;
+  delete process.env.CLODEX_API_KEY_2;
   resetXaiPause();
 });
 
@@ -107,12 +120,12 @@ describe("порядок провайдеров", () => {
 });
 
 describe("бюджет ответа", () => {
-  it("обычный FAQ — 900 токенов, расчёт — 2000", () => {
+  it("обычный FAQ — 900 токенов, расчёт — 1600", () => {
     // Было 400, и на длинных вопросах модель тратила весь потолок на
     // рассуждение, возвращая пустой текст: гость видел «Не получилось
     // ответить» при полностью исправном провайдере.
     expect(answerBudget("faq")).toBe(900);
-    expect(answerBudget("hard")).toBe(2000);
+    expect(answerBudget("hard")).toBe(1600);
   });
 });
 
@@ -430,6 +443,11 @@ describe("бюджет ответа", () => {
     expect(БРИФИНГ + answerBudget("faq")).toBeLessThan(КВОТА);
   });
 
+  it("расчёт тоже влезает: подсказка с инструментами — ~6 100, узбекская ~6 330", () => {
+    // С 2000 каждый расчёт получал 413 и шёл на повтор с бюджетом 600.
+    expect(6_330 + answerBudget("hard")).toBeLessThan(QUOTA);
+  });
+
   it("расчёту по-прежнему дают больше — смета длиннее ответа", () => {
     expect(answerBudget("hard")).toBeGreaterThan(answerBudget("faq"));
   });
@@ -443,5 +461,176 @@ describe("платный запас включается там, где бесп
 
   it("повтору дают больше места, чем первой попытке", () => {
     expect(answerBudget("hard")).toBeGreaterThan(answerBudget("faq"));
+  });
+});
+
+describe("dropCutTail — ответ, оборванный на лимите", () => {
+  it("отрезает недописанную последнюю строку", () => {
+    expect(dropCutTail("Тюбинг — только в паре.\n• Вес — не более 95 кг.\n\n[тюбинг](/ru/tubing)\nП")).toBe(
+      "Тюбинг — только в паре.\n• Вес — не более 95 кг.\n\n[тюбинг](/ru/tubing)",
+    );
+  });
+
+  it("в одной строке — до последней законченной фразы", () => {
+    expect(dropCutTail("Заезд с 15:00. Выезд до 12:00. Поздний вые")).toBe("Заезд с 15:00. Выезд до 12:00.");
+  });
+
+  it("нечего резать — отдаёт как есть", () => {
+    expect(dropCutTail("Без точки и переноса")).toBe("Без точки и переноса");
+  });
+});
+
+describe("413 — урезанный повтор не теряет результат инструмента", () => {
+  it("история уходит, вызов инструмента, его данные и напоминание о языке остаются", () => {
+    // 03.12.2026 «Какие акции?»: второй проход с справкой получил 413, повтор
+    // выбросил всё, кроме подсказки и вопроса, и Groq ответил 400.
+    const call = { role: "assistant", content: "", tool_calls: [{ id: "1", type: "function", function: { name: "lookup_facts", arguments: "{}" } }] };
+    const tool = { role: "tool", tool_call_id: "1", content: "{\"facts\":\"АКЦИИ\"}" };
+    const lang = { role: "system", content: "ЯЗЫК: РУССКИЙ" };
+    const out = shrinkBody({
+      messages: [
+        { role: "system", content: "правила" },
+        { role: "user", content: "первый" },
+        { role: "assistant", content: "ответ" },
+        { role: "user", content: "Какие акции?" },
+        call,
+        tool,
+        lang,
+      ],
+      max_tokens: 900,
+    });
+    expect(out?.messages).toEqual([{ role: "system", content: "правила" }, { role: "user", content: "Какие акции?" }, call, tool, lang]);
+    expect(out?.max_tokens).toBe(600);
+  });
+});
+
+describe("справка во втором проходе — по размеру остатка квоты", () => {
+  it("остаток считается от входа первого прохода и бюджета ответа", () => {
+    // Замер 03.12.2026: in=6119, бюджет 900 — на справку ~730 токенов.
+    expect(factsRoom(6119, 900)).toBe(Math.floor((QUOTA - 900 - 6119 - 250) * 2.9));
+    expect(factsRoom(7900, 900)).toBe(0);
+  });
+
+  it("длинная справка режется по строке и с пометкой, короткая — как есть", () => {
+    const text = Array.from({ length: 40 }, (_, i) => `- строка ${i}: ${"х".repeat(60)}`).join("\n");
+    const cut = clipFacts(text, 1000);
+    expect(cut.length).toBeLessThanOrEqual(1000);
+    expect(cut).toMatch(/справка сокращена/);
+    expect(cut.split("\n").slice(0, -1).every((l) => text.includes(l))).toBe(true);
+    expect(clipFacts("коротко", 1000)).toBe("коротко");
+    // Обрывок без сути не даём.
+    expect(clipFacts(text, 200)).toBe("");
+  });
+});
+
+describe("htmlToChat — теги в то, что умеет панель", () => {
+  it("<br> — перенос, <a href> — ссылка Markdown", () => {
+    // Живой узбекский ответ 03.12.2026.
+    expect(htmlToChat('Yo‘q. <br> <br> <a href="/uz/tubing">Tyubing arizasi</a> orqali.')).toBe(
+      "Yo‘q.\n\n[Tyubing arizasi](/uz/tubing) orqali.",
+    );
+  });
+
+  it("ответ без HTML не трогает, включая ссылки Markdown", () => {
+    const md = "Заезд с 15:00.\n[Бронирование](/ru/bron)";
+    expect(htmlToChat(md)).toBe(md);
+  });
+});
+
+describe("reasoning_effort — сколько gpt-oss думает перед ответом", () => {
+  it("простой вопрос — low, расчёт — medium", () => {
+    // 04.12.2026: на умолчании (medium) 20b тратил все 900 на рассуждение и
+    // возвращал пустоту — «Какие акции?» падал 502.
+    expect(reasoningEffort("faq")).toBe("low");
+    expect(reasoningEffort("hard")).toBe("medium");
+  });
+
+  it("уходит только в gpt-oss у Groq; xAI и шлюзу — нет", async () => {
+    const sent: Record<string, unknown>[] = [];
+    let i = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        sent.push(JSON.parse(String(init.body)));
+        // Обе модели Groq — 503, чтобы цепочка дошла до xAI.
+        return i++ < 2 ? new Response("{}", { status: 503 }) : new Response("{}", { status: 200 });
+      }),
+    );
+    const out = await askAi("faq", { messages: [], max_tokens: 900, reasoning_effort: "low" });
+    expect(out.ok).toBe(true);
+    expect(sent.map((b) => [b.model, b.reasoning_effort])).toEqual([
+      ["openai/gpt-oss-20b", "low"],
+      ["openai/gpt-oss-120b", "low"],
+      ["grok-4.1-fast-non-reasoning", undefined],
+    ]);
+  });
+
+  it("без параметра тело не меняется, кроме модели", () => {
+    const groq = { label: "groq", url: "https://api.groq.com/openai/v1/chat/completions", key: "k", model: "openai/gpt-oss-20b" };
+    expect(requestBody(groq, { messages: [] })).toEqual({ messages: [], model: "openai/gpt-oss-20b" });
+    // Не gpt-oss у Groq (оператор сменил модель переменной) — параметр не шлём.
+    expect(requestBody({ ...groq, model: "llama-3.3-70b-versatile" }, { reasoning_effort: "low" })).toEqual({
+      model: "llama-3.3-70b-versatile",
+    });
+  });
+});
+
+describe("clodex — бот идёт к нему первым (владелец, 10.12.2026)", () => {
+  it("бот: две модели clodex, потом обычная цепочка Groq", async () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const bot = await withAiRoute("clodex-first", async () => chain("faq"));
+    expect(bot).toEqual([
+      "clodex:gemini-3.8-flash-low",
+      "clodex:gemini-3.5-flash-lite",
+      "groq:gpt-oss-20b",
+      "groq:gpt-oss-120b",
+      "xai:grok-4.1-fast-non-reasoning",
+      "gateway:grok-4.1-fast-non-reasoning",
+    ]);
+  });
+
+  it("сайт: сначала Groq, clodex — запас перед платными", () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    expect(chain("faq")).toEqual([
+      "groq:gpt-oss-20b",
+      "groq:gpt-oss-120b",
+      "clodex:gemini-3.8-flash-low",
+      "clodex:gemini-3.5-flash-lite",
+      "xai:grok-4.1-fast-non-reasoning",
+      "gateway:grok-4.1-fast-non-reasoning",
+    ]);
+  });
+
+  it("второй ключ — запаска той же модели; без ключа clodex нет вовсе", async () => {
+    process.env.CLODEX_API_KEY = "sk-1";
+    process.env.CLODEX_API_KEY_2 = "sk-2";
+    const bot = await withAiRoute("clodex-first", async () => aiTargets("faq").slice(0, 4).map((t) => `${t.label}:${t.model}`));
+    expect(bot).toEqual([
+      "clodex:gemini-3.8-flash-low",
+      "clodex-2:gemini-3.8-flash-low",
+      "clodex:gemini-3.5-flash-lite",
+      "clodex-2:gemini-3.5-flash-lite",
+    ]);
+    delete process.env.CLODEX_API_KEY;
+    delete process.env.CLODEX_API_KEY_2;
+    expect(await withAiRoute("clodex-first", async () => chain("faq")[0])).toBe("groq:gpt-oss-20b");
+  });
+
+  it("модель сняли (404) или прокси не принял запрос (400) — бот не молчит, идёт дальше", async () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const seen = mockSequence([
+      [404, '{"error":{"code":"model_not_found","message":"The model does not exist","type":"cdx_error"}}'],
+      [400, '{"error":{"message":"unsupported field","type":"cdx_error"}}'],
+      [200, '{"choices":[{"message":{"content":"ok"}}]}'],
+    ]);
+    const out = await withAiRoute("clodex-first", () => askAi("faq", { messages: [] }));
+    expect(out.ok).toBe(true);
+    expect(seen.map((r) => new URL(r.url).host)).toEqual(["clodex.xyz", "clodex.xyz", "api.groq.com"]);
+  });
+
+  it("clodex не получает reasoning_effort — это параметр gpt-oss у Groq", () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const target = aiTargets("faq").find((t) => t.label === "clodex")!;
+    expect(requestBody(target, { messages: [], reasoning_effort: "low" })).not.toHaveProperty("reasoning_effort");
   });
 });

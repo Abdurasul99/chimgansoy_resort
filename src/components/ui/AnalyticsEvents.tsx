@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackPageChange } from "@/lib/analytics";
 
 /**
  * One delegated click listener on the document that classifies the most
@@ -13,6 +14,14 @@ import { trackEvent } from "@/lib/analytics";
  * (they already run on the client and know success vs error).
  */
 export function AnalyticsEvents() {
+  const pathname = usePathname();
+
+  // Заголовок новой страницы Next ставит чуть позже адреса — ждём его.
+  useEffect(() => {
+    const t = setTimeout(() => trackPageChange(pathname), 300);
+    return () => clearTimeout(t);
+  }, [pathname]);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
@@ -31,7 +40,7 @@ export function AnalyticsEvents() {
         trackEvent("telegram_click", { href });
       } else if (href.includes("instagram.com")) {
         trackEvent("instagram_click", { href });
-      } else if (href.includes("maps.app.goo.gl") || href.includes("google.com/maps")) {
+      } else if (href.includes("maps.app.goo.gl") || href.includes("google.com/maps") || /yandex\.[a-z]+\/maps/.test(href)) {
         trackEvent("map_click", { href });
       }
     };

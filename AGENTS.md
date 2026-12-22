@@ -6,7 +6,7 @@
 
 - Основной сайт: текущая папка, GitHub `Abdurasul99/chimgansoy_resort`, домен `chimgandarbaza.uz`.
 - `chimgan-link/` и `chimgan-uslugi/` — самостоятельные Git-репозитории. Проверяйте их отдельно и сохраняйте историю.
-- `Hotel_photo/` — исходные фото. `CHIMGAN/` и `Инструкия Сайта Chimgan Darbaza/` — локальные пакеты передачи, в том числе с доступами; исключены из Git.
+- `Hotel_photo/` — CGI-рендеры генплана от оператора (март 2026), не фото; на сайт не ставить — с августа там только реальная съёмка. `Инструкия Сайта Chimgan Darbaza/` — единственный пакет передачи, в том числе с доступами; исключён из Git. Копий кода в нём нет — код только в репозиториях.
 - Документация: [docs/README.md](./docs/README.md). Аудит папки: [docs/WORKSPACE-AUDIT.md](./docs/WORKSPACE-AUDIT.md).
 - Не коммитьте `.env.local`, `ACCESS.md`, пароли и закрытые пакеты передачи. Не выводите их содержимое в логи.
 
@@ -43,6 +43,8 @@
 - `DatePicker` и `GuestSelect` передают значения через hidden inputs. Сохраняйте стандартную отправку форм.
 - Палитра — CSS variables в `src/app/globals.css`: ink, paper/surface, accent, sun, line, shadow.
 - Не экспортируйте `dynamicParams = false`: после admin revalidation страницы номеров возвращали 404. Для неизвестных slug используйте `notFound()`. Есть regression test.
+- `notFound()` под `[locale]` отдаёт код 200: `loading.tsx` шлёт ответ потоком раньше. Честный 404 ставит `src/proxy.ts` — неизвестные документы, домики и разделы переписывает на `/[locale]/notfound` со статусом 404. Новая папка в `src/app/[locale]/` — добавить её в `LOCALE_SECTIONS`, иначе раздел откроется как 404 (тест `proxy-not-found` сверяет список с папками).
+- Формы заявок отправлять через `onSubmit={submitKeepingFields(action)}` (`src/lib/form-submit.ts`), не `<form action={action}>`: React 19 после ответа с ошибкой стирал всё, что гость ввёл.
 - Типы `.next` могут устареть после изменения маршрутов. Перегенерируйте кеш, не удаляйте исходные маршруты ради ошибки кеша.
 - Сохраняйте чужие локальные изменения. Очистка папки не подразумевает push, merge веток и deploy.
 

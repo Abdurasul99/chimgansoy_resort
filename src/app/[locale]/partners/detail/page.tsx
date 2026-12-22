@@ -3,12 +3,13 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { OfferState } from "@/components/partners/OfferState";
 
-import { EARLY_PRICE } from "@/content/partners-offer";
+import { BRAND_MIX, EARLY_PRICE } from "@/content/partners-offer";
 import { ZoneMap } from "@/components/partners/ZoneMap";
 import { PointDialog } from "@/components/partners/PointDialog";
 import { RateSelector } from "@/components/partners/RateSelector";
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
+import { isPartnersHost } from "@/lib/partners-host";
 import { buildMetadata } from "@/lib/metadata";
 import { localizePath } from "@/i18n/routing";
 
@@ -42,7 +43,7 @@ const NAV = [
 
 export default async function PartnersDetail({ params }: PageProps) {
   const locale = await getLocaleParam(params);
-  const landing = locale === "ru" && (await headers()).get("host") === "partners.chimgandarbaza.uz"
+  const landing = locale === "ru" && isPartnersHost((await headers()).get("host"))
     ? "/ru/"
     : localizePath(locale, "/partners");
 
@@ -79,6 +80,10 @@ export default async function PartnersDetail({ params }: PageProps) {
               <p className="flex flex-wrap items-center gap-3 font-serif text-3xl font-bold">{EARLY_PRICE.title} <span className="rounded-full bg-[var(--sun)] px-3 py-1 font-sans text-sm font-bold text-[var(--on-accent)]">{EARLY_PRICE.badge}</span></p>
               <p className="mt-2 max-w-3xl font-semibold leading-7">{EARLY_PRICE.text}</p>
               <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--ink)]/80">{EARLY_PRICE.terms}</p>
+            </aside>
+            <aside className="mt-3 rounded-2xl border border-[var(--line)] bg-white p-5 sm:p-6" aria-label={BRAND_MIX.title}>
+              <p className="font-serif text-2xl font-bold">{BRAND_MIX.title}</p>
+              <p className="mt-2 max-w-3xl leading-7">{BRAND_MIX.short} {BRAND_MIX.price}</p>
             </aside>
             <aside className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-[#a9d5e4] bg-[#e7f4f8] p-5 text-[#1f2a33] sm:p-6" aria-label="Бонусный сезон">
               <strong className="font-serif text-3xl">Зима 2028</strong>

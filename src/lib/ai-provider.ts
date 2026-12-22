@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 /**
  * Кто отвечает гостю.
  *
@@ -14,6 +16,12 @@
  *   2. xAI напрямую — api.x.ai, ключ XAI_API_KEY. Платим xAI без посредника.
  *   3. Шлюз Vercel — ai-gateway.vercel.sh, ключ AI_GATEWAY_API_KEY. Та же
  *      модель Grok, но счёт идёт через Vercel.
+ *   4. clodex.xyz — OpenAI-совместимый прокси на сотни моделей, ключ
+ *      CLODEX_API_KEY (и CLODEX_API_KEY_2), модели CLODEX_MODEL и
+ *      CLODEX_MODEL_2. Минутной квоты в токенах нет — есть потолок в 15
+ *      одновременных запросов на АККАУНТ (замер 11.12.2026). Подключён 10.12.2026 по просьбе
+ *      владельца («бот отвечает долго»): Telegram-бот идёт к нему ПЕРВЫМ
+ *      (withAiRoute), сайт — после Groq, как запас.
  *
  * Вторая модель Groq стоит в цепочке как запас первой. Это не про качество, а
  * про минутную квоту: вопрос с инструментом — два захода по ~6000 токенов, и
@@ -28,6 +36,7 @@
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const XAI_URL = "https://api.x.ai/v1/chat/completions";
 const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
+const CLODEX_URL = "https://clodex.xyz/v1/chat/completions";
 
 /**
  * Самая дешёвая подходящая текстовая модель Grok — на 2026-08-11 это
@@ -69,6 +78,37 @@ const XAI_MODEL_HARD = process.env.XAI_MODEL_HARD?.trim() || "grok-4.1-fast-reas
 const GW_MODEL_FAQ = "xai/grok-4.1-fast-non-reasoning";
 const GW_MODEL_HARD = "xai/grok-4.1-fast-reasoning";
 
+/**
+ * Модели clodex — две разных, от разных поставщиков: прокси иногда отвечает
+ * 503 по одной модели, пока другая работает (замер 05.08.2026), а модели он
+ * снимает без предупреждения (gemini-3.6-flash к 10.12.2026 — 404).
+ *
+ * Замер 10.12.2026 на настоящей подсказке консьержа (~7 000 токенов) и
+ * живом Exely, вопросы гостей ru/uz/en:
+ *   gemini-3.8-flash-low  — всё верно, узбекский чистый; 3,5 с без цен,
+ *                           ~8,5 с с проверкой цен (два прохода). Основная.
+ *   gemini-3.5-flash-lite — цены верные, 4–5,5 с; узбекский небрежнее. Запас.
+ *   claude-haiku-5-5      — НЕ брать: не вызвал инструмент и выдумал цену
+ *                           («1 800 000 за 20–22 декабря»), узбекский с ошибками.
+ */
+const CLODEX_MODEL = process.env.CLODEX_MODEL?.trim() || "gemini-3.8-flash-low";
+const CLODEX_MODEL_2 = process.env.CLODEX_MODEL_2?.trim() || "gemini-3.5-flash-lite";
+
+/**
+ * Чей запрос: бот в Telegram идёт к clodex первым, всё остальное — к Groq.
+ *
+ * Не параметром через все вызовы: ответ консьержа — до четырёх обращений к ИИ
+ * (два прохода, повторы) из разных мест concierge.ts, и протащить «чей это
+ * запрос» через каждое — значит однажды забыть одно. Бот оборачивает свой
+ * вызов в withAiRoute, а askAi читает маршрут сам.
+ */
+export type AiRoute = "default" | "clodex-first";
+const routeStore = new AsyncLocalStorage<AiRoute>();
+
+export function withAiRoute<T>(route: AiRoute, fn: () => Promise<T>): Promise<T> {
+  return routeStore.run(route, fn);
+}
+
 /** Простой вопрос или расчёт: от этого зависят модель и бюджет ответа. */
 export type AiKind = "faq" | "hard";
 
@@ -78,6 +118,31 @@ export type AiTarget = {
   key: string;
   model: string;
 };
+
+/**
+ * Сколько gpt-oss рассуждает перед ответом — параметр Groq reasoning_effort
+ * (low / medium / high, есть только у моделей gpt-oss).
+ *
+ * 04.12.2026: без параметра gpt-oss-20b над подсказкой в 6 000 токенов тратил
+ * весь бюджет (900) на рассуждение и возвращал пустоту без вызова инструмента.
+ * Повтор забирал минутную квоту второй модели (8 000 на модель, а один запрос —
+ * 6 200–6 600), и второму проходу с данными инструмента не оставалось ничего:
+ * «Какие акции?» — 502, узбекский ответ про отмену обрывался на первом пункте.
+ * Простым вопросам — low: правила и справка уже даны, долго думать не над чем.
+ * Расчётам — medium: там арифметика.
+ */
+export type Effort = "low" | "medium";
+
+export function reasoningEffort(kind: AiKind): Effort {
+  return kind === "hard" ? "medium" : "low";
+}
+
+/** Тело запроса адресату: reasoning_effort — только gpt-oss у Groq, остальным он чужой. */
+export function requestBody(target: AiTarget, body: Record<string, unknown>): Record<string, unknown> {
+  const { reasoning_effort: effort, ...rest } = body;
+  const oss = target.url === GROQ_URL && /gpt-oss/.test(target.model);
+  return { ...rest, model: target.model, ...(oss && effort ? { reasoning_effort: effort } : {}) };
+}
 
 /**
  * Похоже ли на расчёт, ради которого стоит будить размышляющую модель.
@@ -113,8 +178,84 @@ export function isHardQuestion(text: string): boolean {
  */
 const FAQ_BUDGET = 900;
 
+/**
+ * Ответ, обрезанный на лимите токенов (finish_reason: "length"), — до последней
+ * законченной строки или фразы.
+ *
+ * gpt-oss тратит бюджет и на рассуждение, и иногда текст обрывается на полуслове:
+ * 03.12.2026 гость получил бы ответ про тюбинг с одиноким «П» в конце. Обрывок
+ * хуже, чем на строку короче.
+ */
+export function dropCutTail(text: string): string {
+  const t = text.trimEnd();
+  const nl = t.lastIndexOf("\n");
+  if (nl > 0) return t.slice(0, nl).trimEnd();
+  const m = /^[\s\S]*[.!?»)](?=\s|$)/.exec(t);
+  return m ? m[0] : t;
+}
+
+/**
+ * Расчётам — 1600, а не 2000. Подсказка с инструментами — ~6 100 токенов
+ * (замер 03.12.2026, in=6119), и 6 100 + 2 000 больше минутной квоты Groq
+ * (8 000): каждый расчёт получал 413 и уходил на повтор с бюджетом 600, то
+ * есть короче обычного ответа. 1 600 влезает с запасом и на узбекскую
+ * подсказку (~6 330).
+ */
+const HARD_BUDGET = 1600;
+
 export function answerBudget(kind: AiKind): number {
-  return kind === "hard" ? 2000 : FAQ_BUDGET;
+  return kind === "hard" ? HARD_BUDGET : FAQ_BUDGET;
+}
+
+/** Минутная квота Groq на ключ и модель — она же потолок одного запроса (413). */
+export const GROQ_TPM = 8000;
+
+/**
+ * Сколько знаков справки (lookup_facts) ещё влезает во второй проход.
+ *
+ * Второй проход = вход первого (его prompt_tokens Groq сообщает сам) + вызов
+ * инструмента + результат + напоминание о языке + бюджет ответа. Всё это —
+ * не больше GROQ_TPM, иначе 413. 2,9 знака на токен — с запасом: кириллица в
+ * o200k выходит ~3,05.
+ */
+export function factsRoom(promptTokens: number, budget: number): number {
+  return Math.max(0, spareChars(promptTokens, budget));
+}
+
+/** То же, но со знаком: минус — на столько знаков второй проход уже не влезает. */
+export function spareChars(promptTokens: number, budget: number): number {
+  return Math.floor((GROQ_TPM - budget - promptTokens - 250) * 2.9);
+}
+
+/**
+ * Справка, урезанная до room знаков по границе строки, с пометкой для модели.
+ * Меньше 300 знаков не даём вовсе: обрывок без сути хуже, чем «уточните у
+ * администратора».
+ */
+export function clipFacts(text: string, room: number): string {
+  if (text.length <= room) return text;
+  const note = "\n…(справка сокращена; чего здесь нет — не выдумывай, дай телефон администратора)";
+  const keep = room - note.length;
+  if (keep < 300) return "";
+  const head = text.slice(0, keep);
+  const nl = head.lastIndexOf("\n");
+  return (nl > 0 ? head.slice(0, nl) : head) + note;
+}
+
+/**
+ * HTML из ответа — в то, что умеет панель чата: перенос строки и ссылку
+ * Markdown. 03.12.2026 узбекский ответ пришёл с <br> и <a href>, и гость увидел
+ * бы теги буквами. Прочие теги просто снимаются.
+ */
+export function htmlToChat(text: string): string {
+  if (!/<\/?(?:br|a|p|b|strong|i|em|span|div|ul|ol|li)\b[^>]*>/i.test(text)) return text;
+  return text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<a\s[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)")
+    .replace(/<\/?(?:p|b|strong|i|em|span|div|ul|ol|li)\b[^>]*>/gi, "")
+    .replace(/[ \t]*\n[ \t]*/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /**
@@ -126,7 +267,7 @@ export function answerBudget(kind: AiKind): number {
  * Расчёт сначала идёт к сильной модели, а 20b — последний шанс ответить вместо
  * телефона администратора. Внутри каждой модели — оба ключа Groq подряд.
  */
-export function aiTargets(kind: AiKind = "faq"): AiTarget[] {
+export function aiTargets(kind: AiKind = "faq", route: AiRoute = routeStore.getStore() ?? "default"): AiTarget[] {
   const groqKey = process.env.GROQ_API_KEY?.trim();
   const groqKey2 = process.env.GROQ_API_KEY_2?.trim();
   const xaiKey = process.env.XAI_API_KEY?.trim();
@@ -151,9 +292,27 @@ export function aiTargets(kind: AiKind = "faq"): AiTarget[] {
     ? [{ label: "gateway", url: GATEWAY_URL, key: gwKey, model: kind === "hard" ? GW_MODEL_HARD : GW_MODEL_FAQ }]
     : [];
 
-  return kind === "hard"
-    ? [...xai, ...groq(GROQ_MODEL_HARD), ...gateway, ...groq(GROQ_MODEL_FAQ)]
-    : [...groq(GROQ_MODEL_FAQ), ...groq(GROQ_MODEL_HARD), ...xai, ...gateway];
+  /**
+   * clodex: модели снаружи, ключи внутри. Второй ключ — запаска на случай,
+   * если первый отключат (401), а НЕ второй потолок: замер 11.12.2026 — 15+15
+   * запросов разом по двум ключам одного аккаунта, прошло ровно 15 (10 + 5),
+   * остальным 429 «user:concurrency_exceeded». Потолок и кошелёк — на аккаунт.
+   * Одинаковые модели или ключи не дублируются.
+   */
+  const clodexKeys = [process.env.CLODEX_API_KEY?.trim(), process.env.CLODEX_API_KEY_2?.trim()].filter(
+    (k, i, all): k is string => Boolean(k) && all.indexOf(k) === i,
+  );
+  const clodex: AiTarget[] = [CLODEX_MODEL, CLODEX_MODEL_2]
+    .filter((m, i, all) => m && all.indexOf(m) === i)
+    .flatMap((model) =>
+      clodexKeys.map((key, i) => ({ label: i === 0 ? "clodex" : "clodex-2", url: CLODEX_URL, key, model })),
+    );
+
+  const usual =
+    kind === "hard"
+      ? [...xai, ...groq(GROQ_MODEL_HARD), ...clodex, ...gateway, ...groq(GROQ_MODEL_FAQ)]
+      : [...groq(GROQ_MODEL_FAQ), ...groq(GROQ_MODEL_HARD), ...clodex, ...xai, ...gateway];
+  return route === "clodex-first" ? [...clodex, ...usual.filter((t) => !t.label.startsWith("clodex"))] : usual;
 }
 
 // ── разбор ответа ────────────────────────────────────────────────────────────
@@ -252,17 +411,27 @@ function critical(label: string, status: number, body: string) {
  * будет вовсе. Выбрасывается история: именно она растёт от разговора к
  * разговору и именно она обычно и переполняет запрос. Бюджет ответа тоже
  * прижимается: 413 считает и его тоже.
+ *
+ * То, что идёт ПОСЛЕ последней реплики гостя — вызов инструмента и его
+ * результат, — остаётся. Без них второй проход отвечал бы без данных Exely и
+ * справки, а Groq на запрос, где tool_choice есть, а следа вызова нет, отдавал
+ * 400 — 03.12.2026 «Какие акции?» так и падал целиком.
  */
-function shrinkBody(body: Record<string, unknown>): Record<string, unknown> | null {
+export function shrinkBody(body: Record<string, unknown>): Record<string, unknown> | null {
   const msgs = body.messages;
   if (!Array.isArray(msgs) || msgs.length <= 2) return null; // резать уже нечего
 
   const system = msgs.filter((m) => (m as { role?: string }).role === "system").slice(0, 1);
-  const lastUser = [...msgs].reverse().find((m) => (m as { role?: string }).role === "user");
-  if (!lastUser) return null;
+  let last = -1;
+  msgs.forEach((m, i) => {
+    if ((m as { role?: string }).role === "user") last = i;
+  });
+  if (last < 0) return null;
+  // Хвост целиком: и результаты инструментов, и напоминание о языке после них.
+  const tail = msgs.slice(last + 1);
 
   const budget = typeof body.max_tokens === "number" ? Math.min(body.max_tokens, 600) : 600;
-  return { ...body, messages: [...system, lastUser], max_tokens: budget };
+  return { ...body, messages: [...system, msgs[last], ...tail], max_tokens: budget };
 }
 
 /**
@@ -312,6 +481,9 @@ function backoffMs(attempt: number): number {
 function maxRetriesFor(label: string): number {
   return label.startsWith("groq") ? 1 : 2;
 }
+// clodex: 429 там — «user:concurrency_exceeded» (больше 15 запросов разом на
+// аккаунт), он проходит за секунду-две, поэтому две паузы 400 и 1200 мс, как
+// у xAI. Сразу ко второму ключу уходить незачем: потолок у них общий.
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -340,7 +512,7 @@ function post(target: AiTarget, body: Record<string, unknown>, timeoutMs: number
   return fetch(target.url, {
     method: "POST",
     headers: { Authorization: `Bearer ${target.key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...body, model: target.model }),
+    body: JSON.stringify(requestBody(target, body)),
     signal: AbortSignal.timeout(timeoutMs),
   });
 }
@@ -369,7 +541,7 @@ export async function askAi(
 ): Promise<AiOutcome> {
   const targets = aiTargets(kind);
   if (targets.length === 0) {
-    console.error("[ai] нет ни одного ключа: GROQ_API_KEY, XAI_API_KEY, AI_GATEWAY_API_KEY");
+    console.error("[ai] нет ни одного ключа: GROQ_API_KEY, CLODEX_API_KEY, XAI_API_KEY, AI_GATEWAY_API_KEY");
     return { ok: false, error: "no_keys" };
   }
 
@@ -410,6 +582,14 @@ export async function askAi(
       const verdict = classify(res.status, detail);
 
       if (verdict === "ok") return { ok: true, res, target };
+
+      // Прокси расходится с OpenAI API в мелочах: его 400 не значит, что
+      // запрос кривой для Groq, — к следующему, а не отказ гостю.
+      if (verdict === "stop" && target.label.startsWith("clodex")) {
+        console.warn(`[ai] ${name} ${res.status} — к следующему. ${detail.slice(0, 200)}`);
+        tried.push(`${name}: ${res.status}`);
+        break;
+      }
 
       if (verdict === "stop") {
         console.error(

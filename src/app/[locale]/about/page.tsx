@@ -21,22 +21,22 @@ const values = [
     title: { ru: "Природа как главный сценарий", uz: "Tabiat — asosiy sahna", en: "Nature as the main stage" },
     copy: {
       ru: "Курорт окружён горами Чимган. Здесь маршруты, виды и сезонный свет формируют атмосферу отдыха.",
-      uz: "Kurort Chimyon tog'lari bilan o'ralgan. Marshrutlar, manzaralar va mavsumiy yorug'lik dam olish muhitini shakllantiradi.",
+      uz: "Kurort Çimyon toğlari bilan öralgan. Marşrutlar, manzaralar va mavsumiy yoruğlik dam oliş muhitini şakllantiradi.",
       en: "The resort is surrounded by the Chimgan mountains. Routes, views, and seasonal light define the experience.",
     },
   },
   {
     num: "02",
-    title: { ru: "Двадцать отдельных домиков", uz: "Yigirma alohida uycha", en: "Twenty standalone cabins" },
+    title: { ru: "Двадцать отдельных домиков", uz: "Yigirma alohida uyça", en: "Twenty standalone cabins" },
     copy: {
       ru: `Десять A-frame для двоих и десять шале с двумя спальнями и кухней-залом для четверых; в A-frame можно добавить третье место, в шале — пятое и шестое, за доплату. Каждый домик стоит отдельно — со своей террасой, санузлом и видом на хребет.${poolClosure.closed ? "" : " Бассейн включён в проживание."}`,
-      uz: `Ikki kishilik o'nta A-frame va to'rt kishilik, ikki yotoqxona hamda oshxona-zalli o'nta shale; qo'shimcha to'lov bilan A-framega uchinchi, shalega beshinchi va oltinchi joy qo'shiladi. Har bir uycha alohida turadi — o'z terrasasi, hammomi va tizma manzarasi bilan.${poolClosure.closed ? "" : " Basseyn yashash narxiga kiritilgan."}`,
+      uz: `Ikki kişilik 10 ta A-frame va tört kişilik, ikki yotoqxona hamda oşxona-zalli 10 ta şale; qöşimça tölov evaziga A-framega uçinçi, şalega esa beşinçi va oltinçi örin qöşiş mumkin. Har bir uyça alohida turadi — öz terrasasi, hammomi va toğ tizmasi manzarasi bilan.${poolClosure.closed ? "" : " Basseyn yaşaş narxiga kiritilgan."}`,
       en: `Ten A-frames for two and ten chalets with two bedrooms and a kitchen-lounge for four; a third place in an A-frame, and a fifth and sixth in a chalet, can be added for a surcharge. Each cabin stands on its own — its own terrace, bathroom, and view of the ridge.${poolClosure.closed ? "" : " The pool is included in the stay."}`,
     },
   },
   {
     num: "03",
-    title: { ru: "Круглый год в горах", uz: "Yil davomida tog'larda", en: "Year-round in the mountains" },
+    title: { ru: "Круглый год в горах", uz: "Yil davomida toğlarda", en: "Year-round in the mountains" },
     copy: {
       // Тот же абзац, что dict.home.yearRoundText: пока бассейн закрыт, без него.
       ru: dictionaries.ru.home.yearRoundText,
@@ -59,7 +59,7 @@ export default async function AboutPage({ params }: PageProps) {
     <>
       {/* ── Cinematic hero ────────────────────────────── */}
       <section
-        className="relative isolate flex min-h-[70vh] items-end overflow-hidden bg-[var(--ink)] -mt-[4.5rem]"
+        className="relative isolate flex min-h-[70vh] items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem]"
         aria-label={dict.pages.about.title}
       >
         <div
@@ -87,7 +87,7 @@ export default async function AboutPage({ params }: PageProps) {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 sm:gap-16 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div className="motion-reveal">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-strong)]">CHIMGAN DARBAZA</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
               <h2 className="display-md mt-3 font-serif font-semibold text-[var(--ink)]">{dict.home.aboutTitle}</h2>
               <p className="mt-6 text-base leading-8 text-[var(--muted)]">{dict.home.aboutText}</p>
               <div className="mt-10 flex flex-wrap gap-3">
@@ -120,7 +120,7 @@ export default async function AboutPage({ params }: PageProps) {
       <section className="bg-[var(--surface)] px-4 py-14 sm:py-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 motion-reveal">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-strong)]">CHIMGAN DARBAZA</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
             <h2 className="display-md mt-3 font-serif font-semibold text-[var(--ink)]">{dict.home.yearRoundTitle}</h2>
           </div>
           <div className="space-y-0 divide-y divide-[color:var(--line)]">
@@ -130,7 +130,7 @@ export default async function AboutPage({ params }: PageProps) {
                 className="grid gap-6 py-10 lg:grid-cols-[120px_1fr_1fr] lg:items-start motion-reveal"
                 data-delay={String(i * 100)}
               >
-                <p className="font-serif text-5xl font-bold text-[var(--mist)]">{value.num}</p>
+                <p aria-hidden="true" className="font-serif text-5xl font-bold text-[var(--mist)]">{value.num}</p>
                 <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">{text(value.title, locale)}</h3>
                 <p className="text-base leading-7 text-[var(--muted)]">{text(value.copy, locale)}</p>
               </div>

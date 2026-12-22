@@ -16,6 +16,7 @@ import { isWeekendISO, money } from "@/lib/tariff";
 import type { Locale } from "@/i18n/config";
 import { PageContextFields } from "@/components/ui/PageContextFields";
 import { poolClosure } from "@/content/pool-closure";
+import { submitKeepingFields } from "@/lib/form-submit";
 
 const COPY: Record<
   Locale,
@@ -81,34 +82,34 @@ const COPY: Record<
     parkingNote: "Парковка для гостей топчана бесплатная, но место не гарантировано — предоставляется при наличии.",
   },
   uz: {
-    eyebrow: `Piknik zonasidagi topchan · ${topchanPricing.hours}`,
+    eyebrow: `Piknik zonasidagi topçan · ${topchanPricing.hours}`,
     title: "Ariza qoldiring",
-    lead: "Sana va mehmonlar sonini tanlang — administrator qo'ng'iroq qilib, bo'sh topchanni tasdiqlaydi va band qiladi.",
-    date: "Tashrif sanasi",
+    lead: "Sana va mehmonlar sonini tanlang — administrator qönğiroq qilib, böş topçanni tasdiqlaydi va band qiladi.",
+    date: "Taşrif sanasi",
     guests: "Mehmonlar",
-    guestsHint: (n) => `Kerakli topchanlar: ${n}`,
+    guestsHint: (n) => `Kerakli topçanlar: ${n}`,
     name: "Ismingiz",
     namePh: "Sizga qanday murojaat qilaylik",
     phone: "Telefon",
     message: "Izoh",
-    messagePh: "Kelish vaqti, tilaklar…",
-    send: "Arizani yuborish",
+    messagePh: "Keliş vaqti, tilaklar…",
+    send: "Arizani yuboriş",
     sending: "Yuborilmoqda…",
     successTitle: "Ariza qabul qilindi",
-    successText: "Administrator tez orada bog'lanib, bronni tasdiqlaydi.",
-    note: "Ariza — bu hali to'lov emas. Joyni administrator biriktiradi: u tasdiqlamaguncha topchan band qilinmagan. Arizasiz kelganlarga bo'sh topchan kafolatlanmaydi.",
-    failed: `Arizani yuborib bo'lmadi. Bizga qo'ng'iroq qiling: ${contacts.phone}`,
+    successText: "Administrator tez orada boğlanib, bronni tasdiqlaydi.",
+    note: "Ariza — bu hali tölov emas. Joyni administrator biriktiradi: u tasdiqlamagunça topçan band qilinmagan. Arizasiz kelganlarga böş topçan kafolatlanmaydi.",
+    failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
     priceTitle: "Narxi",
-    topchan: `Piknik zonasidagi topchan (${topchanPricing.capacity} kishigacha)`,
+    topchan: `Piknik zonasidagi topçan (${topchanPricing.capacity} kişigaça)`,
     allWeek: "butun hafta",
-    extrasTitle: "Dam olishga qo'shish",
-    poolTitle: "Basseynga kirish",
+    extrasTitle: "Dam olişga qöşiş",
+    poolTitle: "Basseynga kiriş",
     poolAdults: "Kattalar va 15+ bolalar",
-    poolKids: "5–15 yoshli bolalar",
-    towels: "Sochiqlar",
-    total: "Taxminiy to'lov",
-    freeNote: `Topchan — piknik zonasidagi kurpachali soyabonli maydoncha, yonida mangal va qozon; bu basseyn yonidagi bungalo EMAS, ular basseyn sahifasida alohida bron qilinadi. Topchan kishi boshiga emas, butun topchan uchun to'lanadi: bittasiga ${topchanPricing.capacity} kishigacha sig'adi. O'z mahsulotlaringiz va mangalingizni olib kelish mumkin. Har kuni ${topchanPricing.hours} ishlaymiz.`,
-    parkingNote: "Topchan mehmonlari uchun avtoturargoh bepul, lekin joy kafolatlanmaydi — bo'sh joy bo'lsa taqdim etiladi.",
+    poolKids: "5–15 yoşli bolalar",
+    towels: "Soçiqlar",
+    total: "Taxminiy tölov",
+    freeNote: `Topçan — piknik zonasidagi kurpaçali soyabonli maydonça, yonida mangal va qozon; bu basseyn yonidagi bungalo EMAS, ular basseyn sahifasida alohida bron qilinadi. Topçan kişi boşiga emas, butun topçan uçun tölanadi: bittasiga ${topchanPricing.capacity} kişigaça siğadi. Öz mahsulotlaringiz va mangalingizni olib keliş mumkin. Har kuni ${topchanPricing.hours} işlaymiz.`,
+    parkingNote: "Topçan mehmonlari uçun avtoturargoh bepul, lekin joy kafolatlanmaydi — böş joy bölsa taqdim etiladi.",
   },
   en: {
     eyebrow: `Topchan in the picnic zone · ${topchanPricing.hours}`,
@@ -164,7 +165,7 @@ async function formAction(_prev: State, formData: FormData): Promise<State> {
 }
 
 const field =
-  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15";
+  "w-full min-h-14 rounded-xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)]/80 focus:border-[var(--glow)] focus:ring-2 focus:ring-[var(--glow)]/15";
 const labelCls =
   "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]";
 
@@ -229,7 +230,7 @@ export function TopchanRequestForm({
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">{t.successText}</p>
         <a
           href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-strong)]"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-ink)]"
         >
           <Icon name="phone" className="h-4 w-4" />
           {contacts.phone}
@@ -240,7 +241,7 @@ export function TopchanRequestForm({
 
   return (
     <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-6 shadow-[var(--shadow-card)] sm:p-9">
-      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-strong)]">{clock(t.eyebrow)}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]">{clock(t.eyebrow)}</p>
       <h3 className="mt-3 font-serif text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">{t.title}</h3>
       <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted)] sm:text-base sm:leading-7">{t.lead}</p>
 
@@ -259,7 +260,7 @@ export function TopchanRequestForm({
             <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--muted)]">
               {text(priceLabels.weekdaysLabel, locale)}
             </span>
-            <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--accent-strong)]">
+            <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--accent-ink)]">
               {text(priceLabels.weekendLabel, locale)}
             </span>
 
@@ -286,7 +287,7 @@ export function TopchanRequestForm({
                       <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]`}>
                         {money(rate.weekday)}
                       </span>
-                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--accent-strong)]`}>
+                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--accent-ink)]`}>
                         {money(rate.weekend)}
                       </span>
                     </>
@@ -318,7 +319,7 @@ export function TopchanRequestForm({
                       <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]`}>
                         {money(item.weekday)}
                       </span>
-                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--accent-strong)]`}>
+                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--accent-ink)]`}>
                         {money(item.weekend)}
                       </span>
                     </>
@@ -331,11 +332,11 @@ export function TopchanRequestForm({
         </div>
       </div>
 
-      <p className="mt-4 rounded-2xl border border-[color:var(--sun)]/45 bg-[var(--sun)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
+      <p className="mt-4 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
         <strong>{clock(t.parkingNote)}</strong>
       </p>
 
-      <form action={action} className="mt-7 space-y-4">
+      <form onSubmit={submitKeepingFields(action)} className="mt-7 space-y-4">
         <input type="hidden" name="locale" value={locale} />
         <PageContextFields />
         {/* Honeypot — invisible to humans, filled only by bots */}
@@ -359,7 +360,7 @@ export function TopchanRequestForm({
           <label className="block">
             <span className={labelCls}>{t.guests}</span>
             <CountInput name="guests" min={1} max={240} value={guests} onValue={setGuests} className={field} />
-            <span className="mt-1.5 block text-xs font-semibold text-[var(--accent-strong)]">
+            <span className="mt-1.5 block text-xs font-semibold text-[var(--accent-ink)]">
               {t.guestsHint(topchans)}
             </span>
           </label>

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { mapPoints } from "@/content/partners-map";
 import { INDUSTRY_SCENES } from "@/content/partners-industry-scenes";
 import { ZONES } from "@/content/partners-zones";
-import { EARLY_PRICE, STAY_POINTS, fmtSum, industryByKey, rateForPoint } from "@/content/partners-offer";
+import { BRAND_MIX, EARLY_PRICE, STAY_POINTS, fmtSum, industryByKey, rateForPoint } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 import { seasonBg, seasonColor, seasonLabel } from "./ZoneMap";
 
@@ -170,6 +170,15 @@ export function PointDialog() {
                       ? "Концепцию предлагает ваша команда. Вместе впишем её в интерьер так, чтобы гостю было уютно, а бренд выглядел уместно."
                       : "Концепцию предлагает ваша команда, а мы поможем вписать её в пространство курорта."}
                   </p>
+                  <div className="mt-4 rounded-2xl border border-[var(--line)] bg-white p-4">
+                    <h4 className="font-bold">Кто может быть рядом</h4>
+                    <ul className="mt-2 space-y-1 text-sm leading-6">
+                      {zone.mix.map((m) => (
+                        <li key={m.place}><b>{m.place}</b> — {m.brand}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{BRAND_MIX.short} {BRAND_MIX.price}</p>
+                  </div>
                   <div className="mt-4 rounded-2xl bg-[#e0ebe1] p-4">
                     <h4 className="font-bold">В кадре у гостей</h4>
                     <p className="mt-1 text-sm leading-6 text-[var(--ink)]/85">{zone.frame}</p>
@@ -181,12 +190,13 @@ export function PointDialog() {
                 <div className="mt-4 rounded-2xl bg-[var(--surface-warm)] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="font-bold">{isStay ? "Весь блок проживания" : "Размещение"}</h4>
-                    <span className="rounded-full bg-[var(--sun)] px-3 py-1 text-xs font-bold text-[var(--on-accent)]">первым партнёрам {EARLY_PRICE.badge}</span>
+                    {rate.planned && <span className="rounded-full bg-[var(--sun)] px-3 py-1 text-xs font-bold text-[var(--on-accent)]">первым партнёрам {EARLY_PRICE.badge}</span>}
                   </div>
                   <p className="mt-1 text-sm text-[var(--ink)]/80">{rate.stock}</p>
                   <p className="mt-3 font-serif text-3xl font-bold leading-none">{fmtSum(rate.monthly)}</p>
                   <p className="mt-1 text-sm">за {rate.unit === "блок" ? "блок" : rate.unit === "лок." ? "локацию" : "единицу"} в месяц · от {rate.months} мес.</p>
-                  <p className="mt-2 text-sm text-[var(--muted)]">Плановая ставка по мере развития курорта — {fmtSum(rate.planned)}.</p>
+                  {rate.planned && <p className="mt-2 text-sm text-[var(--muted)]">Плановая ставка по мере развития курорта — {fmtSum(rate.planned)}.</p>}
+                  {!rate.planned && <p className="mt-2 text-sm font-semibold">{fmtSum(rate.total)} за {rate.months} мес.</p>}
                   <p className="mt-3 border-t border-[var(--line)] pt-3 text-xs leading-5 text-[var(--muted)]">
                     {EARLY_PRICE.terms} Без НДС, монтажа и печати.{isStay && " В блок входят глэмпинги, шале и юрты."}
                   </p>

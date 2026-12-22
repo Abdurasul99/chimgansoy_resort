@@ -67,6 +67,7 @@ export type PmsResult<T> = { ok: true; data: T } | { ok: false; error: string; s
 export const ROOM_TYPE_NAMES: Record<string, string> = {
   "5075760": "Глэмпинг A-frame",
   "5075761": "Шале",
+  "5085311": "Юрта",
   "5075762": "Топчан",
   "5076232": "Бассейн",
   "5075692": "Бассейн",

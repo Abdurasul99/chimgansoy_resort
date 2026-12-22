@@ -84,7 +84,7 @@ export function StoreOffline() {
     <div className="rounded-2xl border border-[color:var(--line)] bg-[var(--paper)] p-6">
       <p className="text-sm font-semibold text-[var(--ink)]">Архив заявок недоступен</p>
       <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-        Не задана переменная <code>BLOB_READ_WRITE_TOKEN</code> либо хранилище не отвечает. Заявки
+        Не задана переменная <code>BLOB_DIR</code> либо хранилище не отвечает. Заявки
         при этом продолжают приходить в Telegram и на почту — теряется только этот журнал.
       </p>
     </div>

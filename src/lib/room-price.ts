@@ -24,6 +24,7 @@ import { checkAvailability } from "@/lib/exely";
 const SLUG_BY_EXELY_NAME: Record<string, string> = {
   "Глэмпинг A-frame": "glamping",
   Шале: "cottage",
+  Юрта: "yurt",
 };
 
 /** Days ahead to probe. Spread so a booked-out fortnight cannot hide the rate. */
@@ -111,7 +112,7 @@ function group(n: number): string {
 export function priceChip(price: number | undefined, locale: string): string | null {
   if (!price || price <= 0) return null;
   const n = group(price);
-  if (locale === "uz") return `${n} so'mdan / kecha`;
+  if (locale === "uz") return `${n} sömdan / keça`;
   if (locale === "en") return `from ${n} UZS / night`;
   return `от ${n} сум / ночь`;
 }

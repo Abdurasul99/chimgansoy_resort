@@ -36,7 +36,7 @@ describe("топчаны закрыты", () => {
     }
     // «Из поля видимости» (оператор, 12.10.2026): ответ о топчане молчит совсем.
     for (const locale of ["ru", "uz", "en"] as const) {
-      expect(day.answer[locale], locale).not.toMatch(/топчан|topchan|пикник|piknik|picnic/i);
+      expect(day.answer[locale], locale).not.toMatch(/топчан|top(?:ch|ç)an|пикник|piknik|picnic/i);
       expect(day.answer[locale], locale).not.toMatch(/ {2}/);
     }
   });

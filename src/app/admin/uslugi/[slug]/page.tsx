@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AdminHeading } from "../../AdminShell";
 import { FormBuilder } from "./FormBuilder";
 import { readForEditWithRev } from "@/lib/site-overrides";
+import { blobStoreConfigured } from "@/lib/blob-store";
 
 /**
  * Форма заявки для услуги, созданной оператором.
@@ -17,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const service = data.customServices.find((c) => c.slug === slug);
   if (!service) notFound();
 
-  const storeReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
+  const storeReady = blobStoreConfigured();
 
   return (
     <>

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
 import "../globals.css";
+import "../fonts.css";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { authConfigured, getSession, homeFor, roleCanOpen, ROLE_LABEL } from "@/lib/admin-auth";
 import { LoginForm } from "./LoginForm";
 import { AdminNav } from "./AdminNav";
 import { signOut } from "./actions";
+import { SANS_CLASS, SANS_PRELOAD, preloadFonts } from "@/lib/site-fonts";
 
 /**
  * The operator's panel lives outside the public site in every sense.
@@ -34,12 +35,6 @@ import { signOut } from "./actions";
  * in robots.ts.
  */
 
-const sans = Manrope({
-  variable: "--font-sans",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "Панель управления · CHIMGAN DARBAZA",
   // Belt and braces with robots.ts: a Disallow keeps a crawler from fetching
@@ -54,6 +49,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Только Manrope: заголовки панели — Georgia, Cormorant ей не нужен (src/app/fonts.css).
+  preloadFonts(SANS_PRELOAD);
   const session = await getSession();
   const signedIn = session !== null;
   /*
@@ -65,7 +62,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const allowed = session ? roleCanOpen(session.role, path || "/admin") : false;
 
   return (
-    <html lang="ru" className={sans.variable}>
+    <html lang="ru" className={SANS_CLASS}>
       <body className="admin-root min-h-screen bg-[var(--surface)] font-sans text-[var(--ink)] antialiased">
         {!session ? (
           <main className="flex min-h-screen items-center justify-center px-5 py-16">

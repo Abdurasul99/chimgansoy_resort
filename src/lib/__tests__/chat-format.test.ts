@@ -86,7 +86,7 @@ describe("languageDirective", () => {
   });
 
   it("falls back to the UI locale when the message has no letters", () => {
-    expect(languageDirective("20.08 — 2 👍", "uz")).toMatch(/O'ZBEK/);
+    expect(languageDirective("20.08 — 2 👍", "uz")).toMatch(/ÖZBEK/);
     expect(languageDirective("???", "en")).toMatch(/ENGLISH/);
     expect(languageDirective("", "ru")).toMatch(/РУССКИЙ/);
   });

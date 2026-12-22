@@ -16,13 +16,13 @@ type BookingDrawerProps = {
 /** Движок Exely — второй путь: оформить самому, с оплатой на месте. */
 const ENGINE_CTA: Record<string, string> = {
   ru: "Онлайн-бронирование",
-  uz: "Onlayn bron qilish",
+  uz: "Onlayn bron qiliş",
   en: "Book online",
 };
 
 const ONE_CLICK: Record<string, string> = {
   ru: "Забронировать в один клик",
-  uz: "Bir bosishda bron qilish",
+  uz: "Bir bosişda bron qiliş",
   en: "Book in one click",
 };
 
@@ -37,7 +37,7 @@ export function BookingDrawer({ locale, roomTitle, roomSlug, priceFrom }: Bookin
     locale === "ru"
       ? `Завтрак включён, ${stayRules.breakfast}`
       : locale === "uz"
-        ? `Nonushta kiritilgan, ${stayRules.breakfast}`
+        ? `Nonuşta kiritilgan, ${stayRules.breakfast}`
         : `Breakfast included, ${stayRules.breakfast}`,
     locale === "ru" ? "Подбор подходящих дат" : locale === "uz" ? "Mos sanalarni tanlaymiz" : "We help pick the dates",
   ];
@@ -70,14 +70,14 @@ export function BookingDrawer({ locale, roomTitle, roomSlug, priceFrom }: Bookin
 
   return (
     <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--paper)] p-6 shadow-[var(--shadow-card)]">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-strong)]">CHIMGAN DARBAZA</p>
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
       <h3 className="mt-2 font-serif text-2xl font-semibold text-[var(--ink)]">{roomTitle}</h3>
 
       {/* The price, as the second thing read after the room's name.
           It sat here as small muted text under the title — the same weight as a
           caption, on the panel where a guest decides. A rate is not a footnote
           to the room's name; on this card it is the question being answered. */}
-      <div className="mt-4 rounded-2xl bg-[var(--sun)]/12 px-4 py-3">
+      <div className="mt-4 rounded-2xl bg-[var(--glow)]/12 px-4 py-3">
         <p className="font-serif text-2xl font-bold leading-tight tabular-nums text-[var(--ink)] sm:text-[1.75rem]">
           {amount}
         </p>

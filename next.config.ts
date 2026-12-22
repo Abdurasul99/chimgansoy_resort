@@ -51,7 +51,11 @@ const nextConfig: NextConfig = {
       destination: "/:locale/adminpartners",
       permanent: false,
     };
-    return [...restaurant, ...partners, partnersAdmin];
+    // Зимний экран /novyi-god (27.11–02.12.2026) снят по просьбе владельца:
+    // после редизайна «Ночь в горах» он ничем не отличался от сайта. Старые
+    // ссылки ведут на главную.
+    const winterScreen = { source: "/:locale(ru|uz|en)/novyi-god", destination: "/:locale", permanent: false };
+    return [...restaurant, ...partners, partnersAdmin, winterScreen];
   },
 
   // Long-lived browser cache for hashed static assets — they're content-addressed
@@ -88,6 +92,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/_next/static/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Шрифты сайта (src/app/fonts.css). Имя файла не меняется — новые
+        // файлы кладутся в новую папку (/fonts/v2/), поэтому immutable.
+        source: "/fonts/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
