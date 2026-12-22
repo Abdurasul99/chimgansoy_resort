@@ -87,6 +87,9 @@ const TOKEN = (raw: string | null): string =>
 
 /** Знакомые сочетания «источник|канал|кампания» целиком. */
 const KNOWN_TRIPLETS: Record<string, string> = {
+  // С 22.12.2026 канал визитки — social: «bio» Google Аналитика не знает и
+  // складывала эти визиты в «Unassigned». Старая метка живёт в сохранённых ссылках.
+  "vizitka|social|instagram": "визитка из шапки Instagram",
   "vizitka|bio|instagram": "визитка из шапки Instagram",
   "vizitka|bio|telegram": "визитка из шапки Telegram",
 };
@@ -102,6 +105,7 @@ const NAMES: Record<string, string> = {
   booking: "Booking.com",
   qr: "QR-код",
   bio: "шапка профиля",
+  social: "соцсети",
   stories: "сторис",
   story: "сторис",
   post: "пост",
