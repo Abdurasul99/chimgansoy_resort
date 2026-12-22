@@ -36,4 +36,12 @@ describe("страница журнала на отдельном хостинг
       expect(read(f)).not.toMatch(/PASSWORD=|AUTH_SECRET|DATABASE_URL|Bearer [A-Za-z0-9]/);
     }
   });
+
+  it("длинное имя гостя не растягивает карточки за экран (22.12.2026)", () => {
+    const css = read("style.css");
+    for (const cls of ["chats", "log"]) {
+      expect(css).toMatch(new RegExp(`\\.${cls} \\{[^}]*grid-template-columns: minmax\\(0, 1fr\\)`));
+    }
+    expect(css).toMatch(/\.card-name \{[^}]*overflow-wrap: anywhere/);
+  });
 });
