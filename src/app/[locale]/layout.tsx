@@ -16,6 +16,7 @@ import { HideOnBron } from "@/components/ui/HideOnBron";
 import { HideOnPartners, PartnersHeader } from "@/components/layout/PartnersChrome";
 import { restaurantListed } from "@/lib/restaurant/live";
 import { restaurantCopy } from "@/content/restaurant";
+import { poolClosure } from "@/content/pool-closure";
 import { lazyBackgroundsScript } from "@/lib/lazy-backgrounds";
 import { winterPaletteScript } from "@/lib/winter-palette";
 import { dictionaries } from "@/content/translations";
@@ -100,6 +101,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   const schemaJson = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
+    // Один и тот же курорт на всех страницах и языках — на него ссылаются домики.
+    "@id": `${originForLocale(locale)}/#resort`,
     name: "CHIMGAN DARBAZA Resort",
     url: localizedUrl(locale, "/"),
     telephone: "+998701760011",
@@ -137,7 +140,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     checkinTime: "15:00",
     checkoutTime: "12:00",
     amenityFeature: [
-      { "@type": "LocationFeatureSpecification", name: "Swimming pool", value: true },
+      ...(poolClosure.closed ? [] : [{ "@type": "LocationFeatureSpecification", name: "Swimming pool", value: true }]),
       { "@type": "LocationFeatureSpecification", name: "Free WiFi", value: true },
       { "@type": "LocationFeatureSpecification", name: "Air conditioning", value: true },
       { "@type": "LocationFeatureSpecification", name: "Free parking", value: true },

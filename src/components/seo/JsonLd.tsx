@@ -1,6 +1,6 @@
 import { faqItems } from "@/content/faq";
 import type { Locale } from "@/i18n/config";
-import { localizedUrl } from "@/i18n/domains";
+import { localizedUrl, originForLocale } from "@/i18n/domains";
 import { text } from "@/lib/localize";
 
 /**
@@ -48,6 +48,36 @@ export function BreadcrumbJsonLd({ locale, items }: { locale: Locale; items: Cru
       name: c.name,
       item: localizedUrl(locale, c.path),
     })),
+  };
+  return <Script data={data} />;
+}
+
+/** HotelRoom — страница домика: что это, сколько гостей, фото, чей он. */
+export function RoomJsonLd({
+  locale,
+  name,
+  description,
+  path,
+  image,
+  occupancy,
+}: {
+  locale: Locale;
+  name: string;
+  description: string;
+  path: string;
+  image: string;
+  occupancy: { base: number; max: number };
+}) {
+  const origin = originForLocale(locale);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "HotelRoom",
+    name,
+    description,
+    url: localizedUrl(locale, path),
+    image: new URL(image, origin).toString(),
+    occupancy: { "@type": "QuantitativeValue", value: occupancy.base, maxValue: occupancy.max },
+    containedInPlace: { "@id": `${origin}/#resort` },
   };
   return <Script data={data} />;
 }

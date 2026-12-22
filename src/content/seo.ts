@@ -15,11 +15,12 @@ const pool = !poolClosure.closed;
  */
 export const pageSeo = {
   home: {
-    // Exely SEO recommendation: brand + city + "official website".
+    // Бренд + что это + где + «официальный сайт» (22.12.2026). Было «…, Ташкент —
+    // официальный сайт»: по «шале Чимган», «глэмпинг Чимган» заголовок не работал.
     title: {
-      ru: "CHIMGAN DARBAZA, Ташкент — официальный сайт",
-      uz: "CHIMGAN DARBAZA, Toşkent — rasmiy sayt",
-      en: "CHIMGAN DARBAZA, Tashkent — Official website",
+      ru: "CHIMGAN DARBAZA — шале и глэмпинг в Чимгане, официальный сайт",
+      uz: "CHIMGAN DARBAZA — Çimyonda şale va glemping, rasmiy sayt",
+      en: "CHIMGAN DARBAZA — chalets & glamping in Chimgan, official site",
     },
     description: {
       ru: `Шале и A-frame глэмпинг на высоте 1700 м в 45 минутах от Ташкента: ${pool ? "бассейн" : "завтрак"} включён в проживание, кухня на территории, панорама Чимгана с террасы.`,
@@ -65,9 +66,9 @@ export const pageSeo = {
   },
   place: {
     title: {
-      ru: "Места рядом: горы и маршруты",
-      uz: "Yaqindagi joylar: toğlar va marşrutlar",
-      en: "Nearby: mountains, trails, cable cars",
+      ru: "Что посмотреть в Чимгане: горы и маршруты",
+      uz: "Çimyonda nimalarni köriş mumkin: toğlar va marşrutlar",
+      en: "Things to do in Chimgan: trails and cable cars",
     },
     description: {
       ru: "Горные маршруты, прогулки, канатные дороги и впечатления рядом с курортом в Чимгане.",

@@ -15,6 +15,29 @@ declare global {
  */
 const YM_ID = process.env.NEXT_PUBLIC_YANDEX_METRICA_ID;
 
+let lastPath: string | null = null;
+
+/**
+ * Переход внутри сайта — просмотр страницы для Метрики.
+ *
+ * Next меняет страницу без перезагрузки. GA4 такие переходы ловит сам, Метрика —
+ * нет: init считает только первую страницу визита (замер 22.12.2026), поэтому
+ * глубина просмотра была занижена, а отказы завышены. Первый вызов после
+ * загрузки ничего не шлёт — эту страницу уже посчитал init.
+ *
+ * lastPath — на уровне модуля, не в ref: смена языка пересоздаёт layout.
+ */
+export function trackPageChange(path: string) {
+  if (typeof window === "undefined" || path === lastPath) return;
+  const from = lastPath;
+  lastPath = path;
+  if (from === null || !YM_ID || typeof window.ym !== "function") return;
+  window.ym(Number(YM_ID), "hit", window.location.href, {
+    referer: window.location.origin + from,
+    title: document.title,
+  });
+}
+
 /**
  * One funnel event, sent to every analytics tool that is switched on.
  *

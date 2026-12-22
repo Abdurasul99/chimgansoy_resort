@@ -22,6 +22,8 @@ import { cabinOccupancy, extraGuestPricing, lateCheckOutNote, stayRules, tourist
 import { dictionaries } from "@/content/translations";
 import { getLocaleParam, getRoom } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
+import { BreadcrumbJsonLd, RoomJsonLd } from "@/components/seo/JsonLd";
+import { mainNavigation } from "@/content/navigation";
 import { list, text } from "@/lib/localize";
 import { clock } from "@/components/ui/Clock";
 import { imageStyle } from "@/lib/images";
@@ -125,6 +127,25 @@ function roomOr404(slug: string) {
   return room;
 }
 
+/** Заголовки для поиска: что ищут («глэмпинг Чимган»), а не одно название. Бренд допишет layout. */
+const SEO_TITLE: Record<string, Record<"ru" | "uz" | "en", string>> = {
+  glamping: {
+    ru: "Глэмпинг A-frame в Чимгане: цены и бронь",
+    uz: "Çimyonda A-frame glemping: narxlar va bron",
+    en: "A-frame glamping in Chimgan: rates and booking",
+  },
+  cottage: {
+    ru: "Шале в Чимгане: две спальни и кухня",
+    uz: "Çimyonda şale: ikki yotoqxona va oşxona",
+    en: "Chalet in Chimgan: two bedrooms and a kitchen",
+  },
+  yurt: {
+    ru: "Юрта в Чимгане с террасой и видом на закат",
+    uz: "Çimyonda terrasali yurta, quyoş botişi manzarasi",
+    en: "Yurt in Chimgan with a terrace and sunset view",
+  },
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocaleParam(params);
@@ -133,7 +154,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const meta = buildMetadata(
     locale,
     {
-      title: {
+      title: SEO_TITLE[room.slug] ?? {
         ru: `${text(room.title, "ru")} CHIMGAN DARBAZA`,
         uz: `${text(room.title, "uz")} CHIMGAN DARBAZA`,
         en: `${text(room.title, "en")} at CHIMGAN DARBAZA`,
@@ -224,6 +245,24 @@ export default async function RoomDetailPage({ params }: PageProps) {
 
   return (
     <>
+      <BreadcrumbJsonLd
+        locale={locale}
+        items={[
+          { name: text(mainNavigation[0].label, locale), path: "/" },
+          { name: dict.pages.rooms.title, path: "/nomera" },
+          { name: text(room.title, locale), path: `/nomera/${room.slug}` },
+        ]}
+      />
+      {occ && (
+        <RoomJsonLd
+          locale={locale}
+          name={text(room.title, locale)}
+          description={text(room.shortDescription, locale)}
+          path={`/nomera/${room.slug}`}
+          image={resortImages[room.image].localSrc}
+          occupancy={occ}
+        />
+      )}
       {/* ── Cinematic full-viewport hero ──────────────── */}
       {/* Shorter on the pool page: its request form sits in the next section
           and an 80vh hero pushed the form a full screen below the fold, so a

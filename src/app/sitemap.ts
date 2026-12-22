@@ -59,7 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [...staticPaths, ...restaurantPaths, ...roomPaths, ...servicePaths, ...legalPaths].flatMap((path) =>
     locales.map((locale) => ({
       url: localizedUrl(locale, path),
-      lastModified: new Date(),
+      // lastModified нет намеренно: «сегодня» на всех адресах при каждом запросе —
+      // неправда, и поисковики перестают верить этому полю.
       changeFrequency: path === "/" ? "weekly" : "monthly",
       priority: path === "/" ? 1 : 0.7,
       alternates: {
