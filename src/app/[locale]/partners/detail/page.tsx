@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { OfferState } from "@/components/partners/OfferState";
 
+import { EARLY_PRICE } from "@/content/partners-offer";
 import { ZoneMap } from "@/components/partners/ZoneMap";
 import { PointDialog } from "@/components/partners/PointDialog";
 import { RateSelector } from "@/components/partners/RateSelector";
@@ -63,7 +64,7 @@ export default async function PartnersDetail({ params }: PageProps) {
 
         <section id="map" className={`${wrap} scroll-mt-36 py-12 sm:py-16`}>
           <h1 className={h2}>Доступные зоны размещения</h1>
-          <p className={lead}>Выберите локацию на карте. В карточке видно, где проходит гость, какой ракурс попадает в его фото и видео и сколько стоит размещение.</p>
+          <p className={lead}>Выберите локацию на карте. В карточке — что здесь делает гость, какие есть направления для бренда, как зона выглядит в кадре и сколько стоит размещение.</p>
           <div className="mt-8">
 
             <ZoneMap />
@@ -74,8 +75,13 @@ export default async function PartnersDetail({ params }: PageProps) {
           <div className={wrap}>
             <h2 className={h2}>Форматы и цены</h2>
             <p className={lead}>Начните с одной зоны, соберите несколько или обсудите размещение по всему курорту.</p>
-            <aside className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-[#a9d5e4] bg-[#e7f4f8] p-5 text-[#1f2a33] sm:p-6" aria-label="Бонусный сезон">
-              <strong className="font-serif text-3xl">Зима 2027</strong>
+            <aside className="mt-6 rounded-2xl border border-[var(--sun)] bg-[var(--sun)]/12 p-5 sm:p-6" aria-label={EARLY_PRICE.title}>
+              <p className="flex flex-wrap items-center gap-3 font-serif text-3xl font-bold">{EARLY_PRICE.title} <span className="rounded-full bg-[var(--sun)] px-3 py-1 font-sans text-sm font-bold text-[var(--on-accent)]">{EARLY_PRICE.badge}</span></p>
+              <p className="mt-2 max-w-3xl font-semibold leading-7">{EARLY_PRICE.text}</p>
+              <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--ink)]/80">{EARLY_PRICE.terms}</p>
+            </aside>
+            <aside className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-[#a9d5e4] bg-[#e7f4f8] p-5 text-[#1f2a33] sm:p-6" aria-label="Бонусный сезон">
+              <strong className="font-serif text-3xl">Зима 2028</strong>
               <p className="font-semibold">Бонусный сезон для партнёров</p>
             </aside>
             <div className="mt-8">

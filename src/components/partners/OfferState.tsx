@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { RATES, industryByKey, type IndustryKey, type RateId } from "@/content/partners-offer";
+import { mapPoints } from "@/content/partners-map";
 import { trackEvent } from "@/lib/analytics";
 
 /**
@@ -47,6 +48,9 @@ export function OfferState({ children }: { children: React.ReactNode }) {
     const k = industryByKey(new URLSearchParams(window.location.search).get("industry"))?.key ?? null;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (k) setIndustryState(k);
+    // ?zone=gates — ссылка с карточки зоны на лендинге сразу открывает её карточку.
+    const zone = new URLSearchParams(window.location.search).get("zone");
+    if (zone && mapPoints.some((p) => p.id === zone)) setOpenPointState(zone);
   }, []);
 
   const setIndustry = useCallback((k: IndustryKey | null) => {

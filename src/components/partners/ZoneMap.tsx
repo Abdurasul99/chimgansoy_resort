@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { mapPoints, type MapPoint, type MapSeason } from "@/content/partners-map";
 import { SEASON_STYLE, industryByKey } from "@/content/partners-offer";
+import { ZONES } from "@/content/partners-zones";
 import { useOffer } from "./OfferState";
 
 /**
@@ -166,6 +167,7 @@ export function ZoneMap() {
             {isPick(p) && <span className="mt-1 inline-block rounded-full bg-[var(--sun)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--on-accent)]">Подходит</span>}
             <span className="mt-0.5 block font-semibold leading-snug text-[var(--ink)]">{p.name}</span>
             {p.subtitle && <span className="block text-xs text-[var(--muted)]">{p.subtitle}</span>}
+            <span className="mt-1 block text-xs leading-5 text-[var(--muted)]">{ZONES[p.id].headline}</span>
           </button>
         ))}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { PARTNER_CONTACTS, RATES, RATES_TOTAL, fmtSum, industryByKey, selectedRateTotals } from "@/content/partners-offer";
+import { EARLY_PRICE, PARTNER_CONTACTS, RATES, RATES_TOTAL, fmtSum, industryByKey, selectedRateTotals } from "@/content/partners-offer";
 import { useOffer } from "./OfferState";
 
 /**
@@ -9,9 +9,9 @@ import { useOffer } from "./OfferState";
  * на карту и внизу видит итог и кнопку «Передать менеджеру».
  */
 const MODES = [
-  { key: "one", title: "Одна зона", text: "Выберите носители под конкретную задачу. Для зон с поштучной ставкой обсудим нужное количество." },
-  { key: "many", title: "Несколько зон", text: "Отметьте нужные строки и добавляйте локации по мере необходимости. Эксклюзив обсуждается для выбранных зон." },
-  { key: "all", title: "Весь курорт", text: "Все 13 локаций. Для полного набора предложим пакетную цену — состав и условия согласуем вместе." },
+  { key: "one", title: "Одна зона", text: "Выберите носители под конкретную задачу. Условия для одной зоны вне пакета обсудим отдельно." },
+  { key: "many", title: "Несколько зон", text: "Соберите пакет из зон, которые подходят вашей аудитории. Возможен эксклюзив в выбранных зонах." },
+  { key: "all", title: "Весь курорт", text: "Все 13 локаций и присутствие бренда на всём пути гостя. Состав и условия согласуем вместе." },
 ] as const;
 
 export function RateSelector() {
@@ -19,15 +19,15 @@ export function RateSelector() {
   const ind = industryByKey(industry);
   const pickPoints = ind ? ind.picks.map((p) => p.point) : [];
 
-  const { chosen, zones, monthly, total } = selectedRateTotals(selected);
+  const { chosen, zones, monthly, total, saving } = selectedRateTotals(selected);
   const message = [
     "Здравствуйте! Хочу обсудить размещение бренда на CHIMGAN DARBAZA.",
     `Выбрано локаций: ${zones}.`,
     ...chosen.map(rate => `${rate.name}: ${fmtSum(rate.total)} за ${rate.months} мес.`),
     `Итого в месяц: ${fmtSum(monthly)}.`,
     `За минимальные сроки: ${fmtSum(total)}.`,
-    "Без НДС, монтажа и печати.",
-    mode === "all" && "Пакетная цена по согласованию.",
+    `${EARLY_PRICE.title}, ${EARLY_PRICE.badge}. Без НДС, монтажа и печати.`,
+    "Итоговую стоимость пакета согласуем на переговорах.",
   ].filter(Boolean).join("\n");
   const telegramRequest = `${PARTNER_CONTACTS.telegram}?text=${encodeURIComponent(message)}`;
 
@@ -62,7 +62,7 @@ export function RateSelector() {
 
       <div id="rates" className="mt-8 scroll-mt-40">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-serif text-3xl font-bold">Ставки по зонам</h3>
+          <h3 className="flex flex-wrap items-center gap-3 font-serif text-3xl font-bold">Ставки по зонам <span className="rounded-full bg-[var(--sun)] px-3 py-1 font-sans text-xs font-bold text-[var(--on-accent)]">первым партнёрам {EARLY_PRICE.badge}</span></h3>
           <p className="text-sm text-[var(--muted)]">Без НДС, монтажа и печати. Итог — на весь инвентарь за минимальный срок.</p>
         </div>
         <p className="mt-1 text-sm text-[var(--muted)]">
@@ -118,7 +118,7 @@ export function RateSelector() {
           })}
         </ul>
         <p className="mt-3 text-sm text-[var(--muted)]">
-          Стоимость всех строк по отдельности — <b className="text-[var(--ink)]">{fmtSum(RATES_TOTAL)}</b>. Пакетная цена согласовывается отдельно.
+          Все зоны вместе — <b className="text-[var(--ink)]">{fmtSum(RATES_TOTAL)}</b> за минимальные сроки. {EARLY_PRICE.terms}
         </p>
       </div>
 
@@ -128,6 +128,7 @@ export function RateSelector() {
             <p className="font-bold">Выбрано локаций · {zones}</p>
             <p className="text-sm">{fmtSum(monthly)} в месяц</p>
             <p className="text-sm font-bold">{fmtSum(total)} за минимальные сроки</p>
+            {saving > 0 && <p className="mt-1 text-sm">Выгода первого партнёра — {fmtSum(saving)} к плановым ставкам</p>}
           </div>
           <a href={telegramRequest} target="_blank" rel="noopener noreferrer" aria-disabled={chosen.length === 0} onClick={(event) => {
             if (chosen.length === 0) event.preventDefault();
@@ -135,7 +136,7 @@ export function RateSelector() {
             Отправить заявку в Telegram
           </a>
         </div>
-        <p className="mt-2 text-xs text-[var(--muted)]">Без НДС, монтажа и печати. Для каждой строки учтён её минимальный срок.{mode === "all" && " Пакетная цена согласовывается отдельно."}</p>
+        <p className="mt-2 text-xs text-[var(--muted)]">Без НДС, монтажа и печати. Для каждой строки учтён её минимальный срок. {EARLY_PRICE.terms}</p>
       </div>
 
     </div>

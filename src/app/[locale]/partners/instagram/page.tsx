@@ -1,21 +1,13 @@
 import Link from "next/link";
 import { CreativeOpportunities } from "@/components/partners/CreativeOpportunities";
-import { instagramSnapshot, novemberReels } from "@/content/partners-instagram";
-import { GuestJourney } from "@/components/partners/GuestJourney";
+import { InstagramGrowth } from "@/components/partners/InstagramGrowth";
+import { ReelsReport } from "@/components/partners/ReelsReport";
+import { instagramSnapshot } from "@/content/partners-instagram";
 import { ResortGallery } from "@/components/partners/ResortGallery";
 
 export const metadata = { title: "Instagram курорта — отчёт для партнёров", robots: { index: false } };
 
-const examples = [
-  { title: "Сентябрьское предложение 2+1", views: 208462, shares: 9798, saves: 3282 },
-  { title: "Обзор глэмпинга A-frame", views: 123504, shares: 3876, saves: 1131 },
-  { title: "Октябрьское предложение 2+1", views: 106468, shares: 3197, saves: 935 },
-  { title: "Спуск на тюбинге", views: 97366, shares: 4561, saves: 614 },
-  { title: "Романтический отдых", views: 90936, shares: 3887, saves: 825 },
-];
-
 const number = new Intl.NumberFormat("ru-RU");
-const shortNumber = new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 });
 
 export default function InstagramReport() {
   return (
@@ -23,13 +15,13 @@ export default function InstagramReport() {
       <div className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
         <Link href="/ru/#audience" className="font-semibold underline">← Аудитория курорта</Link>
         <header className="mt-8 rounded-3xl bg-[#1f2a33] p-6 text-white sm:p-10">
-          <p className="text-sm font-semibold text-[var(--sun)]">Instagram Insights · последние 90 дней на {instagramSnapshot.date}</p>
+          <p className="text-sm font-semibold text-[var(--sun)]">Instagram Insights · 90 дней: {instagramSnapshot.period}</p>
           <h1 className="mt-3 max-w-4xl font-serif text-4xl font-bold sm:text-6xl">Какие сюжеты привлекают внимание к Чимгану</h1>
           <dl className="mt-8 grid gap-5 sm:grid-cols-3">
             {[
-              [instagramSnapshot.views, "просмотров контента", "1 130 983 зрителя по данным Insights"],
-              [instagramSnapshot.interactions, "взаимодействие с контентом", "270 060 вовлечённых аккаунтов"],
-              ["7 391", "нажатие на внешнюю ссылку", "171 071 действие в профиле, из них 163 680 посещений и 7 391 нажатие"],
+              [instagramSnapshot.views, "просмотров контента", `${instagramSnapshot.viewers} зритель по данным Insights`],
+              [instagramSnapshot.interactions, "взаимодействий с контентом", `${instagramSnapshot.engaged} вовлечённых аккаунтов`],
+              [instagramSnapshot.profileVisits, "посещений профиля", `${instagramSnapshot.linkClicks} нажатий на внешние ссылки · ${instagramSnapshot.followers} подписчиков`],
             ].map(([value, label, detail]) => (
               <div key={label} className="border-t border-white/30 pt-4">
                 <dt className="font-serif text-4xl text-[var(--sun)]">{value}</dt>
@@ -44,10 +36,12 @@ export default function InstagramReport() {
           </div>
         </header>
 
+        <div className="mt-8"><InstagramGrowth /></div>
+
         <section className="mt-8 grid gap-4 md:grid-cols-2" aria-label="Статистика по форматам">
           {[
-            { title: "Доля просмотров", values: [73.8, 25.6, 0.7], detail: "Всего 10 698 117 просмотров. Reels — около 7,9 млн просмотров по доле формата. Instagram — 10 698 108, Facebook — 9. Доли округлены в Insights." },
-            { title: "Доля взаимодействий", values: [97.3, 2.4, 0.3], detail: "56,5% взаимодействий пришлись на аккаунты вне числа подписчиков." },
+            { title: "Доля просмотров", values: instagramSnapshot.viewShares, detail: `Всего ${number.format(instagramSnapshot.viewsExact)} просмотра. Reels — ${instagramSnapshot.reelsViews} просмотров по доле формата. Доли округлены в Insights.` },
+            { title: "Доля взаимодействий", values: instagramSnapshot.interactionShares, detail: `${instagramSnapshot.nonFollowerInteractions}% взаимодействий пришлись на аккаунты вне числа подписчиков.` },
           ].map(({ title, values, detail }) => (
             <article key={title} className="rounded-2xl border border-[var(--line)] bg-white p-5">
               <h2 className="font-serif text-2xl font-bold">{title}</h2>
@@ -67,64 +61,7 @@ export default function InstagramReport() {
           ))}
         </section>
 
-        <section id="creators" className="mt-10 scroll-mt-32" aria-labelledby="creator-title">
-          <h2 id="creator-title" className="font-serif text-3xl font-bold">От первого просмотра к новому визиту</h2>
-          <GuestJourney />
-          <h3 className="mt-8 font-serif text-2xl font-bold">9 Reels авторов и курорта</h3>
-          <p className="mt-2 text-sm leading-6 text-[var(--muted)]">Снимок показателей на {instagramSnapshot.date}. В подборке есть ролики на 3,3 млн и 2,5 млн просмотров. У второго — 103,2 тыс. пересылок. Значения с K и M округлены Instagram.</p>
-          <p className="mt-3 text-sm sm:hidden">Прокрутите таблицу, чтобы увидеть все показатели →</p>
-          <div tabIndex={0} role="region" aria-label="Подборка Reels по просмотрам" className="mt-4 overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
-            <table className="w-full min-w-[730px] text-left text-sm">
-              <thead className="bg-[var(--surface)]">
-                <tr>
-                  {["Ролик", "Просмотры", "Лайки", "Комментарии", "Репосты", "Пересылки"].map(label => <th scope="col" key={label} className="p-3">{label}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {novemberReels.map(({ author, id, day, views, likes, comments, reposts, shares }) => (
-                  <tr key={id} className="border-t border-[var(--line)] tabular-nums">
-                    <th scope="row" className="p-3">
-                      <a className="font-semibold underline" href={`https://www.instagram.com/${author}/reel/${id}/`} target="_blank" rel="noreferrer">@{author} ↗</a>
-                      <span className="block text-xs font-normal text-[var(--muted)]">{day}</span>
-                    </th>
-                    <td className="p-3">{shortNumber.format(views)}
-                      <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-[var(--surface)]">
-                        <div style={{ width: (views / novemberReels[0].views) * 100 + "%" }} className="h-full rounded-full bg-[var(--sun)]" />
-                      </div>
-                    </td>
-                    {[likes, comments, reposts, shares].map((value, index) => <td key={index} className="p-3 whitespace-nowrap">{value}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-
-        <section className="mt-10" aria-labelledby="reel-results">
-          <h2 id="reel-results" className="font-serif text-3xl font-bold">Ролики-лидеры в выгрузке курорта</h2>
-          <p className="mt-2 text-[var(--muted)]">В выгрузке за 20 августа — 17 ноября 2026 года два предложения по проживанию вошли в тройку по воспроизведениям. Среди роликов без акции тюбинг собрал больше всего пересылок в этой пятёрке.</p>
-          <p className="mt-4 text-sm sm:hidden">Прокрутите таблицу, чтобы увидеть пересылки и сохранения →</p>
-          <div tabIndex={0} role="region" aria-labelledby="reel-results" className="mt-4 overflow-x-auto rounded-2xl border border-[var(--line)] bg-white">
-            <table className="w-full min-w-[570px] text-left text-sm">
-              <thead className="bg-[var(--surface)]">
-                <tr><th scope="col" className="p-4">Сюжет</th><th scope="col" className="p-4">Воспроизведения</th><th scope="col" className="p-4 text-right">Пересылки</th><th scope="col" className="p-4 text-right">Сохранения</th></tr>
-              </thead>
-              <tbody>
-                {examples.map(({ title, views, shares, saves }) => (
-                  <tr key={title} className="border-t border-[var(--line)]">
-                    <th scope="row" className="p-4 font-semibold">{title}</th>
-                    <td className="p-4 tabular-nums">{number.format(views)}
-                      <div aria-hidden="true" className="mt-1 h-1.5 rounded-full bg-[var(--surface)]"><div style={{ width: (views / examples[0].views) * 100 + "%" }} className="h-full rounded-full bg-[var(--sun)]" /></div>
-                    </td>
-                    <td className="p-4 text-right tabular-nums">{number.format(shares)}</td>
-                    <td className="p-4 text-right tabular-nums">{number.format(saves)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ReelsReport />
 
         <div className="mt-10"><ResortGallery tubing /></div>
 
@@ -133,7 +70,7 @@ export default function InstagramReport() {
         <section className="mt-10 rounded-2xl bg-[var(--surface)] p-6 sm:p-8">
           <h2 className="font-serif text-3xl font-bold">Спонсорство CHIMGAN DARBAZA</h2>
           <p className="mt-3 max-w-3xl leading-7">Партнёрство даёт бренду присутствие на курорте. Выберите локации, которые подходят вашей аудитории и задачам продвижения.</p>
-          <p className="mt-4 max-w-3xl text-sm text-[var(--muted)]">Источники — профессиональный дашборд Instagram, показатели отдельных публикаций на 20 ноября и архивная выгрузка курорта. Просмотры могут быть повторными. Темы архивных роликов определены по подписям.</p>
+          <p className="mt-4 max-w-3xl text-sm text-[var(--muted)]">Источники — профессиональный дашборд Instagram и публичные счётчики роликов на {instagramSnapshot.date}. Просмотры включают повторные, а в дашборде — и показы в рекламе. Число зрителей и вовлечённых аккаунтов — оценка Instagram.</p>
           <Link href="/ru/detail#contacts" className="mt-5 inline-block rounded-full bg-[var(--sun)] px-6 py-3 font-bold">Обсудить спонсорство →</Link>
         </section>
       </div>

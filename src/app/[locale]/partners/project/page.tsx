@@ -33,11 +33,11 @@ export default function ProjectPage() {
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-12">
         <h2 className="font-serif text-4xl font-bold">Проживание в горах</h2>
-        <p className="mt-4 max-w-3xl leading-7">Глэмпинг A-frame площадью 32 м² рассчитан на двоих. В шале — две отдельные спальни и кухня-гостиная для семьи или компании. Базовое размещение в шале — четверо гостей, с дополнительными местами — до шести.</p>
+        <p className="mt-4 max-w-3xl leading-7">Глэмпинг A-frame площадью 32 м² рассчитан на двоих. В шале — две отдельные спальни и кухня-гостиная для семьи или компании. Базовое размещение в шале — четверо гостей, с дополнительными местами — до шести. Юрта площадью 27,8 м² с собственной террасой и видом на закат рассчитана на двоих, с дополнительным местом — на троих.</p>
         <a href="https://chimgandarbaza.uz/ru/nomera" className="mt-3 inline-block font-semibold underline">Подробности о размещении на сайте курорта</a>
       </section>
       <ResortGallery />
-      <section className="mx-auto max-w-6xl px-5 pb-12"><h2 className="font-serif text-4xl font-bold">Возможности для партнёров</h2><p className="my-4 max-w-3xl leading-7">Гости знакомятся с курортом и через публикации. Среди материалов в отчёте Instagram за август — ноябрь 2026 года ролик о глэмпинге набрал 123 504 воспроизведения, а ролик о тюбинге — 97 366. На карте можно посмотреть, где бренд впишется в такие сцены.</p><Link href="/ru/detail#map" className="inline-block rounded-full bg-[var(--sun)] px-6 py-3 font-bold">Доступные зоны размещения →</Link></section>
+      <section className="mx-auto max-w-6xl px-5 pb-12"><h2 className="font-serif text-4xl font-bold">Возможности для партнёров</h2><p className="my-4 max-w-3xl leading-7">Гости знакомятся с курортом и через публикации. На 22 декабря 2026 года 11 роликов о тюбинге из нашей подборки набрали около 6,6 млн просмотров. На карте можно посмотреть, где бренд впишется в такие сцены.</p><Link href="/ru/detail#map" className="inline-block rounded-full bg-[var(--sun)] px-6 py-3 font-bold">Доступные зоны размещения →</Link></section>
       <section id="contacts" className="mx-auto max-w-6xl scroll-mt-32 px-5 py-12"><ContactBlock /></section>
     </main>
   );

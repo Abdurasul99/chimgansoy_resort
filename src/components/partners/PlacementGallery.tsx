@@ -1,65 +1,42 @@
-"use client";
-
 import Image from "next/image";
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { mapPoints } from "@/content/partners-map";
+import { EARLY_PRICE, fmtSum, rateForPoint } from "@/content/partners-offer";
+import { ZONES } from "@/content/partners-zones";
+import { CardRail } from "./CardRail";
 
-const zones = [
-  { title: "Въездные ворота", copy: "Первая встреча с брендом на въезде и повторный контакт на выезде.", photos: ["gates"] },
-  { title: "Парковка и электрозарядка", copy: "Место, где гости оставляют автомобиль перед отдыхом и возвращаются к нему после поездки.", photos: ["ev-1", "ev-2", "ev-3"] },
-  { title: "Парковка вдоль аллеи", copy: "Размещение видно по пути от автомобиля к локациям курорта.", photos: ["alley-1", "alley-2", "alley-3"] },
-  { title: "Тюбинг", copy: "Старт, трасса и финиш видны в кадрах спуска и в реакциях гостей.", photos: ["tubing-1", "tubing-2", "tubing-3", "tubing-4"] },
-];
-
-export function PlacementGallery() {
-  const rail = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ first: true, last: false });
-
-  function move(direction: number) {
-    const track = rail.current;
-    if (!track) return;
-    track.scrollBy({
-      left: direction * track.clientWidth,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-  }
-
+/** Все 13 зон на лендинге. Кадр с примером оформления важнее обычного фото. Карточка ведёт в карточку зоны на карте. */
+export function PlacementGallery({ detail }: { detail: string }) {
   return (
     <section className="mt-8" aria-labelledby="placement-gallery-title">
-      <h3 id="placement-gallery-title" className="font-serif text-2xl font-bold">Примеры зон размещения</h3>
-      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 sm:gap-3">
-        <button type="button" aria-label="Предыдущие зоны" aria-controls="placement-rail" disabled={edges.first} onClick={() => move(-1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-white disabled:opacity-40">←</button>
-        <div
-          id="placement-rail"
-          ref={rail}
-          tabIndex={0}
-          role="region"
-          aria-label="Фотографии зон размещения"
-          onScroll={({ currentTarget }) => setEdges({
-            first: currentTarget.scrollLeft < 2,
-            last: currentTarget.scrollLeft + currentTarget.clientWidth >= currentTarget.scrollWidth - 2,
-          })}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {zones.flatMap(({ title, copy, photos }) => photos.map((photo, index) => (
-            <figure key={photo} className="w-full shrink-0 snap-start sm:w-[calc((100%_-_0.75rem)/2)] lg:w-[calc((100%_-_1.5rem)/3)]">
-              <div className="relative aspect-video overflow-hidden rounded-2xl bg-[var(--surface)]">
-                <Image
-                  src={photo.startsWith("tubing") ? "/images/partners/instagram/" + photo + ".webp" : "/images/partners/placements/" + photo + ".webp"}
-                  alt={photos.length === 1 ? title : title + ", ракурс " + (index + 1)}
-                  fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 80vw"
-                  loading="eager"
-                  className="object-contain"
-                />
+      <h3 id="placement-gallery-title" className="font-serif text-2xl font-bold sm:text-3xl">13 зон размещения</h3>
+      <p className="mb-5 mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">{EARLY_PRICE.title} {EARLY_PRICE.badge}. {EARLY_PRICE.terms}</p>
+      <CardRail label="Зоны размещения">
+        {mapPoints.map((p) => {
+          const photo = p.photos.find((ph) => ph.kind === "visual") ?? p.photos[0];
+          const rate = rateForPoint(p.id);
+          return (
+            <Link key={p.id} href={`${detail}?zone=${p.id}#map`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-white transition hover:border-[var(--sun)]">
+              <div className="relative aspect-video bg-[#1f2a33]">
+                {photo ? (
+                  <Image src={photo.src} alt={p.name} fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 80vw" className="object-cover" />
+                ) : (
+                  <span className="grid h-full place-items-center px-6 text-center font-serif text-2xl font-bold text-white">{p.name}</span>
+                )}
+                {photo?.kind === "visual" && <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold">Пример оформления</span>}
               </div>
-              <figcaption className="px-1 pt-3">
-                <h4 className="font-serif text-xl font-bold">{title}</h4>
-                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{copy}</p>
-              </figcaption>
-            </figure>
-          )))}
-        </div>
-        <button type="button" aria-label="Следующие зоны" aria-controls="placement-rail" disabled={edges.last} onClick={() => move(1)} className="grid size-10 place-items-center rounded-full border border-[var(--line)] bg-white disabled:opacity-40">→</button>
-      </div>
+              <div className="flex flex-1 flex-col p-5">
+                <h4 className="font-serif text-2xl font-bold">{p.name}{p.subtitle && <span className="block font-sans text-sm font-semibold text-[var(--muted)]">{p.subtitle}</span>}</h4>
+                <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{ZONES[p.id].headline}</p>
+                {rate && (
+                  <p className="mt-auto pt-4 text-sm"><b className="text-base">{fmtSum(rate.monthly)}</b> / {rate.unit} в мес.{rate.points.length > 1 && <span className="block text-xs text-[var(--muted)]">за глэмпинги, шале и юрты вместе</span>}</p>
+                )}
+                <span className="mt-3 text-sm font-bold group-hover:underline">Подробнее о зоне →</span>
+              </div>
+            </Link>
+          );
+        })}
+      </CardRail>
     </section>
   );
 }

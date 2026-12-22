@@ -3,7 +3,7 @@
 import { useRef } from "react";
 
 const opportunities = [
-  ["Тюбинг", "Драйв", "97 тыс. просмотров Reels", "Старт → трасса → финиш"],
+  ["Тюбинг", "Драйв", "≈ 6,6 млн просмотров у 11 Reels", "Старт → трасса → финиш"],
   ["Глэмпинги", "Выходные вдвоём", "124 тыс. просмотров Reels", "Архитектура → интерьер → вид"],
   ["Шале", "Семейный отдых", "20 тыс. просмотров обзора", "Заселение → день вместе"],
   ["Зимняя трасса", "Сезонный интерес", "18 тыс. просмотров снежного утра", "Снег → катание → впечатления"],
@@ -15,7 +15,7 @@ const opportunities = [
   ["Верхняя парковка", "Начало прогулки", "Контакт на подходе", "Остановка → путь к отдыху"],
   ["Ресторан", "Обед и ужин", "Время за общим столом", "Встреча → еда → фотографии"],
   ["Летний ресторан", "Горный фон", "Открытая площадка", "Обед → пейзаж → кадр"],
-  ["Юрты", "Национальный колорит", "Узнаваемая архитектура", "Отдых → фото на память"],
+  ["Юрты", "Национальный колорит", "Терраса с видом на закат", "Купол → интерьер → закат"],
 ];
 
 export function CreativeOpportunities() {
@@ -23,7 +23,7 @@ export function CreativeOpportunities() {
   return (
     <section className="mt-10" aria-labelledby="placements">
       <h2 id="placements" className="font-serif text-3xl font-bold">Креативные возможности размещения</h2>
-      <p className="mt-3 text-sm text-[var(--muted)]">Сначала — локации с заметными результатами Reels в исследовании, далее — точки контакта на маршруте гостя. Показатели роликов за 20 августа — 17 ноября 2026.</p>
+      <p className="mt-3 text-sm text-[var(--muted)]">Сначала — локации с заметными результатами Reels в исследовании, далее — точки контакта на маршруте гостя. У тюбинга — сумма 11 роликов из подборки на 22 декабря 2026 года, у остальных зон — отдельные ролики за 20 августа – 17 ноября.</p>
       <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
         <button aria-label="Предыдущие возможности" onClick={() => rail.current?.scrollBy({ left: -rail.current.clientWidth, behavior: "smooth" })} className="size-10 rounded-full border bg-white">←</button>
         <div ref={rail} role="region" aria-label="Возможности 13 локаций" tabIndex={0} className="grid grid-flow-col grid-rows-2 auto-cols-[100%] gap-3 overflow-x-auto snap-x snap-mandatory sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

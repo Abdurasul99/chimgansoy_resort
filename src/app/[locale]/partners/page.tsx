@@ -8,6 +8,7 @@ import Link from "next/link";
 import { instagramReportHref, instagramSnapshot } from "@/content/partners-instagram";
 import { DIGITAL_CARD, PRINCIPLES, SEASON_BAR } from "@/content/partners-offer";
 
+import { InstagramGrowth } from "@/components/partners/InstagramGrowth";
 import { ContactBlock } from "@/components/partners/ContactBlock";
 import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
@@ -82,7 +83,7 @@ export default async function PartnersLanding({ params }: PageProps) {
           <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               [instagramSnapshot.views, "просмотров всего", "Instagram Insights · 90 дней"],
-              ["≈ 7,9 млн", "просмотров Reels", "73,8% всех просмотров · 90 дней"],
+              [instagramSnapshot.reelsViews, "просмотров Reels", "77,1% всех просмотров · 90 дней"],
               ["≈ 250 тыс.", "гостей в год", "Операционная оценка"],
               ["5–7 часов", "длительность визита", "Время на курорте"],
             ].map(([value, label, period]) => (
@@ -95,8 +96,8 @@ export default async function PartnersLanding({ params }: PageProps) {
           </dl>
 
           <Link href={instagramReportHref + "#creators"} className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-[#1f2a33] px-5 py-4 text-white hover:underline">
-            <span className="font-serif text-3xl font-bold text-[var(--sun)]">3,3 млн</span>
-            <span className="text-sm font-semibold">просмотров у одного авторского Reels из подборки · Смотреть примеры →</span>
+            <span className="font-serif text-3xl font-bold text-[var(--sun)]">4,3 млн</span>
+            <span className="text-sm font-semibold">просмотров у одного авторского ролика о тюбинге на 22 декабря 2026 · Смотреть примеры →</span>
           </Link>
           <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
             <Link href={`${detail}#map`} className={btnPrimary}>Доступные зоны размещения →</Link>
@@ -118,10 +119,10 @@ export default async function PartnersLanding({ params }: PageProps) {
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sun)]">Цифровая аудитория · Instagram</h3>
               <p className="mt-3 font-serif text-5xl font-bold leading-none text-white">{instagramSnapshot.views}</p>
-              <p className="mt-2 text-sm text-white/85">просмотров контента за последние 90 дней</p>
+              <p className="mt-2 text-sm text-white/85">просмотров контента за 90 дней: {instagramSnapshot.period}</p>
             </div>
             <div className="border-t border-white/20 pt-4">
-              <p className="text-sm leading-6 text-white/85">{instagramSnapshot.nonFollowerViews.toLocaleString("ru-RU")}% просмотров пришлось на тех, кто не подписан на профиль. За этот период зафиксировано {instagramSnapshot.interactions} взаимодействие с контентом.</p>
+              <p className="text-sm leading-6 text-white/85">{instagramSnapshot.nonFollowerViews.toLocaleString("ru-RU")}% просмотров пришлось на тех, кто не подписан на профиль. За этот период зафиксировано {instagramSnapshot.interactions} взаимодействий с контентом.</p>
               <p className="mt-3 text-xs text-white/70">Instagram Insights · на {instagramSnapshot.date}.</p>
             </div>
           <span className="font-bold text-[var(--sun)] group-hover:underline">Открыть отчёт Instagram →</span></Link>
@@ -152,6 +153,7 @@ export default async function PartnersLanding({ params }: PageProps) {
             <p className="mt-4 text-xs text-[var(--muted)]">Оценка курорта по операционным данным.</p>
           </div>
         </div>
+        <div className="mt-4"><InstagramGrowth compact /></div>
       </section>
 
       <ResortGallery />
@@ -174,9 +176,9 @@ export default async function PartnersLanding({ params }: PageProps) {
             <p className="mt-3 max-w-3xl text-[15px] leading-7 text-[var(--ink)]/85">{DIGITAL_CARD.text}</p>
             <dl className="mt-5 grid gap-3 sm:grid-cols-3">
               {[
-                ["73,8%", "просмотров дают Reels", "Знакомство через короткие видео"],
-                ["87,3%", "просмотров от неподписчиков", "Контент выходит к новой аудитории"],
-                ["97,3%", "взаимодействий дают Reels", "Реакции и распространение"],
+                ["77,1%", "просмотров дают Reels", "Знакомство через короткие видео"],
+                ["86,6%", "просмотров от неподписчиков", "Контент выходит к новой аудитории"],
+                ["96,9%", "взаимодействий дают Reels", "Реакции и распространение"],
               ].map(([value, label, meaning]) => (
                 <div key={label} className="rounded-2xl bg-white/70 p-4">
                   <dt className="text-sm">{label}</dt>
@@ -185,7 +187,7 @@ export default async function PartnersLanding({ params }: PageProps) {
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-xs text-[var(--muted)]">Instagram Insights · последние 90 дней на 20 ноября 2026.</p>
+            <p className="mt-3 text-xs text-[var(--muted)]">Instagram Insights · 90 дней: {instagramSnapshot.period}.</p>
           </article>
         </div>
       </section>
@@ -193,12 +195,12 @@ export default async function PartnersLanding({ params }: PageProps) {
       <section className="border-y border-white/10 bg-[#1f2a33] py-9 text-white sm:py-14">
         <div className={wrap}>
           <h2 className="font-serif text-4xl font-bold leading-tight text-white sm:text-5xl">Как развивается курорт</h2>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-white/85">Зимой гости приезжают на трассу и остаются в шале. На будущие сезоны планируем ещё два повода для поездки. Первые партнёры уже сейчас могут обсудить участие в их запуске.</p>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-white/85">Развлечений на курорте становится больше: квадроциклы, багги и санки уже запущены. Следующий в планах — картинг. Первые партнёры могут обсудить участие и в новых форматах, и в тех, что уже работают.</p>
           <div className="mt-7 grid gap-4 sm:grid-cols-2">
             <article className="cd-rise rounded-2xl border border-white/20 bg-white/5 p-6">
-              <p className="text-sm font-semibold text-[var(--sun)]">В планах</p>
-              <h3 className="mt-1 font-serif text-3xl font-bold">Квадроциклы</h3>
-              <p className="mt-2 text-white/85">Планируем добавить поездки на квадроциклах как отдельный сценарий активного отдыха в горах.</p>
+              <p className="text-sm font-semibold text-[var(--sun)]">Уже запущены</p>
+              <h3 className="mt-1 font-serif text-3xl font-bold">Квадроциклы, багги и санки</h3>
+              <p className="mt-2 text-white/85">Гости уже могут прокатиться. Для бренда это новые точки контакта и динамичные кадры в горах.</p>
             </article>
             <article className="cd-rise rounded-2xl border border-white/20 bg-white/5 p-6" style={{ animationDelay: "120ms" }}>
               <p className="text-sm font-semibold text-[var(--sun)]">В планах</p>
@@ -217,8 +219,8 @@ export default async function PartnersLanding({ params }: PageProps) {
       <section id="industries" className={`${wrap} scroll-mt-36 py-14 sm:py-20`}>
         <h2 className={h2}>Место для вашего бренда</h2>
         <div className="mt-6">
-          <p className={lead}>Для банков, телекома, автобрендов, FMCG и ритейла важны разные моменты поездки. Подберём заметное место там, где гость проводит время. У каждой из 13 локаций свой ракурс и свой повод для съёмки.</p>
-          <PlacementGallery />
+          <p className={lead}>У каждой зоны свой характер и свой момент в поездке гостя. Выберите те, что близки вашей аудитории, а мы поможем собрать их в единый маршрут.</p>
+          <PlacementGallery detail={detail} />
           <Link href={`${detail}#map`} className={`mt-5 ${btnPrimary}`}>Посмотреть все 13 зон →</Link>
         </div>
       </section>

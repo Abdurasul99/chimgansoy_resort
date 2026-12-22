@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PARTNER_CONTACTS as C, RATES, industryByKey, selectedRateTotals, fmtSum } from "@/content/partners-offer";
+import { EARLY_PRICE, PARTNER_CONTACTS as C, RATES, industryByKey, selectedRateTotals, fmtSum } from "@/content/partners-offer";
 import { trackEvent } from "@/lib/analytics";
 import { useOfferOptional } from "./OfferState";
 
@@ -28,8 +28,8 @@ export function ContactBlock() {
     all ? "Интересует: весь курорт (полный набор)" : zones.length > 0 && `Локации: ${zones.join(", ")}`,
     totals.chosen.length > 0 && `Выбрано локаций: ${totals.zones}`,
     ...totals.chosen.map(rate => `${rate.name}: ${fmtSum(rate.total)} за ${rate.months} мес.`),
-    totals.chosen.length > 0 && `Итого в месяц: ${fmtSum(totals.monthly)}. За минимальные сроки: ${fmtSum(totals.total)}. Без НДС, монтажа и печати.`,
-    all && "Пакетная цена по согласованию.",
+    totals.chosen.length > 0 && `Итого в месяц: ${fmtSum(totals.monthly)}. За минимальные сроки: ${fmtSum(totals.total)}. ${EARLY_PRICE.title}, ${EARLY_PRICE.badge}. Без НДС, монтажа и печати.`,
+    totals.chosen.length > 0 && "Итоговую стоимость пакета согласуем на переговорах.",
     task && `Задача: ${task}`,
     reply && `Контакт: ${reply}`,
   ]
@@ -104,7 +104,7 @@ export function ContactBlock() {
           <p className="font-bold">Выбрано локаций · {totals.zones}</p>
           <p>{fmtSum(totals.monthly)} в месяц</p>
           <p className="font-bold">{fmtSum(totals.total)} за минимальные сроки</p>
-          <p className="mt-1 text-xs">Без НДС, монтажа и печати.{all && " Пакетная цена по согласованию."}</p>
+          <p className="mt-1 text-xs">{EARLY_PRICE.title}, {EARLY_PRICE.badge}. Без НДС, монтажа и печати. Итоговую стоимость согласуем на переговорах.</p>
         </div>}
         <label className="mt-4 block text-sm font-semibold">
           Имя и компания
