@@ -174,10 +174,10 @@ html[data-newyear="day"] .ny-sky--night { opacity: 1; }
 .ny-stage[data-final] .ny-title { opacity: 0; transition: opacity 0.4s ease; animation: none; }
 .ny-final { position: absolute; inset: 0 0 auto var(--at); top: 4.5rem; height: calc(var(--top) + var(--pw) * 0.08 - 4.5rem); display: grid; place-items: center; pointer-events: none; }
 .ny-final span { font-size: calc(var(--year) * 1.05); font-weight: 700; font-variant-numeric: lining-nums; line-height: 0.8; padding: 0.25em; color: #fff; text-shadow: 0 0 60px rgba(255, 210, 122, 0.8), 0 4px 30px rgba(5, 11, 24, 0.6); animation: ny-beat 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@keyframes ny-beat { from { opacity: 0; transform: scale(1.7); } 35% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } to { opacity: 0; transform: scale(0.92); } }
+@keyframes ny-beat { from { opacity: 0; transform: scale(1.7); } 35% { opacity: 1; transform: scale(1); } 90% { opacity: 1; } to { opacity: 0; transform: scale(0.94); } }
 
 /* Полночь: вспышка из-за хребта, цифры взлетают, огни разгораются. */
-.ny-flash { inset: 0; opacity: 0; background: radial-gradient(75% 60% at calc(50% + var(--at) / 2) calc(var(--top) + var(--pw) * 0.08), #fffaf0, rgba(255, 210, 122, 0.75) 40%, transparent 80%); }
+.ny-flash { inset: 0; opacity: 0; background: radial-gradient(130% 75% at calc(50% + var(--at) / 2) calc(var(--top) + var(--pw) * 0.08), #fffaf0, rgba(255, 210, 122, 0.75) 40%, transparent 80%); }
 .ny-stage[data-midnight] .ny-flash { animation: ny-flash 1.9s ease-out both; }
 @keyframes ny-flash { 0% { opacity: 0; } 9% { opacity: 1; } 100% { opacity: 0; } }
 .ny-stage[data-midnight] .ny-year { transition: transform 1.7s cubic-bezier(0.18, 1.5, 0.32, 1); animation: ny-gleam-again 2.4s ease-in-out 1.1s both; }
@@ -209,6 +209,9 @@ html[data-newyear="day"] .ny-sky--night { opacity: 1; }
   .ny-wish { max-width: min(34vw, 30rem); }
   .ny-units { justify-content: flex-start; gap: clamp(1rem, 2vw, 2rem); }
   .ny-unit { align-items: flex-start; min-width: 0; }
+  /* Последние секунды — на месте отсчёта, а не поверх «2027». */
+  .ny-final { left: calc(max(0px, (100vw - 80rem) / 2) + 2rem); right: auto; }
+  .ny-final span { padding: 0.25em 0; font-size: calc(var(--year) * 0.8); }
   .ny-num { font-size: clamp(2.6rem, min(5vw, 8.2svh), 5.2rem); }
   /* Справа внизу живёт кнопка консьержа — место под неё. */
   .ny-dock { max-width: 80rem; padding: 0 2rem 2.4rem; }
