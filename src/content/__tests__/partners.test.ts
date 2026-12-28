@@ -107,7 +107,7 @@ describe("партнёрский раздел — только по ссылке
 
   it("в robots.txt админку не светим — её защищают noindex и пароль", async () => {
     const fs = await import("node:fs");
-    expect(fs.readFileSync("src/app/robots.ts", "utf8")).not.toContain("adminpartners");
+    expect(fs.readFileSync("src/app/robots.txt/route.ts", "utf8")).not.toContain("adminpartners");
   });
 
   it("страницы нет в карте сайта и в навигации", async () => {

@@ -15,6 +15,9 @@ import { activePromotions, discountMath, promoBookable, promoCheapestNight, toda
 import { SplitReveal } from "@/components/motion/SplitReveal";
 import { SnowRidge } from "@/components/motion/SnowRidge";
 import { NightSparkles } from "@/components/motion/NightSparkles";
+import { HeroFireworks } from "@/components/new-year/HeroFireworks";
+import { HeroGreeting } from "@/components/new-year/HeroGreeting";
+import { NEW_YEAR_GREETING_UNTIL } from "@/content/season";
 import { restaurantCopy } from "@/content/restaurant";
 import { RestIcon } from "@/components/restaurant/RestIcon";
 
@@ -117,15 +120,19 @@ export function Hero({ locale, pricing }: HeroProps) {
   const winterLead = showPromo
     ? null
     : activePromotions().find((p) => p.slug === "new-year-package" || p.slug === "early-booking") ?? null;
+  // Неразрывные пробелы: на телефоне цена рвалась на «7» и «000 000».
+  const packageFrom = winterLead?.packagePrices
+    ? money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests)))).replace(/ /g, "\u00a0")
+    : "";
   const winterLeadCard = winterLead
     ? winterLead.packagePrices
       ? {
           badge: "31.12",
           title: winterLead.title[locale],
           hint: {
-            ru: `2 ночи с программой · от ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} сум с гостя`,
-            uz: `Dasturli 2 keça · har bir mehmonga ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} sömdan`,
-            en: `2 nights with a programme · from ${money(Math.min(...winterLead.packagePrices.map((r) => Math.round(r.amount / r.guests))))} UZS per guest`,
+            ru: `2 ночи с программой · от ${packageFrom} сум с гостя`,
+            uz: `Dasturli 2 keça · har bir mehmonga ${packageFrom} sömdan`,
+            en: `2 nights with a programme · from ${packageFrom} UZS per guest`,
           }[locale],
         }
       : {
@@ -170,6 +177,9 @@ export function Hero({ locale, pricing }: HeroProps) {
     slug: lead.slug,
   };
   const dict = dictionaries[locale];
+  // Поздравление лежит в разметке заранее, а показывает его дата в браузере
+  // (data-newyear на <html>). После праздников из разметки уходит совсем.
+  const greeting = todayTashkent() <= NEW_YEAR_GREETING_UNTIL;
 
   return (
     <section
@@ -195,6 +205,7 @@ export function Hero({ locale, pricing }: HeroProps) {
           страницы («Ночь в горах», 02.12.2026). */}
       <div aria-hidden="true" className="ny-aurora" />
       <NightSparkles />
+      {greeting && <HeroFireworks />}
       <SnowRidge />
 
       {/* pb-36 on phones. The concierge launcher is fixed at bottom-[4.5rem]
@@ -226,6 +237,8 @@ export function Hero({ locale, pricing }: HeroProps) {
               desktop template guards this with minmax(0,…); the mobile
               single-column fallback did not. */}
           <div className="hero-title-col min-w-0">
+            {greeting && <HeroGreeting locale={locale} />}
+            <div className="hero-regular">
             {/* Heading — split display: last word in italic gold, oversized */}
             {/* Буквы поднимаются по одной (framer-motion, «Ночь в горах»):
                 сначала первое слово, за ним золотое второе. */}
@@ -267,6 +280,7 @@ export function Hero({ locale, pricing }: HeroProps) {
             >
               {dict.home.lead}
             </p>
+            </div>
           </div>
 
           {/* RIGHT — booking search box, plus a way past it. The widget searches
@@ -439,7 +453,7 @@ export function Hero({ locale, pricing }: HeroProps) {
               <a
                 data-hero-restaurant
                 href={localizePath(locale, "/restaurant")}
-                className="btn-press group col-span-2 flex items-center gap-2.5 rounded-2xl border border-[#ffa53d]/45 bg-[#2a1208]/45 px-3.5 py-3 text-white backdrop-blur-md transition-all duration-300 hover:border-[#ffa53d]/70 hover:bg-[#2a1208]/60 sm:gap-3 sm:px-5 sm:py-3.5"
+                className="btn-press group col-span-full flex items-center gap-2.5 rounded-2xl border border-[#ffa53d]/45 bg-[#2a1208]/45 px-3.5 py-3 text-white backdrop-blur-md transition-all duration-300 hover:border-[#ffa53d]/70 hover:bg-[#2a1208]/60 sm:gap-3 sm:px-5 sm:py-3.5"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffa53d] via-[#ff6a2b] to-[#d6352b] shadow-[0_6px_18px_-6px_rgba(255,106,43,0.9)] sm:h-11 sm:w-11">
                   <RestIcon name="cloche" className="h-[1.15rem] w-[1.15rem] sm:h-6 sm:w-6" />

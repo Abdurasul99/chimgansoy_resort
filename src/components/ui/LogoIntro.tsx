@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { dictionaries } from "@/content/translations";
+import { newYearGreeting } from "@/content/new-year-greeting";
 import { localizePath } from "@/i18n/routing";
 import type { Locale } from "@/i18n/config";
 import { lock, unlock } from "@/lib/scroll-lock";
@@ -50,11 +51,19 @@ export function LogoIntro({ locale }: { locale: Locale }) {
   const [phase, setPhase] = useState<Phase>("intro");
   // Зимний сезон — подпись «Зима в горах Чимгана» под логотипом.
   const [winter, setWinter] = useState(false);
+  // 31.12–02.01 вместо неё — поздравление, то же, что на первом экране.
+  const [newYear, setNewYear] = useState<string | null>(null);
   const skipBtnRef = useRef<HTMLButtonElement>(null);
   const prevFocus = useRef<Element | null>(null);
   const labelId = useId();
   const dict = dictionaries[locale];
   const homePath = localizePath(locale);
+  const tagline =
+    newYear === "eve" || newYear === "day"
+      ? newYearGreeting[locale].title[newYear].join(" ")
+      : winter
+        ? TAGLINE[locale]
+        : null;
 
   // ── GATE ── only on the initial home pathname (no SPA-nav re-trigger), no reduced-motion
   useEffect(() => {
@@ -75,6 +84,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
       return;
     }
     setWinter(document.documentElement.getAttribute("data-season") === "winter");
+    setNewYear(document.documentElement.getAttribute("data-newyear"));
     setDecision("play");
   }, [homePath]);
 
@@ -361,14 +371,14 @@ export function LogoIntro({ locale }: { locale: Locale }) {
           transition={{ duration: 1.1, delay: 2.05, ease: EASE_INOUT }}
         />
 
-        {winter ? (
+        {tagline ? (
           <motion.p
             className="intro-tagline"
             initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
             animate={handoff ? { opacity: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.8, delay: 1.85, ease: EASE_OUT }}
           >
-            {TAGLINE[locale]}
+            {tagline}
           </motion.p>
         ) : null}
       </div>
