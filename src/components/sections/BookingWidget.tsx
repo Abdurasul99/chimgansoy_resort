@@ -8,7 +8,7 @@ import { GuestSelect } from "@/components/ui/GuestSelect";
 
 type BookingWidgetProps = {
   locale: Locale;
-  variant?: "compact" | "full" | "hero";
+  variant?: "compact" | "full" | "hero" | "bar";
   searchParams?: SearchParams;
 };
 
@@ -23,7 +23,10 @@ export function BookingWidget({ locale, variant = "compact", searchParams }: Boo
   // Hero variant — a compact search bar that sits ON the hero photo. No section
   // wrapper, no title column (the hero already has the big title); translucent
   // cream card so it reads over the photo. Submits a full GET nav to /bron.
-  if (variant === "hero") {
+  // Та же форма одной строкой — для новогоднего первого экрана: сцена занимает
+  // его целиком, а поиск лежит у нижнего края. На телефоне — 2×2.
+  const bar = variant === "bar";
+  if (variant === "hero" || bar) {
     return (
       <div className="w-full rounded-2xl border border-white/25 bg-[var(--paper)]/92 p-3 shadow-[0_24px_70px_rgba(8,12,20,0.45)] backdrop-blur-md">
         {/* 2x2 grid, column-first flow: left column = dates (check-in / check-out),
@@ -31,7 +34,11 @@ export function BookingWidget({ locale, variant = "compact", searchParams }: Boo
         <form
           action={localizePath(locale, "/bron")}
           method="get"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:grid-rows-2 sm:grid-flow-col"
+          className={
+            bar
+              ? "grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-[1fr_1fr_1fr_1.1fr]"
+              : "grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:grid-rows-2 sm:grid-flow-col"
+          }
         >
           <DateRangeFields locale={locale} checkinLabel={dict.checkIn} checkoutLabel={dict.checkOut} defaultCheckin={checkin} defaultCheckout={checkout} />
           <GuestSelect name="guests" label={dict.guests} defaultValue={selectedGuests} locale={locale} />

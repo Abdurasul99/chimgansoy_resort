@@ -1,51 +1,76 @@
-/** Поздравление на первом экране: 31 декабря — 2 января по Ташкенту, само. */
+/** Новогодний первый экран: отсчёт, 31 декабря, полночь по Ташкенту, конец 2 января. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyNewYearGreeting, newYearGreetingScript } from "../new-year-greeting";
-import { NEW_YEAR_EVE, NEW_YEAR_GREETING_UNTIL } from "@/content/season";
+import { applyNewYear, newYearScript, untilNewYear } from "../new-year-greeting";
+import { NEW_YEAR_COUNTDOWN_FROM, NEW_YEAR_GREETING_UNTIL, NEW_YEAR_MIDNIGHT } from "@/content/season";
+import { unitForm } from "@/content/new-year-greeting";
 
-const phase = () => document.documentElement.getAttribute("data-newyear");
-const run = (iso: string) => applyNewYearGreeting(NEW_YEAR_EVE, NEW_YEAR_GREETING_UNTIL, new Date(iso).getTime());
-const visit = (path: string) => window.history.replaceState({}, "", path);
+const html = document.documentElement;
+const phase = () => html.getAttribute("data-newyear");
+const run = (iso: string) => applyNewYear(NEW_YEAR_COUNTDOWN_FROM, NEW_YEAR_MIDNIGHT, NEW_YEAR_GREETING_UNTIL, new Date(iso).getTime());
+/** Новое открытие страницы: <html> чистый, sessionStorage вкладки прежний. */
+const open = (path: string) => {
+  html.removeAttribute("data-ng");
+  html.removeAttribute("data-newyear");
+  window.history.replaceState({}, "", path);
+};
 
 afterEach(() => {
-  document.documentElement.removeAttribute("data-newyear");
+  open("/");
   sessionStorage.clear();
-  visit("/");
   vi.restoreAllMocks();
 });
 
-describe("поздравление на главной", () => {
+describe("новогодний первый экран", () => {
   it.each([
-    ["2026-12-30T23:59:59+05:00", null],
+    ["2026-12-27T23:59:59+05:00", null],
+    ["2026-12-28T00:00:00+05:00", "count"],
+    ["2026-12-30T23:59:59+05:00", "count"],
     ["2026-12-31T00:00:00+05:00", "eve"],
     ["2026-12-31T23:59:59+05:00", "eve"],
     ["2027-01-01T00:00:00+05:00", "day"],
     ["2027-01-02T23:59:59+05:00", "day"],
     ["2027-01-03T00:00:00+05:00", null],
   ])("%s → %s", (iso, want) => {
-    visit("/ru");
+    open("/ru");
     run(iso);
     expect(phase()).toBe(want);
   });
 
-  it("?ng показывает заранее и держится до конца сессии", () => {
-    visit("/ru?ng=31");
-    run("2026-12-28T12:00:00+05:00");
+  it("полночь — ташкентская", () => {
+    expect(new Date(NEW_YEAR_MIDNIGHT).toISOString()).toBe("2026-12-31T19:00:00.000Z");
+  });
+
+  it("?ng=polnoch переводит часы на 15 секунд до полуночи и дальше они идут", () => {
+    const t0 = new Date("2026-12-28T12:00:00+05:00").getTime();
+    const now = vi.spyOn(Date, "now").mockReturnValue(t0);
+    const tick = () => applyNewYear(NEW_YEAR_COUNTDOWN_FROM, NEW_YEAR_MIDNIGHT, NEW_YEAR_GREETING_UNTIL);
+    open("/ru?ng=polnoch");
+    tick();
     expect(phase()).toBe("eve");
-    visit("/ru");
-    run("2026-12-28T12:05:00+05:00");
-    expect(phase()).toBe("eve");
-    visit("/ru?ng=1");
-    run("2026-12-28T12:06:00+05:00");
+    expect(untilNewYear()).toBe(15_000);
+    now.mockReturnValue(t0 + 15_000);
+    tick();
     expect(phase()).toBe("day");
-    visit("/ru?ng=0");
+    // Переход по сайту без параметра — часы остаются переведёнными.
+    open("/ru");
+    tick();
+    expect(phase()).toBe("day");
+  });
+
+  it("?ng=0 возвращает обычную главную", () => {
+    open("/ru?ng=0");
     run("2027-01-01T12:00:00+05:00");
     expect(phase()).toBeNull();
   });
 
   it("строка для <head> самодостаточна", () => {
     vi.spyOn(Date, "now").mockReturnValue(new Date("2027-01-01T09:00:00+05:00").getTime());
-    new Function(newYearGreetingScript)();
+    new Function(newYearScript)();
     expect(phase()).toBe("day");
+  });
+
+  it("слова при числах", () => {
+    expect([1, 2, 5, 11, 21, 22, 0].map((n) => unitForm("ru", 0, n))).toEqual(["день", "дня", "дней", "дней", "день", "дня", "дней"]);
+    expect([1, 2].map((n) => unitForm("en", 1, n))).toEqual(["hour", "hours"]);
   });
 });

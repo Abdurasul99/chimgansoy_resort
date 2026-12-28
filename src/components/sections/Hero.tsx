@@ -15,8 +15,7 @@ import { activePromotions, discountMath, promoBookable, promoCheapestNight, toda
 import { SplitReveal } from "@/components/motion/SplitReveal";
 import { SnowRidge } from "@/components/motion/SnowRidge";
 import { NightSparkles } from "@/components/motion/NightSparkles";
-import { HeroFireworks } from "@/components/new-year/HeroFireworks";
-import { HeroGreeting } from "@/components/new-year/HeroGreeting";
+import { NewYearHero } from "@/components/new-year/NewYearHero";
 import { NEW_YEAR_GREETING_UNTIL } from "@/content/season";
 import { restaurantCopy } from "@/content/restaurant";
 import { RestIcon } from "@/components/restaurant/RestIcon";
@@ -177,11 +176,27 @@ export function Hero({ locale, pricing }: HeroProps) {
     slug: lead.slug,
   };
   const dict = dictionaries[locale];
-  // Поздравление лежит в разметке заранее, а показывает его дата в браузере
-  // (data-newyear на <html>). После праздников из разметки уходит совсем.
-  const greeting = todayTashkent() <= NEW_YEAR_GREETING_UNTIL;
+  // Новогодний экран лежит в разметке рядом с обычным, а выбирает дата в
+  // браузере (data-newyear на <html>). После праздников из разметки уходит.
+  const newYear = todayTashkent() <= NEW_YEAR_GREETING_UNTIL;
 
   return (
+    <>
+    {newYear && (
+      <NewYearHero
+        locale={locale}
+        promo={winterLeadCard}
+        links={[
+          ...ctas.map((c) => ({ href: localizePath(locale, c.href), icon: <Icon name={c.icon} className="h-5 w-5" />, label: c.label, hint: c.hint })),
+          {
+            href: localizePath(locale, "/restaurant"),
+            icon: <RestIcon name="cloche" className="h-5 w-5" />,
+            label: restaurantCopy[locale].navLabel,
+            hint: restaurantHint[locale],
+          },
+        ]}
+      />
+    )}
     <section
       // bg-[#0f1928]: solid dark base (matches the gradient navy, season-proof —
       // not --ink, which flips to light in winter) so the white title is always
@@ -189,7 +204,7 @@ export function Hero({ locale, pricing }: HeroProps) {
       // items-center, not items-end: the whole composition sits in the middle of
       // the screen. Safe with min-h (not h): when the stack is taller than the
       // viewport the section grows instead of centring and clipping the top.
-      className="relative isolate flex min-h-[100svh] items-center overflow-hidden -mt-[4.5rem] bg-[#0f1928]"
+      className="hero-std relative isolate flex min-h-[100svh] items-center overflow-hidden -mt-[4.5rem] bg-[#0f1928]"
       aria-label={locale === "uz" ? "Boş ekran" : locale === "en" ? "Welcome" : "Главный экран"}
       // Marks this section for the scroll engine: it publishes --hero-shift /
       // --hero-fade / --hero-media here as the hero leaves the viewport.
@@ -205,7 +220,6 @@ export function Hero({ locale, pricing }: HeroProps) {
           страницы («Ночь в горах», 02.12.2026). */}
       <div aria-hidden="true" className="ny-aurora" />
       <NightSparkles />
-      {greeting && <HeroFireworks />}
       <SnowRidge />
 
       {/* pb-36 on phones. The concierge launcher is fixed at bottom-[4.5rem]
@@ -237,8 +251,6 @@ export function Hero({ locale, pricing }: HeroProps) {
               desktop template guards this with minmax(0,…); the mobile
               single-column fallback did not. */}
           <div className="hero-title-col min-w-0">
-            {greeting && <HeroGreeting locale={locale} />}
-            <div className="hero-regular">
             {/* Heading — split display: last word in italic gold, oversized */}
             {/* Буквы поднимаются по одной (framer-motion, «Ночь в горах»):
                 сначала первое слово, за ним золотое второе. */}
@@ -280,7 +292,6 @@ export function Hero({ locale, pricing }: HeroProps) {
             >
               {dict.home.lead}
             </p>
-            </div>
           </div>
 
           {/* RIGHT — booking search box, plus a way past it. The widget searches
@@ -492,5 +503,6 @@ export function Hero({ locale, pricing }: HeroProps) {
         <HeroScrollCue locale={locale} />
       </div>
     </section>
+    </>
   );
 }

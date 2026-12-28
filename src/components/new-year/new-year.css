@@ -1,0 +1,224 @@
+/* НОВОГОДНИЙ ПЕРВЫЙ ЭКРАН (28.12.2026 – 02.01.2027), см. NewYearHero.tsx.
+   Экран выбирает data-newyear на <html>: count | eve | day. Снимок хребта —
+   фоном, а не <img>: у скрытого блока фон не скачивается. */
+.ny-hero, .ny-when { display: none; }
+html[data-newyear] .hero-std { display: none; }
+html[data-newyear="count"] .ny-when--count,
+html[data-newyear="eve"] .ny-when--eve,
+html[data-newyear="day"] .ny-when--day { display: block; }
+html[data-newyear="day"] .ny-timer { display: none; }
+
+/* Геометрия сцены. --pw — ширина снимка (1200×860), --top — его верх.
+   Хребет проходит на .025–.13 ширины ниже верха, огни курорта — на .2–.33. */
+html[data-newyear] .ny-hero {
+  --pw: 160vw;
+  --left: -37vw;
+  --top: max(39svh, 290px);
+  --year: min(44vw, 27svh);
+  /* где по горизонтали стоят цифры и свет за ними */
+  --at: 0vw;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  margin-top: -4.5rem;
+  overflow: hidden;
+  background: #0b1424;
+  color: #fff;
+}
+@media (min-width: 640px) {
+  html[data-newyear] .ny-hero { --pw: 125vw; --left: -12vw; --year: min(34vw, 34svh); }
+}
+@media (min-width: 1024px) {
+  /* Текст слева над горой, «2027» справа — из седловины, где хребет ниже. */
+  html[data-newyear] .ny-hero { --pw: 108vw; --left: -8vw; --top: max(33svh, 210px); --year: min(31vw, 50svh); --at: 41vw; }
+}
+
+.ny-stage { --rise: 0.45; --mx: 0; --my: 0; flex: 1 0 auto; min-height: calc(var(--top) + var(--pw) * 0.345); }
+.ny-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ny-scene > * { position: absolute; }
+
+/* Небо: сумерки с янтарём у горизонта; к полуночи темнеет до ночного. */
+.ny-sky {
+  inset: 0 0 auto;
+  height: calc(var(--top) + var(--pw) * 0.17);
+  background: linear-gradient(180deg, #0a1730 0%, #1b3155 34%, #4c4a69 62%, #a8705c 84%, #e2a05c 100%);
+}
+.ny-sky--night {
+  background: linear-gradient(180deg, #050b18 0%, #0b1a38 45%, #1f2d56 76%, #5a4358 100%);
+  opacity: 0.35;
+  transition: opacity 2.4s ease;
+}
+html[data-newyear="eve"] .ny-sky--night { opacity: 0.62; }
+html[data-newyear="day"] .ny-sky--night { opacity: 1; }
+
+.ny-stars {
+  inset: 0 0 auto;
+  height: calc(var(--top) + var(--pw) * 0.04);
+  background-image:
+    radial-gradient(1.4px 1.4px at 24px 38px, #fff, transparent 70%),
+    radial-gradient(1px 1px at 132px 96px, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(1.6px 1.6px at 208px 22px, #ffeccb, transparent 70%),
+    radial-gradient(1px 1px at 78px 168px, rgba(200, 225, 255, 0.9), transparent 70%),
+    radial-gradient(1.2px 1.2px at 246px 148px, #fff, transparent 70%);
+  background-size: 270px 210px;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent);
+  mask-image: linear-gradient(#000 30%, transparent);
+  animation: ny-twinkle 3.4s ease-in-out infinite alternate;
+}
+.ny-stars--b { background-position: 113px 71px; background-size: 330px 260px; animation-duration: 4.7s; animation-delay: -2.1s; }
+@keyframes ny-twinkle { from { opacity: 0.3; } to { opacity: 0.95; } }
+
+/* Свет из-за хребта: тем сильнее, чем выше поднялись цифры. */
+.ny-dawn {
+  left: calc(50% + var(--at) / 2);
+  top: calc(var(--top) + var(--pw) * 0.11);
+  width: max(110vw, 700px);
+  height: calc(var(--year) * 2.3);
+  transform: translate(-50%, -50%) scale(calc(0.62 + var(--rise) * 0.5));
+  background: radial-gradient(closest-side, rgba(255, 214, 130, 0.72), rgba(255, 168, 88, 0.3) 42%, transparent);
+  animation: ny-breathe 5.5s ease-in-out infinite alternate;
+  transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ny-breathe { from { opacity: 0.62; } to { opacity: 1; } }
+
+/* «2027». Ширину и высоту держит кегль; низ цифр — чуть ниже седловины. */
+.ny-par { inset: 0; will-change: transform; }
+.ny-par--year { transform: translate3d(calc(var(--mx) * -7px), calc(var(--my) * 90px), 0); }
+.ny-par--ridge { transform: translate3d(calc(var(--mx) * 9px), 0, 0); }
+.ny-year {
+  position: absolute;
+  left: var(--at);
+  right: 0;
+  top: calc(var(--top) + var(--pw) * 0.118 - var(--year) * 0.66);
+  height: calc(var(--year) * 0.66);
+  font: 700 var(--year) / 0.66 var(--font-serif), Georgia, serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: transparent;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, #fff6df 0%, #ffdc94 34%, #f7b550 72%, #d98427 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transform: translateY(calc((1 - var(--rise)) * 100%));
+  transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ny-rise 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards, ny-gleam 2.2s ease-in-out 2s both;
+}
+@keyframes ny-rise { from { transform: translateY(115%); } }
+@keyframes ny-gleam { from { background-position: 130% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
+
+.ny-fireworks { inset: 0 0 auto; width: 100%; height: calc(var(--top) + var(--pw) * 0.13); }
+
+.ny-ridge {
+  position: absolute;
+  top: var(--top);
+  left: calc(var(--left) - 12px);
+  width: calc(var(--pw) + 24px);
+  aspect-ratio: 1200 / 860;
+  background: url("/images/resort/new-year/ridge-lights.webp") 0 0 / 100% 100% no-repeat;
+}
+/* Те же огни ещё раз, светлее: дышат, а в полночь разгораются. */
+.ny-ridge--lights {
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(transparent 20%, #000 27%, #000 46%, transparent 56%);
+  mask-image: linear-gradient(transparent 20%, #000 27%, #000 46%, transparent 56%);
+  animation: ny-lights 3.8s ease-in-out infinite alternate;
+}
+@keyframes ny-lights { from { opacity: 0.25; } to { opacity: 0.85; } }
+
+/* ── Верх: заголовок и отсчёт ── */
+.ny-top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(6.4rem, 13.5svh, 8.4rem) 1rem 0;
+  text-align: center;
+}
+.ny-title {
+  max-width: 17ch;
+  font-size: clamp(2rem, min(9.6vw, 5.4svh), 2.9rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  text-shadow: 0 2px 26px rgba(5, 11, 24, 0.55);
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ny-wish {
+  max-width: 34rem;
+  margin-top: 0.8rem;
+  font-size: clamp(0.95rem, 1.9svh, 1.12rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: balance;
+  text-shadow: 0 1px 14px rgba(5, 11, 24, 0.8);
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+.ny-timer { margin-top: clamp(0.7rem, 2.2svh, 1.5rem); opacity: 0; transition: opacity 0.8s ease 0.35s; }
+.ny-timer[data-ready] { opacity: 1; }
+.ny-units { display: flex; justify-content: center; gap: clamp(0.85rem, 3.2vw, 2.4rem); }
+.ny-unit { display: flex; flex-direction: column; align-items: center; min-width: clamp(3.3rem, 8vw, 6.4rem); }
+.ny-num { display: flex; font-size: clamp(2.7rem, min(14vw, 8.4svh), 5.6rem); font-weight: 700; line-height: 1; }
+.ny-unit--sec .ny-num { color: #ffd27a; }
+.ny-digit { display: block; width: 0.52em; height: 1em; overflow: hidden; font-variant-numeric: lining-nums; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 86%, transparent); }
+.ny-digit > span { display: block; transition: transform 0.55s cubic-bezier(0.3, 1.25, 0.4, 1); }
+.ny-digit i { display: block; height: 1em; font-style: normal; text-align: center; }
+.ny-label { margin-top: 0.1rem; font-size: clamp(0.72rem, 1.1vw, 0.9rem); font-weight: 600; color: rgba(255, 255, 255, 0.86); text-shadow: 0 1px 10px rgba(5, 11, 24, 0.8); }
+.ny-caption { margin-top: 0.45rem; font-size: clamp(0.72rem, 1.05vw, 0.86rem); color: rgba(255, 255, 255, 0.72); text-shadow: 0 1px 10px rgba(5, 11, 24, 0.8); }
+
+/* Последние десять секунд — одна огромная цифра вместо отсчёта. */
+.ny-stage[data-final] .ny-timer { opacity: 0; transition: opacity 0.3s ease; }
+.ny-stage[data-final] .ny-title { opacity: 0; transition: opacity 0.4s ease; animation: none; }
+.ny-final { position: absolute; inset: 0 0 auto var(--at); top: 4.5rem; height: calc(var(--top) + var(--pw) * 0.08 - 4.5rem); display: grid; place-items: center; pointer-events: none; }
+.ny-final span { font-size: calc(var(--year) * 1.05); font-weight: 700; font-variant-numeric: lining-nums; line-height: 0.8; padding: 0.25em; color: #fff; text-shadow: 0 0 60px rgba(255, 210, 122, 0.8), 0 4px 30px rgba(5, 11, 24, 0.6); animation: ny-beat 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes ny-beat { from { opacity: 0; transform: scale(1.7); } 35% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } to { opacity: 0; transform: scale(0.92); } }
+
+/* Полночь: вспышка из-за хребта, цифры взлетают, огни разгораются. */
+.ny-flash { inset: 0; opacity: 0; background: radial-gradient(75% 60% at calc(50% + var(--at) / 2) calc(var(--top) + var(--pw) * 0.08), #fffaf0, rgba(255, 210, 122, 0.75) 40%, transparent 80%); }
+.ny-stage[data-midnight] .ny-flash { animation: ny-flash 1.9s ease-out both; }
+@keyframes ny-flash { 0% { opacity: 0; } 9% { opacity: 1; } 100% { opacity: 0; } }
+.ny-stage[data-midnight] .ny-year { transition: transform 1.7s cubic-bezier(0.18, 1.5, 0.32, 1); animation: ny-gleam-again 2.4s ease-in-out 1.1s both; }
+@keyframes ny-gleam-again { from { background-position: 130% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
+
+/* ── Низ: ссылки и бронирование ── */
+.ny-dock { position: relative; z-index: 2; width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1rem 2.2rem; animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+.ny-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem; }
+.ny-link { display: flex; align-items: center; gap: 0.65rem; min-width: 0; min-height: 3.5rem; padding: 0.5rem 0.75rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; background: rgba(14, 27, 50, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.3s, border-color 0.3s; }
+.ny-link:hover { background: rgba(32, 52, 86, 0.82); border-color: rgba(255, 210, 122, 0.55); }
+.ny-link--promo { grid-column: 1 / -1; border-color: transparent; background: linear-gradient(180deg, #ffd27a, #f3aa45); color: var(--on-accent); }
+.ny-link--promo:hover { background: linear-gradient(180deg, #ffdc95, #f6b355); border-color: transparent; }
+.ny-link__badge { flex: none; padding: 0.4rem 0.55rem; border-radius: 9px; background: rgba(0, 0, 0, 0.13); font-size: 0.82rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ny-link__icon { display: grid; place-items: center; flex: none; color: #ffd27a; }
+.ny-link__text { min-width: 0; line-height: 1.25; }
+.ny-link__text b { display: block; font-size: 0.92rem; font-weight: 800; }
+.ny-link__text small { display: block; margin-top: 0.1rem; font-size: 0.72rem; font-weight: 600; opacity: 0.74; }
+@media (min-width: 640px) { .ny-dock { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) {
+  .ny-stage { min-height: 0; }
+  .ny-links { grid-template-columns: 1.35fr 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+  .ny-links--pair { grid-template-columns: 1fr 1fr; }
+  .ny-link--promo { grid-column: auto; }
+  .ny-link__text b { font-size: 1rem; }
+  .ny-link__text small { font-size: 0.78rem; }
+  .ny-top { width: 100%; max-width: 80rem; margin: 0 auto; padding: clamp(5.6rem, 11.5svh, 8rem) 2rem 0; align-items: flex-start; text-align: left; }
+  .ny-title { max-width: min(38vw, 11.5em); font-size: clamp(2.1rem, min(4.2vw, 6.9svh), 4.6rem); }
+  .ny-title.ny-when--day { font-size: clamp(2.6rem, min(5vw, 8.4svh), 5.4rem); max-width: 40vw; }
+  .ny-wish { max-width: min(34vw, 30rem); }
+  .ny-units { justify-content: flex-start; gap: clamp(1rem, 2vw, 2rem); }
+  .ny-unit { align-items: flex-start; min-width: 0; }
+  .ny-num { font-size: clamp(2.6rem, min(5vw, 8.2svh), 5.2rem); }
+  /* Справа внизу живёт кнопка консьержа — место под неё. */
+  .ny-dock { max-width: 80rem; padding: 0 2rem 2.4rem; }
+  .ny-dock > * { max-width: min(66rem, 100% - 11rem); }
+}
+
+/* Пока идёт заставка с логотипом, сцена ждёт: иначе подъём пройдёт под ней. */
+html[data-intro] .ny-hero * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-hero *, .ny-hero *::before { animation: none !important; transition: none !important; }
+  .ny-fireworks { display: none; }
+}

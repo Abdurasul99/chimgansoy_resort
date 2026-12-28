@@ -324,7 +324,8 @@ export function FaqPanel({ locale: rawLocale }: { locale: string }) {
         }`}
       >
         <AnimatePresence>
-          {showHint && !open && (
+          {/* Над новогодним экраном подсказка молчит: она ложилась на кнопку поиска дат. */}
+          {showHint && !open && !(overHero && document.documentElement.hasAttribute("data-newyear")) && (
             <motion.button
               type="button"
               onClick={() => setOpen(true)}

@@ -60,7 +60,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
   const homePath = localizePath(locale);
   const tagline =
     newYear === "eve" || newYear === "day"
-      ? newYearGreeting[locale].title[newYear].join(" ")
+      ? newYearGreeting[locale].intro[newYear]
       : winter
         ? TAGLINE[locale]
         : null;
