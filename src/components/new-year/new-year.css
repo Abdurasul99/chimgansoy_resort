@@ -8,14 +8,16 @@ html[data-newyear="eve"] .ny-when--eve,
 html[data-newyear="day"] .ny-when--day { display: block; }
 html[data-newyear="day"] .ny-timer { display: none; }
 
-/* Геометрия сцены. --pw — ширина снимка (1865×951), --top — его верх.
-   Вершина — на .015 ширины ниже верха, правее хребет спускается до .1, шале —
-   на .19–.22. --base — где стоит низ цифр: чуть ниже гребня перед ними. */
+/* Геометрия сцены. --pw — ширина снимка (3000×1315), --top — его верх.
+   Вершина — на .06 ширины ниже верха, слева хребет на .23, коньки домиков — на
+   .22, их двери — на .30–.36. --base — где стоит низ цифр в полночь, --lift —
+   насколько ниже они до полуночи (доля высоты цифр). */
 html[data-newyear] .ny-hero {
-  --pw: 230vw;
-  --left: -48vw;
-  --base: 0.062;
-  --top: max(40svh, 312px);
+  --pw: 170vw;
+  --left: -14vw;
+  --base: 0.135;
+  --lift: 60%;
+  --top: max(38svh, 318px);
   --year: min(44vw, 27svh);
   /* где по горизонтали стоят цифры и свет за ними */
   --at: 0vw;
@@ -30,21 +32,21 @@ html[data-newyear] .ny-hero {
   color: #fff;
 }
 @media (min-width: 640px) {
-  html[data-newyear] .ny-hero { --pw: 130vw; --left: -15vw; --top: max(41svh, 392px); --base: 0.086; --year: min(34vw, 34svh); }
+  html[data-newyear] .ny-hero { --pw: 122vw; --left: -14vw; --top: max(42svh, 420px); --base: 0.12; --year: min(34vw, 34svh); }
 }
 @media (min-width: 1024px) {
   /* Текст слева над горой, «2027» справа — из седловины, где хребет ниже. */
-  html[data-newyear] .ny-hero { --pw: 104vw; --left: -2vw; --base: 0.088; --top: max(39svh, 284px); --year: min(31vw, 50svh); --at: 41vw; }
+  html[data-newyear] .ny-hero { --pw: 104vw; --left: -2vw; --base: 0.118; --lift: 50%; --top: max(100svh - 190px - 104vw * 0.365, 112px); --year: min(24vw, 42svh); --at: 45vw; }
 }
 
-.ny-stage { --rise: 0.45; --mx: 0; --my: 0; flex: 1 0 auto; min-height: calc(var(--top) + var(--pw) * 0.24); }
+.ny-stage { --rise: 0.45; --mx: 0; --my: 0; flex: 1 0 auto; min-height: calc(var(--top) + var(--pw) * 0.37); }
 .ny-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .ny-scene > * { position: absolute; }
 
 /* Небо: сумерки с янтарём у горизонта; к полуночи темнеет до ночного. */
 .ny-sky {
   inset: 0 0 auto;
-  height: calc(var(--top) + var(--pw) * 0.12);
+  height: calc(var(--top) + var(--pw) * 0.25);
   background: linear-gradient(180deg, #0a1730 0%, #1b3155 34%, #4c4a69 62%, #a8705c 84%, #e2a05c 100%);
 }
 .ny-sky--night {
@@ -57,7 +59,7 @@ html[data-newyear="day"] .ny-sky--night { opacity: 1; }
 
 .ny-stars {
   inset: 0 0 auto;
-  height: calc(var(--top) + var(--pw) * 0.02);
+  height: calc(var(--top) + var(--pw) * 0.16);
   background-image:
     radial-gradient(1.4px 1.4px at 24px 38px, #fff, transparent 70%),
     radial-gradient(1px 1px at 132px 96px, rgba(255, 255, 255, 0.85), transparent 70%),
@@ -75,7 +77,7 @@ html[data-newyear="day"] .ny-sky--night { opacity: 1; }
 /* Свет из-за хребта: тем сильнее, чем выше поднялись цифры. */
 .ny-dawn {
   left: calc(50% + var(--at) / 2);
-  top: calc(var(--top) + var(--pw) * 0.07);
+  top: calc(var(--top) + var(--pw) * 0.09);
   width: max(110vw, 700px);
   height: calc(var(--year) * 2.3);
   transform: translate(-50%, -50%) scale(calc(0.62 + var(--rise) * 0.5));
@@ -104,35 +106,36 @@ html[data-newyear="day"] .ny-sky--night { opacity: 1; }
     linear-gradient(180deg, #fff6df 0%, #ffdc94 34%, #f7b550 72%, #d98427 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  transform: translateY(calc((1 - var(--rise)) * 100%));
+  transform: translateY(calc((1 - var(--rise)) * var(--lift)));
   transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
   animation: ny-rise 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards, ny-gleam 2.2s ease-in-out 2s both;
 }
 @keyframes ny-rise { from { transform: translateY(115%); } }
 @keyframes ny-gleam { from { background-position: 130% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
 
-.ny-fireworks { inset: 0 0 auto; width: 100%; height: calc(var(--top) + var(--pw) * 0.095); }
+.ny-fireworks { inset: 0 0 auto; width: 100%; height: calc(var(--top) + var(--pw) * 0.2); }
 
 .ny-ridge {
   position: absolute;
   top: var(--top);
   left: calc(var(--left) - 12px);
   width: calc(var(--pw) + 24px);
-  aspect-ratio: 1865 / 951;
-  background: url("/images/resort/new-year/chimgan-snow.webp") 0 0 / 100% 100% no-repeat;
-  background-image: image-set(url("/images/resort/new-year/chimgan-snow.avif") type("image/avif"), url("/images/resort/new-year/chimgan-snow.webp") type("image/webp"));
+  aspect-ratio: 3000 / 1315;
+  background: url("/images/resort/new-year/aframe-winter-2000.webp") 0 0 / 100% 100% no-repeat;
+  background-image: image-set(url("/images/resort/new-year/aframe-winter-2000.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp"));
 }
-/* Те же огни ещё раз, светлее: дышат, а в полночь разгораются. */
-.ny-ridge--lights {
+@media (min-width: 1024px) {
+  .ny-ridge { background-image: image-set(url("/images/resort/new-year/aframe-winter-3000.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp")); }
+}
+/* Свет в окнах отдельным прозрачным слоем (screen): дышит, снег не мигает. */
+.ny-ridge.ny-ridge--lights {
   mix-blend-mode: screen;
-  -webkit-mask-image: linear-gradient(transparent 27%, #000 35%, #000 42%, transparent 50%);
-  mask-image: linear-gradient(transparent 27%, #000 35%, #000 42%, transparent 50%);
+  background-image: url("/images/resort/new-year/aframe-lights.webp");
   animation: ny-lights 3.8s ease-in-out infinite alternate;
 }
 /* Чем ближе ночь, тем темнее горы; в полночь их освещает салют. */
 .ny-ridge { transition: filter 2.4s ease; }
-html[data-newyear="eve"] .ny-ridge { filter: brightness(0.88); }
-html[data-newyear="day"] .ny-ridge { filter: brightness(0.74) saturate(0.85); }
+html[data-newyear="day"] .ny-ridge { filter: brightness(0.9); }
 @keyframes ny-lights { from { opacity: 0.15; } to { opacity: 0.6; } }
 
 /* ── Верх: заголовок и отсчёт ── */
@@ -179,7 +182,7 @@ html[data-newyear="day"] .ny-ridge { filter: brightness(0.74) saturate(0.85); }
 /* Последние десять секунд — одна огромная цифра вместо отсчёта. */
 .ny-stage[data-final] .ny-timer { opacity: 0; transition: opacity 0.3s ease; }
 .ny-stage[data-final] .ny-title { opacity: 0; transition: opacity 0.4s ease; animation: none; }
-.ny-final { position: absolute; inset: 0 0 auto var(--at); top: 4.5rem; height: calc(var(--top) + var(--pw) * 0.03 - 4.5rem); display: grid; place-items: center; pointer-events: none; }
+.ny-final { position: absolute; inset: 0 0 auto var(--at); top: 4.5rem; height: calc(var(--top) + var(--pw) * 0.1 - 4.5rem); display: grid; place-items: center; pointer-events: none; }
 .ny-final span { font-size: calc(var(--year) * 1.05); font-weight: 700; font-variant-numeric: lining-nums; line-height: 0.8; padding: 0.25em; color: #fff; text-shadow: 0 0 60px rgba(255, 210, 122, 0.8), 0 4px 30px rgba(5, 11, 24, 0.6); animation: ny-beat 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes ny-beat { from { opacity: 0; transform: scale(1.7); } 35% { opacity: 1; transform: scale(1); } 90% { opacity: 1; } to { opacity: 0; transform: scale(0.94); } }
 
@@ -202,7 +205,7 @@ html[data-newyear="day"] .ny-ridge { filter: brightness(0.74) saturate(0.85); }
 .ny-link__text { min-width: 0; line-height: 1.25; }
 .ny-link__text b { display: block; font-size: 0.92rem; font-weight: 800; }
 .ny-link__text small { display: block; margin-top: 0.1rem; font-size: 0.72rem; font-weight: 600; opacity: 0.74; }
-@media (min-width: 640px) { .ny-stage { min-height: calc(var(--top) + var(--pw) * 0.2); } }
+@media (min-width: 640px) { .ny-stage { min-height: calc(var(--top) + var(--pw) * 0.265); } }
 /* Планшет: снизу справа кнопка консьержа — форма заканчивается над ней. */
 @media (min-width: 640px) { .ny-dock { padding: 0 1.5rem 5.6rem; } }
 @media (min-width: 1024px) {

@@ -886,15 +886,15 @@ export const resortImages = {
       en: "The curve of the track in evening light",
     },
   },
-  heroChimganSnow: {
-    // Декабрь 2026, свет приглушён до сумерек, опоры ЛЭП убраны ретушью.
-    src: "/images/resort/hero/chimgan-snow-dusk.jpg",
-    localSrc: "/images/resort/hero/chimgan-snow-dusk.jpg",
+  heroAframeWinter: {
+    // По снимку сентября 2026 (IMG_8557): снег и вечерний свет дорисованы, 29.12.2026.
+    src: "/images/resort/hero/aframe-winter.jpg",
+    localSrc: "/images/resort/hero/aframe-winter.jpg",
     position: "center",
     alt: {
-      ru: "Чимган в снегу над домиками курорта на закате",
-      uz: "Quyoş botişida kurort uyçalari ustidagi qorli Çimyon",
-      en: "Snow-covered Chimgan above the resort's chalets at sunset",
+      ru: "Домики A-frame под заснеженным Чимганом зимним вечером",
+      uz: "Qişki oqşomda qorli Çimyon ostidagi A-frame uyçalari",
+      en: "A-frame cabins under snowy Chimgan on a winter evening",
     },
   },
   heroChaletEvening: {

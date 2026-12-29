@@ -214,8 +214,10 @@ export function Hero({ locale, pricing }: HeroProps) {
       <HeroSlideshow />
 
       {/* Cinematic scrim — stronger through the title band so the white
-          headline stays legible on any slide (bright sky included) */}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,12,23,0.55)_0%,rgba(10,20,40,0.24)_22%,rgba(10,17,28,0.42)_48%,rgba(10,17,28,0.7)_72%,rgba(11,20,36,0.96)_100%)]" />
+          headline stays legible on any slide (bright sky included). On wide
+          screens the shade sits under the text on the left instead, so the lit
+          cabins along the bottom stay visible (29.12.2026). */}
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,12,23,0.55)_0%,rgba(10,20,40,0.24)_22%,rgba(10,17,28,0.42)_48%,rgba(10,17,28,0.7)_72%,rgba(11,20,36,0.96)_100%)] lg:bg-[linear-gradient(90deg,rgba(8,14,26,0.66)_0%,rgba(8,14,26,0.42)_32%,transparent_56%),linear-gradient(180deg,rgba(6,12,23,0.5)_0%,rgba(10,20,40,0.16)_22%,rgba(10,17,28,0.2)_62%,rgba(10,17,28,0.36)_84%,rgba(11,20,36,0.96)_100%)]" />
       {/* Северное сияние над кадром и заснеженный край внизу — переход в ночь
           страницы («Ночь в горах», 02.12.2026). */}
       <div aria-hidden="true" className="ny-aurora" />
@@ -431,7 +433,7 @@ export function Hero({ locale, pricing }: HeroProps) {
                 <a
                   key={cta.href}
                   href={localizePath(locale, cta.href)}
-                  className="btn-press group flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/12 px-3.5 py-3.5 text-white backdrop-blur-md transition-all duration-300 hover:border-white/35 hover:bg-white/20 sm:gap-3 sm:px-5 sm:py-4"
+                  className="btn-press group flex items-center gap-2.5 rounded-2xl border border-white/20 bg-[#0e1c34]/60 px-3.5 py-3.5 text-white backdrop-blur-md transition-all duration-300 hover:border-white/35 hover:bg-[#0e1c34]/75 sm:gap-3 sm:px-5 sm:py-4"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 sm:h-11 sm:w-11">
                     <Icon name={cta.icon} className="h-[1.15rem] w-[1.15rem] sm:h-6 sm:w-6" />
@@ -464,7 +466,7 @@ export function Hero({ locale, pricing }: HeroProps) {
               <a
                 data-hero-restaurant
                 href={localizePath(locale, "/restaurant")}
-                className="btn-press group col-span-full flex items-center gap-2.5 rounded-2xl border border-[#ffa53d]/45 bg-[#2a1208]/45 px-3.5 py-3 text-white backdrop-blur-md transition-all duration-300 hover:border-[#ffa53d]/70 hover:bg-[#2a1208]/60 sm:gap-3 sm:px-5 sm:py-3.5"
+                className="btn-press group col-span-full flex items-center gap-2.5 rounded-2xl border border-[#ffa53d]/45 bg-[#2a1208]/70 px-3.5 py-3 text-white backdrop-blur-md transition-all duration-300 hover:border-[#ffa53d]/70 hover:bg-[#2a1208]/80 sm:gap-3 sm:px-5 sm:py-3.5"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffa53d] via-[#ff6a2b] to-[#d6352b] shadow-[0_6px_18px_-6px_rgba(255,106,43,0.9)] sm:h-11 sm:w-11">
                   <RestIcon name="cloche" className="h-[1.15rem] w-[1.15rem] sm:h-6 sm:w-6" />
