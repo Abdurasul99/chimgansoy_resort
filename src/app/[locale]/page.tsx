@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HERO_SLIDES } from "@/content/hero-slides";
+import { HERO_PHONE, HERO_SLIDES } from "@/content/hero-slides";
 import Link from "next/link";
 import { Hero } from "@/components/sections/Hero";
 import { RoomCatalog } from "@/components/sections/RoomCatalog";
@@ -144,7 +144,7 @@ export default async function HomePage({ params }: PageProps) {
       <link
         rel="preload"
         as="image"
-        href={optimizedSrc(HERO_SLIDES[0], 1080)}
+        href={optimizedSrc(HERO_PHONE, 1080)}
         media="(max-width: 639px)"
         fetchPriority="high"
       />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HERO_SLIDES } from "@/content/hero-slides";
+import { HERO_PHONE, HERO_SLIDES } from "@/content/hero-slides";
 import { backgroundOf } from "@/lib/images";
 
 // July-2026 shoot — the finished A-frames and the ridge they look out on.
@@ -123,7 +123,7 @@ export function HeroSlideshow() {
             className="absolute inset-0 bg-cover bg-center"
             style={{
               // AVIF нужной ширины через оптимизатор, а не исходный JPEG (874 КБ).
-              ...backgroundOf(src),
+              ...backgroundOf(src, undefined, HERO_PHONE),
               ...(rotating
                 ? {
                     opacity: i === active ? 1 : 0,

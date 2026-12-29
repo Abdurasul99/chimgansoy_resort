@@ -66,9 +66,12 @@ export function optimizedSrc(src: string, width: number) {
   return optimized(src, width);
 }
 
-/** Фон одним файлом (слайдшоу и т. п.) — те же --bg-sm/--bg-lg. */
-export function backgroundOf(src: string, position?: string): CSSProperties {
-  return backgroundVars([src], position);
+/**
+ * Фон одним файлом (слайдшоу и т. п.) — те же --bg-sm/--bg-lg. `phone` — другой
+ * кадр для экранов до 640 px (вертикаль вместо горизонтали).
+ */
+export function backgroundOf(src: string, position?: string, phone = src): CSSProperties {
+  return { ...backgroundVars([src], position), ["--bg-sm" as string]: layers([phone], WIDTH_SM) } as CSSProperties;
 }
 
 /**

@@ -886,6 +886,27 @@ export const resortImages = {
       en: "The curve of the track in evening light",
     },
   },
+  heroChimganSnow: {
+    // Декабрь 2026, свет приглушён до сумерек, опоры ЛЭП убраны ретушью.
+    src: "/images/resort/hero/chimgan-snow-dusk.jpg",
+    localSrc: "/images/resort/hero/chimgan-snow-dusk.jpg",
+    position: "center",
+    alt: {
+      ru: "Чимган в снегу над домиками курорта на закате",
+      uz: "Quyoş botişida kurort uyçalari ustidagi qorli Çimyon",
+      en: "Snow-covered Chimgan above the resort's chalets at sunset",
+    },
+  },
+  heroChaletEvening: {
+    src: "/images/resort/hero/chalet-evening.jpg",
+    localSrc: "/images/resort/hero/chalet-evening.jpg",
+    position: "center",
+    alt: {
+      ru: "Гостиная шале вечером: диван, деревянные стены, тёплый свет",
+      uz: "Keçqurun şale mehmonxonasi: divan, yoğoç devorlar, iliq yoruğlik",
+      en: "A chalet living room in the evening: sofa, wooden walls, warm light",
+    },
+  },
   tubingDuskResort: {
     // v3 (02.12.2026): ретушью убраны провод ЛЭП через небо и логотип-водяной знак.
     src: "/images/resort/tubing-vecher/dusk-resort-night-v3.jpg",
