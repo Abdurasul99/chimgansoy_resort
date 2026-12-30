@@ -193,6 +193,6 @@ function safeDecode(segment: string): string {
  */
 export const config = {
   matcher: [
-    "/((?!_next|_vercel|api|favicon.ico|icon.svg|apple-icon.png|-/opengraph-image|opengraph-image|robots.txt|sitemap.xml|images|documents|fonts|file.svg|globe.svg|next.svg|vercel.svg|window.svg|yandex_ba7cbd0977b91438.html|98ff6c8fca9469e74c979956112b715f.txt).*)",
+    "/((?!_next|_vercel|api|favicon.ico|icon.svg|apple-icon.png|-/opengraph-image|opengraph-image|robots.txt|sitemap.xml|images|video/|documents|fonts|file.svg|globe.svg|next.svg|vercel.svg|window.svg|yandex_ba7cbd0977b91438.html|98ff6c8fca9469e74c979956112b715f.txt).*)",
   ],
 };

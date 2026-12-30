@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { LOCALE_SECTIONS, proxy } from "@/proxy";
+import { LOCALE_SECTIONS, config, proxy } from "@/proxy";
 import { policies } from "@/content/policies";
 import { rooms } from "@/content/rooms";
 
@@ -53,6 +53,16 @@ describe("proxy — несуществующие адреса", () => {
   it("не трогает то, чего proxy не знает", () => {
     expect(run("/ru/services/whatever").to).toBeNull(); // услуги — из базы
     expect(run("/ru/legal/public-offer/extra/segment").to).toBeNull(); // ловит [...missing]
+  });
+
+  it("папки из public идут мимо proxy — иначе файл уезжает на /ru/…", () => {
+    // 30.12.2026: /video/tubing-ride.mp4 отвечал 307 на /ru/video/… — ролик в
+    // ленте дня не играл, а страница выглядела исправной: стояла заставка.
+    const re = new RegExp(`^${config.matcher[0]}$`);
+    const dirs = readdirSync(join(process.cwd(), "public"), { withFileTypes: true }).filter((d) => d.isDirectory());
+    expect(dirs.length).toBeGreaterThan(0);
+    for (const d of dirs) expect(re.test(`/${d.name}/file.bin`), d.name).toBe(false);
+    expect(re.test("/ru/nomera")).toBe(true);
   });
 
   it("список разделов совпадает с папками src/app/[locale]", () => {
