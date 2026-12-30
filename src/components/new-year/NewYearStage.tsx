@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NEW_YEAR, newYearGreeting, unitForm, type NewYearPhase } from "@/content/new-year-greeting";
 import type { Locale } from "@/i18n/config";
-import { refreshNewYear, untilNewYear } from "@/lib/new-year-greeting";
+import { refreshNewYear, syncClock, untilNewYear } from "@/lib/new-year-greeting";
 import { NewYearFireworks, type FireworksHandle } from "./NewYearFireworks";
 
 const PHASES: NewYearPhase[] = ["count", "eve", "day"];
@@ -52,18 +52,32 @@ export function NewYearStage({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let timer = 0;
+    let off = false;
     const loop = () => {
+      window.clearTimeout(timer);
       tick();
       // Ровно на смене секунды: оба знака времени живут по одним часам.
       timer = window.setTimeout(loop, (((untilNewYear() % 1000) + 1000) % 1000) + 12);
     };
+    // Фазу после сверки меняем до tick(): поправка часов — не наступившая
+    // полночь, салюта за неё нет.
+    const sync = () =>
+      syncClock().then(() => {
+        if (off || document.hidden) return;
+        refreshNewYear();
+        loop();
+      });
     loop();
+    sync();
     const onVisible = () => {
       window.clearTimeout(timer);
-      if (!document.hidden) loop();
+      if (document.hidden) return;
+      loop();
+      sync();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      off = true;
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };

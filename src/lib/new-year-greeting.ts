@@ -30,7 +30,8 @@ export function applyNewYear(from: string, midnight: number, until: string, now?
     } catch {
       // Без sessionStorage (приватный режим) — просто по дате.
     }
-    const t = real + (Number(shift) || 0);
+    // Часы гостя могут врать: поправку по часам сервера ставит syncClock().
+    const t = real + (Number(shift) || Number(d.getAttribute("data-clock")) || 0);
     const day = new Date(t + 5 * 3600e3).toISOString().slice(0, 10);
     const on = shift !== "off" && day >= from && day <= until;
     const phase = !on ? "" : t >= midnight ? "day" : midnight - t <= 24 * 3600e3 ? "eve" : "count";
@@ -49,7 +50,31 @@ export function refreshNewYear(): string | null {
 
 /** Сколько осталось до полуночи, мс, — с учётом переведённых для показа часов. */
 export function untilNewYear(): number {
-  return NEW_YEAR_MIDNIGHT - Date.now() - (Number(document.documentElement.getAttribute("data-ng")) || 0);
+  const d = document.documentElement;
+  return NEW_YEAR_MIDNIGHT - Date.now() - (Number(d.getAttribute("data-ng")) || Number(d.getAttribute("data-clock")) || 0);
+}
+
+/**
+ * Сверка с часами сервера (владелец, 30.12.2026: «таймер должен строго
+ * работать по ташкентскому времени»). Полночь задана моментом, а не временем
+ * суток, поэтому часовой пояс гостя роли не играет, — но сам «сейчас» браузер
+ * берёт из телефона, и сбитые часы сдвигали бы отсчёт. Поправка пишется в
+ * data-clock на <html>. Заголовок Date — с точностью до секунды, поэтому
+ * расхождение меньше полутора секунд — не расхождение. Нет сети — считаем по
+ * часам телефона, как раньше.
+ */
+export async function syncClock(): Promise<void> {
+  try {
+    const sent = Date.now();
+    const res = await fetch("/icon.svg", { method: "HEAD", cache: "no-store" });
+    const got = Date.now();
+    const server = Date.parse(res.headers.get("date") ?? "");
+    if (!Number.isFinite(server) || Math.abs(got - sent) > 10_000) return;
+    const off = Math.round(server + 500 - (sent + got) / 2);
+    document.documentElement.setAttribute("data-clock", String(Math.abs(off) > 1500 ? off : 0));
+  } catch {
+    // Без сверки таймер идёт по часам устройства.
+  }
 }
 
 /** Строка для <script> в <head>. */

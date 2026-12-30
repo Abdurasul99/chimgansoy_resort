@@ -1,6 +1,6 @@
 /** Новогодний первый экран: отсчёт, 31 декабря, полночь по Ташкенту, конец 2 января. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyNewYear, newYearScript, untilNewYear } from "../new-year-greeting";
+import { applyNewYear, newYearScript, refreshNewYear, syncClock, untilNewYear } from "../new-year-greeting";
 import { NEW_YEAR_COUNTDOWN_FROM, NEW_YEAR_GREETING_UNTIL, NEW_YEAR_MIDNIGHT } from "@/content/season";
 import { unitForm } from "@/content/new-year-greeting";
 
@@ -10,6 +10,7 @@ const run = (iso: string) => applyNewYear(NEW_YEAR_COUNTDOWN_FROM, NEW_YEAR_MIDN
 /** Новое открытие страницы: <html> чистый, sessionStorage вкладки прежний. */
 const open = (path: string) => {
   html.removeAttribute("data-ng");
+  html.removeAttribute("data-clock");
   html.removeAttribute("data-newyear");
   window.history.replaceState({}, "", path);
 };
@@ -61,6 +62,41 @@ describe("новогодний первый экран", () => {
     open("/ru?ng=0");
     run("2027-01-01T12:00:00+05:00");
     expect(phase()).toBeNull();
+  });
+
+  describe("сверка с часами сервера", () => {
+    const real = new Date("2026-12-31T23:59:30+05:00").getTime();
+    const serverSays = (at: number) =>
+      vi.stubGlobal("fetch", vi.fn(async () => ({ headers: new Headers({ date: new Date(at).toUTCString() }) })));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it.each([
+      ["спешат на 3 часа", 3 * 3600e3],
+      ["отстают на сутки", -24 * 3600e3],
+    ])("часы телефона %s — отсчёт всё равно ташкентский", async (_name, wrong) => {
+      vi.spyOn(Date, "now").mockReturnValue(real + wrong);
+      serverSays(real);
+      open("/ru");
+      await syncClock();
+      expect(refreshNewYear()).toBe("eve");
+      expect(Math.abs(untilNewYear() - 30_000)).toBeLessThanOrEqual(500);
+    });
+
+    it("верные часы не трогаем: Date сервера — только до секунды", async () => {
+      vi.spyOn(Date, "now").mockReturnValue(real + 900);
+      serverSays(real);
+      open("/ru");
+      await syncClock();
+      expect(untilNewYear()).toBe(29_100);
+    });
+
+    it("нет сети — считаем по часам телефона", async () => {
+      vi.spyOn(Date, "now").mockReturnValue(real);
+      vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
+      open("/ru");
+      await syncClock();
+      expect(untilNewYear()).toBe(30_000);
+    });
   });
 
   it("строка для <head> самодостаточна", () => {
