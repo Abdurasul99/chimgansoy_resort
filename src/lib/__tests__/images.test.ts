@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { backgroundOf, frameStyle, imageStyle, responsiveImg } from "@/lib/images";
-import { HERO_SLIDES } from "@/content/hero-slides";
+import { resortImages } from "@/content/images";
+import { HERO_SCENES_SUMMER, HERO_SCENES_WINTER } from "@/content/scenes";
 
 /**
  * Фоны и <img> идут через оптимизатор Next (AVIF нужной ширины), а не
@@ -33,7 +34,10 @@ describe("lib/images — оптимизированные картинки", () 
     expect(p.sizes).toBe("50vw");
   });
 
-  it("первый кадр слайдшоу — файл из public (его предзагружает главная)", () => {
-    expect(HERO_SLIDES[0].startsWith("/images/")).toBe(true);
+  it("первый кадр главной — файл из public (его предзагружает страница)", () => {
+    for (const scenes of [HERO_SCENES_WINTER, HERO_SCENES_SUMMER]) {
+      const img = resortImages[scenes[0].image];
+      expect((img.localSrc ?? img.src).startsWith("/images/")).toBe(true);
+    }
   });
 });

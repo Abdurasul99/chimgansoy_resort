@@ -224,7 +224,7 @@ export function WeatherPanel({ locale }: { locale: string }) {
             <div className="grid grid-cols-3 gap-4 border-t border-[color:var(--line)] pt-6">
               {[ 
                 {label:l.openedYear, val:RESORT_OPENED_YEAR},
-                {label:l.formats, val:"2"},
+                {label:l.formats, val:"3"},
                 {label:l.territory, val:"9 "+l.ha},
               ].map(s=>(
                 <div key={s.label}>

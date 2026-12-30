@@ -20,7 +20,7 @@ import { promotions } from "@/content/promotions";
 import { rooms } from "@/content/rooms";
 import { dictionaries } from "@/content/translations";
 import { poolClosure } from "@/content/pool-closure";
-import { homeShowcase } from "@/content/home-showcase";
+import * as scenes from "@/content/scenes";
 import { legalPolicies } from "@/content/policies-legal";
 import { amendmentSources } from "@/content/policies-legal-amendments";
 import { tubingLegalPolicy } from "@/content/policies-tubing-legal";
@@ -758,7 +758,7 @@ describe("закрытый бассейн не обещают на главно�
     // Фотографии воды с главной убрали 05.09.2026, но обещание оставалось
     // текстом — а текст хуже: его читают все и запоминают дословно.
     if (!poolClosure.closed) return;
-    const home = JSON.stringify([dictionaries.ru.home, dictionaries.uz.home, dictionaries.en.home, homeShowcase]);
+    const home = JSON.stringify([dictionaries.ru.home, dictionaries.uz.home, dictionaries.en.home, scenes]);
     expect(home).not.toContain("Бассейн включён в проживание");
     expect(home).not.toMatch(/Basseyn ya(?:sh|ş)a(?:sh|ş) narxiga kiritilgan/);
     expect(home).not.toContain("The pool comes with every stay");
@@ -785,7 +785,7 @@ describe("площади домиков — владелец, 12.11.2026 и 14.1
   });
 
   it("41 м² у шале не осталось нигде: ни на сайте, ни в ответах ИИ", () => {
-    const texts = [JSON.stringify(rooms), JSON.stringify(faqItems()), JSON.stringify(homeShowcase), JSON.stringify(knowledge), venueFacts(), venueCore()];
+    const texts = [JSON.stringify(rooms), JSON.stringify(faqItems()), JSON.stringify(scenes), JSON.stringify(knowledge), venueFacts(), venueCore()];
     for (const t of texts) expect(t).not.toMatch(/\b41\s*(м²|m²)/);
     expect(venueFacts()).toMatch(/Шале[^\n]*площадь 91 м²/);
     expect(venueCore()).toMatch(/Шале[^\n]*91 м²/);

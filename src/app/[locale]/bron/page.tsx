@@ -42,6 +42,7 @@ export default async function BookingPage({ params }: PageProps) {
         lead={dict.pages.booking.lead}
         image={seasonImage("winterAframesPeak", "aframeLawnBanner")}
         eyebrow="CHIMGAN DARBAZA"
+        size="compact"
       />
 
             <ExelyBookingEngine locale={locale} />

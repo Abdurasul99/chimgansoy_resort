@@ -187,7 +187,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         zIndex: 100,
         // «Ночь в горах» (02.12.2026): заставка — ночное небо, а не белый лист.
         background:
-          "radial-gradient(60rem 36rem at 50% 42%, rgba(255,196,110,0.16), transparent 62%), radial-gradient(80rem 40rem at 80% -10%, rgba(70,112,196,0.28), transparent 60%), linear-gradient(180deg, #050a14 0%, #0b1424 60%, #13233b 100%)",
+          "radial-gradient(60rem 36rem at 50% 42%, rgba(255,196,110,0.16), transparent 62%), radial-gradient(80rem 40rem at 80% -10%, rgba(70,112,196,0.28), transparent 60%), linear-gradient(180deg, #04070d 0%, #070c17 60%, #0d1829 100%)",
         overflow: "hidden",
         display: "grid",
         placeItems: "center",

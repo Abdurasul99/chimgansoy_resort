@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { poolClosure } from "@/content/pool-closure";
 import { BookingWidget } from "@/components/sections/BookingWidget";
+import { PageHero } from "@/components/sections/PageHero";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { resortImages } from "@/content/images";
 import { dictionaries } from "@/content/translations";
@@ -62,27 +64,7 @@ export default async function AboutPage({ params }: PageProps) {
 
   return (
     <>
-      {/* ── Cinematic hero ────────────────────────────── */}
-      <section
-        className="relative isolate flex min-h-[70vh] items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem]"
-        aria-label={dict.pages.about.title}
-      >
-        <div
-          className="absolute inset-0 -z-20 bg-cover bg-center"
-          style={imageStyle(hero)}
-          role="img"
-          aria-label={text(hero.alt, locale)}
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(9,16,29,0.97)_0%,rgba(9,16,29,0.52)_55%,rgba(9,16,29,0.12)_100%)]" />
-
-        <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:pb-16 sm:pt-44 sm:px-6 lg:pb-24 lg:px-8">
-          <div className="motion-rise">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">CHIMGAN DARBAZA</p>
-            <h1 className="display-lg mt-3 font-serif font-bold text-white">{dict.pages.about.title}</h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/60">{dict.pages.about.lead}</p>
-          </div>
-        </div>
-      </section>
+      <PageHero locale={locale} eyebrow="CHIMGAN DARBAZA" title={dict.pages.about.title} lead={dict.pages.about.lead} image={hero} />
 
       {/* Search widget — dates/guests -> Exely engine on /bron (Exely SEO tip) */}
       <BookingWidget locale={locale} />
@@ -92,9 +74,7 @@ export default async function AboutPage({ params }: PageProps) {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 sm:gap-16 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div className="motion-reveal">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
-              <h2 className="display-md mt-3 font-serif font-semibold text-[var(--ink)]">{dict.home.aboutTitle}</h2>
-              <p className="mt-6 text-base leading-8 text-[var(--muted)]">{dict.home.aboutText}</p>
+              <SectionHeader title={dict.home.aboutTitle} text={dict.home.aboutText} />
               <div className="mt-10 flex flex-wrap gap-3">
                 <ButtonLink href={localizePath(locale, "/bron")} variant="primary" reload className="btn-press">
                   {dict.bookNow}
@@ -125,8 +105,7 @@ export default async function AboutPage({ params }: PageProps) {
       <section className="bg-[var(--surface)] px-4 py-14 sm:py-24 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 motion-reveal">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
-            <h2 className="display-md mt-3 font-serif font-semibold text-[var(--ink)]">{dict.home.yearRoundTitle}</h2>
+            <SectionHeader title={dict.home.yearRoundTitle} />
           </div>
           <div className="space-y-0 divide-y divide-[color:var(--line)]">
             {values.map((value, i) => (
@@ -136,7 +115,7 @@ export default async function AboutPage({ params }: PageProps) {
                 data-delay={String(i * 100)}
               >
                 <p aria-hidden="true" className="font-serif text-5xl font-bold text-[var(--mist)]">{value.num}</p>
-                <h3 className="font-serif text-2xl font-semibold text-[var(--ink)]">{text(value.title, locale)}</h3>
+                <h3 className="font-serif text-3xl font-semibold text-[var(--ink)]">{text(value.title, locale)}</h3>
                 <p className="text-base leading-7 text-[var(--muted)]">{text(value.copy, locale)}</p>
               </div>
             ))}
@@ -155,10 +134,9 @@ export default async function AboutPage({ params }: PageProps) {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(9,16,29,0.90)_0%,rgba(9,16,29,0.30)_60%,rgba(9,16,29,0.05)_100%)]" />
         <div className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20 lg:px-8">
           <div className="motion-reveal">
-            <h2 className="display-md font-serif font-bold text-white">{dict.home.yearRoundTitle}</h2>
-            <p className="mt-5 text-base text-white/60 max-w-md">{dict.home.yearRoundText}</p>
+            <p className="max-w-xl text-lg leading-8 text-white">{dict.home.yearRoundText}</p>
             <div className="mt-8">
-              <ButtonLink href={localizePath(locale, "/bron")} variant="light" reload className="btn-press">
+              <ButtonLink href={localizePath(locale, "/bron")} variant="primary" reload className="btn-press">
                 {dict.bookNow}
               </ButtonLink>
             </div>

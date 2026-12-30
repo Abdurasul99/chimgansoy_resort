@@ -47,20 +47,26 @@ import { text } from "@/lib/localize";
  * (ряды 5 и 4, пока топчаны закрыты), интерьеры по-прежнему через один, два
  * A-frame — в разных рядах.
  */
+/*
+ * 30.12.2026: главы «войти внутрь» показывают внутри каждого домика по четыре
+ * кадра, и часть их стояла здесь. Освободили: обеденная шале, гостиная
+ * глэмпинга, кресла юрты и A-frame с двумя вершинами — на их места встали
+ * кадры, которых на главной больше нет нигде.
+ */
 const ROW_A = [
-  "yurtBedCurtains",
+  "yurtMinibar",
   "chaletRowMountains",
-  "yurtArmchairsTv",
+  "aframeChairsWindow",
   "aframeRowRoad",
   "chaletExterior",
-  "aframeTwoPeaks",
+  "chaletPeaks",
 ] as const;
 
 const ROW_B = [
   "galTopchanPeaks",
-  "chaletDining",
+  "chaletBedroomTwin",
   "galTopchanRidge",
-  "aframeLounge",
+  "chaletPathTrees",
   "yurtBedTv",
   "galTopchanRow",
 ] as const;

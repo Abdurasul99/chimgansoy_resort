@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import type { VideoClip } from "@/content/videos";
 import { text } from "@/lib/localize";
 import type { Locale } from "@/i18n/config";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 const COPY: Record<Locale, { eyebrow: string; title: string; lead: string; sound: string; muted: string; close: string }> = {
   ru: {
@@ -132,15 +133,9 @@ export function VideoReel({ locale, clips }: { locale: Locale; clips: VideoClip[
   useEffect(() => () => io.current?.disconnect(), []);
 
   return (
-    <section className="overflow-hidden bg-[#070d18] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <section className="overflow-hidden bg-[var(--mountain)] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="max-w-2xl">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--sun)]">{t.eyebrow}</p>
-          <h2 className="mt-3 font-serif text-[clamp(2rem,5vw,3.2rem)] font-semibold leading-tight text-white">
-            {t.title}
-          </h2>
-          <p className="mt-4 text-base leading-7 text-white/65">{t.lead}</p>
-        </div>
+        <SectionHeader eyebrow={t.eyebrow} title={t.title} text={t.lead} />
 
         {/* Horizontal snap rail. On a phone it reads as a story reel; on a wide
             screen the whole set is visible at once. Negative margins let the

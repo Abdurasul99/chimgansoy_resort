@@ -29,7 +29,7 @@ export function StickyFormCta({ targetId, label }: { targetId: string; label: st
       href={`#${targetId}`}
       aria-hidden={!show}
       tabIndex={show ? 0 : -1}
-      className={`btn-press fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-5 text-[15px] font-extrabold text-[var(--on-accent)] shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] transition-all duration-300 lg:hidden ${
+      className={`btn-press fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-5 text-[15px] font-extrabold text-[var(--on-accent)] shadow-[0_14px_36px_-10px_rgba(0,0,0,0.45)] transition-all duration-300 lg:hidden ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}
     >

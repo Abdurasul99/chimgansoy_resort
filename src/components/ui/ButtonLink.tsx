@@ -16,8 +16,8 @@ type ButtonLinkProps = {
 
 const variants = {
   primary:
-    "bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] text-[var(--on-accent)] shadow-[0_8px_22px_-6px_rgba(220,140,0,0.55)] hover:shadow-[0_14px_30px_-6px_rgba(220,140,0,0.65)] hover:brightness-[1.03]",
-  secondary: "bg-[var(--mountain)] text-white hover:bg-slate-700 shadow-[0_8px_22px_-8px_rgba(30,41,59,0.5)]",
+    "bg-gradient-to-b from-[#ffdf98] via-[var(--sun)] to-[#f6bf55] text-[var(--on-accent)] shadow-[0_18px_44px_-18px_rgba(255,210,122,0.85),inset_0_1px_0_rgba(255,255,255,0.6)] hover:shadow-[0_26px_54px_-18px_rgba(255,210,122,0.95),inset_0_1px_0_rgba(255,255,255,0.6)]",
+  secondary: "border border-white/20 bg-white/[0.08] text-white backdrop-blur-md hover:bg-white/[0.14]",
   ghost: "border border-[color:var(--line-strong)] text-[var(--ink)] hover:border-[var(--glow)] hover:text-[var(--accent-ink)] hover:bg-[var(--glow)]/5",
   light: "bg-[var(--paper)] text-[var(--ink)] ring-1 ring-[color:var(--line)] hover:bg-[var(--surface)] shadow-sm",
 };
@@ -38,7 +38,7 @@ export function ButtonLink({
     </>
   );
 
-  const classes = `group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sun)]/55 ${variants[variant]} ${className}`;
+  const classes = `group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full px-6 py-3 text-[14.5px] font-bold transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sun)]/55 ${variants[variant]} ${className}`;
 
   if (external) {
     return (

@@ -25,10 +25,9 @@ describe("SectionHeader", () => {
     expect(screen.getByText("Описание секции")).toBeInTheDocument();
   });
 
-  it("applies italic style when italic=true", () => {
-    render(<SectionHeader title="Editorial" italic />);
-    const heading = screen.getByRole("heading", { level: 2 });
-    expect(heading.className).toContain("italic");
+  it("вторая строка — курсивом золотом, предлог уходит на неё", () => {
+    const { container } = render(<SectionHeader title="Шале в Чимгане" />);
+    expect(container.querySelector(".sc-it")).toHaveTextContent("в Чимгане");
   });
 
   it("center-aligns when align=center", () => {

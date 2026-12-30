@@ -7,6 +7,7 @@ import { localizePath } from "@/i18n/routing";
 import { text } from "@/lib/localize";
 import { hiddenServiceSlugs } from "@/lib/services-live";
 import { ContactForm } from "@/components/layout/ContactForm";
+import { RevealTitle } from "@/components/scenes/Reveal";
 
 type FooterProps = {
   locale: Locale;
@@ -40,6 +41,13 @@ const SERVICES_HINT = {
   en: "Rentals, activities and services — prices and requests",
 };
 
+const PLACE: Record<Locale, string> = {
+  ru: "Горный курорт, Узбекистан",
+  uz: "Toğ kurorti, Özbekiston",
+  en: "Mountain resort, Uzbekistan",
+};
+const BYE: Record<Locale, string> = { ru: "До встречи\nв горах", uz: "Toğlarda\nkörişguniça", en: "See you\nin the mountains" };
+
 export async function Footer({ locale }: FooterProps) {
   const dict = dictionaries[locale];
   // Услуга, выключенная в /admin/uslugi, не должна оставаться ссылкой в подвале:
@@ -69,46 +77,29 @@ export async function Footer({ locale }: FooterProps) {
   };
 
   return (
-    // «Ночь в горах» (02.12.2026): подвал — глубже фона страницы, над ним
-    // хребет с инеем по гребню и северное сияние.
-    <footer className="relative overflow-hidden bg-[#070d18]">
-      {/* Aurora band — animated aurora glow at the top in winter */}
-      <div className="aurora-band pointer-events-none absolute left-0 right-0 top-0 h-32" aria-hidden="true" />
+    // Подвал — глубже фона страницы, прощание крупно, как заголовки сцен (30.12.2026).
+    <footer className="relative overflow-hidden bg-[#04070d]">
+      {/* Кадр кончается, день тоже: мягкий свет сверху вместо силуэта гор. */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[70%] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(255,210,122,0.1),transparent_70%)]"
+        aria-hidden="true"
+      />
 
-      {/* Mountain silhouette SVG */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 overflow-hidden" style={{ height: "120px" }} aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 120"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
-          style={{ opacity: 0.16, color: "rgba(214,228,248,0.95)" }}
-        >
-          <path
-            d="M0 120 L0 80 L80 40 L160 70 L240 20 L320 60 L400 10 L480 50 L560 5 L640 45 L720 0 L800 40 L880 15 L960 55 L1040 8 L1120 48 L1200 22 L1280 62 L1360 30 L1440 70 L1440 120 Z"
-            fill="currentColor"
-          />
-        </svg>
-      </div>
-
-      <div className="relative border-b border-[var(--line)] px-4 py-16 pt-24 sm:px-6 lg:px-8">
+      <div className="relative border-b border-[var(--line)] px-4 pb-16 pt-24 sm:px-6 sm:pt-32 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--muted)]">
-                {locale === "ru" ? "Горный курорт" : locale === "uz" ? "Toğ kurorti" : "Mountain resort"}
-                {" · "}
-                {locale === "ru" ? "Узбекистан" : locale === "uz" ? "Özbekiston" : "Uzbekistan"}
+              <p className="sc-kicker">
+                <b>CHIMGAN DARBAZA</b> {PLACE[locale]}
               </p>
-              <p className="text-glow-brand mt-3 font-serif text-[clamp(2.5rem,7vw,5rem)] font-bold leading-none tracking-tight text-[var(--ink)]">
-                CHIMGAN DARBAZA
-              </p>
+              <div className="mt-5">
+                <RevealTitle as="p" text={BYE[locale]} className="sc-title sc-title--bye" />
+              </div>
             </div>
             <div className="flex flex-wrap gap-3">
               <a
                 href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300"
+                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-bold transition-all duration-300"
               >
                 {contacts.phone}
               </a>
@@ -116,7 +107,7 @@ export async function Footer({ locale }: FooterProps) {
                 href={contacts.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300"
+                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-bold transition-all duration-300"
               >
                 WhatsApp
               </a>
@@ -124,7 +115,7 @@ export async function Footer({ locale }: FooterProps) {
                 href={contacts.telegramBot}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300"
+                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-bold transition-all duration-300"
               >
                 Telegram
               </a>
@@ -132,7 +123,7 @@ export async function Footer({ locale }: FooterProps) {
                 href={contacts.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300"
+                className="btn-press glass-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 py-3 text-sm font-bold transition-all duration-300"
               >
                 Instagram
               </a>

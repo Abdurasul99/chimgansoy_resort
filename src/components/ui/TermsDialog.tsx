@@ -124,7 +124,7 @@ export function TermsDialog({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="btn-press min-h-12 w-full rounded-lg bg-[var(--accent)] px-5 py-3 text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sun)]/55"
+            className="btn-press min-h-12 w-full rounded-full bg-[var(--accent)] px-5 py-3 text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sun)]/55"
           >
             <span className="text-sm font-semibold">{done}</span>
           </button>

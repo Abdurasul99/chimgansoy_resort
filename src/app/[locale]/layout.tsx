@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Script from "next/script";
 import "../globals.css";
 import "../fonts.css";
+import "@/components/scenes/base.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollObserver } from "@/components/ui/ScrollObserver";
@@ -17,6 +18,7 @@ import { HideOnPartners, PartnersHeader } from "@/components/layout/PartnersChro
 import { restaurantListed } from "@/lib/restaurant/live";
 import { restaurantCopy } from "@/content/restaurant";
 import { poolClosure } from "@/content/pool-closure";
+import { imageRetryScript } from "@/lib/image-retry";
 import { lazyBackgroundsScript } from "@/lib/lazy-backgrounds";
 import { winterPaletteScript } from "@/lib/winter-palette";
 import { newYearScript } from "@/lib/new-year-greeting";
@@ -184,6 +186,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             Здесь, в <head>, чтобы правило «фон выключен» стояло до первой
             отрисовки — иначе браузер успеет запросить все кадры страницы. */}
         <script dangerouslySetInnerHTML={{ __html: lazyBackgroundsScript }} />
+        {/* Сеть моргнула — фото пробуем загрузить ещё раз: src/lib/image-retry.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: imageRetryScript }} />
         {/* Зимняя палитра (снег вместо бежевого) с 1.12 по 10.01 — src/lib/winter-palette.ts.
             До первой отрисовки, иначе мелькнёт кремовый фон. */}
         <script dangerouslySetInnerHTML={{ __html: winterPaletteScript }} />

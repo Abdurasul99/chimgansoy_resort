@@ -195,6 +195,37 @@ export function StayRequestForm({
   // вызов, и правило react-hooks/purity справедливо на это ругается.
   const [now] = useState(() => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10));
 
+  /**
+   * Даты и гости из календаря главной («Забронировать в один клик»):
+   * ?checkin=…&checkout=…&adults=…&kids=…. Гость их уже выбрал — спрашивать
+   * второй раз нельзя. Чужое и прошедшее отбрасываем. Читаем после монтирования:
+   * страница собрана заранее и о параметрах не знает.
+   */
+  useEffect(() => {
+    let alive = true;
+    queueMicrotask(() => {
+      if (!alive) return;
+      const q = new URLSearchParams(window.location.search);
+      const iso = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(q.get(k) ?? "") ? (q.get(k) as string) : "");
+      const count = (k: string, min: number) => {
+        const n = Number(q.get(k));
+        return q.has(k) && Number.isInteger(n) && n >= min && n <= maxGuests ? n : null;
+      };
+      const from = iso("checkin");
+      const to = iso("checkout");
+      if (from && from >= now) {
+        setCheckin(from);
+        if (to > from) setCheckout(to);
+      }
+      const a = count("adults", 1);
+      const k = count("kids", 0);
+      if (a !== null) setAdults(a);
+      if (k !== null) setKids(k);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [maxGuests, now]);
 
   useEffect(() => {
 
@@ -317,6 +348,7 @@ export function StayRequestForm({
             days={calendar}
             onMonthChange={setMonth}
             onChange={onCheckin}
+            value={checkin}
           />
         </label>
         <label className="block">

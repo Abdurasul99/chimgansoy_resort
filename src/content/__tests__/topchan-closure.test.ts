@@ -18,7 +18,8 @@ import { topchanClosure } from "@/content/topchan-closure";
 import { poolClosure } from "@/content/pool-closure";
 import { mainNavigation, footerNavigation } from "@/content/navigation";
 import { faqItems } from "@/content/faq";
-import { homeShowcase } from "@/content/home-showcase";
+import { activitySlugs } from "@/content/activity-slugs";
+import { dayView, heroView, manifestText, stayText, stayViews } from "@/lib/home-scenes";
 import { resolvePricing } from "@/lib/pricing-resolve";
 import { money, venueFacts, venueCore } from "@/lib/venue-facts";
 
@@ -59,10 +60,14 @@ describe("топчаны закрыты", () => {
     }
   });
 
-  it("рассказ о территории на главной не зовёт в пикник-зону и бассейн", () => {
-    const s = JSON.stringify(homeShowcase);
-    expect(s).not.toMatch(/пикник|piknik|picnic/i);
-    if (poolClosure.closed) expect(s).not.toMatch(/680 м²|680 m²/);
+  it("сцены главной не зовут к топчану, в пикник-зону и бассейн", () => {
+    for (const locale of ["ru", "uz", "en"] as const) {
+      const day = dayView(locale, resolvePricing({}), activitySlugs);
+      expect(day.stops.map((x) => x.id), locale).not.toContain("topchan");
+      const s = JSON.stringify([day, heroView(locale, activitySlugs).copy, manifestText(locale), stayText(locale), stayViews(locale, {})]);
+      expect(s, locale).not.toMatch(/топчан|пикник|piknik|picnic/i);
+      if (poolClosure.closed) expect(s, locale).not.toMatch(/680 м²|680 m²|бассейн|basseyn|\bpool\b/i);
+    }
   });
 
   it("тексты для гостя есть на всех трёх языках", () => {

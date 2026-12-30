@@ -122,38 +122,38 @@
    ══════════════════════════════════════════════════════════════════ */
 html.site-night {
   color-scheme: dark;
-  --paper: #0b1424;          /* ночное небо — фон страницы */
-  --surface: #0f1b2e;
-  --surface-warm: #14243c;   /* стекло карточек */
-  --mist: #1d3150;           /* разделители, подложки полей */
+  --paper: #070c17;          /* ночное небо — фон страницы */
+  --surface: #0b1322;
+  --surface-warm: #101c31;   /* стекло карточек */
+  --mist: #182a45;           /* разделители, подложки полей */
 
   --ink: #eef3fa;            /* иней — основной текст */
   --muted: #a9b8cc;
   --line: rgba(238, 243, 250, 0.11);
   --line-strong: rgba(238, 243, 250, 0.2);
 
-  --accent: #ffcf6e;         /* золото огней — кнопки */
-  --accent-strong: #f0a23a;
+  --accent: #ffd27a;         /* золото огней — кнопки */
+  --accent-strong: #f4a52a;
   --accent-ink: #ffd27a;     /* золотой текст на ночи */
-  --on-accent: #2a1a05;
-  --sun: #ffcf6e;
-  --sun-dark: #f0a23a;
+  --on-accent: #241604;
+  --sun: #ffd27a;
+  --sun-dark: #f4b545;
   --sky: #8fd0ff;
   --sky-dark: #5aa9e6;
   --forest: #3f9a55;
   --forest-dark: #2f7a3e;
   --green: #7fd99a;          /* галочки и «есть» — светлее, чтобы читались */
-  --mountain: #101d33;       /* тёмные блоки — на тон светлее фона */
+  --mountain: #0d1829;       /* тёмные блоки — на тон светлее фона */
   --glow: #ffd27a;           /* подложки — тёплое стекло */
 
-  --gradient-surface: linear-gradient(135deg, #0f1b2e 0%, #14243c 100%);
+  --gradient-surface: linear-gradient(135deg, #0b1322 0%, #101c31 100%);
   --shadow-card: 0 18px 40px -22px rgba(0, 0, 0, 0.75);
   --shadow-card-hover: 0 28px 60px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 210, 122, 0.22);
   --shadow-float: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
   --shadow-glow: 0 0 44px rgba(255, 210, 122, 0.3);
 
-  --glass-bg: rgba(11, 20, 36, 0.72);
-  --glass-bg-strong: rgba(11, 20, 36, 0.9);
+  --glass-bg: rgba(7, 12, 23, 0.72);
+  --glass-bg-strong: rgba(7, 12, 23, 0.92);
   --glass-border: rgba(238, 243, 250, 0.12);
   --glass-border-strong: rgba(238, 243, 250, 0.2);
   --glass-glow: rgba(255, 210, 122, 0.2);
@@ -1876,7 +1876,6 @@ html { scroll-behavior: smooth; }
   }
 
   .crystal-shimmer,
-  .aurora-band,
   .aurora-bg::before,
   .stat-float-card {
     animation: none !important;
@@ -1957,21 +1956,6 @@ html { scroll-behavior: smooth; }
   background: var(--gradient-aurora, transparent);
   pointer-events: none;
   z-index: 0;
-}
-
-/* ── Aurora top band (footer/sections) ──────────────── */
-/* NO filter:blur + animation — forces repaint every frame */
-.aurora-band {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0,212,170,0.14) 15%,
-    rgba(0,184,217,0.18) 35%,
-    rgba(99,102,241,0.12) 60%,
-    rgba(168,85,247,0.10) 80%,
-    transparent 100%
-  );
-  animation: aurora-fade 8s ease-in-out infinite;
 }
 
 /* ── Default logo shadow ─────────────────────────────── */
@@ -2415,6 +2399,10 @@ html.site-night .motion-reveal-left.is-visible,
 html.site-night .motion-reveal-scale.is-visible {
   filter: blur(0);
 }
+
+/* Сброс `button { font: inherit }` стоит вне слоёв и гасит жирность из классов:
+   на золотых кнопках форм текст получался тонким. */
+button[class*="text-[var(--on-accent)]"] { font-weight: 800; }
 
 /* Блик по золотой кнопке — раз в несколько секунд пробегает свет. */
 .gold-shine {

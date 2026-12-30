@@ -28,7 +28,7 @@ html[data-newyear] .ny-hero {
   min-height: 100svh;
   margin-top: -4.5rem;
   overflow: hidden;
-  background: #0b1424;
+  background: var(--paper);
   color: #fff;
 }
 @media (min-width: 640px) {

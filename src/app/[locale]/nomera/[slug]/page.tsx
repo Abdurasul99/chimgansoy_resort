@@ -14,11 +14,14 @@ import { StayRequestForm } from "@/components/sections/StayRequestForm";
 import { getPricing } from "@/lib/pricing-live";
 import type { LivePricing } from "@/lib/pricing-resolve";
 import { Icon } from "@/components/ui/Icon";
-import { rooms, EXELY_ROOM_TYPE, INCLUDED_LABEL, includedPerks } from "@/content/rooms";
+import { rooms, INCLUDED_LABEL, includedPerks } from "@/content/rooms";
+import { PageHero } from "@/components/sections/PageHero";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { RoomGallery } from "@/components/sections/RoomGallery";
+import { ArrowDown } from "@/components/scenes/Reveal";
 import { StickyFormCta } from "@/components/ui/StickyFormCta";
 import { resortImages } from "@/content/images";
-import { cabinOccupancy, extraGuestPricing, lateCheckOutNote, stayRules, touristTax } from "@/content/pricing";
+import { cabinOccupancy, extraGuestPricing, lateCheckOutNote, stayRules } from "@/content/pricing";
 import { dictionaries } from "@/content/translations";
 import { getLocaleParam, getRoom } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
@@ -26,7 +29,6 @@ import { BreadcrumbJsonLd, RoomJsonLd } from "@/components/seo/JsonLd";
 import { mainNavigation } from "@/content/navigation";
 import { list, text } from "@/lib/localize";
 import { clock } from "@/components/ui/Clock";
-import { imageStyle } from "@/lib/images";
 import { localizePath } from "@/i18n/routing";
 import { poolClosure } from "@/content/pool-closure";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -196,7 +198,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
   // already turned into renderable frames by lib/rooms-live.ts.
   const galleryFrames = live?.gallery ?? [];
   const isCabin = room.slug === "glamping" || room.slug === "cottage" || room.slug === "yurt";
-  const { adult, childFrom, childTo, adultFromAge, freeThroughAge, guestVisitCottage } = extraGuestPricing;
+  const { childFrom, childTo, adultFromAge, freeThroughAge } = extraGuestPricing;
   // Base occupancy leads the list, because it is the number the rate covers —
   // the one a guest needs before they can work out whether they owe anything.
   const occ = isCabin ? cabinOccupancy[room.slug as keyof typeof cabinOccupancy] : null;
@@ -276,75 +278,36 @@ export default async function RoomDetailPage({ params }: PageProps) {
           occupancy={occ}
         />
       )}
-      {/* ── Cinematic full-viewport hero ──────────────── */}
-      {/* Shorter on the pool page: its request form sits in the next section
-          and an 80vh hero pushed the form a full screen below the fold, so a
-          guest opening the page saw a photo and nothing to act on. */}
-      <section
-        className={`relative isolate flex items-end overflow-hidden bg-[#0f1928] -mt-[4.5rem] ${
-          isPool
-            ? "min-h-[52vh] sm:min-h-[54vh] lg:min-h-[56vh]"
-            : "min-h-[65vh] sm:min-h-[75vh] lg:min-h-[80vh]"
-        }`}
-        aria-label={text(room.title, locale)}
+      {/* Первый экран домика — во всю высоту: фасад, три факта и кнопка к форме
+          ниже на этой же странице. У бассейна экран короче: сразу под ним его
+          форма, и гость не должен искать её за фотографией. */}
+      <PageHero
+        locale={locale}
+        size={isPool ? "page" : "tall"}
+        eyebrow={text(room.eyebrow, locale)}
+        title={text(room.title, locale)}
+        lead={text(room.shortDescription, locale)}
+        image={hero}
       >
-        <div
-          className="absolute inset-0 -z-20 scale-[1.02] bg-cover bg-center"
-          style={imageStyle(hero)}
-          role="img"
-          aria-label={text(hero.alt, locale)}
-        />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(9,16,29,0.97)_0%,rgba(9,16,29,0.55)_50%,rgba(9,16,29,0.12)_100%)]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,16,29,0.60)_0%,transparent_65%)]" />
-
-        <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-24 sm:pb-14 sm:pt-32 sm:px-6 lg:pb-20 lg:pt-40 lg:px-8">
-          <div className="motion-rise">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">CHIMGAN DARBAZA</p>
-            <p className="mt-2 text-sm font-semibold text-[var(--accent)]">{text(room.eyebrow, locale)}</p>
-            <h1 className="display-lg mt-2 font-serif font-bold text-white">
-              {text(room.title, locale)}
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/65">
-              {text(room.shortDescription, locale)}
-            </p>
-
-            {/* Quick stats */}
-            <div className="mt-8 flex flex-wrap gap-3">
-              <span className="rounded-full border border-white/16 bg-white/8 px-4 py-2 text-sm font-semibold text-white/70 backdrop-blur-sm">
-                {text(room.capacity, locale)}
-              </span>
-              <span className="rounded-full border border-white/16 bg-white/8 px-4 py-2 text-sm font-semibold text-white/70 backdrop-blur-sm">
-                {text(room.size, locale)}
-              </span>
-              {/* The live "от …" rate from the booking engine, the same source
-                  as the cards on the homepage. room.priceFrom ("Цена при
-                  бронировании") is the fallback for an unreachable engine — a
-                  guest who has opened the room page and still cannot see a
-                  number is being asked to enquire about the price of a cabin,
-                  which is not how anyone books a weekend. */}
-              <span className="rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/12 px-4 py-2 text-sm font-semibold text-[var(--accent)] backdrop-blur-sm">
-                {isPool ? poolPriceChip(livePricing, locale) : live?.priceNote ?? livePrice ?? text(room.priceFrom, locale)}
-              </span>
-            </div>
-
-            {/* The pool's form sits in the next section, which is just past the
-                fold on a laptop. This puts the action itself in the first
-                screen and scrolls to the form. */}
-            {isPool && !poolClosure.closed && (
-              <a
-                href="#pool-request"
-                className="btn-press mt-8 inline-flex items-center gap-3 rounded-full bg-gradient-to-b from-[var(--sun)] to-[var(--sun-dark)] px-8 py-5 text-lg font-extrabold text-[var(--on-accent)] shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)] transition-all duration-300 hover:brightness-[1.04] sm:text-xl"
-              >
-                <svg aria-hidden className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 16c1.5 0 1.5 1.2 3 1.2S6.5 16 8 16s1.5 1.2 3 1.2S12.5 16 14 16s1.5 1.2 3 1.2S18.5 16 20 16M2 20c1.5 0 1.5 1.2 3 1.2S6.5 20 8 20s1.5 1.2 3 1.2S12.5 20 14 20s1.5 1.2 3 1.2S18.5 20 20 20M8 14V5a2 2 0 1 1 4 0M16 14V5a2 2 0 1 1 4 0" />
-                </svg>
-                {poolCta[locale]}
-                <span aria-hidden className="text-2xl leading-none">↓</span>
-              </a>
-            )}
-          </div>
+        <div className="flex flex-wrap gap-2.5">
+          {[text(room.capacity, locale), text(room.size, locale)].map((fact) => (
+            <span key={fact} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90 backdrop-blur-sm">
+              {fact}
+            </span>
+          ))}
+          {/* Живая цена «от …» из Exely, та же, что на главной. room.priceFrom —
+              запас на случай, если движок не ответил. */}
+          <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-4 py-2 text-sm font-bold text-[var(--accent)] backdrop-blur-sm">
+            {isPool ? poolPriceChip(livePricing, locale) : live?.priceNote ?? livePrice ?? text(room.priceFrom, locale)}
+          </span>
         </div>
-      </section>
+        {(!isPool || !poolClosure.closed) && (
+          <a href={isPool ? "#pool-request" : "#zayavka"} className="sc-btn sc-btn-gold mt-6">
+            {isPool ? poolCta[locale] : oneClickCta[locale]}
+            <ArrowDown />
+          </a>
+        )}
+      </PageHero>
 
       {/* ── Pool request form ─────────────────────────────
           Straight under the hero, full width, so it is the first thing on the
@@ -562,10 +525,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
       {/* ── Related services ──────────────────────────── */}
       <section className="bg-[var(--paper)] px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 motion-reveal">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">CHIMGAN DARBAZA</p>
-            <h2 className="mt-2 font-serif text-4xl font-semibold text-[var(--ink)]">{dict.detailLabels.relatedServices}</h2>
-          </div>
+          <SectionHeader className="mb-10" title={dict.detailLabels.relatedServices} />
           <ServicesGrid
             locale={locale}
             slugs={room.relatedServices}

@@ -22,6 +22,13 @@
  *
  * Без JavaScript <style> не появляется — фоны грузятся сразу, как раньше.
  *
+ * Обрыв сети (30.12.2026, консоль владельца: ERR_NETWORK_CHANGED, фото так и
+ * не появились): неудачный фон браузер сам не перезапрашивает и об ошибке не
+ * сообщает. Поэтому после включения тот же адрес проверяется обычной
+ * картинкой — удачная берётся из кэша. Не загрузилась — пробуем ещё три раза
+ * и при возвращении сети, а затем меняем фону адрес на «тот же#r»: для
+ * браузера он новый, и фон рисуется.
+ *
  * Функция встраивается строкой в <head> (layout.tsx) и должна быть
  * самодостаточной: никаких внешних переменных и импортов, синтаксис ES2015 (let/const), без внешних хелперов.
  */
@@ -37,7 +44,36 @@ export function lazyBackgrounds() {
   const sheet = style.sheet as CSSStyleSheet;
   const shown: Record<string, 1> = {};
   const pending: HTMLElement[] = [];
+  const tries: Record<string, number> = {};
+  const waits = [2000, 6000, 15000];
   let frame = 0;
+
+  function refresh(key: string) {
+    tries[key] = 0;
+    const list = d.querySelectorAll<HTMLElement>('[style*="' + key.replace(/["\\]/g, "\\$&") + '"]' + SEL);
+    for (let i = 0; i < list.length; i++) {
+      ["--bg-sm", "--bg-lg"].forEach(function (name) {
+        const v = list[i].style.getPropertyValue(name);
+        if (v && v.indexOf("#r") < 0) list[i].style.setProperty(name, v.replace(/"\)/g, '#r")'));
+      });
+    }
+  }
+  function probe(key: string) {
+    const el = d.querySelector<HTMLElement>('[style*="' + key.replace(/["\\]/g, "\\$&") + '"]' + SEL);
+    if (!el) return;
+    const wide = w.matchMedia && w.matchMedia("(min-width:640px)").matches;
+    const m = /url\(\s*["']?([^"')]+)/.exec(el.style.getPropertyValue(wide ? "--bg-lg" : "--bg-sm"));
+    const im = new Image();
+    im.onload = function () {
+      if (tries[key]) refresh(key);
+    };
+    im.onerror = function () {
+      const n = tries[key] || 0;
+      tries[key] = n + 1;
+      if (n < waits.length) w.setTimeout(probe, waits[n], key);
+    };
+    im.src = m ? m[1] : key;
+  }
 
   function keyOf(el: HTMLElement) {
     const m = /url\(\s*["']?([^"')]+)/.exec(el.style.getPropertyValue("--bg-sm"));
@@ -45,6 +81,7 @@ export function lazyBackgrounds() {
   }
   function show(key: string) {
     shown[key] = 1;
+    if (key.indexOf("#r") < 0) w.setTimeout(probe, 1500, key);
     const q = '[style*="' + key.replace(/["\\]/g, "\\$&") + '"]' + SEL;
     try {
       sheet.insertRule(q + "{background-image:var(--bg-sm)!important}", sheet.cssRules.length);
@@ -100,6 +137,13 @@ export function lazyBackgrounds() {
   w.addEventListener("scroll", queue, { passive: true, capture: true });
   w.addEventListener("resize", queue);
   w.addEventListener("load", queue);
+  w.addEventListener("online", function () {
+    Object.keys(tries).forEach(function (key) {
+      if (!tries[key]) return;
+      tries[key] = 1;
+      probe(key);
+    });
+  });
 }
 
 /** Строка для <script> в <head>. */

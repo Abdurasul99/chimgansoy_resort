@@ -120,7 +120,7 @@ export function BookingRequestForm({
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-[var(--accent)] px-6 py-4 text-base font-bold text-[var(--on-accent)] transition duration-300 hover:bg-[var(--accent-strong)]"
+          className="w-full rounded-full bg-[var(--accent)] px-6 py-4 text-base font-bold text-[var(--on-accent)] transition duration-300 hover:bg-[var(--accent-strong)]"
         >
           {dict.send}
         </button>

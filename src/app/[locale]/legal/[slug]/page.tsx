@@ -79,6 +79,7 @@ export default async function LegalPage({ params }: PageProps) {
         lead={text(policy.description, locale)}
         image={seasonImage("winterChimgan", "mountainRidge")}
         eyebrow="CHIMGAN DARBAZA"
+        size="compact"
       />
 
       <section className="px-4 py-14 sm:px-6 lg:px-8">

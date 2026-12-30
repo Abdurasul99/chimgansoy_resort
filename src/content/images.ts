@@ -1114,6 +1114,65 @@ export const resortImages = {
       en: "Snowy Chimgan at sunset with cabin windows glowing below",
     },
   },
+  /* ── Сцены главной (30.12.2026): вход в домики и «Один день в горах» ──
+   * door-*.jpg — крупная обрезка зимних кадров aframes-peak и chalets, чтобы
+   * при приближении к двери снимок не мылился. */
+  doorAframeWinter: {
+    src: "/images/resort/winter-2026/door-aframe.jpg",
+    localSrc: "/images/resort/winter-2026/door-aframe.jpg",
+    position: "center",
+    alt: {
+      ru: "Домик A-frame зимним вечером: свет за стеклянной дверью",
+      uz: "Qişki oqşomda A-frame uyçasi: şişa eşik ortida çiroq",
+      en: "An A-frame cabin on a winter evening, light behind the glass door",
+    },
+  },
+  doorChaletWinter: {
+    src: "/images/resort/winter-2026/door-chalet.jpg",
+    localSrc: "/images/resort/winter-2026/door-chalet.jpg",
+    position: "center",
+    alt: {
+      ru: "Шале под снегом: терраса и свет в окнах",
+      uz: "Qor ostidagi şale: terrasa va derazalardagi çiroq",
+      en: "A chalet under snow: the terrace and lit windows",
+    },
+  },
+  tubingRide: {
+    src: "/images/resort/tubing-vecher/tubing-ride.webp",
+    localSrc: "/images/resort/tubing-vecher/tubing-ride.webp",
+    position: "center",
+    alt: {
+      ru: "Спуск вдвоём по радужной трассе тюбинг-горки",
+      uz: "Tyubing tepaligining kamalak trassasida ikki kişilik uçiş",
+      en: "Two riders on the rainbow track of the tubing hill",
+    },
+  },
+  restBreakfast: {
+    src: "/images/restaurant/story/breakfast-hot.jpg",
+    localSrc: "/images/restaurant/story/breakfast-hot.jpg",
+    position: "center",
+    alt: {
+      ru: "Горячее на завтраке в ресторане курорта",
+      uz: "Kurort restoranidagi nonuşta: issiq taomlar",
+      en: "Hot dishes at breakfast in the resort restaurant",
+    },
+  },
+  restKebab: {
+    src: "/images/restaurant/story/lula-kebab.jpg",
+    localSrc: "/images/restaurant/story/lula-kebab.jpg",
+    position: "center",
+    alt: { ru: "Люля-кебаб на лаваше", uz: "Lavaş ustida lyulya-kabob", en: "Lula kebab on lavash" },
+  },
+  restHall: {
+    src: "/images/restaurant/story/hall-mountain-windows.jpg",
+    localSrc: "/images/restaurant/story/hall-mountain-windows.jpg",
+    position: "center",
+    alt: {
+      ru: "Зал ресторана вечером: лампы над столами и горы в окнах",
+      uz: "Keçki restoran zali: stollar ustida çiroqlar, derazalarda toğlar",
+      en: "The restaurant hall in the evening: lamps over the tables, mountains in the windows",
+    },
+  },
   tubingTubesTrack: {
     src: "/images/resort/tubing-2026-08/tubes-and-track.jpg",
     localSrc: "/images/resort/tubing-2026-08/tubes-and-track.jpg",
@@ -1333,14 +1392,13 @@ export const resortImages = {
 export const homeGallery = [
   "aframeTerraceRail",
   "chaletBedroomHall",
-  "aframeChairsWindow",
+  "chaletKitchen",
   "galTopchanInside",
   "chaletRobes",
   // aframeBulbs убран владельцем 14.12.2026 («убрать отовсюду»).
-  "chaletBedroomDouble",
   "aframeMinibar",
-  "chaletLounge",
-  "aframeRoom",
+  "galMangalFire",
+  "yurtSinkMirror",
   "galKazanStone",
   "chaletBedroomTwinHall",
   "aframeRobes",

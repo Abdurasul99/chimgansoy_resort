@@ -144,8 +144,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
     };
   }, [isOpen]);
 
-  // Прозрачная шапка — над фото первого экрана главной и ресторана. Ресторан
-  // с 24.11.2026 тёмный, в стиле его Instagram (владелец): после прокрутки
+  // Прозрачная шапка — над фото первого экрана. Ресторан с 24.11.2026 тёмный, в стиле его Instagram (владелец): после прокрутки
   // шапка там не белая, а тёмное стекло — белая полоса над тёмной страницей
   // резала бы её пополам. Буквы и логотип на ней светлые, как над фото.
   // Новогодний экран — ночное небо, шапка над ним такая же, как над рестораном.
@@ -153,8 +152,9 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
   // стекло со светлым логотипом. Ресторан — со своим ореховым стеклом.
   const restaurantPage = /\/restaurant$/.test(pathname);
   const darkPage = true;
-  const isHeroPage = pathname.split("/").length <= 2 || restaurantPage;
-  const isHeaderOnHero = isHeroPage && !scrolled;
+  // С 30.12.2026 прозрачная шапка — над верхом любой страницы: первый экран
+  // теперь у всех во всю высоту, а там, где его нет, под ней та же ночь.
+  const isHeaderOnHero = !scrolled;
   const onDark = isHeaderOnHero || darkPage;
   // The burger lives in the bar, so the bar has to stay put while the drawer is
   // open. Derived rather than pushed into state via an effect.
@@ -192,7 +192,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
             aria-hidden="true"
           />
         )}
-        <div className="relative z-10 mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+        <div className="relative z-10 flex h-[4.5rem] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-[clamp(1.5rem,4vw,4rem)]">
           {/* Logo */}
           <Link
             href={localizePath(locale)}
@@ -257,37 +257,25 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
 
           {/* Desktop controls */}
           <div className="hidden items-center gap-2 lg:flex xl:gap-3">
-            {/* Season toggle.
-                Hidden between 1024 and 1279px. At exactly 1024 — iPad
-                landscape — this cluster came to 390px against a 1024px
-                viewport and pushed the page 18px wide, in Russian only, where
-                «Забронировать» is the longest of the three labels. The toggle
-                is the one decorative item here; the language switcher and the
-                booking button both have to stay. */}
             {/* Language switcher */}
-            <div className="flex items-center gap-1" aria-label={A11Y[locale].lang}>
-              {languageOptions.map((item, i) => (
-                <span key={item} className="flex items-center gap-1">
-                  {i > 0 && (
-                    <span className={`text-[10px] ${onDark ? "text-white/50" : "text-[var(--muted)]/40"}`}>{"\u00B7"}</span>
-                  )}
-                  {/* Full navigation — the Exely widget must reload in the new language */}
-                  {/* min-h-11 + px: the label is 19×20 px of text, which is
-                      well under the ~44 px a thumb needs. Padding grows the tap
-                      target without moving the type, so RU/UZ/EN stop being a
-                      three-way coin toss on a phone. */}
-                  <a
-                    href={switchLocalePath(pathname, item)}
-                    aria-current={item === locale ? "true" : undefined}
-                    className={`inline-flex min-h-11 items-center px-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors duration-300 ${
-                      item === locale
-                        ? onDark ? "text-white" : "text-[var(--ink)]"
-                        : onDark ? "text-white/75 hover:text-white" : "text-[var(--muted)] hover:text-[var(--ink)]"
-                    }${heroShadow}`}
+            {/* Полная загрузка страницы: движок Exely должен подняться на новом
+                языке. min-h-11 — палец; рамка при этом остаётся тонкой. */}
+            <div className="flex items-center rounded-full border border-white/20 px-1.5" aria-label={A11Y[locale].lang}>
+              {locales.map((item) => (
+                <a
+                  key={item}
+                  href={switchLocalePath(pathname, item)}
+                  aria-current={item === locale ? "true" : undefined}
+                  className="group/lang inline-flex min-h-11 items-center"
+                >
+                  <span
+                    className={`rounded-full px-2.5 py-1.5 text-[11.5px] font-extrabold uppercase tracking-[0.08em] transition-colors duration-300 ${
+                      item === locale ? "bg-white/15 text-white" : "text-white/65 group-hover/lang:text-white"
+                    }`}
                   >
-                    {item.toUpperCase()}
-                  </a>
-                </span>
+                    {item}
+                  </span>
+                </a>
               ))}
             </div>
 
@@ -296,7 +284,7 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
             <a
               href={cta.href}
               {...(cta.reload ? {} : { "data-anchor": "request" })}
-              className="btn-press btn-glow-primary inline-flex h-10 items-center justify-center rounded-full px-5 text-[13px] font-bold"
+              className="btn-press btn-glow-primary inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-5 text-[13.5px] font-extrabold"
             >
               {cta.label}
             </a>

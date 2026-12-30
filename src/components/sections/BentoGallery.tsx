@@ -42,8 +42,9 @@ type Cell = {
  */
 const CELLS: Cell[] = [
   {
-    image: "yurtBedTerraceDoor",
-    caption: { ru: "Юрта: кровать и выход на террасу", uz: "Yurta: karavot va terrasaga çiqiş", en: "The yurt: the bed and the terrace door" },
+    // Кровать с выходом на террасу (yurtBedTerraceDoor) — в главе юрты.
+    image: "yurtBedCurtains",
+    caption: { ru: "Юрта: кровать у окна", uz: "Yurta: deraza yonidagi karavot", en: "The yurt: the bed by the window" },
     span: "row-span-2 md:col-start-1 md:row-start-1",
   },
   {

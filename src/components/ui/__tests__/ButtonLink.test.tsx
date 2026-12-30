@@ -12,9 +12,9 @@ describe("ButtonLink", () => {
   it("renders the primary variant with sun token bg", () => {
     render(<ButtonLink href="/x">click</ButtonLink>);
     const link = screen.getByRole("link");
-    // Primary is a --sun → --sun-dark gradient, not a flat fill.
-    expect(link.className).toContain("from-[var(--sun)]");
-    expect(link.className).toContain("to-[var(--sun-dark)]");
+    // Главная кнопка — золотой градиент-«таблетка», не плоская заливка.
+    expect(link.className).toContain("via-[var(--sun)]");
+    expect(link.className).toContain("rounded-full");
   });
 
   it("renders the ghost variant with bordered transparent bg", () => {

@@ -3,6 +3,7 @@ import { contacts } from "@/content/contacts";
 import { text } from "@/lib/localize";
 import type { Locale } from "@/i18n/config";
 import { clock } from "@/components/ui/Clock";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 /**
  * Inline SVGs rather than an icon set.
@@ -91,13 +92,7 @@ export function MenuBoard({ locale }: { locale: Locale }) {
     <section className="bg-[var(--surface)] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="motion-reveal max-w-2xl">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--accent-ink)]">
-            {text(menuCopy.eyebrow, locale)}
-          </p>
-          <h2 className="mt-3 font-serif text-[clamp(2rem,5vw,3.2rem)] font-semibold leading-tight text-[var(--ink)]">
-            {text(menuCopy.title, locale)}
-          </h2>
-          <p className="mt-4 text-base leading-7 text-[var(--muted)]">{text(menuCopy.lead, locale)}</p>
+          <SectionHeader eyebrow={text(menuCopy.eyebrow, locale)} title={text(menuCopy.title, locale)} text={text(menuCopy.lead, locale)} />
           <p className="mt-4 inline-flex rounded-2xl border border-[color:var(--line)] bg-[var(--paper)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--ink)]">
             <span>{clock(text(menuCopy.breakfastNote, locale))}</span>
           </p>
