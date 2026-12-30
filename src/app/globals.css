@@ -701,7 +701,7 @@ textarea {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(0deg, rgba(12, 18, 14, 0.34) 0%, rgba(12, 18, 14, 0.06) 34%, transparent 62%);
+  background: linear-gradient(0deg, rgba(9,16,29,0.34) 0%, rgba(9,16,29,0.06) 34%, transparent 62%);
   transition: opacity 0.5s var(--ease-premium);
 }
 .bento-cell:hover::after {

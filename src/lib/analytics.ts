@@ -53,7 +53,8 @@ export function trackPageChange(path: string) {
  *   clicks:  booking_cta_click · call_click · whatsapp_click ·
  *            telegram_click · instagram_click · map_click
  *   sent:    pool_request_submitted · topchan_request_submitted ·
- *            tubing_request_submitted · stay_request_submitted ·
+ *            tubing_request_submitted · activity_request_submitted ·
+ *            stay_request_submitted ·
  *            service_request_submitted · inquiry_submitted
  *   ресторан: restaurant_dish_view · restaurant_add_to_cart ·
  *            restaurant_checkout_start · restaurant_order_submitted ·

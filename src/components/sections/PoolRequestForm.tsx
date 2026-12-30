@@ -235,7 +235,7 @@ export function PoolRequestForm({
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">{t.successText}</p>
         <a
           href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-ink)]"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-ink)] hover:text-[var(--ink)]"
         >
           <Icon name="phone" className="h-4 w-4" />
           {contacts.phone}
@@ -276,10 +276,10 @@ export function PoolRequestForm({
             ].map(([label, band]) => (
               <Fragment key={label}>
                 <span className="border-b border-[color:var(--line)] py-3 pr-2 text-sm text-[var(--ink)]">{label}</span>
-                <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]">
+                <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--ink)]">
                   {money(band.weekday)}
                 </span>
-                <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif text-lg font-bold text-[var(--accent-ink)]">
+                <span className="border-b border-[color:var(--line)] py-3 pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--accent-ink)]">
                   {money(band.weekend)}
                 </span>
               </Fragment>
@@ -370,7 +370,7 @@ export function PoolRequestForm({
             have to do this arithmetic in their head before pressing send. */}
         <div className="flex items-baseline justify-between rounded-2xl bg-[var(--accent)]/[0.08] px-4 py-3.5">
           <span className="text-sm font-semibold text-[var(--ink)]">{t.total}</span>
-          <span className="font-serif text-2xl font-bold text-[var(--ink)]">
+          <span className="whitespace-nowrap font-serif lining-nums text-2xl font-bold text-[var(--ink)]">
             {money(total)}{" "}
             <span className="text-sm font-bold text-[var(--muted)]">
               {text(priceLabels.currencyShort, locale)}

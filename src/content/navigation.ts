@@ -75,6 +75,10 @@ const ALL_FOOTER = [
       { href: "/topchan", label: { ru: "Топчан", uz: "Topçan", en: "Topchan" } },
       { href: "/nomera/pool", label: { ru: "Бассейн", uz: "Basseyn", en: "Pool" } },
       { href: "/tubing", label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } },
+      // Скрытую в /admin/uslugi активность подвал убирает сам (Footer.tsx).
+      { href: "/services/buggy", label: { ru: "Багги", uz: "Baggi", en: "Buggy rides" } },
+      { href: "/services/snezhok", label: { ru: "Электро-санки «Снежок»", uz: "«Snejok» elektr çanasi", en: "“Snezhok” electric sled" } },
+      { href: "/services/sanki", label: { ru: "Санки", uz: "Çana", en: "Sledding" } },
     ],
   },
   {

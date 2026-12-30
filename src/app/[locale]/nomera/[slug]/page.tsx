@@ -30,6 +30,7 @@ import { imageStyle } from "@/lib/images";
 import { localizePath } from "@/i18n/routing";
 import { poolClosure } from "@/content/pool-closure";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { seasonImage } from "@/lib/winter-photos";
 
 /**
  * Revalidated every six hours because the «от …» chip is a LIVE price.
@@ -243,6 +244,18 @@ export default async function RoomDetailPage({ params }: PageProps) {
   // Each room shows its own footage; the pool has none yet.
   const roomVideos = room.slug === "cottage" ? chaletVideos : room.slug === "glamping" ? glampingVideos : [];
 
+  /**
+   * Шапка по сезону: глэмпинг и шале зимой — под снегом, как первый экран
+   * главной. Галерея ниже не меняется: по ней гость выбирает домик, там только
+   * съёмка. У юрты и бассейна зимнего кадра нет.
+   */
+  const hero =
+    room.slug === "glamping"
+      ? seasonImage("winterAframesPeak", room.image)
+      : room.slug === "cottage"
+        ? seasonImage("winterChalets", room.image)
+        : resortImages[room.image];
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -277,12 +290,12 @@ export default async function RoomDetailPage({ params }: PageProps) {
       >
         <div
           className="absolute inset-0 -z-20 scale-[1.02] bg-cover bg-center"
-          style={imageStyle(resortImages[room.image])}
+          style={imageStyle(hero)}
           role="img"
-          aria-label={text(resortImages[room.image].alt, locale)}
+          aria-label={text(hero.alt, locale)}
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(12,18,14,0.97)_0%,rgba(12,18,14,0.55)_50%,rgba(12,18,14,0.12)_100%)]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,18,14,0.60)_0%,transparent_65%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(9,16,29,0.97)_0%,rgba(9,16,29,0.55)_50%,rgba(9,16,29,0.12)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,16,29,0.60)_0%,transparent_65%)]" />
 
         <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-24 sm:pb-14 sm:pt-32 sm:px-6 lg:pb-20 lg:pt-40 lg:px-8">
           <div className="motion-rise">

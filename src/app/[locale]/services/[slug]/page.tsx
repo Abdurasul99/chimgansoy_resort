@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ActivityPage } from "@/components/sections/ActivityPage";
 import { BookingWidget } from "@/components/sections/BookingWidget";
 import { DynamicRequestForm } from "@/components/sections/DynamicRequestForm";
 import { MenuBoard } from "@/components/sections/MenuBoard";
@@ -8,6 +9,7 @@ import { RoomCatalog } from "@/components/sections/RoomCatalog";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ImageFrame } from "@/components/ui/ImageFrame";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { getActivity } from "@/content/activities";
 import { services } from "@/content/services";
 import { resortImages } from "@/content/images";
 import { dictionaries } from "@/content/translations";
@@ -46,6 +48,7 @@ type PageProps = {
  */
 const CANONICAL: Record<string, string> = {
   tubing: "/tubing",
+  topchan: "/topchan",
   pool: "/nomera/pool",
   restaurant: "/restaurant",
 };
@@ -94,6 +97,7 @@ const DAY_BOOKING: Record<string, { href: string; label: { ru: string; uz: strin
   "picnic-zone": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
   // Мангал и казан берут вместе с топчаном — заявка та же.
   "outdoor-cooking": { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
+  topchan: { href: "/topchan#request", label: { ru: "Забронировать топчан", uz: "Topçan bron qiliş", en: "Book a topchan" } },
   tubing: { href: "/tubing#request", label: { ru: "Купить билет", uz: "Çipta sotib oliş", en: "Buy a ticket" } },
   // Ресторан на сайте — меню и фото (с 12.10.2026), брони стола нет.
   restaurant: { href: "/restaurant", label: { ru: "Меню и фото ресторана", uz: "Restoran menyusi va suratlari", en: "Restaurant menu and photos" } },
@@ -174,6 +178,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       </>
     );
   }
+
+  // Багги, «Снежок», санки — своя страница с формой заявки и правилами.
+  const activity = getActivity(slug);
+  if (activity) return <ActivityPage locale={locale} activity={activity} />;
 
   const service = getService(slug);
   const dayBooking = DAY_BOOKING[service.slug];

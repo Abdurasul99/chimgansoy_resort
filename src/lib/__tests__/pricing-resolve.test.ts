@@ -43,11 +43,27 @@ describe("resolvePricing — без правок", () => {
 
 describe("resolvePricing — правки оператора", () => {
   it("подменяет ровно ту позицию, которую тронули", () => {
-    const p = resolvePricing({ "topchan.rent.weekend": 999_000 });
-    expect(p.topchan.weekend).toBe(999_000);
+    const p = resolvePricing({ "topchan.rent": 999_000 });
+    // Одна цена на всю неделю — правка меняет оба дня сразу.
+    expect(p.topchan).toEqual({ weekday: 999_000, weekend: 999_000 });
     // ...and nothing else moves with it.
-    expect(p.topchan.weekday).toBe(topchanPricing.rent.weekday);
     expect(p.pool.adult.weekend).toBe(poolPricing.adult.weekend);
+  });
+
+  it("старая правка топчана (350 000 от прошлого тарифа) не перебивает новый прайс", () => {
+    const p = resolvePricing({ "topchan.rent.weekend": 350_000, "dayUse.topchan.weekend": 350_000 });
+    expect(p.topchan).toEqual(topchanPricing.rent);
+    expect(p.dayUse.find((i) => i.key === "topchan")).toMatchObject(topchanPricing.rent);
+  });
+
+  it("цена активности правится по минутам, остальные не двигаются", () => {
+    const p = resolvePricing({ "activity.buggy.20": 180_000 });
+    expect(p.activities.buggy).toEqual([
+      { minutes: 10, price: 100_000 },
+      { minutes: 20, price: 180_000 },
+      { minutes: 30, price: 250_000 },
+    ]);
+    expect(p.activities.snezhok[1].price).toBe(200_000);
   });
 
   it("держит цену пакета тюбинга, но не трогает список пакетов", () => {
@@ -103,8 +119,10 @@ describe("каталог админки и резолвер описывают �
   it("операторские позиции, которые он просил, есть в каталоге", () => {
     const keys = fields().map((f) => f.key);
     for (const key of [
-      "topchan.rent.weekday",
-      "topchan.rent.weekend",
+      "topchan.rent",
+      "activity.buggy.10",
+      "activity.snezhok.30",
+      "activity.sanki.60",
       "parking.flat",
       "pool.adult.weekday",
       "pool.extra.towel",

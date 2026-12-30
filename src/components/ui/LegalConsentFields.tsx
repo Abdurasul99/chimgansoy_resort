@@ -8,11 +8,13 @@ type Copy = {
   privacy: (link: ReactNode) => ReactNode;
   tubingRules: (link: ReactNode) => ReactNode;
   poolRules: (link: ReactNode) => ReactNode;
+  activityRules: (link: ReactNode) => ReactNode;
   refund: (link: ReactNode) => ReactNode;
   offerLink: string;
   privacyLink: string;
   tubingRulesLink: string;
   poolRulesLink: string;
+  activityRulesLink: string;
   refundLink: string;
 };
 
@@ -23,11 +25,13 @@ const COPY: Record<Locale, Copy> = {
     privacy: (link) => <>Я даю согласие на обработку персональных данных в соответствии с {link}.</>,
     tubingRules: (link) => <>Я ознакомился(ась) с {link} и обязуюсь их соблюдать.</>,
     poolRules: (link) => <>Я ознакомился(ась) с {link} и обязуюсь их соблюдать.</>,
+    activityRules: (link) => <>Я ознакомился(ась) с {link} и обязуюсь их соблюдать.</>,
     refund: (link) => <>Я ознакомился(ась) с {link} и принимаю их.</>,
     offerLink: "публичной офертой",
     privacyLink: "Политикой конфиденциальности",
     tubingRulesLink: "правилами тюбинговой горки",
     poolRulesLink: "правилами посещения бассейна",
+    activityRulesLink: "правилами безопасности на активностях",
     refundLink: "правилами отмены и возврата",
   },
   uz: {
@@ -36,11 +40,13 @@ const COPY: Record<Locale, Copy> = {
     privacy: (link) => <>{"Şaxsiy ma'lumotlarimni "}{link}{"ga muvofiq qayta işlaşga roziman."}</>,
     tubingRules: (link) => <>{link} bilan tanişdim va ularga rioya qilişga roziman.</>,
     poolRules: (link) => <>{link} bilan tanişdim va ularga rioya qilişga roziman.</>,
+    activityRules: (link) => <>{link} bilan tanişdim va ularga rioya qilişga roziman.</>,
     refund: (link) => <>{link} bilan tanişdim va ularni qabul qilaman.</>,
     offerLink: "Ommaviy oferta",
     privacyLink: "Maxfiylik siyosati",
     tubingRulesLink: "Tyubing tepaligidan foydalaniş qoidalari",
     poolRulesLink: "Basseynga taşrif qoidalari",
+    activityRulesLink: "Xavfsizlik qoidalari",
     refundLink: "Bekor qiliş va qaytariş qoidalari",
   },
   en: {
@@ -49,17 +55,19 @@ const COPY: Record<Locale, Copy> = {
     privacy: (link) => <>I consent to the processing of my personal data under the {link}.</>,
     tubingRules: (link) => <>I have read the {link} and agree to follow them.</>,
     poolRules: (link) => <>I have read the {link} and agree to follow them.</>,
+    activityRules: (link) => <>I have read the {link} and agree to follow them.</>,
     refund: (link) => <>I have read and accept the {link}.</>,
     offerLink: "Public Offer",
     privacyLink: "Privacy Policy",
     tubingRulesLink: "Tubing Hill Rules",
     poolRulesLink: "Pool Rules",
+    activityRulesLink: "Activity Safety Rules",
     refundLink: "Cancellation and Refund Rules",
   },
 };
 
 type ConsentRowProps = {
-  name: "offerConsent" | "privacyConsent" | "rulesConsent" | "poolRulesConsent" | "refundConsent";
+  name: "offerConsent" | "privacyConsent" | "rulesConsent" | "poolRulesConsent" | "activityRulesConsent" | "refundConsent";
   children: ReactNode;
   tone: "light" | "dark";
 };
@@ -86,12 +94,14 @@ export function LegalConsentFields({
   locale,
   includeTubingRules = false,
   includePoolRules = false,
+  includeActivityRules = false,
   includeRefund = false,
   tone = "light",
 }: {
   locale: Locale;
   includeTubingRules?: boolean;
   includePoolRules?: boolean;
+  includeActivityRules?: boolean;
   includeRefund?: boolean;
   tone?: "light" | "dark";
 }) {
@@ -136,6 +146,12 @@ export function LegalConsentFields({
       {includePoolRules ? (
         <ConsentRow name="poolRulesConsent" tone={tone}>
           {t.poolRules(link("/legal/pool-rules", t.poolRulesLink))}
+        </ConsentRow>
+      ) : null}
+
+      {includeActivityRules ? (
+        <ConsentRow name="activityRulesConsent" tone={tone}>
+          {t.activityRules(link("/legal/activity-rules", t.activityRulesLink))}
         </ConsentRow>
       ) : null}
 

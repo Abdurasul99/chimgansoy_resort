@@ -10,6 +10,10 @@ import { buildMetadata } from "@/lib/metadata";
 import { imageStyle } from "@/lib/images";
 import { text } from "@/lib/localize";
 import { localizePath } from "@/i18n/routing";
+import { seasonImage } from "@/lib/winter-photos";
+
+/** Раз в час: шапка сама меняется с зимней на летнюю (lib/winter-photos.ts). */
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -54,6 +58,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function AboutPage({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   const dict = dictionaries[locale];
+  const hero = seasonImage("winterChalets", "aframeLawnBanner");
 
   return (
     <>
@@ -64,11 +69,11 @@ export default async function AboutPage({ params }: PageProps) {
       >
         <div
           className="absolute inset-0 -z-20 bg-cover bg-center"
-          style={imageStyle(resortImages.aframeLawnBanner)}
+          style={imageStyle(hero)}
           role="img"
-          aria-label={text(resortImages.aframeLawnBanner.alt, locale)}
+          aria-label={text(hero.alt, locale)}
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(12,18,14,0.97)_0%,rgba(12,18,14,0.52)_55%,rgba(12,18,14,0.12)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(9,16,29,0.97)_0%,rgba(9,16,29,0.52)_55%,rgba(9,16,29,0.12)_100%)]" />
 
         <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-28 sm:pb-16 sm:pt-44 sm:px-6 lg:pb-24 lg:px-8">
           <div className="motion-rise">
@@ -147,7 +152,7 @@ export default async function AboutPage({ params }: PageProps) {
           role="img"
           aria-label={text(resortImages.mountainRidge.alt, locale)}
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(12,18,14,0.90)_0%,rgba(12,18,14,0.30)_60%,rgba(12,18,14,0.05)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(9,16,29,0.90)_0%,rgba(9,16,29,0.30)_60%,rgba(9,16,29,0.05)_100%)]" />
         <div className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20 lg:px-8">
           <div className="motion-reveal">
             <h2 className="display-md font-serif font-bold text-white">{dict.home.yearRoundTitle}</h2>

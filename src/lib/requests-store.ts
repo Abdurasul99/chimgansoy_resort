@@ -22,13 +22,14 @@ import { blobStoreConfigured, list, put } from "@/lib/blob-store";
 /**
  * Which form the request came from.
  *   pool / tubing — a dated day visit with a computed total
+ *   activity      — багги, «Снежок», санки: день, время катания и сумма
  *   booking       — an accommodation request; the price comes from the PMS later
  *   inquiry       — the footer question form; no visit date at all
  */
-export type RequestService = "pool" | "topchan" | "tubing" | "booking" | "inquiry";
+export type RequestService = "pool" | "topchan" | "tubing" | "activity" | "booking" | "inquiry";
 
 /** The services that represent a booking for a particular day. */
-export const DATED_SERVICES: RequestService[] = ["pool", "topchan", "tubing", "booking"];
+export const DATED_SERVICES: RequestService[] = ["pool", "topchan", "tubing", "activity", "booking"];
 
 export type StoredRequest = {
   id: string;

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { activitySlugs } from "@/content/activity-slugs";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 import { readOverrides, type OverrideData } from "@/lib/site-overrides";
 
@@ -18,5 +19,13 @@ export { resolvePricing, isWeekendBand } from "@/lib/pricing-resolve";
  */
 export const getPricing = cache(async (): Promise<LivePricing> => {
   const overrides: OverrideData = await readOverrides();
-  return resolvePricing(overrides.prices);
+  const live = resolvePricing(overrides.prices);
+  /*
+   * Активность, скрытая в /admin/uslugi, остаётся без тарифа: консьерж, первый
+   * экран и карточки читают цены отсюда и перестают её предлагать сами.
+   */
+  for (const slug of activitySlugs) {
+    if (overrides.services[slug]?.hidden) live.activities[slug] = [];
+  }
+  return live;
 });

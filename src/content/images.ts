@@ -978,6 +978,142 @@ export const resortImages = {
       en: "A branded tube resting on the track surface",
     },
   },
+  /*
+   * Зимний вечер, 30.12.2026 — в стиле первого экрана главной (владелец: «адаптируй
+   * под другие страницы»). Снег, свет в окнах и техника дорисованы нейросетью по
+   * настоящим снимкам курорта; домики, горка, топчан и хребет — свои. Кадры
+   * шапок меняются на летние сами (lib/winter-photos.ts); фотогалереи не тронуты.
+   */
+  winterBuggy: {
+    src: "/images/resort/winter-2026/buggy.jpg",
+    localSrc: "/images/resort/winter-2026/buggy.jpg",
+    position: "72% center",
+    alt: {
+      ru: "Багги с двумя гостями в шлемах едет по снежной трассе под Чимганом вечером",
+      uz: "Şlem kiygan ikki mehmon baggida keçqurun Çimyon etagidagi qorli trassada",
+      en: "A buggy with two riders in helmets on the snow track below Chimgan at dusk",
+    },
+  },
+  winterBuggyCard: {
+    src: "/images/resort/winter-2026/buggy-card.jpg",
+    localSrc: "/images/resort/winter-2026/buggy-card.jpg",
+    position: "center",
+    alt: {
+      ru: "Багги с зажжёнными фарами на снежной трассе у домиков A-frame",
+      uz: "Faralari yoqilgan baggi A-frame uyçalari yonidagi qorli trassada",
+      en: "A buggy with its headlights on, on the snow track by the A-frame cabins",
+    },
+  },
+  winterSnezhok: {
+    src: "/images/resort/winter-2026/snezhok.jpg",
+    localSrc: "/images/resort/winter-2026/snezhok.jpg",
+    position: "70% center",
+    alt: {
+      ru: "Гость на электро-санках «Снежок» перед домиками A-frame зимним вечером",
+      uz: "Mehmon qişki oqşomda A-frame uyçalari oldida «Snejok» elektr çanasida",
+      en: "A guest on the “Snezhok” electric sled in front of the A-frame cabins on a winter evening",
+    },
+  },
+  winterSnezhokCard: {
+    src: "/images/resort/winter-2026/snezhok-card.jpg",
+    localSrc: "/images/resort/winter-2026/snezhok-card.jpg",
+    position: "center",
+    alt: {
+      ru: "Электро-санки «Снежок» с зажжённой фарой на снегу",
+      uz: "Farasi yoqilgan «Snejok» elektr çanasi qorda",
+      en: "The “Snezhok” electric sled on the snow with its headlight on",
+    },
+  },
+  winterSanki: {
+    src: "/images/resort/winter-2026/sanki.jpg",
+    localSrc: "/images/resort/winter-2026/sanki.jpg",
+    position: "72% center",
+    alt: {
+      ru: "Взрослый с ребёнком съезжают на санках, впереди домики и заснеженный Чимган",
+      uz: "Katta kişi bola bilan çanada tuşmoqda, qarşida uyçalar va qorli Çimyon",
+      en: "An adult and a child on a sled, with the cabins and snowy Chimgan ahead",
+    },
+  },
+  winterSankiCard: {
+    src: "/images/resort/winter-2026/sanki-card.jpg",
+    localSrc: "/images/resort/winter-2026/sanki-card.jpg",
+    position: "62% center",
+    alt: {
+      ru: "Взрослый и ребёнок в шапках сидят на деревянных санках на снежном склоне",
+      uz: "Şapkali katta kişi va bola qorli yonbağirda yoğoç çanada ötiribdi",
+      en: "An adult and a child in woolly hats sitting on a wooden sled on a snowy slope",
+    },
+  },
+  winterTopchan: {
+    src: "/images/resort/winter-2026/topchan.jpg",
+    localSrc: "/images/resort/winter-2026/topchan.jpg",
+    position: "78% center",
+    alt: {
+      ru: "Крытый топчан с занавесями и тёплым светом среди снега, рядом мангал",
+      uz: "Qor orasida pardali, iliq çiroqli yopiq topçan, yonida mangal",
+      en: "A covered topchan with curtains and warm light in the snow, a grill beside it",
+    },
+  },
+  winterTopchanCard: {
+    src: "/images/resort/winter-2026/topchan-card.jpg",
+    localSrc: "/images/resort/winter-2026/topchan-card.jpg",
+    position: "60% center",
+    alt: {
+      ru: "Топчан с курпачами и накрытым столом зимним вечером",
+      uz: "Qişki oqşomda kurpaçali va dasturxonli topçan",
+      en: "A topchan with kurpacha cushions and a laid table on a winter evening",
+    },
+  },
+  winterTubing: {
+    src: "/images/resort/winter-2026/tubing.jpg",
+    localSrc: "/images/resort/winter-2026/tubing.jpg",
+    position: "center 70%",
+    alt: {
+      ru: "Две дорожки тюбинг-горки с подсветкой в снегу, вдали домики и Чимган",
+      uz: "Qor orasida yoritilgan tyubing tepaligining ikki yölagi, uzoqda uyçalar va Çimyon",
+      en: "The two lit lanes of the tubing hill in the snow, cabins and Chimgan beyond",
+    },
+  },
+  winterChalets: {
+    src: "/images/resort/winter-2026/chalets.jpg",
+    localSrc: "/images/resort/winter-2026/chalets.jpg",
+    position: "72% center",
+    alt: {
+      ru: "Шале со светом в окнах под снегом, за ними Чимган",
+      uz: "Qor ostidagi, derazalari yoritilgan şalelar, ortida Çimyon",
+      en: "Chalets with lit windows under snow, Chimgan behind them",
+    },
+  },
+  winterAframes: {
+    src: "/images/resort/winter-2026/aframes.jpg",
+    localSrc: "/images/resort/winter-2026/aframes.jpg",
+    position: "64% center",
+    alt: {
+      ru: "Домики A-frame со светом в окнах под заснеженным Чимганом",
+      uz: "Qorli Çimyon etagida derazalari yoritilgan A-frame uyçalari",
+      en: "A-frame cabins with lit windows below snowy Chimgan",
+    },
+  },
+  winterAframesPeak: {
+    src: "/images/resort/winter-2026/aframes-peak.jpg",
+    localSrc: "/images/resort/winter-2026/aframes-peak.jpg",
+    position: "52% center",
+    alt: {
+      ru: "Домики 108 и 109 под снежным хребтом Чимгана зимним вечером",
+      uz: "Qişki oqşomda Çimyonning qorli tizmasi etagidagi 108 va 109-uyçalar",
+      en: "Cabins 108 and 109 below the snowy Chimgan ridge on a winter evening",
+    },
+  },
+  winterChimgan: {
+    src: "/images/resort/winter-2026/chimgan.jpg",
+    localSrc: "/images/resort/winter-2026/chimgan.jpg",
+    position: "58% center",
+    alt: {
+      ru: "Заснеженный Чимган на закате, внизу горят окна домиков",
+      uz: "Quyoş botişida qorli Çimyon, pastda uyçalar derazalari yonib turibdi",
+      en: "Snowy Chimgan at sunset with cabin windows glowing below",
+    },
+  },
   tubingTubesTrack: {
     src: "/images/resort/tubing-2026-08/tubes-and-track.jpg",
     localSrc: "/images/resort/tubing-2026-08/tubes-and-track.jpg",

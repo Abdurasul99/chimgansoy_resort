@@ -1,3 +1,4 @@
+import type { ActivitySlug } from "./activity-slugs";
 import type { LocalizedString } from "./types";
 
 export type PriceItem = {
@@ -27,8 +28,7 @@ export const dayUse: PriceItem[] = [
     icon: "car",
     title: { ru: "Парковочное место", uz: "Avtoturargoh joyi", en: "Parking space" },
     subtitle: { ru: "1 автомобиль", uz: "1 avtomobil", en: "per car" },
-    // Только для тюбинга. Гостям топчана парковка бесплатная, но не
-    // гарантированная — по постеру оператора.
+    // Платят все гости без проживания (Роман, 10.12.2026) — см. parkingPricing.
     weekday: 50_000,
     weekend: 50_000,
   },
@@ -37,9 +37,9 @@ export const dayUse: PriceItem[] = [
     icon: "topchan",
     title: { ru: "Топчан", uz: "Topçan", en: "Topchan" },
     subtitle: { ru: "аренда, до 8 чел.", uz: "ijara, 8 kişigaça", en: "rental, up to 8 people" },
-    // Единый тариф по постеру оператора: полос Пн–Чт / Пт–Вс у топчана нет.
-    weekday: 300_000,
-    weekend: 300_000,
+    // Прайс на активности от 18.12.2026: 500 000 за аренду, одна цена всю неделю.
+    weekday: 500_000,
+    weekend: 500_000,
   },
 ];
 
@@ -66,8 +66,38 @@ export const topchanPricing = {
    * константу: гость, приехавший на топчан к семи вечера, приедет зря.
    */
   hours: "10:00–18:00",
-  /** Единый тариф Пн–Вс по постеру оператора (2026-08-08). */
-  rent: { weekday: 300_000, weekend: 300_000 },
+  /**
+   * Единый тариф Пн–Вс — прайс на активности от 18.12.2026 («Тапчан: аренда,
+   * до 8 человек»). До него было 300 000 (постер от 08.08.2026).
+   */
+  rent: { weekday: 500_000, weekend: 500_000 },
+};
+
+/**
+ * Зимние активности — «Прайс на активности», цены на 18.12.2026 (прислал
+ * владелец 30.12.2026, PDF «Prais i pravila A4»). Платят за время катания,
+ * одна цена всю неделю. Часов работы в прайсе нет — время подтверждает
+ * администратор, поэтому и на сайте часы не называются.
+ *
+ * Список времён — код, цена правится в админке (ключи activity.<slug>.<минуты>).
+ */
+export type ActivityTariff = { minutes: number; price: number };
+
+export const activityPricing: Record<ActivitySlug, ActivityTariff[]> = {
+  buggy: [
+    { minutes: 10, price: 100_000 },
+    { minutes: 20, price: 200_000 },
+    { minutes: 30, price: 250_000 },
+  ],
+  snezhok: [
+    { minutes: 10, price: 100_000 },
+    { minutes: 20, price: 200_000 },
+    { minutes: 30, price: 250_000 },
+  ],
+  sanki: [
+    { minutes: 30, price: 50_000 },
+    { minutes: 60, price: 100_000 },
+  ],
 };
 
 /**

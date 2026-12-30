@@ -1,4 +1,7 @@
+import type { ActivitySlug } from "@/content/activity-slugs";
 import {
+  activityPricing,
+  type ActivityTariff,
   dayUse,
   extraGuestPricing,
   parkingPricing,
@@ -44,6 +47,8 @@ export type LivePricing = {
   /** Парковка Пт–Вс и праздничные дни (Роман, 10.12.2026). */
   parkingWeekend: number;
   tubing: { packages: { rides: number; price: number }[] };
+  /** Багги, «Снежок», санки: цена за время катания. */
+  activities: Record<ActivitySlug, ActivityTariff[]>;
   dayUse: { key: string; weekday: number; weekend: number }[];
   extras: { key: string; weekday: number; weekend: number }[];
   extraGuest: { adult: number; child: number; guestVisitCottage: number };
@@ -64,6 +69,15 @@ function pick(patch: Record<string, number>, key: string, fallback: number): num
  * bad document in Blob degrades to "the site renders what it shipped with".
  */
 export function resolvePricing(patch: Record<string, number> = {}): LivePricing {
+  /*
+   * Топчан — одна цена на всю неделю (прайс от 18.12.2026), под новым ключом.
+   * Прежние topchan.rent.weekday/.weekend и dayUse.topchan.* больше не читаются:
+   * там лежала правка 350 000 от прошлого тарифа, и она молча перебила бы новый.
+   */
+  const topchanRent = pick(patch, "topchan.rent", topchanPricing.rent.weekday);
+  const activity = (slug: ActivitySlug) =>
+    activityPricing[slug].map((t) => ({ minutes: t.minutes, price: pick(patch, `activity.${slug}.${t.minutes}`, t.price) }));
+
   return {
     pool: {
       adult: {
@@ -82,10 +96,7 @@ export function resolvePricing(patch: Record<string, number> = {}): LivePricing 
         bungalow10: pick(patch, "pool.extra.bungalow10", poolPricing.extras.bungalow10),
       },
     },
-    topchan: {
-      weekday: pick(patch, "topchan.rent.weekday", topchanPricing.rent.weekday),
-      weekend: pick(patch, "topchan.rent.weekend", topchanPricing.rent.weekend),
-    },
+    topchan: { weekday: topchanRent, weekend: topchanRent },
     parking: pick(patch, "parking.flat", parkingPricing.flat),
     parkingWeekend: pick(patch, "parking.weekend", parkingPricing.weekend),
     // The LIST of packages is code, only the price is editable — the request
@@ -96,11 +107,16 @@ export function resolvePricing(patch: Record<string, number> = {}): LivePricing 
         price: pick(patch, `tubing.package.${p.rides}`, p.price),
       })),
     },
-    dayUse: dayUse.map((i) => ({
-      key: i.key,
-      weekday: pick(patch, `dayUse.${i.key}.weekday`, i.weekday),
-      weekend: pick(patch, `dayUse.${i.key}.weekend`, i.weekend),
-    })),
+    activities: { buggy: activity("buggy"), snezhok: activity("snezhok"), sanki: activity("sanki") },
+    dayUse: dayUse.map((i) =>
+      i.key === "topchan"
+        ? { key: i.key, weekday: topchanRent, weekend: topchanRent }
+        : {
+            key: i.key,
+            weekday: pick(patch, `dayUse.${i.key}.weekday`, i.weekday),
+            weekend: pick(patch, `dayUse.${i.key}.weekend`, i.weekend),
+          },
+    ),
     extras: priceList.map((i) => ({
       key: i.key,
       weekday: pick(patch, `extra.${i.key}.weekday`, i.weekday),

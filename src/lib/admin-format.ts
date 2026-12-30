@@ -16,6 +16,7 @@ export const SERVICE_LABEL: Record<RequestService, string> = {
   pool: "Бассейн",
   topchan: "Топчан",
   tubing: "Тюбинг",
+  activity: "Активности",
   booking: "Проживание",
   inquiry: "Вопрос",
 };

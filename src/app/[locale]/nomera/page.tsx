@@ -5,7 +5,6 @@ import { BookingWidget } from "@/components/sections/BookingWidget";
 import { RoomCatalog } from "@/components/sections/RoomCatalog";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
-import { resortImages } from "@/content/images";
 import { dictionaries } from "@/content/translations";
 import { mainNavigation } from "@/content/navigation";
 import { pageSeo } from "@/content/seo";
@@ -13,6 +12,7 @@ import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { text } from "@/lib/localize";
 import { getRoomPrices, priceChip } from "@/lib/room-price";
+import { seasonImage } from "@/lib/winter-photos";
 
 /**
  * Revalidated every six hours because the «от …» chip is a LIVE price.
@@ -96,7 +96,7 @@ export default async function RoomsPage({ params }: PageProps) {
         locale={locale}
         title={dict.pages.rooms.title}
         lead={dict.pages.rooms.lead}
-        image={resortImages.aframeLawnBanner}
+        image={seasonImage("winterAframes", "aframeLawnBanner")}
         eyebrow="CHIMGAN DARBAZA"
       />
 

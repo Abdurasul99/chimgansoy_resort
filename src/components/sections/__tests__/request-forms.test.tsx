@@ -91,7 +91,7 @@ describe("формы заявок — многократные клики", () =
 
 describe("формы заявок — цены оператора доходят до гостя", () => {
   it("топчан: изменённая цена аренды видна в форме", () => {
-    const patched = resolvePricing({ "topchan.rent.weekday": 777_000 });
+    const patched = resolvePricing({ "topchan.rent": 777_000 });
     render(<TopchanRequestForm locale="ru" pricing={patched} />);
     // The tariff table prints the weekday band; 777 000 is not a code default,
     // so finding it proves the prop is read rather than the constant.

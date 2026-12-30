@@ -82,6 +82,8 @@ function form(fields: Record<string, string>, includeLegalConsents = true): Form
     fd.set("privacyConsent", "on");
     // Правила бассейна — своё согласие, как и правила горки у тюбинга.
     fd.set("poolRulesConsent", "on");
+    // Правила активностей: топчан, багги, «Снежок», санки.
+    fd.set("activityRulesConsent", "on");
   }
   for (const [k, v] of Object.entries(fields)) fd.set(k, v);
   return fd;
@@ -107,7 +109,7 @@ describe("серверная проверка обязательных юрид�
   };
 
   it("топчан: отклоняет заявку без согласия с публичной офертой", async () => {
-    const result = await submitTopchanRequest(form({ ...base, guests: "2", privacyConsent: "on" }, false));
+    const result = await submitTopchanRequest(form({ ...base, guests: "2", privacyConsent: "on", activityRulesConsent: "on" }, false));
 
     expect(result).toEqual({ ok: false, error: expect.stringMatching(/public offer/i) });
     expect(deliverRequest).not.toHaveBeenCalled();
@@ -163,7 +165,7 @@ describe("топчан: сервер считает по цене из адми�
   });
 
   it("оператор поднял цену — сервер считает по новой", async () => {
-    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent.weekday": 777_000 } });
+    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent": 777_000 } });
     await submitTopchanRequest(form({ ...base, date: nextMonday() }));
     expect(sentTotal()).toBe(777_000);
   });
@@ -171,13 +173,13 @@ describe("топчан: сервер считает по цене из адми�
   it("четверо гостей — это один топчан, а не четыре билета", async () => {
     // The single most expensive misunderstanding on this form: the topchan is
     // priced per platform, up to eight guests.
-    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent.weekday": 100_000 } });
+    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent": 100_000 } });
     await submitTopchanRequest(form({ ...base, guests: "4", date: nextMonday() }));
     expect(sentTotal()).toBe(100_000);
   });
 
   it("девять гостей — два топчана по новой цене", async () => {
-    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent.weekday": 100_000 } });
+    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent": 100_000 } });
     await submitTopchanRequest(form({ ...base, guests: "9", date: nextMonday() }));
     expect(sentTotal()).toBe(200_000);
   });
@@ -208,7 +210,7 @@ describe("бассейн: сервер считает по цене из адм�
 
 describe("мусор в сторе не меняет счёт", () => {
   it("отрицательная цена игнорируется, считается кодовая", async () => {
-    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent.weekday": -1 } });
+    readOverrides.mockResolvedValue({ ...EMPTY, prices: { "topchan.rent": -1 } });
     await submitTopchanRequest(
       form({ locale: "ru", name: "Т", phone: "+998901234567", guests: "2", date: nextMonday() }),
     );

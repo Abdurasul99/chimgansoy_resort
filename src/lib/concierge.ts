@@ -3,7 +3,7 @@ import { cleanGuestText, isRussianCyrillic, isUzbekCyrillic, toUzbekCyrillic, uz
 import { extraGuestPricing } from "@/content/pricing";
 import { refundHint } from "@/lib/refund-hint";
 import { toNewUzbek, toOldUzbek } from "@/lib/uz-alphabet";
-import { amenitiesBrief, promoBrief, quickFacts, tubingBrief } from "@/lib/venue-facts";
+import { amenitiesBrief, promoBrief, quickFacts, activityBrief, tubingBrief } from "@/lib/venue-facts";
 import { getPricing } from "@/lib/pricing-live";
 import { bookingMeta, calendarHint, kidsQuestion, quoteFreeNights, quoteStay, type BookingMeta } from "@/lib/stay-quote";
 import { getChimganWeather, weatherInfo } from "@/lib/bot-weather";
@@ -61,6 +61,10 @@ const FOOD_Q =
 // Тюбинг: цена — за пакет, итог на компанию не считать, ребёнок — в паре со взрослым.
 const TUBING_Q = /(тюбинг|ватрушк|спуск|tubing|tyubing|uchish)/;
 
+// Багги, «Снежок», санки — и общее «чем заняться зимой». «Снежок» без «снежно».
+const ACTIVITY_Q =
+  /(багги|снежок|снежк[аеиу]|санк[аеиу]|санок|санях|(?<![а-я])сани(?![а-я])|снегоход|квадроцикл|активност|развлечени|чем\s+(можно\s+)?заняться|baggi|snejok|snezhok|(?<![a-z])chana|qor\s+avto|faol\s+dam|nima\s+qilish\s+mumkin|buggy|buggies|sled|snowmobile|activit|things\s+to\s+do)/;
+
 // Удобства в домике: кухня, плита, холодильник, Wi-Fi, ванна — по списку с сайта.
 const AMENITY_Q =
   /(кухн|плит[аеуы]|холодильн|микроволн|чайник|посуд|удобств|телевизор|кондиционер|ванн|фен(?![а-я])|wi-?fi|вай-?фай|oshxona|muzlatgich|choynak|idish|kitchen|stove|fridge|kettle|microwave|amenit|bathtub|hair\s*dryer)/;
@@ -68,7 +72,12 @@ const AMENITY_Q =
 async function mainFacts(question: string, q: string, lang: ConciergeLocale): Promise<string> {
   if (PROMO_Q.test(q)) return promoBrief();
   if (FOOD_Q.test(q)) return await restaurantFacts(question, lang, { fromMessage: true });
-  if (TUBING_Q.test(q)) return tubingBrief(await getPricing(), lang);
+  // «Тюбинг и багги почём?» — обе справки сразу.
+  const outdoor = [
+    ...(ACTIVITY_Q.test(q) ? [activityBrief(await getPricing(), lang)] : []),
+    ...(TUBING_Q.test(q) ? [tubingBrief(await getPricing(), lang)] : []),
+  ];
+  if (outdoor.length) return outdoor.join("\n");
   if (AMENITY_Q.test(q)) return amenitiesBrief();
   return "";
 }

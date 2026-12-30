@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/PageHero";
 import { ExelyBookingEngine } from "@/components/sections/ExelyBookingEngine";
 import { BookingTermsNotice } from "@/components/sections/BookingTermsNotice";
-import { resortImages } from "@/content/images";
 import { dictionaries } from "@/content/translations";
 import { pageSeo } from "@/content/seo";
 import { getLocaleParam } from "@/lib/content";
 import { getPricing } from "@/lib/pricing-live";
 import { buildMetadata } from "@/lib/metadata";
+import { seasonImage } from "@/lib/winter-photos";
+
+/** Раз в час: шапка сама меняется с зимней на летнюю (lib/winter-photos.ts). */
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -37,7 +40,7 @@ export default async function BookingPage({ params }: PageProps) {
         locale={locale}
         title={dict.pages.booking.title}
         lead={dict.pages.booking.lead}
-        image={resortImages.aframeLawnBanner}
+        image={seasonImage("winterAframesPeak", "aframeLawnBanner")}
         eyebrow="CHIMGAN DARBAZA"
       />
 

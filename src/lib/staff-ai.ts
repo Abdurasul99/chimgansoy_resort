@@ -186,6 +186,7 @@ function systemPrompt(live: LivePricing = resolvePricing()): string {
     // которая ответит «заявки не принимаются».
     ...(topchanClosure.closed ? [] : ["  топчан  — https://chimgandarbaza.uz/ru/topchan"]),
     "  тюбинг  — https://chimgandarbaza.uz/ru/tubing",
+    "  багги, «Снежок», санки — https://chimgandarbaza.uz/ru/services",
     ...(poolClosure.closed ? [] : ["  бассейн — https://chimgandarbaza.uz/ru/nomera/pool"]),
     "Гостю, который пишет по-узбекски или по-английски, давай ту же ссылку с /uz/ или /en/.",
     `В конце ответа с ЦЕНАМИ или ДОСТУПНОСТЬЮ добавляй строку: «Точную информацию подтвердит администратор: ${contacts.phone}».`,

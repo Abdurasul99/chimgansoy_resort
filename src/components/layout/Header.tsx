@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
+import { activitySlugs } from "@/content/activity-slugs";
 import { contacts } from "@/content/contacts";
 import { mainNavigation } from "@/content/navigation";
 import type { NavigationItem } from "@/content/types";
@@ -44,7 +45,12 @@ const A11Y = {
   en: { main: "Main navigation", lang: "Language", mobile: "Menu" },
 } as const;
 
-const DAY_PRODUCT_PATHS =(topchanClosure.closed ? ["/tubing"] : ["/topchan", "/tubing"]) as readonly ("/topchan" | "/tubing")[];
+const DAY_PRODUCT_PATHS: readonly string[] = [
+  ...(topchanClosure.closed ? [] : ["/topchan"]),
+  "/tubing",
+  // У багги, «Снежка» и санок форма заявки на их же странице.
+  ...activitySlugs.map((slug) => `/services/${slug}`),
+];
 
 /**
  * Страницы услуг, которые продаются формой дневного продукта. С них кнопка
@@ -52,8 +58,10 @@ const DAY_PRODUCT_PATHS =(topchanClosure.closed ? ["/tubing"] : ["/topchan", "/t
  * гость попадал в бронь номеров (оператор, 30.09.2026). Та же карта, что
  * DAY_BOOKING на странице услуги.
  */
-const SERVICE_DAY_PRODUCT: Record<string, (typeof DAY_PRODUCT_PATHS)[number]> = {
-  ...(topchanClosure.closed ? {} : { "/services/picnic-zone": "/topchan", "/services/outdoor-cooking": "/topchan" }),
+const SERVICE_DAY_PRODUCT: Record<string, string> = {
+  ...(topchanClosure.closed
+    ? {}
+    : { "/services/topchan": "/topchan", "/services/picnic-zone": "/topchan", "/services/outdoor-cooking": "/topchan" }),
   "/services/tubing": "/tubing",
 };
 

@@ -12,6 +12,10 @@ import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { text } from "@/lib/localize";
 import { localizePath } from "@/i18n/routing";
+import { seasonImage } from "@/lib/winter-photos";
+
+/** Раз в час: шапка сама меняется с зимней на летнюю (lib/winter-photos.ts). */
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -32,7 +36,7 @@ export default async function AttractionsPage({ params }: PageProps) {
         locale={locale}
         title={dict.pages.place.title}
         lead={dict.pages.place.lead}
-        image={resortImages.mountainRidge}
+        image={seasonImage("winterChimgan", "mountainRidge")}
         eyebrow="CHIMGAN DARBAZA"
       />
       <BookingWidget locale={locale} />

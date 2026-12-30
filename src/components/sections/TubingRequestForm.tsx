@@ -177,7 +177,7 @@ export function TubingRequestForm({
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">{t.successText}</p>
         <a
           href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-ink)]"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-ink)] hover:text-[var(--ink)]"
         >
           <Icon name="phone" className="h-4 w-4" />
           {contacts.phone}
@@ -201,7 +201,7 @@ export function TubingRequestForm({
           {live.tubing.packages.map((p) => (
             <div key={p.rides} className="flex items-baseline justify-between border-b border-[color:var(--line)] px-4 py-3">
               <span className="text-sm text-[var(--ink)]">{t.packLabel(p.rides)}</span>
-              <span className="font-serif text-lg font-bold text-[var(--ink)]">{money(p.price)}</span>
+              <span className="font-serif lining-nums text-lg font-bold text-[var(--ink)]">{money(p.price)}</span>
             </div>
           ))}
           <div className="px-4 py-3 text-xs leading-5 text-[var(--muted)]">{t.seasonNote}</div>
@@ -260,7 +260,7 @@ export function TubingRequestForm({
               </span>
             )}
           </span>
-          <span className="font-serif text-2xl font-bold text-[var(--ink)]">
+          <span className="whitespace-nowrap font-serif lining-nums text-2xl font-bold text-[var(--ink)]">
             {money(total)}{" "}
             <span className="text-sm font-bold text-[var(--muted)]">
               {text(priceLabels.currencyShort, locale)}

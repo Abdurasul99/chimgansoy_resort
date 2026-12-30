@@ -1,4 +1,6 @@
+import { activities } from "./activities";
 import { resortImages } from "./images";
+import { topchanClosure } from "./topchan-closure";
 import type { LocalizedList, LocalizedString } from "./types";
 
 export type Service = {
@@ -39,7 +41,54 @@ export type Service = {
  * to go with it (rooms.ts relatedServices, the footer nav group), or it would
  * link to a page that no longer generates.
  */
+/**
+ * Активности из прайса от 18.12.2026 — первыми: ради них страницу и открывают
+ * зимой. Тексты и кадры — в activities.ts, здесь только карточка каталога.
+ */
+const activityServices: Service[] = activities.map((a) => ({
+  slug: a.slug,
+  category: "activity",
+  image: a.cardImage,
+  secondImage: a.image,
+  title: a.title,
+  shortDescription: a.lead,
+  description: a.description,
+  highlights: a.highlights,
+  bestFor: a.bestFor,
+}));
+
+/**
+ * Топчан — со своей страницы /topchan. Отдельный slug, а не picnic-zone: та
+ * услуга скрыта в панели с 12.10.2026, и карточка осталась бы невидимой.
+ */
+const topchanService: Service[] = topchanClosure.closed
+  ? []
+  : [
+      {
+        slug: "topchan",
+        href: "/topchan",
+        category: "relax",
+        image: "winterTopchanCard",
+        secondImage: "winterTopchan",
+        title: { ru: "Топчан", uz: "Topçan", en: "Topchan" },
+        shortDescription: {
+          ru: "Крытый топчан с курпачами для компании до 8 человек, рядом можно пожарить шашлык на мангале.",
+          uz: "8 kişigaça davra uçun kurpaçali yopiq topçan, yonida mangalda şaşlik pişiriş mumkin.",
+          en: "A covered topchan with kurpacha cushions for up to 8 people, with room to grill beside it.",
+        },
+        description: {
+          ru: "Топчан арендуют целиком, до 8 человек.",
+          uz: "Topçan butunligiça ijaraga beriladi, 8 kişigaça.",
+          en: "A topchan is rented as a whole, for up to 8 people.",
+        },
+        highlights: { ru: ["До 8 человек"], uz: ["8 kişigaça"], en: ["Up to 8 people"] },
+        bestFor: { ru: "Отдых на день", uz: "Bir kunlik dam oliş", en: "A day out" },
+      },
+    ];
+
 export const services: Service[] = [
+  ...activityServices,
+  ...topchanService,
   {
     slug: "restaurant",
     category: "food",

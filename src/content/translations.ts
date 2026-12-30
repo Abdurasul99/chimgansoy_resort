@@ -65,7 +65,7 @@ export const dictionaries = {
       // and Exely still say 5 and have to be raised there too.
       roomsText: "Глэмпинг A-frame на двоих, шале с двумя спальнями для компании до 6 человек, юрта с террасой на закат — выберите формат и забронируйте.",
       thingsTitle: "Чем заняться на курорте",
-      thingsText: `${pool ? "Утро у бассейна, ужин" : "Ужин"} на террасе, ${picnic ? "мангал и казан" : "тюбинг-горка"} на территории, а рядом — горные маршруты, конные прогулки и канатные дороги Чимгана.`,
+      thingsText: "Выберите, чем заняться: на снегу или в топчане у мангала. Оставьте заявку — администратор подтвердит время.",
       territoryTitle: "Природа, воздух и приватность",
       territoryText: "9 гектаров среди гор Чимгана: сосны, чистый воздух и тишина в 45 минутах от Ташкента. На территории бассейн 680 м², летний ресторан и тюбинг-горка с пикник-зоной. Каждый домик стоит отдельно — со своей террасой и видом на хребет.",
       territoryPills: ["Шале", "Глэмпинг", "Бассейн", "Ресторан"],
@@ -83,7 +83,7 @@ export const dictionaries = {
     },
     pages: {
       rooms: { title: "Проживание: шале, глэмпинг и юрта", lead: `Отдельные домики и юрты на 9 гектарах. Выберите формат и забронируйте${pool ? " — бассейн включён в проживание" : ""}.` },
-      services: { title: "Сервисы и инфраструктура", lead: "Зоны отдыха, еда, спорт и активности для полноценного дня на территории." },
+      services: { title: "Услуги и активности", lead: `Багги, электро-санки «Снежок», санки${picnic ? ", тюбинг-горка и топчаны" : " и тюбинг-горка"}. Цены и заявка — на этой странице.` },
       about: { title: "О курорте", lead: `Горный курорт на высоте 1700 м в 45 минутах от Ташкента — шале, глэмпинг, ${pool ? "бассейн" : "ресторан"} и 9 гектаров тишины.` },
       place: { title: "Места и впечатления рядом", lead: "Горы, прогулки и сезонные маршруты вокруг курорта." },
       contact: { title: "Контакты", lead: "Свяжитесь с администратором, чтобы уточнить даты, формат отдыха и дорогу." },
@@ -172,7 +172,7 @@ export const dictionaries = {
       roomsTitle: "Qayerda yaşaysiz",
       roomsText: "Ikki kişilik A-frame glemping, 6 kişigaça davra uçun ikki yotoqxonali şale, quyoş botişiga qaragan terrasali yurta — formatni tanlang va bron qiling.",
       thingsTitle: "Kurortda nima qiliş mumkin",
-      thingsText: `${pool ? "Ertalab basseyn, keçqurun" : "Keçqurun"} terrasada ovqat, hududda ${picnic ? "mangal va qozon" : "tyubing tepaligi"}, yaqinida esa toğ marşrutlari, ot miniş va Çimyon kanat yöllari.`,
+      thingsText: "Maşğulotni tanlang: qorda yoki mangal yonidagi topçanda. Ariza qoldiring — administrator vaqtni tasdiqlaydi.",
       territoryTitle: "Tabiat, havo va şaxsiy makon",
       territoryText: "Çimyon toğlari orasida 9 gektar: qarağaylar, toza havo va osoyiştalik — Toşkentdan 45 daqiqalik masofada. Hududda 680 m² basseyn, yozgi restoran va piknik zonali tyubing tepaligi bor. Har bir uyça alohida turadi — öz terrasasi va tizma manzarasi bilan.",
       territoryPills: ["Şale", "Glemping", "Basseyn", "Restoran"],
@@ -190,7 +190,7 @@ export const dictionaries = {
     },
     pages: {
       rooms: { title: "Yaşaş: şale, glemping va yurta", lead: `9 gektarda alohida uyçalar va yurtalar. Formatni tanlang va bron qiling${pool ? " — basseyn yaşaş narxiga kiritilgan" : ""}.` },
-      services: { title: "Xizmatlar va infratuzilma", lead: "Hududda töliq kun uçun dam oliş, taom, sport va köngiloçar maşğulotlar." },
+      services: { title: "Xizmatlar va faol dam oliş", lead: `Baggi, «Snejok» elektr çanasi, çana${picnic ? ", tyubing tepaligi va topçanlar" : " va tyubing tepaligi"}. Narxlar va ariza — şu sahifada.` },
       about: { title: "Kurort haqida", lead: `Toşkentdan 45 daqiqada, 1700 m balandlikdagi toğ kurorti — şale, glemping, ${pool ? "basseyn" : "restoran"} va 9 gektar osoyiştalik.` },
       place: { title: "Yaqindagi joylar va taassurotlar", lead: "Kurort atrofidagi toğlar, sayrlar va mavsumiy marşrutlar." },
       contact: { title: "Aloqa", lead: "Sana, dam oliş formati va yöl böyiça administrator bilan boğlaning." },
@@ -279,7 +279,7 @@ export const dictionaries = {
       roomsTitle: "Where you'll stay",
       roomsText: "A-frame glamping for two, a two-bedroom chalet for a group of up to 6, a yurt with a sunset terrace — pick a format and book it.",
       thingsTitle: "What to do at the resort",
-      thingsText: `${pool ? "Mornings by the pool, dinner" : "Dinner"} on the terrace, ${picnic ? "BBQ and kazan" : "the tubing hill"} on the grounds — and mountain trails, horse rides, and the Chimgan cable cars close by.`,
+      thingsText: "Choose what to do: out on the snow or in a topchan by the grill. Send a request and the administrator will confirm the time.",
       territoryTitle: "Nature, air, and privacy",
       territoryText: "Nine hectares among the Chimgan mountains: pines, clean air, and quiet 45 minutes from Tashkent. On the grounds: a 680 m² pool, a summer restaurant and the tubing hill with its picnic area. Every cabin stands on its own — with its own terrace and a view of the ridge.",
       territoryPills: ["Chalets", "Glamping", "Pool", "Restaurant"],
@@ -297,7 +297,7 @@ export const dictionaries = {
     },
     pages: {
       rooms: { title: "Stays: chalets, glamping and yurts", lead: `Standalone cabins and yurts on nine hectares. Pick a format and book it${pool ? " — the pool comes with every stay" : ""}.` },
-      services: { title: "Services and infrastructure", lead: "Rest zones, food, sport, and activities for a complete resort day." },
+      services: { title: "Services and activities", lead: `Buggies, the “Snezhok” electric sled, sledding${picnic ? ", the tubing hill and topchans" : " and the tubing hill"}. Prices and requests are on this page.` },
       about: { title: "About the resort", lead: `A mountain resort at 1,700 m, 45 minutes from Tashkent — chalets, glamping, ${pool ? "a pool" : "a restaurant"}, and nine hectares of quiet.` },
       place: { title: "Nearby attractions", lead: "Mountains, walks, and seasonal routes around the resort." },
       contact: { title: "Contacts", lead: "Contact the administrator to confirm dates, trip format, and directions." },

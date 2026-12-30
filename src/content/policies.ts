@@ -1,6 +1,7 @@
 import type { LocalizedList, LocalizedString } from "./types";
 import { legalPolicies } from "./policies-legal";
 import { amend } from "./policies-legal-amendments";
+import { activityRulesPolicy } from "./policies-activity";
 import { poolRulesPolicy } from "./policies-pool";
 import { tubingLegalPolicy } from "./policies-tubing-legal";
 import { certificatePolicy } from "./policies-certificate";
@@ -145,6 +146,8 @@ export const policies: PolicyPage[] = [
   // Раздел про бассейн из того же документа, вынесенный отдельной страницей:
   // под ним гость ставит галочку в форме заявки.
   poolRulesPolicy,
+  // Багги, «Снежок», санки, топчан — правила из прайса на активности (30.12.2026).
+  activityRulesPolicy,
   // Сертификат Комитета по туризму: не текст правил, а скан выданного
   // документа с реквизитами — стоит здесь же, потому что гость ищет его там,
   // где остальные официальные бумаги.

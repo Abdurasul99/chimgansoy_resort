@@ -1,3 +1,4 @@
+import { activities } from "./activities";
 import type { LocalizedString } from "./types";
 import { lateCheckOutNote, poolPricing, stayRules, topchanPricing, tubingPricing } from "./pricing";
 import { money } from "@/lib/venue-facts";
@@ -122,6 +123,14 @@ export function faqItems(live: LivePricing = resolvePricing()): FaqItem[] {
         },
       };
 
+  // Багги, «Снежок», санки — с ценой «от» каждой; скрытая в панели выпадает.
+  const snow = activities
+    .filter((a) => live.activities[a.slug].length)
+    .map((a) => ({ short: a.short, from: money(Math.min(...live.activities[a.slug].map((t) => t.price))) }));
+  const snowRu = snow.length ? ` На снегу — ${snow.map((a) => `${a.short.ru.replace(/^[А-Я]/, (c) => c.toLowerCase())} от ${a.from} сум`).join(", ")}.` : "";
+  const snowUz = snow.length ? ` Qorda — ${snow.map((a) => `${a.short.uz.replace(/^[A-ZÇÖĞŞ]/, (c) => c.toLowerCase())} ${a.from} sömdan`).join(", ")}.` : "";
+  const snowEn = snow.length ? ` On the snow: ${snow.map((a) => `${a.short.en.toLowerCase().replace("snezhok", "Snezhok")} from ${a.from} UZS`).join(", ")}.` : "";
+
   // Пока бассейн закрыт, ответ «на день» о нём молчит (оператор, 12.10.2026:
   // «из поля видимости»). Пробел — в начале фразы, чтобы пустая не оставляла двойного.
   const poolDayRu = poolClosed
@@ -183,9 +192,9 @@ export function faqItems(live: LivePricing = resolvePricing()): FaqItem[] {
         en: "What's it like in winter?",
       },
       answer: {
-        ru: "Работаем круглый год. В шале тёплый пол, в глэмпинге кондиционер с обогревом, а из панорамного окна видны снежные вершины Чимгана. Ресторан работает, мангал и казан можно арендовать, тюбинг-горка открыта круглый год — не только по снегу. Точные условия зависят от погоды — лучше уточнить перед поездкой.",
-        uz: "Yil davomida işlaymiz. Şaleda issiq pol, glempingda isitiş rejimli konditsioner, panoramali derazadan esa Çimyonning qorli çöqqilari körinadi. Restoran işlaydi, mangal va qozonni ijaraga oliş mumkin, tyubing tepaligi yil davomida oçiq — faqat qorda emas. Aniq şaroitlar ob-havoga boğliq — safardan oldin aniqlaştiriş yaxşiroq.",
-        en: "We're open year-round. The chalets have heated floors, the glamping cabins have air conditioning with heating, and the panoramic window looks out on the snowy Chimgan peaks. The restaurant is open, a BBQ grill or kazan can be rented, and the tubing hill runs all year — not only on snow. Exact conditions depend on the weather — best to confirm before you travel.",
+        ru: `Работаем круглый год. В шале тёплый пол, в глэмпинге кондиционер с обогревом, а из панорамного окна видны снежные вершины Чимгана.${snowRu} Тюбинг-горка открыта круглый год, ресторан работает${topchanClosed ? "" : ", топчан, мангал и казан можно арендовать"}. Точные условия зависят от погоды — лучше уточнить перед поездкой.`,
+        uz: `Yil davomida işlaymiz. Şaleda issiq pol, glempingda isitiş rejimli konditsioner, panoramali derazadan esa Çimyonning qorli çöqqilari körinadi.${snowUz} Tyubing tepaligi yil davomida oçiq, restoran işlaydi${topchanClosed ? "" : ", topçan, mangal va qozonni ijaraga oliş mumkin"}. Aniq şaroitlar ob-havoga boğliq — safardan oldin aniqlaştiriş yaxşiroq.`,
+        en: `We're open year-round. The chalets have heated floors, the glamping cabins have air conditioning with heating, and the panoramic window looks out on the snowy Chimgan peaks.${snowEn} The tubing hill runs all year and the restaurant is open${topchanClosed ? "" : "; a topchan, a BBQ grill and a kazan can be rented"}. Exact conditions depend on the weather — best to confirm before you travel.`,
       },
     },
     {

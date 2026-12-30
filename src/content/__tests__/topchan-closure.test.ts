@@ -1,9 +1,19 @@
 /**
+ * Выключатель топчанов. 30.12.2026 они снова открыты (прайс на активности,
+ * 500 000 сум), поэтому «закрыто» проверяется здесь подменой флага: когда их
+ * снова закроют, всё ниже должно сработать само.
+ *
  * Топчаны закрыты оператором 12.10.2026 («отключить бассейн и топчан из поля
  * видимости») — проверяем, что их не видно и не продают нигде, где их может
  * встретить гость: меню, подвал, вопросы перед поездкой, брифинги ИИ.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/content/topchan-closure", async (orig) => {
+  const real = await orig<typeof import("@/content/topchan-closure")>();
+  return { ...real, topchanClosure: { ...real.topchanClosure, closed: true } };
+});
+
 import { topchanClosure } from "@/content/topchan-closure";
 import { poolClosure } from "@/content/pool-closure";
 import { mainNavigation, footerNavigation } from "@/content/navigation";
@@ -29,7 +39,7 @@ describe("топчаны закрыты", () => {
   });
 
   it("«можно приехать на день» не продаёт топчан и не называет его цену", () => {
-    const patched = resolvePricing({ "topchan.rent.weekday": 313_131 });
+    const patched = resolvePricing({ "topchan.rent": 313_131 });
     const day = faqItems(patched).find((i) => i.question.ru.startsWith("Можно приехать на день"))!;
     for (const locale of ["ru", "uz", "en"] as const) {
       expect(day.answer[locale], locale).not.toContain(money(313_131));

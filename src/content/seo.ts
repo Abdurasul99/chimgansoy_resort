@@ -42,14 +42,14 @@ export const pageSeo = {
   },
   services: {
     title: {
-      ru: "Сервисы и инфраструктура курорта",
-      uz: "Kurort xizmatlari va infratuzilmasi",
-      en: "Resort services and infrastructure",
+      ru: "Активности в Чимгане: багги, санки, тюбинг",
+      uz: "Çimyonda faol dam oliş: baggi, çana, tyubing",
+      en: "Chimgan activities: buggies, sledding, tubing",
     },
     description: {
-      ru: "Кухня и ресторан, мангал и казан, зоны отдыха, детская площадка и горные маршруты рядом с курортом.",
-      uz: "Oşxona va restoran, mangal va qozon, dam oliş zonalari, bolalar maydonçasi va kurort yaqinidagi toğ marşrutlari.",
-      en: "Kitchen and restaurant, BBQ and kazan, lounge areas, a kids playground, and mountain trails next to the resort.",
+      ru: "Прайс на активности курорта Chimgan Darbaza: багги, электро-санки «Снежок», санки, тюбинг-горка и топчаны. Заявка на сайте, правила безопасности.",
+      uz: "Chimgan Darbaza kurortidagi faol dam oliş narxlari: baggi, «Snejok» elektr çanasi, çana, tyubing tepaligi va topçanlar. Saytda ariza, xavfsizlik qoidalari.",
+      en: "Activity prices at Chimgan Darbaza: buggies, the “Snezhok” electric sled, sledding, the tubing hill and topchans. Online request form and safety rules.",
     },
   },
   about: {

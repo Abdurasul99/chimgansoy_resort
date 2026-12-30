@@ -10,6 +10,7 @@ type IconProps = {
     | "phone"
     | "pool"
     | "send"
+    | "sled"
     | "snowflake"
     | "star"
     | "topchan"
@@ -43,6 +44,19 @@ export function Icon({ name, className = "h-5 w-5" }: IconProps) {
         <svg {...common}>
           <path
             d="M3 9.5 12 4l9 5.5M5.5 9v2M18.5 9v2M4 14h16M5 14v5M19 14v5M7.5 14v-1.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1V14"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    // Санки сбоку: сиденье, две опоры и полоз с загнутым носом.
+    case "sled":
+      return (
+        <svg {...common}>
+          <path
+            d="M3 8.5h12.5M6 8.5v7M12.5 8.5v7M2.5 15.5H18a3.2 3.2 0 0 0 3.2-3.2v-.8"
             stroke="currentColor"
             strokeWidth="1.7"
             strokeLinecap="round"

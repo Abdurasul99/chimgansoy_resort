@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/PageHero";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { policies } from "@/content/policies";
-import { resortImages } from "@/content/images";
 import { dictionaries } from "@/content/translations";
 import { getLocaleParam, getPolicy } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { list, text } from "@/lib/localize";
 import { clock } from "@/components/ui/Clock";
 import { localizePath } from "@/i18n/routing";
+import { seasonImage } from "@/lib/winter-photos";
+
+/** Раз в час: шапка сама меняется с зимней на летнюю (lib/winter-photos.ts). */
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -74,7 +77,7 @@ export default async function LegalPage({ params }: PageProps) {
         locale={locale}
         title={text(policy.title, locale)}
         lead={text(policy.description, locale)}
-        image={resortImages.mountainRidge}
+        image={seasonImage("winterChimgan", "mountainRidge")}
         eyebrow="CHIMGAN DARBAZA"
       />
 

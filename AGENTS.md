@@ -22,7 +22,9 @@
 
 - Бренд CHIMGAN DARBAZA, Ташкентская область, высота 1700 м.
 - Старое описание day-use-only и приостановленного проживания историческое: в текущем коде есть страницы номеров, навигация, Exely и система заявок оператора. Сохраняйте их при очистке.
-- Сезонность задают `src/content/pool-closure.ts` и `src/content/topchan-closure.ts`; в проверенном коде оба закрыты. Сохраняйте материалы для открытия сезона.
+- Сезонность задают `src/content/pool-closure.ts` и `src/content/topchan-closure.ts`; бассейн закрыт, топчан с 30.12.2026 открыт — 500 000 сум всю неделю (прайс владельца от 18.12.2026). Сохраняйте материалы для открытия сезона.
+- Активности на снегу (багги, «Снежок», санки): слаги — `src/content/activity-slugs.ts`, тексты — `src/content/activities.ts`, цены — `activityPricing` в `src/content/pricing.ts` и `/admin/tseny`. Страница `/services/<slug>` — `ActivityPage` с формой, правила — `/legal/activity-rules`. Скрытая в `/admin/uslugi` активность уходит с главной, из прайса, из `/api/public-prices` и из ответов ИИ.
+- Зимние картинки (`public/images/resort/winter-2026/`) дорисованы по снимкам курорта; до 1 марта их ставит `src/lib/winter-photos.ts`, потом сами возвращаются летние фото. Техника на них — иллюстрация, подпись об этом не убирайте. В карточках и галереях домиков — только настоящие фото.
 - Exely: `ExelyBookingEngine`, loader и slot. Формы заявок — отдельные пути. Bnovo и PayKeeper удалены.
 - Формы передают скрытый `formType`: booking → `RESERVATIONS_EMAIL_TO`, inquiry → `INFO_EMAIL_TO`, резервный адрес `BOOKING_EMAIL_TO`. Перед изменением доставки читайте `src/app/actions/contact.ts`.
 - Telegram, email и запись в БД имеют собственную обработку ошибок. Успех на экране гостя не подтверждает доставку. Не отправляйте тестовые сообщения без разрешения.

@@ -199,6 +199,11 @@ html[data-newyear="day"] .ny-ridge { filter: brightness(0.9); }
 .ny-link { display: flex; align-items: center; gap: 0.65rem; min-width: 0; min-height: 3.5rem; padding: 0.5rem 0.75rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; background: rgba(14, 27, 50, 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background 0.3s, border-color 0.3s; }
 .ny-link:hover { background: rgba(32, 52, 86, 0.82); border-color: rgba(255, 210, 122, 0.55); }
 .ny-link--promo { grid-column: 1 / -1; border-color: transparent; background: linear-gradient(180deg, #ffd27a, #f3aa45); color: var(--on-accent); }
+/* Нечётная последняя кнопка — во всю ширину, а не половинкой с дырой рядом. */
+@media (max-width: 1023.98px) {
+  .ny-links:not(.ny-links--pair) .ny-link:last-child:nth-child(even),
+  .ny-links--pair .ny-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .ny-link--promo:hover { background: linear-gradient(180deg, #ffdc95, #f6b355); border-color: transparent; }
 .ny-link__badge { flex: none; padding: 0.4rem 0.55rem; border-radius: 9px; background: rgba(0, 0, 0, 0.13); font-size: 0.82rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ny-link__icon { display: grid; place-items: center; flex: none; color: #ffd27a; }
@@ -210,9 +215,7 @@ html[data-newyear="day"] .ny-ridge { filter: brightness(0.9); }
 @media (min-width: 640px) { .ny-dock { padding: 0 1.5rem 5.6rem; } }
 @media (min-width: 1024px) {
   .ny-stage { min-height: 0; }
-  .ny-links { grid-template-columns: 1.35fr 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
-  .ny-links--pair { grid-template-columns: 1fr 1fr; }
-  .ny-link--promo { grid-column: auto; }
+  .ny-links { grid-template-columns: repeat(3, 1fr); gap: 0.65rem; margin-bottom: 0.65rem; }
   .ny-link__text b { font-size: 1rem; }
   .ny-link__text small { font-size: 0.78rem; }
   .ny-top { width: 100%; max-width: 80rem; margin: 0 auto; padding: clamp(5.6rem, 11.5svh, 8rem) 2rem 0; align-items: flex-start; text-align: left; }
@@ -228,6 +231,13 @@ html[data-newyear="day"] .ny-ridge { filter: brightness(0.9); }
   /* Справа внизу живёт кнопка консьержа — место под неё. */
   .ny-dock { max-width: 80rem; padding: 0 2rem 2.4rem; }
   .ny-dock > * { max-width: min(66rem, 100% - 11rem); }
+}
+
+/* Широкий экран: все кнопки одним рядом, сколько бы их ни было. */
+@media (min-width: 1200px) {
+  .ny-links { grid-template-columns: 1.8fr; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .ny-links--pair { grid-template-columns: none; }
+  .ny-links .ny-link--promo { grid-column: auto; }
 }
 
 /* Пока идёт заставка с логотипом, сцена ждёт: иначе подъём пройдёт под ней. */

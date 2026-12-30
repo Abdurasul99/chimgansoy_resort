@@ -53,11 +53,11 @@ describe("money", () => {
 });
 
 describe("day-product tariffs match the operator's posters", () => {
-  it("topchan: 300 000 всю неделю, до 8 гостей, 30 на территории", () => {
-    // Постер оператора (2026-08-08): «Единый тариф на услуги пикник-зоны
-    // (Пн–Вс)». Полос у топчана нет — пара ключей осталась только чтобы
-    // оператор мог вернуть праздничный тариф из админки, не трогая код.
-    expect(topchanPricing.rent).toEqual({ weekday: 300_000, weekend: 300_000 });
+  it("topchan: 500 000 всю неделю, до 8 гостей, 30 на территории", () => {
+    // «Прайс на активности», цены на 18.12.2026 (PDF владельца, 30.12.2026):
+    // «Тапчан — аренда, до 8 человек — 500 000». Одна цена всю неделю; до этого
+    // был постер от 08.08.2026 с 300 000.
+    expect(topchanPricing.rent).toEqual({ weekday: 500_000, weekend: 500_000 });
     expect(topchanPricing.capacity).toBe(8);
     expect(topchanPricing.inventory).toBe(30);
   });
@@ -131,10 +131,9 @@ describe("topchan count", () => {
   });
 
   it("prices per topchan, not per guest", () => {
-    // Nine guests on a Friday: two platforms at the weekend rate, NOT nine
-    // people paying anything.
+    // Nine guests: two platforms, NOT nine people paying anything.
     const total = topchansFor(9) * topchanPricing.rent.weekend;
-    expect(total).toBe(600_000);
+    expect(total).toBe(1_000_000);
     expect(total).not.toBe(9 * topchanPricing.rent.weekend);
   });
 });

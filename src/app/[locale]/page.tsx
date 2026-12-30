@@ -32,7 +32,10 @@ import { getRoomPrices, priceChip } from "@/lib/room-price";
 import { clock } from "@/components/ui/Clock";
 import { stayRules } from "@/content/pricing";
 import { poolClosure } from "@/content/pool-closure";
+import { activitySlugs } from "@/content/activity-slugs";
 import { topchanClosure, topchanPhotos } from "@/content/topchan-closure";
+import { getServices } from "@/lib/services-live";
+import { hideTopchanPhotos } from "@/lib/winter-photos";
 
 /**
  * Revalidated every six hours because the «от …» chip is a LIVE price.
@@ -76,11 +79,13 @@ const STAY_CATEGORIES: { href: string; label: Record<string, string> }[] = [
   { href: "/nomera/cottage", label: { ru: "Шале", uz: "Şale", en: "Chalet" } },
   { href: "/nomera/yurt", label: { ru: "Юрта", uz: "Yurta", en: "Yurt" } },
   { href: "/tubing", label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" } },
-  // The topchan keeps its own page and its own hero button; here the row names
-  // the place rather than the product, which is what a guest scanning this
-  // strip is choosing between.
-  { href: "/services/picnic-zone", label: { ru: "Пикник-зона", uz: "Piknik zonasi", en: "Picnic area" } },
-].filter((c) => !(topchanClosure.closed && c.href === "/services/picnic-zone"));
+  // Топчан — на свою страницу с формой, а не на «Пикник-зону»: та услуга скрыта
+  // в панели, и ссылка уводила бы в общий каталог.
+  { href: "/topchan", label: { ru: "Топчан", uz: "Topçan", en: "Topchan" } },
+].filter((c) => !(topchanClosure.closed && c.href === "/topchan"));
+
+/** Багги, «Снежок» и санки — общей ссылкой на прайс активностей. */
+const ACTIVITIES_LINK = { href: "/services", label: { ru: "Активности на снегу", uz: "Qordagi faol dam oliş", en: "Snow activities" } };
 
 /** Tariff line under the pool CTA, built from the single source in pricing.ts. */
 // Non-breaking, like lib/tariff.ts money(): a plain space let the
@@ -125,6 +130,9 @@ export default async function HomePage({ params }: PageProps) {
   const locale = await getLocaleParam(params);
   // One read for the whole page: the hero buttons and the FAQ both quote prices.
   const livePricing = await getPricing();
+  // Скрытые в /admin/uslugi активности уходят и с первого экрана, и из карточек.
+  const shown = (await getServices()).map((x) => x.slug);
+  const winterActivities = activitySlugs.filter((x) => shown.includes(x));
 
   // Live "от …" prices from the booking engine, resolved on the server because
   // RoomCatalog is a client component. Six-hour cache, and an unreachable
@@ -160,7 +168,7 @@ export default async function HomePage({ params }: PageProps) {
       <FaqJsonLd locale={locale} />
 
       {/* ── Hero ──────────────────────────────────────── */}
-      <Hero locale={locale} pricing={livePricing} />
+      <Hero locale={locale} pricing={livePricing} activities={winterActivities} />
 
       {/* ── Действующие акции — сразу под первым экраном ──────────────
           Стояли перед отзывами, на пятом экране: до них доскроллили единицы,
@@ -203,7 +211,7 @@ export default async function HomePage({ params }: PageProps) {
                   or the picnic area — each of those has its own page now, so
                   each gets its own way in. */}
               <ul className="mt-6 flex flex-wrap gap-2">
-                {STAY_CATEGORIES.map((c) => (
+                {[...STAY_CATEGORIES, ...(winterActivities.length ? [ACTIVITIES_LINK] : [])].map((c) => (
                   <li key={c.href}>
                     <Link
                       href={localizePath(locale, c.href)}
@@ -232,7 +240,7 @@ export default async function HomePage({ params }: PageProps) {
           {/* Ресторан, пикник-зона и тюбинг — под домиками, тем же видом
               карточек (оператор, 30.09.2026). Ресторан — крупным баннером:
               он открыт для всех, не только для проживающих. */}
-          <HomeDayCards locale={locale} pricing={livePricing} />
+          <HomeDayCards locale={locale} pricing={livePricing} activities={winterActivities} />
 
           {/*
             Баннер бассейна снят: бассейн закрыт оператором 27.08.2026
@@ -357,9 +365,9 @@ export default async function HomePage({ params }: PageProps) {
                 role="img"
                 aria-label={text(image.alt, locale)}
               />
-              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,18,14,0.92)_0%,rgba(12,18,14,0.40)_50%,rgba(12,18,14,0.08)_100%)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,0.92)_0%,rgba(9,16,29,0.40)_50%,rgba(9,16,29,0.08)_100%)]" />
               {index > 0 && (
-                <div className={`absolute inset-0 ${isEven ? "bg-[linear-gradient(90deg,rgba(12,18,14,0.70)_0%,transparent_60%)]" : "bg-[linear-gradient(270deg,rgba(12,18,14,0.70)_0%,transparent_60%)]"}`} />
+                <div className={`absolute inset-0 ${isEven ? "bg-[linear-gradient(90deg,rgba(9,16,29,0.70)_0%,transparent_60%)]" : "bg-[linear-gradient(270deg,rgba(9,16,29,0.70)_0%,transparent_60%)]"}`} />
               )}
 
               <div className={`relative mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20 lg:px-8 ${!isEven && index > 0 ? "text-right" : ""}`}>
@@ -437,7 +445,7 @@ export default async function HomePage({ params }: PageProps) {
               came round three times on one scroll. Same component the
               day-product pages use. See the note on homeGallery for why seven. */}
           <div className="mt-12 motion-reveal" data-delay="140">
-            <MediaArchive locale={locale} images={homeGallery} exclude={topchanClosure.closed ? topchanPhotos : []} />
+            <MediaArchive locale={locale} images={homeGallery} exclude={hideTopchanPhotos() ? topchanPhotos : []} />
           </div>
         </div>
       </section>
@@ -452,7 +460,7 @@ export default async function HomePage({ params }: PageProps) {
           tabIndex={0}
           role="region"
           aria-label={locale === "uz" ? "Suratlar: kurortdagi bir kun" : locale === "en" ? "Photos: a day at the resort" : "Фото: день на курорте"}
-          className={`flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sun)] lg:grid ${topchanClosure.closed ? "lg:grid-cols-4" : "lg:grid-cols-5"} lg:overflow-visible`}
+          className={`flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--sun)] lg:grid ${hideTopchanPhotos() ? "lg:grid-cols-4" : "lg:grid-cols-5"} lg:overflow-visible`}
         >
           {/* A day here in five frames: wake up, breakfast, the afternoon on a
               topchan, the grill, the kids' room.
@@ -470,8 +478,8 @@ export default async function HomePage({ params }: PageProps) {
             // включён, но показывать его этим снимком значит обещать не то:
             // гость ждёт накрытый стол, а получает набор снеков.
             { image: "chaletKitchen", caption: locale === "uz" ? "Şaleda\ngazaklar" : locale === "en" ? "Snacks\nin the chalet" : "Снеки\nв шале" },
-            // Топчаны закрыты до сезона (topchan-closure.ts) — кадр с ними не показываем.
-            ...(topchanClosure.closed
+            // Летний кадр с топчаном: зимой и пока топчаны закрыты не показываем.
+            ...(hideTopchanPhotos()
               ? []
               : [{ image: "galTopchanSwing", caption: locale === "uz" ? "Topçanda\nkun" : locale === "en" ? "A day\non the topchan" : "День\nна топчане" }] as const),
             { image: "galMangalFire", caption: locale === "uz" ? "Mangal yonida\noqşom" : locale === "en" ? "An evening\nat the grill" : "Вечер\nу мангала" },
@@ -491,7 +499,7 @@ export default async function HomePage({ params }: PageProps) {
                   role="img"
                   aria-label={text(img.alt, locale)}
                 />
-                <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,18,14,0.88)_0%,rgba(12,18,14,0.15)_55%,transparent_100%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,0.88)_0%,rgba(9,16,29,0.15)_55%,transparent_100%)]" />
                 <p className="absolute bottom-5 left-5 right-3 font-serif text-base font-semibold italic leading-snug text-white/90 whitespace-pre-line">
                   {caption}
                 </p>

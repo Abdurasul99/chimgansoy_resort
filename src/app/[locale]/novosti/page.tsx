@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/sections/PageHero";
-import { resortImages } from "@/content/images";
 import { getLocaleParam } from "@/lib/content";
 import { buildMetadata } from "@/lib/metadata";
 import { readOverrides } from "@/lib/site-overrides";
 import type { Locale } from "@/i18n/config";
+import { seasonImage } from "@/lib/winter-photos";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -77,7 +77,7 @@ export default async function NewsPage({ params }: PageProps) {
         eyebrow="CHIMGAN DARBAZA"
         title={copy.title}
         lead={copy.lead}
-        image={resortImages.galTerritoryPanorama}
+        image={seasonImage("winterChimgan", "galTerritoryPanorama")}
       />
 
       <section className="px-4 py-14 sm:px-6 sm:py-20 lg:px-8">

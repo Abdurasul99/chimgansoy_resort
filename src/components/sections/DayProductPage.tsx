@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { VideoReel } from "@/components/sections/VideoReel";
 import { getDayProduct } from "@/content/day-products";
 import { getPricing } from "@/lib/pricing-live";
-import { resortImages } from "@/content/images";
+import { seasonImage } from "@/lib/winter-photos";
 import { tubingVideos, extraTubingVideos } from "@/content/videos";
 import { poolClosure, poolVideoKeys } from "@/content/pool-closure";
 import { list, text } from "@/lib/localize";
@@ -46,7 +46,7 @@ export async function DayProductPage({ locale, slug }: { locale: Locale; slug: "
         eyebrow={text(product.eyebrow, locale)}
         title={text(product.title, locale)}
         lead={text(product.lead, locale)}
-        image={resortImages[product.image]}
+        image={seasonImage(slug === "topchan" ? "winterTopchan" : "winterTubing", product.image)}
       />
 
       {slug === "tubing" && <TubingSafetyPoster locale={locale} />}

@@ -1,4 +1,6 @@
+import type { ActivitySlug } from "@/content/activity-slugs";
 import {
+  activityPricing,
   dayUse,
   extraGuestPricing,
   parkingPricing,
@@ -40,6 +42,10 @@ import type { OverrideData } from "@/lib/site-overrides";
  * for a few hours on the day it shipped, which is the whole window in which an
  * override could have been saved against them; a stale patch under those keys
  * is now simply ignored.
+ *
+ * Второе намеренное переименование — 30.12.2026: topchan.rent.weekday/.weekend и
+ * dayUse.topchan.* стали одним topchan.rent. В прайсе от 18.12.2026 у топчана
+ * одна цена на всю неделю, а под старыми ключами лежала правка прошлого тарифа.
  */
 
 export type PriceField = {
@@ -48,6 +54,12 @@ export type PriceField = {
   label: string;
   hint?: string;
   value: number;
+};
+
+const ACTIVITY_LABEL: Record<ActivitySlug, string> = {
+  buggy: "Багги для взрослых",
+  snezhok: "Электро-санки «Снежок»",
+  sanki: "Санки",
 };
 
 /** Ruble-style grouping used for display in the admin only. */
@@ -113,18 +125,11 @@ export function fields(): PriceField[] {
       value: poolPricing.extras.bungalow10,
     },
     {
-      key: "topchan.rent.weekday",
+      key: "topchan.rent",
       group: "Топчан",
-      label: "Аренда топчана, Пн–Чт",
-      hint: `за топчан целиком, до ${topchanPricing.capacity} гостей`,
+      label: "Аренда топчана",
+      hint: `за топчан целиком, до ${topchanPricing.capacity} гостей; одна цена всю неделю`,
       value: topchanPricing.rent.weekday,
-    },
-    {
-      key: "topchan.rent.weekend",
-      group: "Топчан",
-      label: "Аренда топчана, Пт–Вс",
-      hint: "пятница считается выходным",
-      value: topchanPricing.rent.weekend,
     },
     {
       key: "parking.flat",
@@ -195,7 +200,20 @@ export function fields(): PriceField[] {
     });
   }
 
-  for (const item of dayUse) {
+  for (const slug of Object.keys(activityPricing) as ActivitySlug[]) {
+    for (const t of activityPricing[slug]) {
+      out.push({
+        key: `activity.${slug}.${t.minutes}`,
+        group: "Активности",
+        label: `${ACTIVITY_LABEL[slug]}, ${t.minutes} мин`,
+        hint: "одна цена всю неделю",
+        value: t.price,
+      });
+    }
+  }
+
+  // Топчан — своим полем выше: та же цена второй строкой разошлась бы с первой.
+  for (const item of dayUse.filter((i) => i.key !== "topchan")) {
     out.push(
       {
         key: `dayUse.${item.key}.weekday`,

@@ -14,6 +14,7 @@ import {
   todayTashkent,
 } from "@/lib/request-delivery";
 import { pageLine, trafficSource } from "@/lib/request-context";
+import { activityRulesVersion } from "@/content/policies-activity";
 import { topchanClosure } from "@/content/topchan-closure";
 import { text } from "@/lib/localize";
 
@@ -82,7 +83,7 @@ export async function submitTopchanRequest(formData: FormData): Promise<TopchanR
   const source = trafficSource(formData);
   const m = MESSAGES[lang];
 
-  const legalError = validateLegalConsents(formData, lang);
+  const legalError = validateLegalConsents(formData, lang, { activityRules: true });
   if (legalError) return { ok: false, error: legalError };
 
   const name = ((formData.get("name") as string | null) ?? "").trim();
@@ -116,12 +117,16 @@ export async function submitTopchanRequest(formData: FormData): Promise<TopchanR
   const poolKids = poolOpen ? num(((formData.get("poolKids") as string | null) ?? "").trim(), 200) : 0;
 
   const weekend = isWeekend(date);
-  const tariff = weekend ? "Пт–Вс" : "Пн–Чт";
+  const consentEvidence =
+    `Согласие: Правила безопасности на активностях от ${activityRulesVersion.date} (раздел о топчане), ` +
+    "Публичная оферта и Политика конфиденциальности (согласие на обработку персональных данных).";
 
   // Capacity stays a code constant: it is a divisor, and furniture, not a price.
   const live = await getPricing();
   const topchans = Math.max(Math.ceil(guests / topchanPricing.capacity), 1);
   const rent = weekend ? live.topchan.weekend : live.topchan.weekday;
+  // Цена одна всю неделю (прайс 18.12.2026) — так и пишем оператору.
+  const tariff = live.topchan.weekday === live.topchan.weekend ? "единый" : weekend ? "Пт–Вс" : "Пн–Чт";
 
   const kazanRate = extraRate(live, "kazan", weekend);
   const mangalRate = extraRate(live, "mangal", weekend);
@@ -170,6 +175,8 @@ export async function submitTopchanRequest(formData: FormData): Promise<TopchanR
     `<b>ИТОГО: ${money(total)} сум</b>`,
     ...(message ? ["", `<b>Комментарий:</b> ${esc(message)}`] : []),
     "",
+    `<b>Согласие:</b> правила безопасности на активностях (от ${activityRulesVersion.date}), публичная оферта и обработка персональных данных по Политике конфиденциальности`,
+    "",
     `<i>Заявка с сайта chimgandarbaza.uz${page ? ` · страница: ${esc(page)}` : ""}${source ? ` · пришёл из: ${esc(source)}` : ""} · язык гостя: ${lang}</i>`,
   ].join("\n");
 
@@ -200,7 +207,7 @@ export async function submitTopchanRequest(formData: FormData): Promise<TopchanR
       kids: 0,
       toddlers: 0,
       units: topchans,
-      extras: lines.slice(1).map((l) => `${l.label} ×${l.qty}`),
+      extras: [...lines.slice(1).map((l) => `${l.label} ×${l.qty}`), consentEvidence],
       total,
       tariff,
       message: message || undefined,

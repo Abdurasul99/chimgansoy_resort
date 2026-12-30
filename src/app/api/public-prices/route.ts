@@ -58,6 +58,9 @@ export async function GET() {
         poolAdultFrom: Math.min(live.pool.adult.weekday, live.pool.adult.weekend),
         topchanFrom: Math.min(live.topchan.weekday, live.topchan.weekend),
         tubingFrom: Number.isFinite(cheapestRide) ? cheapestRide : null,
+        // Активности — весь тариф по минутам: визитка и витрина печатают его
+        // целиком. Скрытая в /admin/uslugi приходит пустым списком.
+        activities: live.activities,
       },
     },
     {

@@ -13,10 +13,14 @@ import { pickText } from "@/lib/restaurant/rules";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
 import { clock } from "@/components/ui/Clock";
+import { getActivity, illustrationNote } from "@/content/activities";
+import type { ActivitySlug } from "@/content/activity-slugs";
 import { topchanClosure } from "@/content/topchan-closure";
+import { CURRENCY as CUR, fromPrice as basePrice, minutesLabel } from "@/lib/activity-price";
+import { snowSeason } from "@/lib/winter-photos";
 
 /**
- * Ресторан, пикник-зона и тюбинг — под карточками глэмпинга и шале.
+ * Ресторан, зимние активности, топчан и тюбинг — под карточками домиков.
  *
  * Оператор, 30.09.2026: «на примере бронирования шале и глэмпинг — под ним
  * 3 упрощённые плашки с call-to-action». Пикник-зона и тюбинг повторяют
@@ -28,6 +32,10 @@ import { topchanClosure } from "@/content/topchan-closure";
  * кормит проживающих, и гость должен с первого взгляда понять, что туда
  * можно приехать просто поесть. Отсюда «Открыт для всех» на фото, в
  * подзаголовке и первой плашкой.
+ *
+ * Багги, «Снежок» и санки (владелец, 30.12.2026) — тройкой под рестораном:
+ * фото, вся цена по времени и кнопка на форму. Скрытая в /admin/uslugi
+ * активность отсюда уходит.
  *
  * Все цены и часы — из тарифов (pricing.ts / админка), в тексте их нет.
  */
@@ -64,7 +72,7 @@ const COPY = {
   },
   picnic: {
     eyebrow: { ru: "Отдых на день · без ночёвки", uz: "Bir kunlik dam oliş · tunamasdan", en: "A day out · no overnight stay" } as L,
-    title: { ru: "Пикник-зона", uz: "Piknik zonasi", en: "Picnic area" } as L,
+    title: { ru: "Топчан в пикник-зоне", uz: "Piknik zonasidagi topçan", en: "A topchan in the picnic area" } as L,
     guests: {
       ru: `до ${topchanPricing.capacity} гостей на топчан`,
       uz: `topçanga ${topchanPricing.capacity} kişigaça`,
@@ -92,19 +100,41 @@ const COPY = {
     } as LL,
     book: { ru: "Купить билет", uz: "Çipta sotib oliş", en: "Buy a ticket" } as L,
   },
+  activities: {
+    title: { ru: "Активности на снегу", uz: "Qordagi faol dam oliş", en: "Snow activities" } as L,
+    text: {
+      ru: "Одна цена всю неделю. Перед катанием оператор проводит инструктаж.",
+      uz: "Butun hafta bir xil narx. Sayrdan oldin operator yöriqnoma beradi.",
+      en: "One price all week. The operator briefs you before every ride.",
+    } as L,
+    all: { ru: "Весь прайс и правила", uz: "Barça narxlar va qoidalar", en: "All prices and rules" } as L,
+    book: { ru: "Оставить заявку", uz: "Ariza qoldiriş", en: "Send a request" } as L,
+  },
   daily: { ru: "Ежедневно", uz: "Har kuni", en: "Daily" } as L,
 };
 
-const CUR: L = { ru: "сум", uz: "söm", en: "UZS" };
-const FROM: L = { ru: "от", uz: "", en: "from" };
+/** Крупный план каждой активности — ключи прямо здесь, их читает scripts/check-home-photos.js. */
+const ACTIVITY_PHOTO = {
+  buggy: resortImages.winterBuggyCard,
+  snezhok: resortImages.winterSnezhokCard,
+  sanki: resortImages.winterSankiCard,
+};
 
-/** «от 300 000 сум / топчан» / «300 000 so'mdan / topchan» — как в карточках домиков. */
-function fromPrice(amount: number, locale: Locale, unit?: L): string {
-  const tail = unit ? ` / ${unit[locale]}` : "";
-  return locale === "uz" ? `${money(amount)} ${CUR.uz}dan${tail}` : `${FROM[locale]} ${money(amount)} ${CUR[locale]}${tail}`;
-}
+/** «от 300 000 сум / топчан» — как в карточках домиков. */
+const fromPrice = (amount: number, locale: Locale, unit?: L): string =>
+  `${basePrice(amount, locale)}${unit ? ` / ${unit[locale]}` : ""}`;
 
-export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricing: LivePricing }) {
+export async function HomeDayCards({
+  locale,
+  pricing,
+  activities,
+}: {
+  locale: Locale;
+  pricing: LivePricing;
+  /** Активности, показанные гостям. */
+  activities: readonly ActivitySlug[];
+}) {
+  const snow = snowSeason();
   const dict = dictionaries[locale];
   const settings = await getRestaurantSettings();
   const name = pickText(settings.name, locale);
@@ -140,7 +170,7 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
             role="img"
             aria-label={text(resortImages.galFoodServing.alt, locale)}
           />
-          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,18,14,0.55)_0%,transparent_45%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,0.55)_0%,transparent_45%)]" />
           <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-[var(--sun)] px-4 py-2 text-sm font-extrabold text-[var(--on-accent)] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.5)]">
             <Icon name="check" className="h-4 w-4" />
             {r.badge[locale]}
@@ -180,21 +210,45 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
         </div>
       </article>
 
-      {/* ── Пикник-зона и тюбинг — упрощённые карточки в стиле домиков.
+      {activities.length ? (
+        <div className="mt-14 sm:mt-16">
+          <div className="motion-reveal flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+            <div className="max-w-xl">
+              <h4 className="font-serif text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">
+                {COPY.activities.title[locale]}
+              </h4>
+              <p className="mt-2 text-base leading-7 text-[var(--muted)]">{COPY.activities.text[locale]}</p>
+            </div>
+            <a
+              href={localizePath(locale, "/services")}
+              className="inline-flex min-h-10 shrink-0 items-center text-sm font-bold text-[var(--accent-ink)] underline decoration-[var(--accent-ink)]/40 underline-offset-4 hover:decoration-[var(--accent-ink)]"
+            >
+              {COPY.activities.all[locale]}
+            </a>
+          </div>
+          <div className={`mt-6 grid grid-cols-1 gap-5 sm:mt-8 ${ACTIVITY_COLUMNS[activities.length] ?? ""}`}>
+            {activities.map((slug) => (
+              <ActivityCard key={slug} slug={slug} locale={locale} pricing={pricing} detailsLabel={dict.details} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* ── Топчан и тюбинг — упрощённые карточки в стиле домиков.
           Топчаны закрыты (topchan-closure.ts) — тогда тюбинг один, во всю ширину. ── */}
       <div className={`mt-5 grid gap-5 sm:mt-8 sm:gap-8 ${topchanClosure.closed ? "" : "lg:grid-cols-2"}`}>
         {!topchanClosure.closed && (
         <DayCard
           locale={locale}
-          image={resortImages.galTerritoryPanorama}
+          image={snow ? resortImages.winterTopchanCard : resortImages.galTerritoryPanorama}
           eyebrow={COPY.picnic.eyebrow[locale]}
           title={COPY.picnic.title[locale]}
           lead={topchan ? text(topchan.lead, locale) : ""}
           chips={[COPY.picnic.guests[locale], `${COPY.daily[locale]} ${topchanPricing.hours}`]}
-          price={fromPrice(pricing.topchan.weekday, locale, { ru: "топчан", uz: "topçan", en: "topchan" })}
+          price={topchanPrice(pricing, locale)}
           plaque={COPY.picnic.plaque[locale]}
           facts={COPY.picnic.facts[locale]}
-          detailsHref={localizePath(locale, "/services/picnic-zone")}
+          detailsHref={localizePath(locale, "/topchan")}
           detailsLabel={dict.details}
           bookHref={localizePath(locale, "/topchan#request")}
           bookLabel={COPY.picnic.book[locale]}
@@ -202,7 +256,7 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
         )}
         <DayCard
           locale={locale}
-          image={resortImages.tubingTubesTrack}
+          image={snow ? resortImages.winterTubing : resortImages.tubingTubesTrack}
           eyebrow={COPY.tubing.eyebrow[locale]}
           title={COPY.tubing.title[locale]}
           lead={tubing ? text(tubing.lead, locale) : ""}
@@ -218,6 +272,70 @@ export async function HomeDayCards({ locale, pricing }: { locale: Locale; pricin
         />
       </div>
     </div>
+  );
+}
+
+/** Две активности — в два столбца, три — в три; одна не растягивается в баннер. */
+const ACTIVITY_COLUMNS: Record<number, string> = { 1: "md:max-w-xl", 2: "md:grid-cols-2", 3: "md:grid-cols-3" };
+
+/** Топчан — одна цена всю неделю: «500 000 сум / топчан», без «от». */
+function topchanPrice(pricing: LivePricing, locale: Locale): string {
+  const { weekday, weekend } = pricing.topchan;
+  const unit: L = { ru: "топчан", uz: "topçan", en: "topchan" };
+  if (weekday !== weekend) return fromPrice(weekday, locale, unit);
+  return `${money(weekday)} ${CUR[locale]} / ${unit[locale]}`;
+}
+
+function ActivityCard({
+  slug,
+  locale,
+  pricing,
+  detailsLabel,
+}: {
+  slug: ActivitySlug;
+  locale: Locale;
+  pricing: LivePricing;
+  detailsLabel: string;
+}) {
+  const activity = getActivity(slug)!;
+  const photo = ACTIVITY_PHOTO[slug];
+  const href = localizePath(locale, `/services/${slug}`);
+  return (
+    <article className="motion-reveal group flex flex-col overflow-hidden rounded-3xl border border-[color:var(--line)] bg-[var(--paper)] shadow-[var(--shadow-card)]">
+      <div className="relative aspect-[3/2] overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]"
+          style={imageStyle(photo)}
+          role="img"
+          aria-label={text(photo.alt, locale)}
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,0.62)_0%,transparent_45%)]" />
+        <span className="absolute inset-x-5 bottom-3 text-[10px] leading-4 text-white/80 [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+          {text(illustrationNote, locale)}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
+        <h5 className="font-serif text-2xl font-bold leading-tight text-[var(--ink)]">{text(activity.title, locale)}</h5>
+        <dl className="mt-4 divide-y divide-[color:var(--line)]">
+          {pricing.activities[slug].map((x) => (
+            <div key={x.minutes} className="flex items-baseline justify-between gap-3 py-2">
+              <dt className="text-sm text-[var(--muted)]">{minutesLabel(x.minutes, locale)}</dt>
+              <dd className="whitespace-nowrap text-base font-bold text-[var(--accent-ink)]">
+                {money(x.price)} <span className="text-xs text-[var(--muted)]">{CUR[locale]}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-auto flex flex-wrap gap-3 pt-5">
+          <ButtonLink href={`${href}#request`} variant="secondary" className="btn-press">
+            {COPY.activities.book[locale]}
+          </ButtonLink>
+          <ButtonLink href={href} variant="ghost" className="btn-press">
+            {detailsLabel}
+          </ButtonLink>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -261,7 +379,7 @@ function DayCard({
           role="img"
           aria-label={text(image.alt, locale)}
         />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,18,14,1.0)_0%,rgba(12,18,14,0.5)_45%,rgba(12,18,14,0.05)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,1.0)_0%,rgba(9,16,29,0.5)_45%,rgba(9,16,29,0.05)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">{eyebrow}</p>
           <h4 className="mt-2 font-serif text-3xl font-bold leading-tight sm:text-4xl">{title}</h4>

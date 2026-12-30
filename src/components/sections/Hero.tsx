@@ -1,5 +1,4 @@
 import { dictionaries } from "@/content/translations";
-import { topchanPricing } from "@/content/pricing";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 import { money } from "@/lib/venue-facts";
 import type { Locale } from "@/i18n/config";
@@ -9,7 +8,10 @@ import { BookingWidget } from "@/components/sections/BookingWidget";
 import { HeroScrollCue } from "@/components/ui/HeroScrollCue";
 import { Icon } from "@/components/ui/Icon";
 import { poolClosure } from "@/content/pool-closure";
+import { activitySlugs, type ActivitySlug } from "@/content/activity-slugs";
 import { topchanClosure } from "@/content/topchan-closure";
+import { fromPrice, minPrice, servicePrice } from "@/lib/activity-price";
+import { snowSeason } from "@/lib/winter-photos";
 import { promotions } from "@/content/promotions";
 import { activePromotions, discountMath, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
 import { SplitReveal } from "@/components/motion/SplitReveal";
@@ -26,11 +28,15 @@ const restaurantHint: Record<Locale, string> = {
   uz: "Olovda pişgan taomlar · menyu va suratlar",
   en: "Cooked over fire · menu and photos",
 };
+/** Коротко — для новогоднего экрана: там четыре кнопки в одном ряду. */
+const restaurantShort: Record<Locale, string> = { ru: "Меню и фото", uz: "Menyu va suratlar", en: "Menu and photos" };
 
 type HeroProps = {
   locale: Locale;
   /** Live tariff; defaults to the code's constants for a standalone render. */
   pricing?: LivePricing;
+  /** Активности, показанные гостям (не скрытые в /admin/uslugi). */
+  activities?: readonly ActivitySlug[];
 };
 
 /**
@@ -59,38 +65,41 @@ function poolHint(live: LivePricing, locale: Locale): string {
  *
  * Prices come from the tariff: the topchan rate and the CHEAPEST tubing
  * package, so the "от" stays true whatever the operator sets in the admin.
+ * Под названием — только цена: в половинке экрана «2 / 4 спуска · от 50 000
+ * сум» рвалось на три строки.
  */
 function dayCtas(
   live: LivePricing,
   locale: Locale,
-): { href: string; icon: "topchan" | "snowflake"; label: string; hint: string }[] {
-  const topchan = money(live.topchan.weekday);
-  const ride = money(Math.min(...live.tubing.packages.map((p) => p.price)));
-  const cap = topchanPricing.capacity;
-  const rides = live.tubing.packages.map((p) => p.rides).join(" / ");
+  activities: readonly ActivitySlug[],
+): { href: string; icon: "topchan" | "snowflake" | "sled"; label: string; hint: string }[] {
+  const ride = Math.min(...live.tubing.packages.map((p) => p.price));
+  // Зимой место топчана на первом экране занимают активности на снегу, весной
+  // топчан возвращается: кнопок рядом с тюбингом — всегда одна.
+  const snow = snowSeason() && activities.length > 0;
+  const activityFrom = snow ? Math.min(...activities.map((slug) => minPrice(live.activities[slug]))) : 0;
 
   return [
     {
+      href: "/services",
+      closed: !snow,
+      icon: "sled" as const,
+      label: { ru: "Багги и санки", uz: "Baggi va çana", en: "Buggies & sleds" }[locale],
+      hint: fromPrice(activityFrom, locale),
+    },
+    {
       href: "/topchan#request",
-      closed: topchanClosure.closed,
+      closed: topchanClosure.closed || snow,
       icon: "topchan" as const,
       label: { ru: "Топчан", uz: "Topçan", en: "Topchan" }[locale],
-      hint: {
-        ru: `до ${cap} гостей · от ${topchan} сум`,
-        uz: `${cap} kişigaça · ${topchan} sömdan`,
-        en: `up to ${cap} guests · from ${topchan} UZS`,
-      }[locale],
+      hint: servicePrice("topchan", live, locale) ?? "",
     },
     {
       href: "/tubing#request",
       closed: false,
       icon: "snowflake" as const,
-      label: { ru: "Тюбинг горка", uz: "Tyubing tepaligi", en: "Tubing hill" }[locale],
-      hint: {
-        ru: `${rides} спуска · от ${ride} сум`,
-        uz: `${rides} marta uçiş · ${ride} sömdan`,
-        en: `${rides} rides · from ${ride} UZS`,
-      }[locale],
+      label: { ru: "Тюбинг-горка", uz: "Tyubing tepaligi", en: "Tubing hill" }[locale],
+      hint: fromPrice(ride, locale),
     },
   ]
     // Закрытый продукт с первого экрана убирается целиком (топчаны — с 12.10.2026).
@@ -98,9 +107,9 @@ function dayCtas(
     .map((c) => ({ href: c.href, icon: c.icon, label: c.label, hint: c.hint }));
 }
 
-export function Hero({ locale, pricing }: HeroProps) {
+export function Hero({ locale, pricing, activities = activitySlugs }: HeroProps) {
   const live = pricing ?? resolvePricing();
-  const ctas = dayCtas(live, locale);
+  const ctas = dayCtas(live, locale, activities);
   /**
    * Ведущая акция для первого экрана. Заголовок берётся из promotions.ts —
    * оттуда же, откуда его читает секция ниже: две копии одного обещания
@@ -192,7 +201,7 @@ export function Hero({ locale, pricing }: HeroProps) {
             href: localizePath(locale, "/restaurant"),
             icon: <RestIcon name="cloche" className="h-5 w-5" />,
             label: restaurantCopy[locale].navLabel,
-            hint: restaurantHint[locale],
+            hint: restaurantShort[locale],
           },
         ]}
       />
@@ -433,7 +442,7 @@ export function Hero({ locale, pricing }: HeroProps) {
                 <a
                   key={cta.href}
                   href={localizePath(locale, cta.href)}
-                  className="btn-press group flex items-center gap-2.5 rounded-2xl border border-white/20 bg-[#0e1c34]/60 px-3.5 py-3.5 text-white backdrop-blur-md transition-all duration-300 hover:border-white/35 hover:bg-[#0e1c34]/75 sm:gap-3 sm:px-5 sm:py-4"
+                  className="btn-press group flex items-center gap-2.5 rounded-2xl border border-white/20 bg-[#0e1c34]/60 px-3 py-3.5 text-white backdrop-blur-md transition-all duration-300 hover:border-white/35 hover:bg-[#0e1c34]/75 sm:gap-3 sm:px-4 sm:py-4"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 sm:h-11 sm:w-11">
                     <Icon name={cta.icon} className="h-[1.15rem] w-[1.15rem] sm:h-6 sm:w-6" />
@@ -445,16 +454,20 @@ export function Hero({ locale, pricing }: HeroProps) {
                     <span className="block text-[0.9rem] font-extrabold leading-tight sm:text-[1.05rem]">
                       {cta.label}
                     </span>
-                    <span className="mt-0.5 block text-[0.7rem] font-semibold leading-snug text-white/70 sm:text-[0.78rem]">
+                    <span className="mt-0.5 block whitespace-nowrap text-[0.7rem] font-semibold leading-snug text-white/70 sm:text-[0.78rem]">
                       {cta.hint}
                     </span>
                   </span>
-                  <span
-                    aria-hidden
-                    className="hidden shrink-0 text-lg font-bold transition-transform duration-300 group-hover:translate-x-1 sm:block"
-                  >
-                    →
-                  </span>
+                  {/* Стрелка — только у кнопки во всю ширину: в половинке она
+                      отнимала место у названия и цены. */}
+                  {ctas.length === 1 ? (
+                    <span
+                      aria-hidden
+                      className="hidden shrink-0 text-lg font-bold transition-transform duration-300 group-hover:translate-x-1 sm:block"
+                    >
+                      →
+                    </span>
+                  ) : null}
                 </a>
               ))}
 

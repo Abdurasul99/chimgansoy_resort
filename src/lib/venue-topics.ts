@@ -1,5 +1,5 @@
 import { poolClosure } from "@/content/pool-closure";
-import { promoBrief, venueFacts } from "@/lib/venue-facts";
+import { activityBrief, promoBrief, venueFacts } from "@/lib/venue-facts";
 import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
 
 /**
@@ -27,7 +27,7 @@ import { resolvePricing, type LivePricing } from "@/lib/pricing-resolve";
  * the public, so its request rate is nowhere near the ceiling.
  */
 
-export const TOPICS = ["pool", "menu", "directions", "policy", "booking", "rules", "tubing", "extras", "rooms", "promo"] as const;
+export const TOPICS = ["pool", "menu", "directions", "policy", "booking", "rules", "tubing", "activities", "extras", "rooms", "promo"] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export const TOPIC_LABEL: Record<Topic, string> = {
@@ -38,6 +38,7 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   booking: "как забронировать, предоплата и оплата, депозит, оферта",
   rules: "правила проживания: курение, закрытая дорога, претензии, группы, вина курорта, форс-мажор, животные",
   tubing: "тюбинг-горка: пакеты, часы, кто и как катается, запреты",
+  activities: "багги, электро-санки «Снежок», санки: цены по времени, кто допускается",
   extras: "аренда мангала и казана, дрова, уголь, парковка",
   rooms: "подробный состав шале, глэмпинга и юрты, что включено, действующие акции и их сроки",
   promo: "действующие акции коротко: цены, сроки, условия",
@@ -107,6 +108,8 @@ export function venueTopic(topic: Topic, live: LivePricing = resolvePricing()): 
         .split("\n")
         .filter((l) => /^- (ТЮБИНГ|КТО И КАК КАТАЕТСЯ|НА ТЮБИНГЕ)/.test(l))
         .join("\n");
+    case "activities":
+      return activityBrief(live);
     case "extras":
       return [grab("ДОП. УСЛУГИ"), grab("ОТДЫХ НА ДЕНЬ")].filter(Boolean).join("\n\n");
     case "rooms":

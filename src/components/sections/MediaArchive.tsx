@@ -71,7 +71,7 @@ export function MediaArchive({ locale, images, videos = [], exclude = [] }: Prop
               {t.count(assets.length)}
             </p>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className={`mt-4 grid grid-cols-2 gap-3 ${assets.length === 4 ? "" : "sm:grid-cols-3"}`}>
             {assets.map((asset, i) => (
               <button
                 key={shown[i]}
@@ -84,7 +84,7 @@ export function MediaArchive({ locale, images, videos = [], exclude = [] }: Prop
                 className={`${!all && i >= MOBILE_TILES ? "hidden sm:block " : ""}group relative aspect-[4/3] overflow-hidden rounded-2xl bg-cover bg-center ring-1 ring-[color:var(--line)] transition-transform duration-500 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sun)]`}
                 style={imageStyle(asset)}
               >
-                <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,18,14,0.45)_0%,transparent_55%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,0.45)_0%,transparent_55%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               </button>
             ))}
           </div>

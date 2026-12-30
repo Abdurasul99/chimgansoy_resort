@@ -48,7 +48,7 @@ const COPY: Record<
     towels: string;
     total: string;
     freeNote: string;
-    parkingNote: string;
+    parkingNote: (weekday: string, weekend: string) => string;
   }
 > = {
   ru: {
@@ -67,7 +67,7 @@ const COPY: Record<
     sending: "Отправляем…",
     successTitle: "Заявка принята",
     successText: "Администратор свяжется с вами в ближайшее время и подтвердит бронь.",
-    note: "Заявка — это ещё не оплата. Место закрепляет администратор: пока он не подтвердил, топчан не забронирован. Приехавшим без заявки свободный топчан не гарантирован.",
+    note: "Заявка — это ещё не оплата; оплата аренды не возвращается. Место закрепляет администратор: пока он не подтвердил, топчан не забронирован. Приехавшим без заявки свободный топчан не гарантирован.",
     failed: `Не удалось отправить заявку. Позвоните нам: ${contacts.phone}`,
     priceTitle: "Стоимость",
     topchan: `Топчан в пикник-зоне (до ${topchanPricing.capacity} чел.)`,
@@ -78,8 +78,8 @@ const COPY: Record<
     poolKids: "Дети 5–15 лет",
     towels: "Полотенца",
     total: "Предварительно к оплате",
-    freeNote: `Топчан — крытая площадка с курпачами в пикник-зоне, рядом мангал и казан; это НЕ бунгало у бассейна, они бронируются отдельно на странице бассейна. Топчан оплачивается целиком, не с человека: один вмещает до ${topchanPricing.capacity} гостей. Свои продукты и свой мангал привозить можно. Работаем ежедневно ${topchanPricing.hours}.`,
-    parkingNote: "Парковка для гостей топчана бесплатная, но место не гарантировано — предоставляется при наличии.",
+    freeNote: `Топчан — крытая площадка с курпачами в пикник-зоне, рядом мангал и казан${poolClosure.closed ? "" : "; это НЕ бунгало у бассейна, они бронируются отдельно на странице бассейна"}. Топчан оплачивается целиком, не с человека: один вмещает до ${topchanPricing.capacity} гостей. Свои продукты и свой мангал привозить можно. Работаем ежедневно ${topchanPricing.hours}.`,
+    parkingNote: (a, b) => `Парковка оплачивается отдельно: ${a} сум за автомобиль в Пн–Чт, ${b} сум в Пт–Вс и праздничные дни. Проживающим бесплатно.`,
   },
   uz: {
     eyebrow: `Piknik zonasidagi topçan · ${topchanPricing.hours}`,
@@ -97,7 +97,7 @@ const COPY: Record<
     sending: "Yuborilmoqda…",
     successTitle: "Ariza qabul qilindi",
     successText: "Administrator tez orada boğlanib, bronni tasdiqlaydi.",
-    note: "Ariza — bu hali tölov emas. Joyni administrator biriktiradi: u tasdiqlamagunça topçan band qilinmagan. Arizasiz kelganlarga böş topçan kafolatlanmaydi.",
+    note: "Ariza — bu hali tölov emas; ijara tölovi qaytarilmaydi. Joyni administrator biriktiradi: u tasdiqlamagunça topçan band qilinmagan. Arizasiz kelganlarga böş topçan kafolatlanmaydi.",
     failed: `Arizani yuborib bölmadi. Bizga qönğiroq qiling: ${contacts.phone}`,
     priceTitle: "Narxi",
     topchan: `Piknik zonasidagi topçan (${topchanPricing.capacity} kişigaça)`,
@@ -108,8 +108,8 @@ const COPY: Record<
     poolKids: "5–15 yoşli bolalar",
     towels: "Soçiqlar",
     total: "Taxminiy tölov",
-    freeNote: `Topçan — piknik zonasidagi kurpaçali soyabonli maydonça, yonida mangal va qozon; bu basseyn yonidagi bungalo EMAS, ular basseyn sahifasida alohida bron qilinadi. Topçan kişi boşiga emas, butun topçan uçun tölanadi: bittasiga ${topchanPricing.capacity} kişigaça siğadi. Öz mahsulotlaringiz va mangalingizni olib keliş mumkin. Har kuni ${topchanPricing.hours} işlaymiz.`,
-    parkingNote: "Topçan mehmonlari uçun avtoturargoh bepul, lekin joy kafolatlanmaydi — böş joy bölsa taqdim etiladi.",
+    freeNote: `Topçan — piknik zonasidagi kurpaçali soyabonli maydonça, yonida mangal va qozon${poolClosure.closed ? "" : "; bu basseyn yonidagi bungalo EMAS, ular basseyn sahifasida alohida bron qilinadi"}. Topçan kişi boşiga emas, butun topçan uçun tölanadi: bittasiga ${topchanPricing.capacity} kişigaça siğadi. Öz mahsulotlaringiz va mangalingizni olib keliş mumkin. Har kuni ${topchanPricing.hours} işlaymiz.`,
+    parkingNote: (a, b) => `Avtoturargoh alohida tölanadi: Du–Pa har bir avtomobil uçun ${a} söm, Ju–Ya va bayram kunlari ${b} söm. Yaşovçilar uçun bepul.`,
   },
   en: {
     eyebrow: `Topchan in the picnic zone · ${topchanPricing.hours}`,
@@ -127,7 +127,7 @@ const COPY: Record<
     sending: "Sending…",
     successTitle: "Request received",
     successText: "Our administrator will contact you shortly to confirm the booking.",
-    note: "A request is not a payment. The administrator holds the platform: until they confirm, nothing is booked. If you arrive without a request, a free topchan is not guaranteed.",
+    note: "A request is not a payment; the rental payment is non-refundable. The administrator holds the platform: until they confirm, nothing is booked. If you arrive without a request, a free topchan is not guaranteed.",
     failed: `We couldn't send your request. Please call us: ${contacts.phone}`,
     priceTitle: "Price",
     topchan: `Topchan in the picnic zone (up to ${topchanPricing.capacity} people)`,
@@ -138,8 +138,8 @@ const COPY: Record<
     poolKids: "Children 5–15",
     towels: "Towels",
     total: "Estimated total",
-    freeNote: `A topchan is a covered platform with kurpacha cushions in the picnic zone, with a grill and a kazan beside it — it is NOT a poolside bungalow; those are booked separately on the pool page. A topchan is charged as a whole, not per person: one seats up to ${topchanPricing.capacity} guests. You may bring your own food and your own grill. Open daily ${topchanPricing.hours}.`,
-    parkingNote: "Parking is free for topchan guests, but a space is not guaranteed and is provided subject to availability.",
+    freeNote: `A topchan is a covered platform with kurpacha cushions in the picnic zone, with a grill and a kazan beside it${poolClosure.closed ? "" : " — it is NOT a poolside bungalow; those are booked separately on the pool page"}. A topchan is charged as a whole, not per person: one seats up to ${topchanPricing.capacity} guests. You may bring your own food and your own grill. Open daily ${topchanPricing.hours}.`,
+    parkingNote: (a, b) => `Parking is paid separately: ${a} UZS per car Mon–Thu, ${b} UZS Fri–Sun and on public holidays. Free for staying guests.`,
   },
 };
 
@@ -200,6 +200,17 @@ export function TopchanRequestForm({
   const band = <T extends { weekday: number; weekend: number }>(x: T) =>
     weekend ? x.weekend : x.weekday;
 
+  /**
+   * Название — из кода, цена — живая. Раньше здесь стояла цена из кода, а
+   * сервер считал по админке: гость видел уголь за 30 000, а в заявку уходило
+   * 50 000 (найдено 30.12.2026).
+   */
+  const extraItem = (key: string) => {
+    const item = priceList.find((p) => p.key === key);
+    const rate = live.extras.find((p) => p.key === key);
+    return item && rate ? { ...item, weekday: rate.weekday, weekend: rate.weekend } : undefined;
+  };
+
   // A party of nine needs two topchans — derived, never asked, so nobody has to
   // work out that the price is per platform rather than per head.
   const topchans = Math.max(Math.ceil(guests / topchanPricing.capacity), 1);
@@ -210,7 +221,7 @@ export function TopchanRequestForm({
     poolKids * band(live.pool.child) +
     towels * live.pool.extras.towel +
     EXTRA_KEYS.reduce((sum, key) => {
-      const item = priceList.find((p) => p.key === key);
+      const item = extraItem(key);
       return item ? sum + (extras[key] ?? 0) * band(item) : sum;
     }, 0);
 
@@ -230,7 +241,7 @@ export function TopchanRequestForm({
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">{t.successText}</p>
         <a
           href={`tel:${contacts.phone.replaceAll(" ", "")}`}
-          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--forest-dark)] hover:text-[var(--accent-ink)]"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-ink)] hover:text-[var(--ink)]"
         >
           <Icon name="phone" className="h-4 w-4" />
           {contacts.phone}
@@ -238,6 +249,13 @@ export function TopchanRequestForm({
       </div>
     );
   }
+
+  const allFlat =
+    live.topchan.weekday === live.topchan.weekend &&
+    EXTRA_KEYS.every((key) => {
+      const item = extraItem(key);
+      return !item || item.weekday === item.weekend;
+    });
 
   return (
     <div className="rounded-3xl border border-[color:var(--line)] bg-[var(--surface-warm)] p-6 shadow-[var(--shadow-card)] sm:p-9">
@@ -256,13 +274,19 @@ export function TopchanRequestForm({
             column headings drifted away from the numbers beneath them. */}
         <div className="mt-3 overflow-hidden rounded-2xl border border-[color:var(--line)] bg-[var(--paper)]">
           <div className="grid grid-cols-[1fr_auto_auto] px-4">
-            <span className="border-b border-[color:var(--line)] py-2.5" />
-            <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--muted)]">
-              {text(priceLabels.weekdaysLabel, locale)}
-            </span>
-            <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--accent-ink)]">
-              {text(priceLabels.weekendLabel, locale)}
-            </span>
+            {/* Будни и выходные в шапке нужны, только когда хоть одна цена
+                различается: с единым тарифом заголовки стояли над пустотой. */}
+            {allFlat ? null : (
+              <>
+                <span className="border-b border-[color:var(--line)] py-2.5" />
+                <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--muted)]">
+                  {text(priceLabels.weekdaysLabel, locale)}
+                </span>
+                <span className="border-b border-[color:var(--line)] py-2.5 pl-4 text-right text-[11px] font-bold uppercase leading-tight tracking-wider text-[var(--accent-ink)]">
+                  {text(priceLabels.weekendLabel, locale)}
+                </span>
+              </>
+            )}
 
             {[
               [t.topchan, live.topchan] as const,
@@ -276,7 +300,7 @@ export function TopchanRequestForm({
                 <Fragment key={label}>
                   <span className={`${cell} pr-2 text-sm text-[var(--ink)]`}>{label}</span>
                   {flat ? (
-                    <span className={`${cell} col-span-2 pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]`}>
+                    <span className={`${cell} col-span-2 pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--ink)]`}>
                       {money(rate.weekday)}{" "}
                       <span className="font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
                         {t.allWeek}
@@ -284,10 +308,10 @@ export function TopchanRequestForm({
                     </span>
                   ) : (
                     <>
-                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]`}>
+                      <span className={`${cell} pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--ink)]`}>
                         {money(rate.weekday)}
                       </span>
-                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--accent-ink)]`}>
+                      <span className={`${cell} pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--accent-ink)]`}>
                         {money(rate.weekend)}
                       </span>
                     </>
@@ -297,7 +321,7 @@ export function TopchanRequestForm({
             })}
 
             {EXTRA_KEYS.map((key) => {
-              const item = priceList.find((p) => p.key === key);
+              const item = extraItem(key);
               if (!item) return null;
               // The grill, the firewood and the charcoal cost the same seven
               // days a week; two identical columns would read as a bug.
@@ -310,16 +334,16 @@ export function TopchanRequestForm({
                     {item.subtitle ? <span className="text-[var(--muted)]"> · {item.subtitle[locale]}</span> : null}
                   </span>
                   {flat ? (
-                    <span className={`${cell} col-span-2 pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]`}>
+                    <span className={`${cell} col-span-2 pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--ink)]`}>
                       {money(item.weekday)}{" "}
                       <span className="font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.allWeek}</span>
                     </span>
                   ) : (
                     <>
-                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--ink)]`}>
+                      <span className={`${cell} pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--ink)]`}>
                         {money(item.weekday)}
                       </span>
-                      <span className={`${cell} pl-4 text-right font-serif text-lg font-bold text-[var(--accent-ink)]`}>
+                      <span className={`${cell} pl-4 text-right font-serif lining-nums text-lg font-bold text-[var(--accent-ink)]`}>
                         {money(item.weekend)}
                       </span>
                     </>
@@ -333,7 +357,7 @@ export function TopchanRequestForm({
       </div>
 
       <p className="mt-4 rounded-2xl border border-[color:var(--glow)]/45 bg-[var(--glow)]/10 px-4 py-3 text-sm leading-6 text-[var(--ink)]">
-        <strong>{clock(t.parkingNote)}</strong>
+        <strong>{t.parkingNote(money(live.parking), money(live.parkingWeekend))}</strong>
       </p>
 
       <form onSubmit={submitKeepingFields(action)} className="mt-7 space-y-4">
@@ -373,7 +397,7 @@ export function TopchanRequestForm({
 
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {EXTRA_KEYS.map((key) => {
-              const item = priceList.find((p) => p.key === key);
+              const item = extraItem(key);
               if (!item) return null;
               return (
                 <label key={key} className="block">
@@ -420,7 +444,7 @@ export function TopchanRequestForm({
             have to do this arithmetic in their head before pressing send. */}
         <div className="flex items-baseline justify-between rounded-2xl bg-[var(--accent)]/[0.08] px-4 py-3.5">
           <span className="text-sm font-semibold text-[var(--ink)]">{t.total}</span>
-          <span className="font-serif text-2xl font-bold text-[var(--ink)]">
+          <span className="whitespace-nowrap font-serif lining-nums text-2xl font-bold text-[var(--ink)]">
             {money(total)}{" "}
             <span className="text-sm font-bold text-[var(--muted)]">
               {text(priceLabels.currencyShort, locale)}
@@ -451,7 +475,7 @@ export function TopchanRequestForm({
           <textarea name="message" rows={3} placeholder={t.messagePh} className={`${field} resize-none`} />
         </label>
 
-        <LegalConsentFields locale={locale} />
+        <LegalConsentFields locale={locale} includeActivityRules />
 
         {state.status === "error" && state.message && (
           <p role="alert" className="rounded-xl bg-[#c0392b]/10 px-4 py-3 text-sm font-semibold text-[#c0392b]">

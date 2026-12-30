@@ -29,12 +29,13 @@ import { cannotCallReply, isCallRequest } from "./call-request";
 import { getChimganWeather, t, weatherAdvice, weatherInfo } from "./bot-weather";
 import { checkAvailability } from "./exely";
 import { contacts } from "@/content/contacts";
-import { extraGuestPricing, lateCheckOutNote, parkingPricing, priceList, topchanPricing, tubingPricing } from "@/content/pricing";
+import { extraGuestPricing, lateCheckOutNote, priceList, topchanPricing, tubingPricing } from "@/content/pricing";
 import { money } from "./venue-facts";
 import { ridesRu } from "./tariff";
 import { recentRequests, requestsByDate, storeConfigured, type StoredRequest } from "./requests-store";
 import { getPricing } from "./pricing-live";
 import { poolClosure } from "@/content/pool-closure";
+import { activities } from "@/content/activities";
 import { topchanClosure } from "@/content/topchan-closure";
 
 const SITE = "https://chimgandarbaza.uz";
@@ -281,7 +282,9 @@ async function renderPrices(): Promise<View> {
   const live = await getPricing();
   const rows = priceList.map((p) => {
     const sub = p.subtitle ? ` (${esc(p.subtitle.ru)})` : "";
-    return `• ${esc(p.title.ru)}${sub} — <b>${money(p.weekday)}</b> / <b>${money(p.weekend)}</b>`;
+    // Цена живая: правка в админке раньше сюда не доходила (уголь 50 000).
+    const rate = live.extras.find((x) => x.key === p.key) ?? p;
+    return `• ${esc(p.title.ru)}${sub} — <b>${money(rate.weekday)}</b> / <b>${money(rate.weekend)}</b>`;
   });
   return {
     text: [
@@ -290,7 +293,10 @@ async function renderPrices(): Promise<View> {
       "",
       topchanClosure.closed
         ? "🛖 <b>Топчан</b> — закрыт до нового сезона"
-        : `🛖 <b>Топчан</b> (до ${topchanPricing.capacity} чел.) — <b>${money(live.topchan.weekday)}</b> / <b>${money(live.topchan.weekend)}</b>`,
+        : `🛖 <b>Топчан</b> (до ${topchanPricing.capacity} чел.) — <b>${money(live.topchan.weekday)}</b>${live.topchan.weekday === live.topchan.weekend ? " <i>(цена одна всю неделю)</i>" : ` / <b>${money(live.topchan.weekend)}</b>`}`,
+      ...activities
+        .filter((a) => live.activities[a.slug].length)
+        .map((a) => `❄️ <b>${esc(a.title.ru)}</b> — ${live.activities[a.slug].map((t) => `${t.minutes} мин <b>${money(t.price)}</b>`).join(" · ")}`),
       "",
       // Tubing is priced per package of rides, so it cannot sit in the two-column
       // weekday/weekend table above without implying a band it does not have.
@@ -300,9 +306,7 @@ async function renderPrices(): Promise<View> {
       // Парковка платная для гостей без проживания: Пн–Чт и Пт–Вс с
       // праздниками — разные цены (Роман, 10.12.2026); проживающим бесплатно.
       `🚗 <b>Парковка</b> (1 авто, гости без проживания) — <b>${money(live.parking)}</b> Пн–Чт / <b>${money(live.parkingWeekend)}</b> Пт–Вс и праздники`,
-      poolClosure.closed && topchanClosure.closed
-        ? "<i>Проживающим парковка бесплатна.</i>"
-        : "<i>Проживающим, гостям бассейна и топчана парковка бесплатна (топчану — по наличию мест).</i>",
+      "<i>Проживающим парковка бесплатна.</i>",
       "",
       "<b>Аренда и расходники:</b>",
       ...rows,
@@ -425,6 +429,7 @@ const SERVICE_LABEL: Record<string, string> = {
   pool: "🏊",
   topchan: "🛖",
   tubing: "🛷",
+  activity: "🏎",
   booking: "🏡",
   inquiry: "💬",
 };

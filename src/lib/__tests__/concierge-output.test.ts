@@ -87,9 +87,8 @@ describe("concierge — the promise it must never make", () => {
       expect(prompt).toContain("ТОПЧАНЫ И ПИКНИК-ЗОНА ЗАКРЫТЫ ДО НОВОГО СЕЗОНА");
       return;
     }
-    expect(prompt).toMatch(/НАЛИЧИЕ МЕСТ/);
     expect(prompt).toMatch(/приезжайте, места есть/i);
-    expect(prompt).toMatch(/НЕ ГАРАНТИРОВАН/);
+    expect(prompt).toMatch(/МЕСТО НА ТОПЧАНЕ[^\n]*НЕ ГАРАНТИРОВАН/);
   });
 });
 
@@ -103,8 +102,9 @@ describe("concierge — размер подсказки", () => {
     // Не влезает — ужимать правила или уносить подробности в lookup_facts,
     // а не поднимать порог. Летом, когда откроют бассейн и топчан, их строки
     // вернутся в подсказку (venueCore) — этот тест скажет, хватает ли места.
-    for (const locale of ["ru", "uz", "en"] as const) {
-      expect(buildSystemPrompt(locale).length, locale).toBeLessThan(18_000);
+    const sizes = Object.fromEntries((["ru", "uz", "en"] as const).map((l) => [l, buildSystemPrompt(l).length]));
+    for (const [locale, size] of Object.entries(sizes)) {
+      expect(size, `${locale} · ${JSON.stringify(sizes)}`).toBeLessThan(18_000);
     }
   });
 });

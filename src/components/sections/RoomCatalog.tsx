@@ -322,7 +322,7 @@ function SwipeGallery({
       </div>
 
       {/* Затемнение снизу — под заголовок; клики проходят сквозь него. */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(12,18,14,1.0)_0%,rgba(12,18,14,0.55)_45%,rgba(12,18,14,0.08)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,1.0)_0%,rgba(9,16,29,0.55)_45%,rgba(9,16,29,0.08)_100%)]" />
 
       {/* Счётчик — видно, что кадров много и их можно листать. */}
       <span className="pointer-events-none absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[11px] font-bold tabular-nums text-white/90 backdrop-blur-sm">
