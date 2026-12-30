@@ -46,6 +46,8 @@
 - Пользовательский текст добавляйте на всех трёх языках в `translations.ts` либо `LocalizedString`. Читайте через `text(value, locale)`, ссылки локализуйте существующими helpers.
 - `sections/` — блоки страниц, `ui/` — виджеты, `layout/` — общий каркас. По умолчанию server components.
 - Реестр изображений: `src/content/images.ts`. Сохраняйте исходники и используемые public assets; различие имён не означает дубль.
+- Вес фото (30.12.2026, `src/lib/images.ts`): `sizes` у `<img>` — по настоящей ширине рамки; фону-плитке — `BG_TILE`/`BG_HALF`, без них уйдёт кадр во весь экран. Качество — только из `images.qualities` (`next.config.ts`). Новый лежачий кадр сцены домика — `node scripts/make-stage-phone.js` и имя в `STAGE_PHONE`; кадр ленты — `node scripts/make-strip-derivatives.js`. После выкладки новых фото прогрейте оптимизатор: первый запрос каждого размера кодирует AVIF 1–2 с.
+- Новогодний отсчёт — до момента 00:00 по Ташкенту и сверяется с часами сервера (`syncClock()` на сайте, `nySync()` на визитке); часы устройства — только запас без сети.
 - `DatePicker` и `GuestSelect` передают значения через hidden inputs. Сохраняйте стандартную отправку форм.
 - Палитра — CSS variables в `src/app/globals.css`: ink, paper/surface, accent, sun, line, shadow.
 - Не экспортируйте `dynamicParams = false`: после admin revalidation страницы номеров возвращали 404. Для неизвестных slug используйте `notFound()`. Есть regression test.
