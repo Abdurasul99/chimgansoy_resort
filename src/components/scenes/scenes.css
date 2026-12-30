@@ -10,8 +10,9 @@
   position: relative;
   isolation: isolate;
   margin-top: -4.5rem; /* шапка сайта занимает место в потоке */
-  height: 100svh;
-  min-height: 660px;
+  /* Не height: заголовок в uz/en — четыре строки, и на невысоком телефоне он
+     уезжал под шапку. Экран растёт вместе с текстом. */
+  min-height: max(100svh, 660px);
   overflow: hidden;
   background: var(--sc-bg);
 }
@@ -93,7 +94,7 @@
 .sc-hero-in {
   position: relative;
   z-index: 3;
-  height: 100%;
+  min-height: inherit;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1856,7 +1857,17 @@
 @media (max-width: 760px) {
   .sc-hero-in {
     justify-content: flex-end;
-    padding: 90px var(--sc-pad) 122px;
+    padding: 106px var(--sc-pad) 122px; /* шапка 72 + гирлянда 16 + воздух */
+  }
+  /* Название уже стоит в логотипе прямо над строкой — здесь только для чтения вслух. */
+  .sc-hero-in .sc-kicker b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   /* Текст на телефоне лежит на снегу — под ним темнее, вершина остаётся светлой. */
   .sc-hero-shade {
@@ -1869,7 +1880,7 @@
     object-position: var(--pos-phone, center);
   }
   .sc-hero-title {
-    font-size: clamp(42px, min(13vw, 8.4svh), 76px);
+    font-size: clamp(40px, min(13vw, 7.4svh), 76px);
   }
   .sc-kicker b {
     display: block;
