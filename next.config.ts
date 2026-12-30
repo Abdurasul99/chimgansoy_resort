@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     // Modern formats — browsers that don't support AVIF fall back to WebP, then JPEG.
     // Cuts hero/room photo bytes by 30-50% vs the source JPEGs.
     formats: ["image/avif", "image/webp"],
+    // 60 — качество сайта (src/lib/images.ts). 75 остаётся для страниц, которые
+    // браузер гостя взял из кэша: в них прежние адреса картинок.
+    qualities: [60, 75],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
     ],

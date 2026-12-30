@@ -381,6 +381,9 @@ export function Header({ locale, restaurant = null }: HeaderProps) {
                 >
                   <Link
                     href={href}
+                    // Меню закрыто, но стоит в разметке: без этого все его
+                    // страницы загружались сразу, вместе с фото первого экрана.
+                    prefetch={isOpen ? null : false}
                     className={`block py-3 font-serif text-4xl font-semibold leading-none tracking-tight transition-colors ${
                       isActive ? "text-[var(--sun)]" : "text-[var(--ink)] hover:text-[var(--sun)]"
                     }`}

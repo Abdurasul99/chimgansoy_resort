@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { activitySlugs } from "@/content/activity-slugs";
 import { cabinOccupancy, stayRules } from "@/content/pricing";
 import { DAY_STOPS, HERO_SCENES_SUMMER, HERO_SCENES_WINTER, STAY_SCENES } from "@/content/scenes";
-import { bookingView, dayView, heroScenes, heroView, manifestText, stayText, stayViews } from "@/lib/home-scenes";
+import sharp from "sharp";
+import { resortImages } from "@/content/images";
+import { STAGE_PHONE, bookingView, dayView, heroScenes, heroView, manifestText, stayText, stayViews } from "@/lib/home-scenes";
 import { resolvePricing } from "@/lib/pricing-resolve";
 import { money } from "@/lib/tariff";
 
@@ -34,6 +36,19 @@ describe("первый экран", () => {
 });
 
 describe("домики", () => {
+  it("у каждого лежачего кадра сцены есть вертикальная вырезка для телефона", async () => {
+    const dir = join(process.cwd(), "public");
+    const keys = STAY_SCENES.flatMap((s) => [s.inside, ...(s.entry.kind === "door" ? [s.entry.winter.image, s.entry.summer.image] : [])]);
+    for (const key of keys) {
+      const src = resortImages[key].localSrc ?? resortImages[key].src;
+      const { width = 0, height = 0 } = await sharp(join(dir, src)).metadata();
+      if (width <= height) continue;
+      const name = src.split("/").pop()!.replace(/\.\w+$/, ".jpg");
+      expect(STAGE_PHONE.has(name), `${name}: запустите scripts/make-stage-phone.js и впишите в STAGE_PHONE`).toBe(true);
+      expect(existsSync(join(dir, "images/resort/stage-phone", name)), name).toBe(true);
+    }
+  });
+
   it("три двери, у юрты вместо фасада — купол", () => {
     expect(STAY_SCENES.map((s) => s.slug)).toEqual(["glamping", "cottage", "yurt"]);
     expect(stayViews("ru", {}).map((s) => Boolean(s.door))).toEqual([true, true, false]);

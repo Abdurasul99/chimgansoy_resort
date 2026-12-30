@@ -22,7 +22,7 @@ import type { LocalizedString } from "@/content/types";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
 import { CURRENCY, fromPrice, minPrice } from "@/lib/activity-price";
-import { responsiveImg } from "@/lib/images";
+import { PHONE_FULL, optimizedSrc, responsiveImg } from "@/lib/images";
 import { text } from "@/lib/localize";
 import type { LivePricing } from "@/lib/pricing-resolve";
 import { priceChip } from "@/lib/room-price";
@@ -44,6 +44,28 @@ function img(key: ImageKey, locale: Locale, sizes: string): Img {
   return { ...responsiveImg(a.localSrc ?? a.src, sizes), alt: text(a.alt, locale), position: a.position };
 }
 
+type Source = { src: string; srcSet?: string; sizes?: string };
+
+/**
+ * Тот же снимок, вырезанный под вертикальный экран (scripts/make-stage-phone.js).
+ * У вертикальных снимков вырезки нет — они и так подходят.
+ */
+function tall(key: ImageKey, sizes: string): Source | null {
+  const a = resortImages[key] as { src: string; localSrc?: string };
+  const name = (a.localSrc ?? a.src).split("/").pop()!.replace(/\.\w+$/, ".jpg");
+  return STAGE_PHONE.has(name) ? responsiveImg(`/images/resort/stage-phone/${name}`, sizes) : null;
+}
+
+/** Файлы из public/images/resort/stage-phone — сверяет тест. */
+export const STAGE_PHONE: ReadonlySet<string> = new Set([
+  "door-aframe.jpg",
+  "door-chalet.jpg",
+  "aframe-two-peaks.jpg",
+  "chalet-terrace-rail.jpg",
+  "aframe-room.jpg",
+  "chalet-lounge.jpg",
+]);
+
 /** Все поля набора — на одном языке. */
 function pick<T extends Record<string, LocalizedString>>(copy: T, locale: Locale): Record<keyof T, string> {
   return Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, v[locale]])) as Record<keyof T, string>;
@@ -62,7 +84,7 @@ export function heroView(locale: Locale, activities: readonly ActivitySlug[]) {
     copy: { ...copy, sub: snow ? `${copy.sub} ${copy.subSnow}` : copy.sub },
     scenes: heroScenes().map((s) => ({
       ...img(s.image, locale, "100vw"),
-      phone: s.phone ? responsiveImg(s.phone, "100vw") : null,
+      phone: s.phone ? responsiveImg(s.phone, PHONE_FULL) : null,
       pos: s.pos,
       posPhone: s.posPhone,
       time: s.time ?? null,
@@ -75,6 +97,8 @@ export type HeroView = ReturnType<typeof heroView>;
 export const manifestText = (locale: Locale): string => manifest[locale];
 
 /* ── Домики ───────────────────────────────────────────────────────────── */
+
+const CARD_SIZES = "(max-width: 980px) 70vw, 33vw";
 
 export function stayViews(locale: Locale, prices: Record<string, number>) {
   const winter = snowSeason();
@@ -95,9 +119,15 @@ export function stayViews(locale: Locale, prices: Record<string, number>) {
       capacity: text(room.capacity, locale),
       maxGuests: cabinOccupancy[s.slug].max,
       amenities: s.amenities[locale],
-      door: door ? { ...img(door.image, locale, "100vw"), focus: door.focus, zoom: door.zoom } : null,
-      inside: img(s.inside, locale, "100vw"),
-      card: img(door ? door.image : s.inside, locale, "(max-width: 980px) 100vw, 33vw"),
+      door: door
+        ? { ...img(door.image, locale, "100vw"), phone: tall(door.image, PHONE_FULL), focus: door.focus, zoom: door.zoom }
+        : null,
+      inside: { ...img(s.inside, locale, "(max-width: 639px) 70vw, 100vw"), phone: tall(s.inside, PHONE_FULL) },
+      // Карточка вертикальная: из лежачего кадра она показывала бы середину.
+      card: {
+        ...img(door ? door.image : s.inside, locale, CARD_SIZES),
+        ...tall(door ? door.image : s.inside, CARD_SIZES),
+      },
       thumbs: s.thumbs.map((t) => ({ ...img(t.image, locale, "100vw"), caption: t.caption[locale] })),
       price: priceChip(prices[s.slug], locale) ?? text(room.priceFrom, locale),
       page: localizePath(locale, `/nomera/${s.slug}`),
@@ -124,6 +154,18 @@ export type StayText = ReturnType<typeof stayText>;
 
 const MIN: Record<Locale, string> = { ru: "мин", uz: "daq", en: "min" };
 
+/**
+ * Рамка карточки задана высотой экрана (scenes.css), поэтому и ширина кадра —
+ * от неё, с запасом на лежачие снимки. На телефоне — 828 px: больше на рамке
+ * в пол-экрана глаз не различит.
+ */
+const STOP_SIZES: Record<(typeof DAY_STOPS)[number]["shape"], string> = {
+  tall: "(max-width: 760px) 32vh, 75vh",
+  video: "(max-width: 760px) 25vh, 42vh",
+  square: "(max-width: 760px) 32vh, 62vh",
+  wide: "(max-width: 760px) 32vh, 82vh",
+};
+
 export function dayView(locale: Locale, live: LivePricing, activities: readonly ActivitySlug[]) {
   const snow = snowSeason();
   const stops = DAY_STOPS.filter((d) => {
@@ -145,8 +187,8 @@ export function dayView(locale: Locale, live: LivePricing, activities: readonly 
       phase: d.phase[locale],
       time: d.id === "breakfast" ? stayRules.breakfast : null,
       shape: d.shape,
-      ...img(d.image, locale, "(max-width: 760px) 80vw, 45vw"),
-      video: d.video ?? null,
+      ...img(d.image, locale, STOP_SIZES[d.shape]),
+      video: d.video ? { src: d.video, poster: optimizedSrc(resortImages[d.image].src, 640) } : null,
       title: d.title[locale],
       text: d.text[locale],
       chips: (d.chips ?? []).map((c) => c[locale]),

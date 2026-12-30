@@ -14,6 +14,8 @@ type Cell = {
   caption: { ru: string; uz: string; en: string };
   /** tailwind col/row span classes for the desktop grid */
   span: string;
+  /** Клетка в две колонки — на компьютере кадр крупнее. */
+  wide?: boolean;
 };
 
 
@@ -53,6 +55,7 @@ const CELLS: Cell[] = [
     image: "chaletStreetCurve",
     caption: { ru: "Шале крупным планом", uz: "Şale yaqindan", en: "A chalet up close" },
     span: "md:col-span-2 md:col-start-2 md:row-start-1",
+    wide: true,
   },
   {
     image: "chaletBenchLawn",
@@ -80,7 +83,9 @@ export function BentoGallery({ locale }: { locale: Locale }) {
           <figure key={cell.image} className={`bento-cell group min-w-0 ${cell.span}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              {...responsiveImg(img.localSrc ?? img.src, "(max-width: 640px) 100vw, 50vw")}
+              // Клетка — полэкрана на телефоне и четверть на компьютере;
+              // запас — на снимки 3:2, обрезанные по высоте.
+              {...responsiveImg(img.localSrc ?? img.src, `(max-width: 767px) 50vw, ${cell.wide ? "640px" : "400px"}`)}
               alt={text(img.alt, locale)}
               loading="lazy"
               decoding="async"

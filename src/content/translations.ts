@@ -78,7 +78,7 @@ export const dictionaries = {
       finalOfferTitle: "Забронируйте лучшие даты заранее",
       finalOfferText: "Выберите даты онлайн или напишите в WhatsApp — поможем выбрать между шале, глэмпингом и юртой и подтвердим бронь.",
       offersEyebrow: "Действующие акции",
-      offersTitle: "Поводы приехать",
+      offersTitle: "Зимние акции",
       offersSaving: "Ваша выгода",
     },
     pages: {

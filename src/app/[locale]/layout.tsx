@@ -25,7 +25,7 @@ import { newYearScript } from "@/lib/new-year-greeting";
 import { dictionaries } from "@/content/translations";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { localizedUrl, originForLocale } from "@/i18n/domains";
-import { SANS_CLASS, SANS_PRELOAD, SERIF_CLASS, SERIF_PRELOAD, preloadFonts } from "@/lib/site-fonts";
+import { SANS_CLASS, SERIF_CLASS, fontsFor, preloadFonts } from "@/lib/site-fonts";
 
 /*
  * Manrope (текст) и Cormorant 600/700 с настоящим курсивом (золотое слово
@@ -94,8 +94,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     notFound();
   }
 
-  // Те же шесть файлов, что предзагружал next/font: latin и cyrillic.
-  preloadFonts([...SANS_PRELOAD, ...SERIF_PRELOAD]);
+  preloadFonts(fontsFor(locale));
 
   // Ресторан в меню сайта — только когда владелец открыл раздел. Чтение из
   // кэша с тегом: переключатель в панели сбрасывает его сразу.
@@ -171,15 +170,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         {/* Pre-hydration intro gate: hides the page shell on home paths BEFORE
             React loads so the logo intro is always the first thing seen.
             Plain inline <script> (not next/script) — must run synchronously
-            during HTML parsing, before first paint. The 4s failsafe unhides
-            the site if the JS bundle ever fails to load.
+            during HTML parsing, before first paint.
+            1,5 с (30.12.2026, было 4): скрипты не успели — значит, связь или
+            телефон медленные, и гость сразу видит страницу, без заставки.
             Once per browser session (27.11.2026): the gate holds the home page
-            blank until the JS bundle arrives and then for 3.2 s of intro, so a
+            blank until the JS bundle arrives and then for the intro itself, so a
             reload or a second visit from the same tab read as "the site is
             slow". The first visit of a session still gets the intro. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var d=document.documentElement;var p=location.pathname.replace(/\\/+$/,"")||"/";var h=/^\\/(ru|uz|en)$/.test(p);var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var seen=false;try{seen=sessionStorage.getItem("cd-intro-seen")==="1";if(h&&!rm&&!seen)sessionStorage.setItem("cd-intro-seen","1")}catch(e){}if(h&&!rm&&!seen){d.setAttribute("data-intro","pending");setTimeout(function(){if(d.getAttribute("data-intro")==="pending"){d.removeAttribute("data-intro")}},4000);setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro")}},6000)}}catch(e){}})();`,
+            __html: `(function(){try{var d=document.documentElement;var p=location.pathname.replace(/\\/+$/,"")||"/";var h=/^\\/(ru|uz|en)$/.test(p);var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var seen=false;try{seen=sessionStorage.getItem("cd-intro-seen")==="1";if(h&&!rm&&!seen)sessionStorage.setItem("cd-intro-seen","1")}catch(e){}if(h&&!rm&&!seen){d.setAttribute("data-intro","pending");setTimeout(function(){if(d.getAttribute("data-intro")==="pending"){d.removeAttribute("data-intro")}},1500);setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro")}},6000)}}catch(e){}})();`,
           }}
         />
         {/* Фоновые фото — только рядом с экраном: src/lib/lazy-backgrounds.ts.

@@ -17,7 +17,7 @@ function bg(name: string, top: number, size = 200) {
   const el = document.createElement("div");
   el.setAttribute(
     "style",
-    `--bg-sm:url("/_next/image?url=%2Fimages%2F${name}.jpg&w=1080&q=75");--bg-lg:url("/_next/image?url=%2Fimages%2F${name}.jpg&w=1920&q=75");background-position:center`,
+    `--bg-sm:url("/_next/image?url=%2Fimages%2F${name}.jpg&w=1080&q=60");--bg-lg:url("/_next/image?url=%2Fimages%2F${name}.jpg&w=1920&q=60");background-position:center`,
   );
   let t = top;
   el.getBoundingClientRect = () => ({ top: t, bottom: t + size, left: 0, right: size, width: size, height: size, x: 0, y: t, toJSON() {} }) as DOMRect;

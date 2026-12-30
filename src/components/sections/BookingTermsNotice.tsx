@@ -114,7 +114,7 @@ export function BookingTermsNotice({
       >
         {list(t.refundLines)}
         <p className="mt-4 text-sm leading-6">
-          <Link href={localizePath(locale, "/legal/payment-refund")} className={link}>
+          <Link href={localizePath(locale, "/legal/payment-refund")} prefetch={false} className={link}>
             {t.refundFullText}
           </Link>
         </p>
@@ -122,11 +122,11 @@ export function BookingTermsNotice({
 
       <p className="mt-4 border-t border-[color:var(--line)] pt-3 text-sm leading-6 text-[var(--muted)]">
         {booking ? t.readBooking : t.read}{" "}
-        <Link href={localizePath(locale, "/legal/public-offer")} className={link}>
+        <Link href={localizePath(locale, "/legal/public-offer")} prefetch={false} className={link}>
           {t.offer}
         </Link>{" "}
         {t.and}{" "}
-        <Link href={localizePath(locale, "/legal/payment-refund")} className={link}>
+        <Link href={localizePath(locale, "/legal/payment-refund")} prefetch={false} className={link}>
           {t.refund}
         </Link>
         . {booking ? t.agreeBooking : t.agree}

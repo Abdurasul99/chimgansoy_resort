@@ -59,6 +59,8 @@ function fileFor(key) {
   fs.mkdirSync(OUT, { recursive: true });
   let before = 0;
   let after = 0;
+  /** Размеры копий — в разметку: место под кадр известно до его загрузки. */
+  const sizes = {};
 
   for (const key of KEYS) {
     const src = fileFor(key);
@@ -79,11 +81,21 @@ function fileFor(key) {
       .resize(narrow ? { width: 420, height: 560, fit: "cover", position: "centre" } : { height: 560, withoutEnlargement: true })
       .jpeg({ quality: 76, progressive: true, mozjpeg: true })
       .toFile(dst);
+    // Рядом — AVIF: лента идёт мимо оптимизатора Next, и двенадцать JPEG
+    // весили 650 КБ сразу под первым экраном. JPEG остаётся старым браузерам.
+    const avif = dst.replace(/\.jpg$/, ".avif");
+    await sharp(src)
+      .resize(narrow ? { width: 420, height: 560, fit: "cover", position: "centre" } : { height: 560, withoutEnlargement: true })
+      .avif({ quality: 45, effort: 6 })
+      .toFile(avif);
     const meta = await sharp(dst).metadata();
-    const kb = Math.round(fs.statSync(dst).size / 1024);
-    after += fs.statSync(dst).size;
+    sizes[name] = [meta.width, meta.height];
+    const kb = Math.round(fs.statSync(avif).size / 1024);
+    after += fs.statSync(avif).size;
     console.log(`${name.padEnd(30)} ${String(meta.width).padStart(4)}x${meta.height}  ${String(kb).padStart(4)} KB`);
   }
+
+  fs.writeFileSync(path.join(__dirname, "..", "src", "content", "strip-sizes.json"), JSON.stringify(sizes, null, 2) + "\n");
 
   console.log(
     `\nstrip total: ${Math.round(before / 1024)} KB -> ${Math.round(after / 1024)} KB` +

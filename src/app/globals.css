@@ -565,6 +565,11 @@ textarea {
   animation-direction: reverse;
   animation-duration: 56s; /* slightly different speed adds depth */
 }
+/* Здесь лента из четырёх повторов, а не из двух (PhotoMarquee). */
+@media (min-width: 1400px) {
+  .marquee-track { animation-duration: 96s; }
+  .marquee-track--reverse { animation-duration: 112s; }
+}
 .marquee-strip:hover .marquee-track {
   animation-play-state: paused;
 }
@@ -584,6 +589,7 @@ textarea {
   border-radius: 14px;
   box-shadow: var(--shadow-card);
 }
+.marquee-card picture { display: contents; }
 .marquee-card img {
   display: block;
   height: 100%;

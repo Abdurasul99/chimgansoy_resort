@@ -11,7 +11,7 @@ import { topchanClosure } from "@/content/topchan-closure";
 import { fromPrice, minPrice, servicePrice } from "@/lib/activity-price";
 import { snowSeason } from "@/lib/winter-photos";
 import { activePromotions, promoBookable, promoCheapestNight, todayTashkent } from "@/lib/promo-nights";
-import { optimizedSrc } from "@/lib/images";
+import { PHONE_FULL, responsiveImg } from "@/lib/images";
 import { heroScenes, heroView } from "@/lib/home-scenes";
 import { HeroScenes, type HeroPill } from "@/components/scenes/HeroScenes";
 import { NewYearHero } from "@/components/new-year/NewYearHero";
@@ -109,6 +109,13 @@ function leadPromo(locale: Locale): HeroPill | null {
   };
 }
 
+/** Снимок новогоднего экрана — три размера, условия как в new-year.css. */
+const RIDGE = [
+  ["aframe-winter-1400", "(max-width: 639px)"],
+  ["aframe-winter-2000-v2", "(min-width: 640px) and (max-width: 2199px) and (max-resolution: 1.49dppx), (min-width: 640px) and (max-width: 1023px)"],
+  ["aframe-winter-3000-v2", "(min-width: 1024px) and (min-resolution: 1.5dppx), (min-width: 2200px)"],
+] as const;
+
 /**
  * Первый экран главной: вечерние кадры, лозунг и две кнопки (30.12.2026, по
  * витрине chimgan-darbaza.netlify.app). До 2 января поверх стоит новогодний
@@ -132,7 +139,8 @@ export function Hero({ locale, pricing, activities = activitySlugs }: HeroProps)
   }
 
   const first = heroScenes()[0];
-  const wide = resortImages[first.image].localSrc;
+  const wide = responsiveImg(resortImages[first.image].localSrc, "100vw");
+  const tall = first.phone ? responsiveImg(first.phone, PHONE_FULL) : wide;
 
   return (
     <>
@@ -140,14 +148,20 @@ export function Hero({ locale, pricing, activities = activitySlugs }: HeroProps)
         Первый кадр — с высшим приоритетом, тот же вариант, что выберет srcset.
         Пока наверху новогодний экран, обычный скрыт, и предзагружать нечего:
         до 30.12.2026 браузер качал его кадр зря и писал об этом в консоль
-        («preloaded … but not used»).
+        («preloaded … but not used»). Новогодний хребет — фон из CSS, браузер
+        узнаёт о нём последним, после стилей и разметки; адреса и условия здесь
+        те же, что в new-year.css.
       */}
       {!newYear && (
         <>
-          <link rel="preload" as="image" href={optimizedSrc(first.phone ?? wide, 1080)} media="(max-width: 639px)" fetchPriority="high" />
-          <link rel="preload" as="image" href={optimizedSrc(wide, 1920)} media="(min-width: 640px)" fetchPriority="high" />
+          <link rel="preload" as="image" href={tall.src} imageSrcSet={tall.srcSet} imageSizes={tall.sizes} media="(max-width: 639px)" fetchPriority="high" />
+          <link rel="preload" as="image" href={wide.src} imageSrcSet={wide.srcSet} imageSizes={wide.sizes} media="(min-width: 640px)" fetchPriority="high" />
         </>
       )}
+      {newYear &&
+        RIDGE.map(([file, media]) => (
+          <link key={file} rel="preload" as="image" type="image/avif" href={`/images/resort/new-year/${file}.avif`} media={media} fetchPriority="high" />
+        ))}
       {newYear && (
         <NewYearHero
           locale={locale}

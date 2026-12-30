@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, cubicBezier, motion, useTransform } from "framer-motion";
 import Link from "next/link";
 import type { Img, StayText, StayView } from "@/lib/home-scenes";
@@ -17,6 +17,17 @@ const onResize = (cb: () => void) => {
 };
 
 const photo = (i: Img) => ({ src: i.src, srcSet: i.srcSet, sizes: i.sizes });
+
+/** Телефону — вертикальная вырезка того же снимка, если она есть. */
+function Phone({ source, children }: { source: StayView["inside"]["phone"]; children: ReactNode }) {
+  return (
+    <picture>
+      {source ? <source media={PHONE} srcSet={source.srcSet ?? source.src} sizes={source.sizes} /> : null}
+      {children}
+    </picture>
+  );
+}
+const PHONE = "(max-width: 639px) and (orientation: portrait)";
 
 /**
  * «Войти внутрь». Секция в несколько экранов, внутри — сцена, прилипшая к
@@ -73,22 +84,26 @@ export function StayChapter({ room, copy }: { room: StayView; copy: StayText }) 
         <div className="sc-stage">
           {door ? (
             <>
-              <motion.img
-                {...photo(room.inside)}
-                alt={room.inside.alt}
-                className="sc-stage-img sc-stage-in"
-                loading="lazy"
-                decoding="async"
-                style={{ opacity: inOpacity, scale: inScale }}
-              />
-              <motion.img
-                {...photo(door)}
-                alt={door.alt}
-                className="sc-stage-img sc-stage-out"
-                loading="lazy"
-                decoding="async"
-                style={{ scale: outScale, opacity: outOpacity, transformOrigin: `${door.focus[0]}% ${door.focus[1]}%` }}
-              />
+              <Phone source={room.inside.phone}>
+                <motion.img
+                  {...photo(room.inside)}
+                  alt={room.inside.alt}
+                  className="sc-stage-img sc-stage-in"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ opacity: inOpacity, scale: inScale }}
+                />
+              </Phone>
+              <Phone source={door.phone}>
+                <motion.img
+                  {...photo(door)}
+                  alt={door.alt}
+                  className="sc-stage-img sc-stage-out"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ scale: outScale, opacity: outOpacity, transformOrigin: `${door.focus[0]}% ${door.focus[1]}%` }}
+                />
+              </Phone>
             </>
           ) : (
             <>

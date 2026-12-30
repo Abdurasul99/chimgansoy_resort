@@ -5,7 +5,8 @@
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { SANS_PRELOAD, SERIF_PRELOAD } from "@/lib/site-fonts";
+import { locales } from "@/i18n/config";
+import { SANS_PRELOAD, fontsFor } from "@/lib/site-fonts";
 
 const ROOT = process.cwd();
 const css = readFileSync(path.join(ROOT, "src/app/fonts.css"), "utf8");
@@ -31,8 +32,13 @@ describe("шрифты сайта", () => {
   });
 
   it("предзагружаются файлы, которые есть в fonts.css", () => {
-    expect([...SANS_PRELOAD, ...SERIF_PRELOAD]).toHaveLength(6);
-    for (const url of [...SANS_PRELOAD, ...SERIF_PRELOAD]) expect(urls).toContain(url);
+    for (const url of [...SANS_PRELOAD, ...locales.flatMap(fontsFor)]) expect(urls).toContain(url);
+  });
+
+  it("кириллицу заранее качает только русская страница, а ş и ğ — узбекская", () => {
+    const has = (l: "ru" | "uz" | "en", s: string) => fontsFor(l).some((f) => f.includes(s));
+    expect([has("ru", "cyrillic"), has("uz", "cyrillic"), has("en", "cyrillic")]).toEqual([true, false, false]);
+    expect(has("uz", "latin-ext")).toBe(true);
   });
 
   it("кириллица, узбекская кириллица и латиница у обоих шрифтов, курсив у Cormorant", () => {

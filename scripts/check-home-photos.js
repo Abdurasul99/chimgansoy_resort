@@ -112,6 +112,8 @@ for (const key of common["бегущая лента"]) {
   const name = p.split("/").pop().replace(/\.(png|webp|jpeg)$/i, ".jpg");
   if (!fs.existsSync(path.join(ROOT, "public/images/resort/strip", name))) {
     errors.push(`${key} — нет strip/${name}, запустите scripts/make-strip-derivatives.js`);
+  } else if (!fs.existsSync(path.join(ROOT, "public/images/resort/strip", name.replace(/\.jpg$/, ".avif")))) {
+    errors.push(`${key} — нет AVIF для strip/${name}, запустите scripts/make-strip-derivatives.js`);
   }
 }
 

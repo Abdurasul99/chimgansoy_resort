@@ -13,6 +13,16 @@ const EASE_PREMIUM = [0.16, 1, 0.3, 1] as const;
 const EASE_INOUT = [0.65, 0, 0.35, 1] as const;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
+/**
+ * Темп заставки. До 30.12.2026 она шла 3,2 с, и всё это время гость ждал
+ * сайт (владелец: «загружается очень долго»). Теперь 2 с: те же движения в
+ * том же порядке, только быстрее. HANDOFF — когда логотип начинает улетать,
+ * FINISH — когда страница открыта.
+ */
+const PACE = 0.6;
+const HANDOFF_MS = 1550;
+const FINISH_MS = 2000;
+
 type Decision = "pending" | "skip" | "play";
 
 /** Подпись под логотипом в зимний сезон. */
@@ -127,8 +137,8 @@ export function LogoIntro({ locale }: { locale: Locale }) {
       window.setTimeout(finish, 280);
     };
 
-    handoffTimer = window.setTimeout(startHandoff, 2600);
-    finishTimer = window.setTimeout(finish, 3200);
+    handoffTimer = window.setTimeout(startHandoff, HANDOFF_MS);
+    finishTimer = window.setTimeout(finish, FINISH_MS);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -218,7 +228,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         className="intro-glow"
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: handoff ? 0 : 1, scale: 1 }}
-        transition={{ duration: 1.4, ease: EASE_PREMIUM }}
+        transition={{ duration: 1.4 * PACE, ease: EASE_PREMIUM }}
       />
 
       <div style={{ position: "relative", display: "grid", justifyItems: "center", gap: 18 }}>
@@ -240,7 +250,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         <motion.g
           initial={{ opacity: 0, y: 60, scale: 0.6 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ delay: 0.1, duration: 0.6, ease: EASE_PREMIUM }}
+          transition={{ delay: 0.1 * PACE, duration: 0.6 * PACE, ease: EASE_PREMIUM }}
           style={{ transformOrigin: "4000px 4000px" }}
         >
           <path
@@ -273,7 +283,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         <motion.g
           initial={{ opacity: 0, y: 80 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45, duration: 0.7, ease: EASE_INOUT }}
+          transition={{ delay: 0.45 * PACE, duration: 0.7 * PACE, ease: EASE_INOUT }}
         >
           <path
             fill="#EAF1FB"
@@ -285,7 +295,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         <motion.g
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 220, damping: 14, delay: 1.0 }}
+          transition={{ type: "spring", stiffness: 220, damping: 14, delay: 1.0 * PACE }}
           style={{ transformOrigin: "16000px 7900px" }}
         >
           <path
@@ -302,7 +312,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         <motion.g
           initial={{ opacity: 0, x: -200 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.15, duration: 0.55, ease: EASE_PREMIUM }}
+          transition={{ delay: 1.15 * PACE, duration: 0.55 * PACE, ease: EASE_PREMIUM }}
         >
           <path
             fill="#009BEA"
@@ -322,7 +332,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         <motion.g
           initial={{ opacity: 0, x: -300 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.6, duration: 0.45, ease: EASE_OUT }}
+          transition={{ delay: 1.6 * PACE, duration: 0.45 * PACE, ease: EASE_OUT }}
         >
           <path
             fill="#EAF1FB"
@@ -335,7 +345,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
         <motion.g
           initial={{ opacity: 0, x: 200 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.9, duration: 0.45, ease: EASE_OUT }}
+          transition={{ delay: 1.9 * PACE, duration: 0.45 * PACE, ease: EASE_OUT }}
         >
           <polygon fill="#EAF1FB" points="13808.52,12124.59 16795.3,12124.59 16795.3,12297.38 13808.52,12297.38" />
           <polygon fill="#EAF1FB" points="2875.02,12124.59 5861.8,12124.59 5861.8,12297.38 2875.02,12297.38" />
@@ -356,7 +366,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
             style={{ position: "absolute", left: `${sp.x}%`, top: `${sp.y}%`, width: sp.s, height: sp.s, pointerEvents: "none" }}
             initial={{ opacity: 0, scale: 0, rotate: 0 }}
             animate={handoff ? { opacity: 0 } : { opacity: [0, 1, 0], scale: [0, 1.15, 0], rotate: [0, 45, 90] }}
-            transition={{ duration: 0.9, delay: sp.d, ease: EASE_OUT }}
+            transition={{ duration: 0.9 * PACE, delay: sp.d * PACE, ease: EASE_OUT }}
           >
             <path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" fill="#FFD27A" />
           </motion.svg>
@@ -368,7 +378,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
           className="intro-sheen"
           initial={{ x: "-130%", opacity: 0 }}
           animate={handoff ? { opacity: 0 } : { x: "130%", opacity: [0, 1, 1, 0] }}
-          transition={{ duration: 1.1, delay: 2.05, ease: EASE_INOUT }}
+          transition={{ duration: 1.1 * PACE, delay: 2.05 * PACE, ease: EASE_INOUT }}
         />
 
         {tagline ? (
@@ -376,7 +386,7 @@ export function LogoIntro({ locale }: { locale: Locale }) {
             className="intro-tagline"
             initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
             animate={handoff ? { opacity: 0 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.8, delay: 1.85, ease: EASE_OUT }}
+            transition={{ duration: 0.8 * PACE, delay: 1.85 * PACE, ease: EASE_OUT }}
           >
             {tagline}
           </motion.p>

@@ -5,7 +5,7 @@ import { serviceCategories } from "@/content/services";
 import { dictionaries } from "@/content/translations";
 import type { Locale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routing";
-import { frameStyle } from "@/lib/images";
+import { BG_HALF, frameStyle } from "@/lib/images";
 import { text } from "@/lib/localize";
 import type { ServiceCard } from "@/lib/service-cards";
 
@@ -93,7 +93,7 @@ export function ServicesGrid({ locale, items, limit, showFilters = true, slugs }
               <div className="relative h-56 overflow-hidden">
                 <div
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.3s] ease-out group-hover:scale-[1.05]"
-                  style={frameStyle(service.frame)}
+                  style={frameStyle(service.frame, BG_HALF)}
                   role="img"
                   aria-label={service.alt}
                 />

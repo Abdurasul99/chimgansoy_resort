@@ -122,15 +122,20 @@ html[data-newyear="day"] .ny-sky--night { opacity: 1; }
   width: calc(var(--pw) + 24px);
   aspect-ratio: 3000 / 1315;
   background: url("/images/resort/new-year/aframe-winter-2000.webp") 0 0 / 100% 100% no-repeat;
-  background-image: image-set(url("/images/resort/new-year/aframe-winter-2000.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp"));
+  background-image: image-set(url("/images/resort/new-year/aframe-winter-1400.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp"));
 }
-@media (min-width: 1024px) {
-  .ny-ridge { background-image: image-set(url("/images/resort/new-year/aframe-winter-3000.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp")); }
+/* Условия — те же, что у предзагрузки в Hero.tsx (RIDGE). 3000 px — только
+   чётким и очень широким экранам: на обычном разницы не видно. */
+@media (min-width: 640px) {
+  .ny-ridge { background-image: image-set(url("/images/resort/new-year/aframe-winter-2000-v2.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp")); }
+}
+@media (min-width: 1024px) and (min-resolution: 1.5dppx), (min-width: 2200px) {
+  .ny-ridge { background-image: image-set(url("/images/resort/new-year/aframe-winter-3000-v2.avif") type("image/avif"), url("/images/resort/new-year/aframe-winter-2000.webp") type("image/webp")); }
 }
 /* Свет в окнах отдельным прозрачным слоем (screen): дышит, снег не мигает. */
 .ny-ridge.ny-ridge--lights {
   mix-blend-mode: screen;
-  background-image: url("/images/resort/new-year/aframe-lights.webp");
+  background-image: image-set(url("/images/resort/new-year/aframe-lights.avif") type("image/avif"), url("/images/resort/new-year/aframe-lights.webp") type("image/webp"));
   animation: ny-lights 3.8s ease-in-out infinite alternate;
 }
 /* Чем ближе ночь, тем темнее горы; в полночь их освещает салют. */

@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { LocalizedString } from "@/content/types";
 import { localizePath } from "@/i18n/routing";
-import { frameStyle } from "@/lib/images";
+import { BG_HALF, frameStyle } from "@/lib/images";
 import type { ServiceCard } from "@/lib/service-cards";
 import { text } from "@/lib/localize";
 
@@ -109,7 +109,7 @@ export function LeisureShowcase({
                     // without ever exposing an edge inside the rounded card.
                     data-parallax="0.04"
                     className="absolute -inset-y-[18%] inset-x-0 bg-cover bg-center transition-transform duration-[1.3s] ease-out group-hover:scale-[1.05]"
-                    style={frameStyle(s.frame)}
+                    style={frameStyle(s.frame, BG_HALF)}
                     role="img"
                     aria-label={s.alt}
                   />

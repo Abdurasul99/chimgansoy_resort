@@ -162,6 +162,9 @@ function StopCard({
   onFocus: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  // Кадр-заставку ролика браузер качает сразу, как бы далеко внизу тот ни был,
+  // — поэтому адреса появляются, когда лента уже близко.
+  const [close, setClose] = useState(false);
 
   // Кадр внутри рамки едет медленнее рамки — глубина; карточка в центре
   // экрана чуть крупнее и ярче.
@@ -170,9 +173,29 @@ function StopCard({
   const scale = useTransform(near, [0, 1], [0.95, 1]);
   const dim = useTransform(near, [0, 1], [0.42, 0]);
 
+  const film = Boolean(stop.video);
+  useEffect(() => {
+    if (!film) return;
+    const day = video.current?.closest("section");
+    if (!day || typeof IntersectionObserver === "undefined") {
+      const id = requestAnimationFrame(() => setClose(true));
+      return () => cancelAnimationFrame(id);
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setClose(true);
+        io.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(day);
+    return () => io.disconnect();
+  }, [film]);
+
   useEffect(() => {
     const v = video.current;
-    if (!v || typeof IntersectionObserver === "undefined") return;
+    if (!close || !v || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) v.play().catch(() => {});
@@ -180,7 +203,7 @@ function StopCard({
     });
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [close]);
 
   return (
     <motion.article className={`sc-stop sc-stop--${stop.shape} ${index % 2 ? "sc-stop--low" : "sc-stop--high"}`} style={{ scale }}>
@@ -195,8 +218,8 @@ function StopCard({
         {stop.video ? (
           <motion.video
             ref={video}
-            src={stop.video}
-            poster={stop.src}
+            src={close ? stop.video.src : undefined}
+            poster={close ? stop.video.poster : undefined}
             aria-label={stop.alt}
             muted
             loop

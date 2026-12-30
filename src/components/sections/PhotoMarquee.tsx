@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { resortImages } from "@/content/images";
+import stripSizes from "@/content/strip-sizes.json";
 import { topchanPhotos } from "@/content/topchan-closure";
 import { hideTopchanPhotos } from "@/lib/winter-photos";
 import { text } from "@/lib/localize";
@@ -77,7 +78,8 @@ const ROW_B = [
  * The cards render at ~250px, and the masters are 2200–2400px files: about
  * 4 MB for a decorative band that sits above anything a guest can act on, and
  * competes with the hero's own photograph for the first seconds of bandwidth.
- * scripts/make-strip-derivatives.js writes these; 5.7 MB became 550 KB.
+ * scripts/make-strip-derivatives.js writes these — an AVIF for everyone and a
+ * JPEG for browsers without it; 5.7 MB became 360 KB.
  *
  * There is no runtime fallback to the master: this is a server component, and
  * shipping a client component purely to catch a missing file would cost more
@@ -85,23 +87,27 @@ const ROW_B = [
  * the strip has a derivative, so a frame added without regenerating fails the
  * check rather than reaching a guest as a broken image.
  */
-function stripSrc(full: string): string {
-  const name = full.split("/").pop()?.replace(/\.(png|webp|jpeg)$/i, ".jpg");
-  return name ? `/images/resort/strip/${name}` : full;
+function strip(full: string): { src: string; avif: string; width?: number; height?: number } {
+  const name = full.split("/").pop()!.replace(/\.(png|webp|jpeg)$/i, ".jpg");
+  const src = `/images/resort/strip/${name}`;
+  const [width, height] = (stripSizes as Record<string, number[]>)[name] ?? [];
+  return { src, avif: src.replace(/\.jpg$/, ".avif"), width, height };
 }
 
 function Card({ imageKey, locale, alt }: { imageKey: keyof typeof resortImages; locale: Locale; alt: boolean }) {
   const img = resortImages[imageKey];
-  const full = img.localSrc ?? img.src;
+  const { avif, ...file } = strip(img.localSrc ?? img.src);
   return (
     <div className="marquee-card">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={stripSrc(full)}
-        alt={alt ? text(img.alt, locale) : ""}
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        <source type="image/avif" srcSet={avif} />
+        <img
+          {...file}
+          alt={alt ? text(img.alt, locale) : ""}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </div>
   );
 }
@@ -126,6 +132,15 @@ function Strip({ keys, reverse, locale }: { keys: readonly (keyof typeof resortI
         <div className="hidden lg:contents">
           {keys.map((key) => (
             <Card key={`dup-${key}`} imageKey={key} locale={locale} alt={false} />
+          ))}
+        </div>
+        {/* Зимой в ряду четыре-пять кадров — короче широкого экрана, и справа
+            оставалась пустота (на 1920 px — до 500 px, 30.12.2026). Там ряд
+            повторяется ещё раз; лента вдвое длиннее, и такт в globals.css
+            вдвое дольше — скорость та же. */}
+        <div className="hidden min-[1400px]:contents">
+          {[...keys, ...keys].map((key, i) => (
+            <Card key={`wide-${i}-${key}`} imageKey={key} locale={locale} alt={false} />
           ))}
         </div>
       </div>

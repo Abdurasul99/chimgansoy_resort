@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { resortImages } from "@/content/images";
 import type { ImageKey, VideoAsset } from "@/content/day-products";
-import { imageStyle } from "@/lib/images";
+import { BG_HALF, BG_TILE, imageStyle } from "@/lib/images";
 import { text } from "@/lib/localize";
 import type { Locale } from "@/i18n/config";
 
@@ -82,7 +82,7 @@ export function MediaArchive({ locale, images, videos = [], exclude = [] }: Prop
                 }}
                 aria-label={text(asset.alt, locale)}
                 className={`${!all && i >= MOBILE_TILES ? "hidden sm:block " : ""}group relative aspect-[4/3] overflow-hidden rounded-2xl bg-cover bg-center ring-1 ring-[color:var(--line)] transition-transform duration-500 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sun)]`}
-                style={imageStyle(asset)}
+                style={imageStyle(asset, assets.length === 4 ? BG_HALF : BG_TILE)}
               >
                 <span className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,16,29,0.45)_0%,transparent_55%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               </button>

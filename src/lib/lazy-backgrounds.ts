@@ -93,6 +93,9 @@ export function lazyBackgrounds() {
   function check() {
     frame = 0;
     const h = w.innerHeight || 800;
+    // Сначала все замеры, потом все правила: правило между замерами заставляло
+    // браузер пересчитывать страницу заново на каждый кадр.
+    const near: string[] = [];
     for (let i = pending.length - 1; i >= 0; i--) {
       const el = pending[i];
       const key = keyOf(el);
@@ -100,13 +103,16 @@ export function lazyBackgrounds() {
         pending.splice(i, 1);
         continue;
       }
+      // Раздел ниже экрана ещё не разложен (content-visibility) — рано.
+      if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true })) continue;
       const r = el.getBoundingClientRect();
       if (!r.width && !r.height) continue;
       if (r.top < h * 2.5 && r.bottom > -h) {
-        show(key);
+        near.push(key);
         pending.splice(i, 1);
       }
     }
+    for (let i = 0; i < near.length; i++) if (!shown[near[i]]) show(near[i]);
   }
   function queue() {
     if (!frame && pending.length) frame = w.requestAnimationFrame(check);
