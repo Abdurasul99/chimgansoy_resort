@@ -87,12 +87,16 @@ const GW_MODEL_HARD = "xai/grok-4.1-fast-reasoning";
  * живом Exely, вопросы гостей ru/uz/en:
  *   gemini-3.8-flash-low  — всё верно, узбекский чистый; 3,5 с без цен,
  *                           ~8,5 с с проверкой цен (два прохода). Основная.
- *   gemini-3.5-flash-lite — цены верные, 4–5,5 с; узбекский небрежнее. Запас.
+ *   gemini-3-flash        — запас с 30.12.2026: цены верные, узбекский чистый,
+ *                           1,7–2,2 с, вчетверо дешевле основной. Прежний запас
+ *                           gemini-3.5-flash-lite прокси снял ~26.12 (404), и
+ *                           бот оставался с одной моделью: молчала она — гость
+ *                           получал «напишите администратору».
  *   claude-haiku-5-5      — НЕ брать: не вызвал инструмент и выдумал цену
  *                           («1 800 000 за 20–22 декабря»), узбекский с ошибками.
  */
 const CLODEX_MODEL = process.env.CLODEX_MODEL?.trim() || "gemini-3.8-flash-low";
-const CLODEX_MODEL_2 = process.env.CLODEX_MODEL_2?.trim() || "gemini-3.5-flash-lite";
+const CLODEX_MODEL_2 = process.env.CLODEX_MODEL_2?.trim() || "gemini-3-flash";
 
 /**
  * Чей запрос: бот в Telegram идёт к clodex первым, всё остальное — к Groq.
@@ -137,12 +141,25 @@ export function reasoningEffort(kind: AiKind): Effort {
   return kind === "hard" ? "medium" : "low";
 }
 
-/** Тело запроса адресату: reasoning_effort — только gpt-oss у Groq, остальным он чужой. */
+/**
+ * Тело запроса адресату: reasoning_effort — только gpt-oss у Groq, остальным он чужой.
+ *
+ * И обратно: вызов инструмента от Gemini приходит с полем reasoning_details,
+ * его надо вернуть самой Gemini, а Groq отвергает весь запрос (400 «property
+ * 'reasoning_details' is unsupported», прод 26.12.2026) — ему без этих полей.
+ */
 export function requestBody(target: AiTarget, body: Record<string, unknown>): Record<string, unknown> {
   const { reasoning_effort: effort, ...rest } = body;
-  const oss = target.url === GROQ_URL && /gpt-oss/.test(target.model);
-  return { ...rest, model: target.model, ...(oss && effort ? { reasoning_effort: effort } : {}) };
+  if (target.url !== GROQ_URL) return { ...rest, model: target.model };
+  const messages = Array.isArray(rest.messages)
+    ? (rest.messages as Record<string, unknown>[]).map((m) =>
+        Object.fromEntries(Object.entries(m).filter(([k]) => !FOREIGN_FIELDS.has(k))),
+      )
+    : rest.messages;
+  const oss = /gpt-oss/.test(target.model);
+  return { ...rest, messages, model: target.model, ...(oss && effort ? { reasoning_effort: effort } : {}) };
 }
+const FOREIGN_FIELDS = new Set(["reasoning_details", "reasoning_content", "extra_content"]);
 
 /**
  * Похоже ли на расчёт, ради которого стоит будить размышляющую модель.
@@ -534,12 +551,21 @@ export type AiError =
   | "too_large" // 413 не ушёл даже после урезания контекста
   | "unavailable"; // все провайдеры по очереди отказались
 
+/**
+ * avoidModel — модель, которая на этот же вопрос только что вернула пустоту или
+ * обрывок: её спрашиваем последней. До 30.12.2026 повтор в боте шёл к ней же,
+ * и она молчала второй раз (15 гостей за 18–27.12 остались без ответа).
+ */
 export async function askAi(
   kind: AiKind,
   body: Record<string, unknown>,
   timeoutMs = 15_000,
+  avoidModel?: string,
 ): Promise<AiOutcome> {
-  const targets = aiTargets(kind);
+  const all = aiTargets(kind);
+  const targets = avoidModel
+    ? [...all.filter((t) => t.model !== avoidModel), ...all.filter((t) => t.model === avoidModel)]
+    : all;
   if (targets.length === 0) {
     console.error("[ai] нет ни одного ключа: GROQ_API_KEY, CLODEX_API_KEY, XAI_API_KEY, AI_GATEWAY_API_KEY");
     return { ok: false, error: "no_keys" };
@@ -550,8 +576,11 @@ export async function askAi(
   const tried: string[] = [];
   // Кто просил подождать, но недолго: к нему вернёмся, если не ответит никто.
   let soonest: { target: AiTarget; payload: Record<string, unknown>; at: number } | null = null;
+  // Модель не ответила за таймаут — второй ключ к ней же не поможет, только ещё 15 с.
+  const silent = new Set<string>();
 
   for (const target of targets) {
+    if (silent.has(`${target.url} ${target.model}`)) continue;
     const name = `${target.label} ${target.model.replace(/^.*\//, "")}`;
     // xAI на паузе из-за кредитов — не тратим на него время гостя.
     if (target.label === "xai" && Date.now() < xaiBlockedUntil) {
@@ -575,6 +604,7 @@ export async function askAi(
           `[ai] ${target.label} ${target.model} не ответил (${e instanceof Error ? e.name : e})`,
         );
         tried.push(`${name}: не ответил`);
+        silent.add(`${target.url} ${target.model}`);
         break;
       }
 

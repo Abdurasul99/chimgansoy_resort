@@ -237,6 +237,7 @@ async function callModel(
   messages: GroqMsg[],
   withTools: boolean,
   effort: Effort = reasoningEffort(kind),
+  avoidModel?: string,
 ): Promise<AiOutcome> {
   const body: Record<string, unknown> = {
     messages,
@@ -256,7 +257,7 @@ async function callModel(
    */
   body.tools = TOOLS;
   body.tool_choice = withTools ? "auto" : "none";
-  const picked = await askAi(kind, body, 15_000);
+  const picked = await askAi(kind, body, 15_000, avoidModel);
 
   /**
    * The quota, in the log, on every call.
@@ -739,7 +740,7 @@ export async function answerConcierge(
     let passKind: AiKind = kind;
     let passEffort: Effort = reasoningEffort(kind);
     if (!msg?.tool_calls?.length && !msg?.content?.trim() && kind !== "hard") {
-      const again = await callWithFallback("hard", messages, true, "low");
+      const again = await callWithFallback("hard", messages, true, "low", target.model);
       if (again.ok) {
         ({ res, target } = again);
         passKind = "hard";
@@ -904,6 +905,8 @@ export async function answerConcierge(
         ],
         false,
         "low",
+        // Промолчала или оборвалась эта модель — повтор идёт к другой.
+        target.model,
       );
       if (retry.ok && retry.res.ok) {
         const again = (await retry.res.json()) as GroqResponse;

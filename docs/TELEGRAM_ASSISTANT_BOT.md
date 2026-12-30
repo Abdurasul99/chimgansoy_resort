@@ -174,7 +174,7 @@ Telegram ──POST──▶ /api/telegram/assistant ──after()──▶ src/
   Это память бота. Полная переписка для людей лежит отдельно, в журнале: см. «Журнал переписок» ниже.
 - `scripts/telegram-assistant-setup.mjs`: `set` (вебхук), `info`, `me`, `meta` (описание и `/start`).
 - **Какая модель отвечает (с 10.12.2026).** Бот идёт к clodex.xyz первым (`withAiRoute("clodex-first")`
-  в `assistant-bot.ts`): `gemini-3.8-flash-low`, запас `gemini-3.5-flash-lite`. Если clodex не ответил,
+  в `assistant-bot.ts`): `gemini-3.8-flash-low`, запас `gemini-3-flash`. Если clodex не ответил,
   дальше обычная цепочка Groq. Сайт по-прежнему начинает с Groq, clodex у него — запас. Причина:
   у бесплатного Groq 8 000 токенов в минуту на модель, а один вопрос стоит ~6 900 — второй вопрос в
   ту же минуту ждал 30–60 с, худший случай — 3 минуты. Через clodex: ~3,5 с без проверки цен и
@@ -593,7 +593,7 @@ TELEGRAM_ASSISTANT_BOT_TOKEN=        # токен @ChimganDarbazaChatBot от @B
 TELEGRAM_ASSISTANT_WEBHOOK_SECRET=   # случайная строка; та же — при set
 TELEGRAM_ASSISTANT_ORDERS_CHAT_ID=   # необязательно: чат(ы) для заявок, если аккаунт не нажал «Старт»
 CLODEX_API_KEY=                      # ключ clodex.xyz (sk-…): бот отвечает через него; CLODEX_API_KEY_2 — запаска (потолок 15 одновременных и кошелёк — общие на аккаунт, замер 11.12.2026)
-CLODEX_MODEL= / CLODEX_MODEL_2=      # необязательно: сменить модели без деплоя (по умолчанию gemini-3.8-flash-low / gemini-3.5-flash-lite)
+CLODEX_MODEL= / CLODEX_MODEL_2=      # необязательно: сменить модели без деплоя (по умолчанию gemini-3.8-flash-low / gemini-3-flash)
 ASSISTANT_JOURNAL_PASSWORD=          # пароль отдельного сайта журнала переписок (journal-site/, API /api/journal)
 JOURNAL_ORIGIN=                      # необязательно: адрес страницы журнала (https://….netlify.app) — тогда CORS только для него
 ```

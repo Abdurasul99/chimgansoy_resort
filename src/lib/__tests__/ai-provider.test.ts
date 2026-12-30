@@ -581,7 +581,7 @@ describe("clodex — бот идёт к нему первым (владелец,
     const bot = await withAiRoute("clodex-first", async () => chain("faq"));
     expect(bot).toEqual([
       "clodex:gemini-3.8-flash-low",
-      "clodex:gemini-3.5-flash-lite",
+      "clodex:gemini-3-flash",
       "groq:gpt-oss-20b",
       "groq:gpt-oss-120b",
       "xai:grok-4.1-fast-non-reasoning",
@@ -595,7 +595,7 @@ describe("clodex — бот идёт к нему первым (владелец,
       "groq:gpt-oss-20b",
       "groq:gpt-oss-120b",
       "clodex:gemini-3.8-flash-low",
-      "clodex:gemini-3.5-flash-lite",
+      "clodex:gemini-3-flash",
       "xai:grok-4.1-fast-non-reasoning",
       "gateway:grok-4.1-fast-non-reasoning",
     ]);
@@ -608,8 +608,8 @@ describe("clodex — бот идёт к нему первым (владелец,
     expect(bot).toEqual([
       "clodex:gemini-3.8-flash-low",
       "clodex-2:gemini-3.8-flash-low",
-      "clodex:gemini-3.5-flash-lite",
-      "clodex-2:gemini-3.5-flash-lite",
+      "clodex:gemini-3-flash",
+      "clodex-2:gemini-3-flash",
     ]);
     delete process.env.CLODEX_API_KEY;
     delete process.env.CLODEX_API_KEY_2;
@@ -632,5 +632,37 @@ describe("clodex — бот идёт к нему первым (владелец,
     process.env.CLODEX_API_KEY = "sk-test";
     const target = aiTargets("faq").find((t) => t.label === "clodex")!;
     expect(requestBody(target, { messages: [], reasoning_effort: "low" })).not.toHaveProperty("reasoning_effort");
+  });
+
+  it("повтор после пустого ответа — сначала к другой модели, к молчавшей в последнюю очередь", async () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const seen = mockSequence([[200, '{"choices":[{"message":{"content":"ok"}}]}']]);
+    const out = await withAiRoute("clodex-first", () => askAi("hard", { messages: [] }, 15_000, "gemini-3.8-flash-low"));
+    expect(out.ok && out.target.model).toBe("gemini-3-flash");
+    expect(seen).toHaveLength(1);
+  });
+
+  it("Groq не получает полей Gemini из вызова инструмента (400, прод 26.12.2026)", () => {
+    process.env.CLODEX_API_KEY = "sk-test";
+    const body = { messages: [{ role: "assistant", content: "", tool_calls: [], reasoning_details: [{ a: 1 }] }] };
+    const groq = aiTargets("faq").find((t) => t.label === "groq")!;
+    const gemini = aiTargets("faq").find((t) => t.label === "clodex")!;
+    expect(JSON.stringify(requestBody(groq, body))).not.toContain("reasoning_details");
+    expect(JSON.stringify(requestBody(gemini, body))).toContain("reasoning_details");
+  });
+
+  it("модель не ответила за таймаут — второй ключ к ней же не пробуем", async () => {
+    process.env.CLODEX_API_KEY = "sk-1";
+    process.env.CLODEX_API_KEY_2 = "sk-2";
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      const model = JSON.parse(String(init.body)).model as string;
+      asked.push(model);
+      if (model === "gemini-3.8-flash-low") throw new DOMException("timeout", "TimeoutError");
+      return new Response('{"choices":[{"message":{"content":"ok"}}]}', { status: 200 });
+    });
+    const out = await withAiRoute("clodex-first", () => askAi("faq", { messages: [] }));
+    expect(out.ok).toBe(true);
+    expect(asked).toEqual(["gemini-3.8-flash-low", "gemini-3-flash"]);
   });
 });
