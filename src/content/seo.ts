@@ -23,7 +23,7 @@ export const pageSeo = {
       en: "CHIMGAN DARBAZA — chalets & glamping in Chimgan, official site",
     },
     description: {
-      ru: `Шале и A-frame глэмпинг на высоте 1700 м в 45 минутах от Ташкента: ${pool ? "бассейн" : "завтрак"} включён в проживание, кухня на территории, панорама Чимгана с террасы.`,
+      ru: `Шале и глэмпинг A-frame на высоте 1700 м в 45 минутах от Ташкента: ${pool ? "бассейн" : "завтрак"} включён в проживание, ресторан на территории, вид на Чимган с террасы.`,
       uz: `Toşkentdan 45 daqiqada, 1700 m balandlikda şale va A-frame glemping: ${pool ? "basseyn" : "nonuşta"} narxga kiritilgan, hududda oşxona, terrasadan Çimyon panoramasi.`,
       en: `Chalets and A-frame glamping at 1,700 m, 45 minutes from Tashkent: ${pool ? "pool" : "breakfast"} included with every stay, kitchen on site, Chimgan views from your terrace.`,
     },
@@ -35,7 +35,7 @@ export const pageSeo = {
       en: "Rooms: glamping, chalets and a yurt in the mountains",
     },
     description: {
-      ru: "Глэмпинг на природе, просторное шале для компании или юрта с террасой на закат — выберите формат и забронируйте ночь в горах Чимгана.",
+      ru: "Глэмпинг на природе, просторное шале для компании или юрта с видом на закат — выберите домик и забронируйте ночь в горах Чимгана.",
       uz: "Tabiat qöynidagi glemping, döstlar davrasi uçun keng şale yoki quyoş botişiga qaragan terrasali yurta — formatni tanlang va Çimyon toğlarida tunni bron qiling.",
       en: "Glamping in nature, a spacious chalet for your group or a yurt with a sunset terrace — pick a format and book a night in the Chimgan mountains.",
     },
@@ -47,7 +47,7 @@ export const pageSeo = {
       en: "Chimgan activities: buggies, sledding, tubing",
     },
     description: {
-      ru: "Прайс на активности курорта Chimgan Darbaza: багги, электро-санки «Снежок», санки, тюбинг-горка и топчаны. Заявка на сайте, правила безопасности.",
+      ru: "Цены на активности курорта Chimgan Darbaza: багги, электросанки «Снежок», санки, тюбинг-горка и топчаны. Заявка на сайте, правила безопасности.",
       uz: "Chimgan Darbaza kurortidagi faol dam oliş narxlari: baggi, «Snejok» elektr çanasi, çana, tyubing tepaligi va topçanlar. Saytda ariza, xavfsizlik qoidalari.",
       en: "Activity prices at Chimgan Darbaza: buggies, the “Snezhok” electric sled, sledding, the tubing hill and topchans. Online request form and safety rules.",
     },
@@ -59,7 +59,7 @@ export const pageSeo = {
       en: "About the resort in the Chimgan mountains",
     },
     description: {
-      ru: `Проживание в шале и глэмпинге на высоте 1700 м в 45 минутах от Ташкента — 9 гектаров, ${pool ? "бассейн, " : ""}кухня и горы Чимгана.`,
+      ru: `Проживание в шале и глэмпинге на высоте 1700 м в 45 минутах от Ташкента — 9 гектаров, ${pool ? "бассейн, " : ""}ресторан и горы Чимгана.`,
       uz: `Toşkentdan 45 daqiqada, 1700 m balandlikda şale va glempingda yaşaş — 9 gektar, ${pool ? "basseyn, " : ""}oşxona va Çimyon toğlari.`,
       en: `Chalet and glamping stays at 1,700 m, 45 minutes from Tashkent — nine hectares, ${pool ? "a pool, " : ""}a kitchen, and the Chimgan mountains.`,
     },
@@ -71,7 +71,7 @@ export const pageSeo = {
       en: "Things to do in Chimgan: trails and cable cars",
     },
     description: {
-      ru: "Горные маршруты, прогулки, канатные дороги и впечатления рядом с курортом в Чимгане.",
+      ru: "Горные маршруты, пешие и конные прогулки, канатные дороги рядом с курортом в Чимгане.",
       uz: "Çimyondagi kurort yaqinidagi toğ marşrutlari, sayrlar, kanat yöllari va taassurotlar.",
       en: "Mountain trails, walks, cable cars, and experiences near the resort in Chimgan.",
     },

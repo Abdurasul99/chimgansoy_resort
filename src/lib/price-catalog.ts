@@ -58,7 +58,7 @@ export type PriceField = {
 
 const ACTIVITY_LABEL: Record<ActivitySlug, string> = {
   buggy: "Багги для взрослых",
-  snezhok: "Электро-санки «Снежок»",
+  snezhok: "Электросанки «Снежок»",
   sanki: "Санки",
 };
 

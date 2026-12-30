@@ -45,7 +45,7 @@ export const contacts = {
   // 6/1 rota: two on 09:00–21:00, one on 21:00–09:00), which is why the site
   // can promise a 24-hour desk and why Booking's check-in window runs late.
   schedule: {
-    ru: "Ресепшн круглосуточно · заезд с 15:00, выезд до 12:00",
+    ru: "Ресепшен работает круглосуточно · заезд с 15:00, выезд до 12:00",
     uz: "Qabulxona 24 soat · kiriş 15:00 dan, çiqiş 12:00 gaça",
     en: "Reception open 24/7 · check-in from 15:00, check-out by 12:00",
   } satisfies LocalizedString,

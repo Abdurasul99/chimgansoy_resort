@@ -61,7 +61,7 @@ const DAYS:Record<string,string[]> = {
   en:["Su","Mo","Tu","We","Th","Fr","Sa"],
 };
 const MONTHS:Record<string,string[]> = {
-  ru:["Января","Февраля","Марта","Апреля","Мая","Июня","Июля","Августа","Сентября","Октября","Ноября","Декабря"],
+  ru:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
   uz:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
   en:["January","February","March","April","May","June","July","August","September","October","November","December"],
 };
@@ -69,18 +69,18 @@ const MONTHS:Record<string,string[]> = {
 /* ── Labels ─────────────────────────────────────────────── */
 const T:{[l:string]:{[k:string]:string}} = {
   ru:{
-    badge:"АТМОСФЕРА КУРОРТА",location:"Чимганой, Узбекистан",
+    badge:"Погода на курорте",location:"Чимган, Узбекистан",
     sunrise:"Рассвет",sunset:"Закат",aqi:"AQI",
-    feelsLike:"Ощущается",todayFor:"Сегодня лучше для",
-    humidity:"Влажность",wind:"Ветер",pressure:"Давление",uv:"UV Индекс",
+    feelsLike:"Ощущается",todayFor:"Чем заняться сегодня",
+    humidity:"Влажность",wind:"Ветер",pressure:"Давление",uv:"УФ-индекс",
     moonLabel:"Фаза луны",altitude:"Высота курорта",
-    forecast:"Прогноз на неделю",today:"Сег",
+    forecast:"Прогноз на неделю",today:"Сег.",
     bestBadge:"★ Лучший день",
-    stargazing:"Отличные условия для наблюдения звёзд",
-    kmh:"км/ч",hpa:"гПа",masl:"м н.у.м.",
-    openedYear:"Год открытия",formats:"Форматов",territory:"Территория",ha:"га",
+    stargazing:"Отличный вечер, чтобы смотреть на звёзды",
+    kmh:"км/ч",hpa:"гПа",masl:"м над ур. моря",
+    openedYear:"Год открытия",formats:"Видов домиков",territory:"Территория",ha:"га",
     title:"Горный курорт рядом с Ташкентом",
-    desc:`CHIMGAN DARBAZA — в горах Чимгана. Шале, глэмпинг, ${poolClosure.closed ? "ресторан и тюбинг-горка" : "бассейн и ресторан"} в 45 минутах от Ташкента.`,
+    desc:`CHIMGAN DARBAZA — в горах Чимгана. Шале, глэмпинг, юрта, ${poolClosure.closed ? "ресторан и тюбинг-горка" : "бассейн и ресторан"} в 45 минутах от Ташкента.`,
   },
   uz:{
     badge:"KURORT ATMOSFERASI",location:"Chimgan Darbaza, Özbekiston",
@@ -94,7 +94,7 @@ const T:{[l:string]:{[k:string]:string}} = {
     kmh:"km/soat",hpa:"gPa",masl:"m (dengiz sathidan)",
     openedYear:"Oçilgan yil",formats:"Formatlar",territory:"Hudud",ha:"ga",
     title:"Toşkent yaqinidagi toğ kurorti",
-    desc:`CHIMGAN DARBAZA — Çimyon toğlarida. Şale, glemping, ${poolClosure.closed ? "restoran va tyubing tepaligi" : "basseyn va restoran"} Toşkentdan 45 daqiqada.`,
+    desc:`CHIMGAN DARBAZA — Çimyon toğlarida. Şale, glemping, yurta, ${poolClosure.closed ? "restoran va tyubing tepaligi" : "basseyn va restoran"} Toşkentdan 45 daqiqada.`,
   },
   en:{
     badge:"RESORT ATMOSPHERE",location:"Chimgan Darbaza, Uzbekistan",
@@ -108,7 +108,7 @@ const T:{[l:string]:{[k:string]:string}} = {
     kmh:"km/h",hpa:"hPa",masl:"m a.s.l.",
     openedYear:"Opened",formats:"Stay types",territory:"Territory",ha:"ha",
     title:"Mountain resort near Tashkent",
-    desc:`CHIMGAN DARBAZA — in the Chimgan mountains. Chalets, glamping, ${poolClosure.closed ? "a restaurant and a tubing hill" : "a pool and restaurant"}, 45 min from Tashkent.`,
+    desc:`CHIMGAN DARBAZA — in the Chimgan mountains. Chalets, glamping, a yurt, ${poolClosure.closed ? "a restaurant and a tubing hill" : "a pool and restaurant"}, 45 min from Tashkent.`,
   },
 };
 
@@ -343,7 +343,7 @@ export function WeatherPanel({ locale }: { locale: string }) {
                 {label:l.wind,      val: data ? `${data.current.wind} ${l.kmh}` : null},
                 {label:l.pressure,  val: data ? `${data.current.pressure} ${l.hpa}` : null},
                 {label:l.uv,        val: data ? String(Math.round(data.current.uv)) : null},
-                {label:l.altitude,  val: "1 700 "+l.masl},
+                {label:l.altitude,  val: `${locale === "en" ? "1,700" : "1700"} ${l.masl}`},
                 {label:l.aqi,       val: data ? String(data.aqi)               : null, color: aqi.color},
               ].map(s=>(
                 <div key={s.label} className="rounded-xl bg-white/10 px-3 py-2.5 backdrop-blur-sm">

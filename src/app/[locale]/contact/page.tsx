@@ -107,7 +107,7 @@ export default async function ContactPage({ params }: PageProps) {
                 </div>
                 <div className="rounded-2xl border border-[color:var(--line)] bg-[var(--surface)] px-5 py-4">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
-                    {locale === "ru" ? "Администрация отвечает" : locale === "uz" ? "Iş vaqti" : "We respond"}
+                    {locale === "ru" ? "Часы работы" : locale === "uz" ? "Iş vaqti" : "We respond"}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--ink)]">{clock(text(contacts.schedule, locale))}</p>
                 </div>

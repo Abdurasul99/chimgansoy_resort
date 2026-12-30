@@ -10,7 +10,7 @@ import { money, ridesRu } from "@/lib/tariff";
 type L = Record<Locale, string>;
 
 const COPY = {
-  title: { ru: "Прайс на активности", uz: "Faol dam oliş narxlari", en: "Activity prices" } as L,
+  title: { ru: "Цены на активности", uz: "Faol dam oliş narxlari", en: "Activity prices" } as L,
   lead: {
     ru: "Одна цена всю неделю, в будни и в выходные.",
     uz: "Butun hafta bir xil narx: iş kunlari ham, dam oliş kunlari ham.",

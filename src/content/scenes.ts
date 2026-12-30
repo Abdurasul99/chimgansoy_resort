@@ -271,7 +271,7 @@ export const DAY_STOPS: DayStop[] = [
     phase: { ru: "По снегу", uz: "Qor uzra", en: "Over the snow" },
     image: "winterSnezhokCard",
     shape: "tall",
-    title: { ru: "Электро-санки «Снежок»", uz: "«Snejok» elektr çanasi", en: "“Snezhok” electric sled" },
+    title: { ru: "Электросанки «Снежок»", uz: "«Snejok» elektr çanasi", en: "“Snezhok” electric sled" },
     text: {
       ru: "Едут сами, вам остаётся только рулить.",
       uz: "Qorda özi yuradi, sizga boşqariş qoladi.",

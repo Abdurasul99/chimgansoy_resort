@@ -149,7 +149,7 @@ export async function submitTopchanRequest(formData: FormData): Promise<TopchanR
     { label: "Бассейн, дети 5–15", qty: poolKids, rate: poolKidRate },
     { label: "Аренда казана", qty: kazan, rate: kazanRate },
     { label: "Аренда мангала", qty: mangal, rate: mangalRate },
-    { label: "Дрова, пучок", qty: firewood, rate: firewoodRate },
+    { label: "Дрова, вязанка", qty: firewood, rate: firewoodRate },
     { label: "Уголь, кг", qty: charcoal, rate: charcoalRate },
     { label: "Полотенце", qty: towels, rate: live.pool.extras.towel },
   ].filter((l) => l.qty > 0);

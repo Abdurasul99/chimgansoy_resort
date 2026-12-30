@@ -58,7 +58,7 @@ export const knowledge: KnowledgeEntry[] = [
     id: "glamping",
     keywords: ["глэмпинг", "глемпинг", "a-frame", "aframe", "афрейм", "палатка", "shator", "tent", "glamping"],
     answer: {
-      ru: "⛺ A-frame глэмпинг: стандарт 2 гостя, максимум 3 (третье место за доплату), 32 м², своя терраса. Двуспальная кровать 180×200, собственный санузел с душем, кондиционер и Wi-Fi. Идеально для пары или маленькой семьи.",
+      ru: "⛺ Глэмпинг A-frame: стандарт 2 гостя, максимум 3 (третье место за доплату), 32 м², своя терраса. Двуспальная кровать 180×200, собственный санузел с душем, кондиционер и Wi-Fi. Идеально для пары или маленькой семьи.",
       uz: "⛺ A-frame glemping: standart 2 mehmon, maksimum 3 (uçinçi örin qöşimça tölov bilan), 32 m², xususiy terrasa. Ikki kişilik karavot 180×200, duşli xususiy hammom, konditsioner va Wi-Fi. Juftlik yoki kiçik oila uçun ideal.",
       en: "⛺ A-frame glamping: the rate covers 2 guests, up to 3 in total (the third place is charged), 32 m² with a private terrace. A double bed 180×200, a private ensuite shower room, air conditioning, and Wi-Fi. Perfect for couples or small families.",
     },
@@ -94,7 +94,7 @@ export const knowledge: KnowledgeEntry[] = [
       // Историческая оговорка: в одном из ранних списков от оператора фигурировал
       // другой час, но подписанные документы и текущий контракт на сайте остаются
       // на 15:00.
-      ru: "🕑 Заезд — с 15:00, выезд — до 12:00. Ресепшн работает круглосуточно, так что приехать можно и поздно вечером. Ранний заезд и поздний выезд предоставляются за доплату и зависят от загрузки — согласуйте с администратором. При заселении понадобятся паспорта всех проживающих. Дополнительно взимается обязательный туристский сбор.",
+      ru: "🕑 Заезд — с 15:00, выезд — до 12:00. Ресепшен работает круглосуточно, так что приехать можно и поздно вечером. Ранний заезд и поздний выезд предоставляются за доплату и зависят от загрузки — согласуйте с администратором. При заселении понадобятся паспорта всех проживающих. Дополнительно взимается обязательный туристский сбор.",
       uz: "🕑 Kiriş — 15:00 dan, çiqiş — 12:00 gaça. Qabulxona 24 soat işlaydi, şuning uçun keçqurun keç ham keliş mumkin. Erta kiriş va keç çiqiş qöşimça tölov evaziga beriladi va bandlikka boğliq — administrator bilan kelişib oling. Joylaşiş paytida barça yaşovçilarning pasporti kerak böladi. Qöşimça ravişda majburiy turistik yiğim olinadi.",
       en: "🕑 Check-in from 15:00, check-out by 12:00. Reception is staffed around the clock, so a late-evening arrival is fine. Early check-in and late check-out are charged and depend on occupancy — arrange them with the administrator. Passports of every guest are required at check-in. A mandatory tourist levy is charged on top.",
     },

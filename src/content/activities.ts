@@ -3,7 +3,7 @@ import type { ActivitySlug } from "./activity-slugs";
 import type { LocalizedList, LocalizedString } from "./types";
 
 /**
- * Зимние активности: багги, электро-санки «Снежок», санки.
+ * Зимние активности: багги, электросанки «Снежок», санки.
  *
  * Источник — «Прайс на активности» и «Правила безопасности и ответственность»
  * (PDF владельца, 30.12.2026). Здесь только то, что в них сказано: часов работы,
@@ -65,7 +65,7 @@ export const activities: Activity[] = [
     slug: "snezhok",
     image: "winterSnezhok",
     cardImage: "winterSnezhokCard",
-    title: { ru: "Электро-санки «Снежок»", uz: "«Snejok» elektr çanasi", en: "“Snezhok” electric sled" },
+    title: { ru: "Электросанки «Снежок»", uz: "«Snejok» elektr çanasi", en: "“Snezhok” electric sled" },
     short: { ru: "«Снежок»", uz: "«Snejok»", en: "“Snezhok”" },
     lead: {
       ru: "Санки с электромотором: едут сами, вам остаётся только рулить. Перед стартом оператор проводит инструктаж.",

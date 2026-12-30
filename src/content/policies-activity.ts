@@ -20,7 +20,7 @@ export const activityRulesPolicy: PolicyPage = {
     en: "Activity safety rules",
   },
   description: {
-    ru: "Багги, электро-санки «Снежок», санки и топчан: правила обязательны для всех гостей и сопровождающих лиц.",
+    ru: "Багги, электросанки «Снежок», санки и топчан: правила обязательны для всех гостей и сопровождающих лиц.",
     uz: "Baggi, «Snejok» elektr çanasi, çana va topçan: qoidalar barça mehmonlar va hamrohlar uçun majburiy.",
     en: "Buggies, the “Snezhok” electric sled, sleds and the topchan: the rules bind every guest and accompanying person.",
   },

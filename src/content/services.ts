@@ -101,17 +101,17 @@ export const services: Service[] = [
     secondImage: "chaletDining",
     title: { ru: "Кухня и меню", uz: "Oşxona va menyu", en: "Kitchen & menu" },
     shortDescription: {
-      ru: "Готовое меню от кухни — завтрак, ужин и мангальные блюда на террасу.",
+      ru: "Завтраки, ужины и блюда на мангале — в зале или на террасе домика.",
       uz: "Oşxonadan tayyor menyu — nonuşta, keçki ovqat va mangal taomlari terrasaga.",
       en: "A ready-made kitchen menu — breakfast, dinner, and BBQ dishes to your terrace.",
     },
     description: {
-      ru: "Кухня работает на территории: мангальные блюда, плов, узбекская классика и сезонные позиции по предзаказу. Подача на террасу домика или в зал — администратор примет заказ. Если хочется готовить самим, в шале есть полная кухня, а мангал и казан берутся в аренду.",
+      ru: "Ресторан — на территории курорта: плов, блюда на мангале, узбекская кухня, а по предзаказу — сезонные блюда. Накроем в зале или на террасе домика — заказ примет администратор. Хотите готовить сами — в шале есть полная кухня, а мангал и казан можно взять в аренду.",
       uz: "Oşxona hududda işlaydi: mangal taomlari, palov, an'anaviy özbek taomlari va oldindan buyurtma asosida mavsumiy taomlar. Taomlar uyça terrasasiga yoki zalga tortiladi — administrator buyurtmani qabul qiladi. Özingiz pişirmoqçi bölsangiz, şaleda töliq oşxona bor, mangal va qozon ijaraga olinadi.",
       en: "The kitchen works on site: BBQ dishes, plov, Uzbek classics, and seasonal items by pre-order. Served to your cabin terrace or in the dining room. Prefer to cook? The chalet has a full kitchen, and a BBQ grill or kazan can be rented.",
     },
     highlights: {
-      ru: ["Готовое меню", "Подача на террасу", "Предзаказ позиций", "Узбекская кухня"],
+      ru: ["Готовое меню", "Подача на террасу", "Блюда по предзаказу", "Узбекская кухня"],
       uz: ["Tayyor menyu", "Terrasaga xizmat", "Oldindan buyurtma", "Özbek oşxonasi"],
       en: ["Ready-made menu", "Served to your terrace", "Pre-order available", "Uzbek cuisine"],
     },
@@ -190,17 +190,17 @@ export const services: Service[] = [
     secondImage: "galKazanStone",
     title: { ru: "Мангал и казан", uz: "Mangal va qozon", en: "BBQ grill & kazan" },
     shortDescription: {
-      ru: "Аренда мангала, казана и место под костёр — готовите сами своё.",
+      ru: "Мангал и казан в аренду и место под костёр — готовьте сами.",
       uz: "Mangal, qozon ijarasi va gulxan joyi — özingiz pişirasiz.",
       en: "BBQ grill, kazan, and a fire spot — cook your own food, your way.",
     },
     description: {
-      ru: "Арендуете мангал или казан, готовите шашлык или плов на свежем воздухе — рядом с домиком или в зоне пикника. Дрова (1 пучок) и уголь (1 кг) докупаются на месте. Можно привозить свои продукты или заказать что-то готовое в кухне.",
+      ru: "Арендуете мангал или казан, готовите шашлык или плов на свежем воздухе — рядом с домиком или в зоне пикника. Дрова (1 вязанка) и уголь (1 кг) продаются на месте. Можно привезти свои продукты или заказать готовые блюда в ресторане.",
       uz: "Mangal yoki qozonni ijaraga olasiz, uyça yonida yoki piknik zonasida oçiq havoda şaşlik yoki palov pişirasiz. Ötin (1 dasta) va kömir (1 kg) joyida sotib olinadi. Öz mahsulotlaringizni olib kelsangiz yoki oşxonadan tayyor narsa buyurtma qilsangiz böladi.",
       en: "Rent a BBQ grill or kazan and cook shashlik or plov in the open air — by your cabin or in the picnic zone. Firewood (per bundle) and charcoal (per kg) are sold on site. Bring your own ingredients, or order ready-made dishes from our kitchen.",
     },
     highlights: {
-      ru: ["Мангал в аренду", "Казан в аренду", "Дрова и уголь на месте", "Свои продукты приветствуются"],
+      ru: ["Мангал в аренду", "Казан в аренду", "Дрова и уголь на месте", "Можно со своими продуктами"],
       uz: ["Mangal ijarasi", "Qozon ijarasi", "Ötin va kömir joyida", "Öz mahsulotlaringiz bilan keling"],
       en: ["BBQ grill rental", "Kazan rental", "Firewood and charcoal sold on site", "Bring your own food welcome"],
     },
@@ -259,7 +259,7 @@ export const services: Service[] = [
       uz: ["Yil davomida işlaydi", "160 m trassa, avtomatik kötargiç", "2 yoki 4 marta uçiş paketlari", "Butun hafta bir xil narx"],
       en: ["Open all year", "160 m track with a powered lift", "Packages of 2 or 4 rides", "One price all week"],
     },
-    bestFor: { ru: "Компании и дети от 7 лет", uz: "Döstlar va 7 yoşdan boşlab bolalar", en: "Groups and children from 7" },
+    bestFor: { ru: "Компании и дети от 5 лет", uz: "Döstlar va 5 yoşdan boşlab bolalar", en: "Groups and children from 5" },
   },
 ];
 

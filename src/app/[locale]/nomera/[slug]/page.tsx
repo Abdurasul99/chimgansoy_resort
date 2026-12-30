@@ -371,7 +371,7 @@ export default async function RoomDetailPage({ params }: PageProps) {
               {/* Description */}
               <div className="motion-reveal">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent-ink)]">
-                  {locale === "ru" ? "Об апартаментах" : locale === "uz" ? "Uyça haqida" : "About the room"}
+                  {locale === "ru" ? "О домике" : locale === "uz" ? "Uyça haqida" : "About the room"}
                 </p>
                 <p className="mt-4 text-lg leading-8 text-[var(--muted)]">{text(room.description, locale)}</p>
               </div>

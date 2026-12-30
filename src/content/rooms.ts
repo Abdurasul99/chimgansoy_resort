@@ -109,7 +109,7 @@ export const rooms: Room[] = [
     shortDescription: {
       // "Шатры/tents/chodirlar" contradicted the photos: these are solid timber
       // A-frame cabins with tiled floors, AC and an ensuite — not tents.
-      ru: "Отдельные домики A-frame с гостиничным комфортом, панорамным окном и быстрым доступом к активностям.",
+      ru: "Отдельные домики A-frame с панорамным окном и удобствами, как в гостинице. Ресторан и активности — на территории.",
       uz: "Mehmonxona qulayligiga ega, panoramali derazali va köngiloçar joylarga yaqin alohida A-frame uyçalari.",
       en: "Standalone A-frame cabins with hotel-level comfort, a panoramic window, and quick access to resort activities.",
     },
@@ -118,9 +118,9 @@ export const rooms: Room[] = [
       // читает абзац и переходит к кнопке, а список правил пролистывает.
       // Сумма здесь не называется — она живая и стоит ниже на этой же странице;
       // две цифры в двух местах разошлись бы при первой правке в админке.
-      ru: "Глэмпинг создан для гостей, которым важны тишина, воздух и ощущение природы без отказа от удобств. Формат подходит для романтического отдыха, коротких перезагрузок и камерных семейных поездок. Туристский сбор в стоимость проживания не входит и оплачивается отдельно при заселении — за каждую ночь с каждого гостя.",
-      uz: "Glemping sokinlik va toza havoni qadrlaydigan, qulaylikdan voz keçmasdan tabiatni his qilişni istagan mehmonlar uçun. U romantik dam oliş, qisqa hordiq va kiçik oilaviy safarlar uçun mos. Turistik yiğim yaşaş narxiga kirmaydi va joylaşiş paytida alohida tölanadi — har bir keça uçun har bir mehmondan.",
-      en: "Glamping is designed for guests who want quiet air and a close-to-nature stay without giving up comfort. It fits romantic escapes, short resets, and intimate family trips. The tourist levy is not included in the rate and is paid separately at check-in, per person per night.",
+      ru: "Глэмпинг — для тех, кому нужны тишина, горный воздух и при этом все удобства. Сюда хорошо приехать вдвоём, с ребёнком или просто отдохнуть от города на выходных. Туристский сбор платят только иностранные гости — при заселении, отдельно от стоимости проживания.",
+      uz: "Glemping sokinlik va toza havoni qadrlaydigan, qulaylikdan voz keçmasdan tabiatni his qilişni istagan mehmonlar uçun. U romantik dam oliş, qisqa hordiq va kiçik oilaviy safarlar uçun mos. Turistik yiğimni faqat çet ellik mehmonlar tölaydi — joylaşiş paytida, yaşaş narxidan alohida.",
+      en: "Glamping is designed for guests who want quiet air and a close-to-nature stay without giving up comfort. It fits romantic escapes, short resets, and intimate family trips. The tourist levy applies to foreign guests only and is paid at check-in, separately from the room rate.",
     },
     priceFrom: { ru: "Цена при бронировании", uz: "Bron qilişda narx", en: "Price at booking" },
     // Base 2, max 3 (operator, 2026-08-05). Said "до 3 гостей" before, which is
@@ -139,7 +139,7 @@ export const rooms: Room[] = [
       en: ["Double bed 180×200", "Private terrace", "Shower room", "Air conditioning", "Heated floor", "TV", "Wi-Fi", "Free parking"],
     },
     features: {
-      ru: ["Стандартно 2 гостя, максимум 3 — третье место за доплату", "1 спальная комната, 32 м²", "Собственный санузел 3,6 м²", "Собственная терраса", "Заезд с 15:00, выезд до 12:00"],
+      ru: ["Стандартно 2 гостя, максимум 3 — третье место за доплату", "Одна спальня, 32 м²", "Собственный санузел 3,6 м²", "Собственная терраса", "Заезд с 15:00, выезд до 12:00"],
       uz: ["Standart 2 mehmon, maksimum 3 — uçinçi joy qöşimça tölov evaziga", "1 yotoqxona, 32 m²", "Xususiy hammom 3,6 m²", "Xususiy terrasa", "Kiriş 15:00 dan, çiqiş 12:00 gaça"],
       en: ["2 guests as standard, 3 maximum — the third place is charged", "1 bedroom, 32 m²", "Private bathroom 3.6 m²", "Private terrace", "Check-in from 15:00, check-out by 12:00"],
     },
@@ -219,14 +219,14 @@ export const rooms: Room[] = [
       en: "For families and groups",
     },
     shortDescription: {
-      ru: "Просторное шале с двумя спальнями и кухней-залом — для семейного отдыха, дружеских выходных и длительных заездов.",
+      ru: "Просторное шале с двумя спальнями и кухней-залом — для семьи, компании друзей или долгого отдыха.",
       uz: "Ikki yotoqxona va oşxona-zalli keng şale — oilaviy dam oliş, döstlar bilan hafta oxiri va uzoq muddatli turiş uçun.",
       en: "A spacious chalet with two bedrooms and a kitchen-lounge — for family stays, weekends with friends, and longer visits.",
     },
     description: {
-      ru: "Шале подходит гостям, которым нужен полноценный приватный формат. Две отдельные спальни: в одной двуспальная кровать, в другой две раздельные. К каждой спальне — свой туалет и душ. Плюс кухня-зал и собственная терраса для вечернего отдыха. Всё, что есть в глэмпинге — кондиционер, тёплый пол, телевизор, Wi-Fi и бесплатная парковка, — есть и здесь. Туристский сбор в стоимость проживания не входит и оплачивается отдельно при заселении — за каждую ночь с каждого гостя.",
-      uz: "Şale töliq xususiy formatni istagan mehmonlar uçun. Ikkita alohida yotoqxona: birida ikki kişilik karavot, ikkinçisida ikkita alohida karavot. Har bir yotoqxonaning öz hojatxonasi va duşi bor. Bundan taşqari, oşxona-zal va keçki dam oliş uçun şaxsiy terrasa. Glempingdagi hamma narsa — konditsioner, issiq pol, televizor, Wi-Fi va bepul avtoturargoh — bu yerda ham bor. Turistik yiğim yaşaş narxiga kirmaydi va joylaşiş paytida alohida tölanadi — har bir keça uçun har bir mehmondan.",
-      en: "The chalet is for guests who need a fully private format. Two separate bedrooms: a double bed in one, two single beds in the other, each bedroom with its own toilet and shower. Plus a kitchen-lounge and a private terrace for the evenings. Everything the glamping cabin has — air conditioning, heated floors, a TV, Wi-Fi and free parking — is here too. The tourist levy is not included in the rate and is paid separately at check-in, per person per night.",
+      ru: "Шале — отдельный дом для семьи или компании. В нём две спальни: в одной двуспальная кровать, в другой — две односпальные, и при каждой свой туалет и душ. Есть кухня-зал и собственная терраса, где приятно посидеть вечером. Всё, что есть в глэмпинге, — кондиционер, тёплый пол, телевизор, Wi‑Fi и бесплатная парковка — есть и здесь. Туристский сбор платят только иностранные гости — при заселении, отдельно от стоимости проживания.",
+      uz: "Şale töliq xususiy formatni istagan mehmonlar uçun. Ikkita alohida yotoqxona: birida ikki kişilik karavot, ikkinçisida ikkita alohida karavot. Har bir yotoqxonaning öz hojatxonasi va duşi bor. Bundan taşqari, oşxona-zal va keçki dam oliş uçun şaxsiy terrasa. Glempingdagi hamma narsa — konditsioner, issiq pol, televizor, Wi-Fi va bepul avtoturargoh — bu yerda ham bor. Turistik yiğimni faqat çet ellik mehmonlar tölaydi — joylaşiş paytida, yaşaş narxidan alohida.",
+      en: "The chalet is for guests who need a fully private format. Two separate bedrooms: a double bed in one, two single beds in the other, each bedroom with its own toilet and shower. Plus a kitchen-lounge and a private terrace for the evenings. Everything the glamping cabin has — air conditioning, heated floors, a TV, Wi-Fi and free parking — is here too. The tourist levy applies to foreign guests only and is paid at check-in, separately from the room rate.",
     },
     priceFrom: { ru: "Цена при бронировании", uz: "Bron qilişda narx", en: "Price at booking" },
     // Base 4, max 6 (operator, 2026-08-05). The max was confirmed as 6 on
@@ -239,7 +239,7 @@ export const rooms: Room[] = [
     amenities: {
       // Two ensuites, both with a shower — there is no bath anywhere on the
       // property, in any unit.
-      ru: ["Туалет и душ в каждой спальне", "Собственная терраса", "Кондиционер", "Тёплый пол", "Телевизор", "Wi-Fi", "Бесплатная парковка", "Холодильник", "Электрическая плита", "Микроволновка", "Полный кухонный набор", "Минибар"],
+      ru: ["Туалет и душ в каждой спальне", "Собственная терраса", "Кондиционер", "Тёплый пол", "Телевизор", "Wi-Fi", "Бесплатная парковка", "Холодильник", "Электрическая плита", "Микроволновка", "Полный кухонный набор", "Мини-бар"],
       uz: ["Har bir yotoqxonada hojatxona va duş", "Xususiy terrasa", "Konditsioner", "Issiq pol", "Televizor", "Wi-Fi", "Bepul avtoturargoh", "Sovutgiç", "Elektr plita", "Mikrotölqinli peç", "Töliq oşxona töplami", "Minibar"],
       en: ["Toilet and shower in each bedroom", "Private terrace", "Air conditioning", "Heated floor", "TV", "Wi-Fi", "Free parking", "Fridge", "Electric stove", "Microwave", "Full kitchen set", "Minibar"],
     },
@@ -324,14 +324,14 @@ export const rooms: Room[] = [
       en: "Yurt · a stay in nature",
     },
     shortDescription: {
-      ru: "Современный комфорт в традиционной юрте: собственная терраса, вид на горы и прямой вид на закат.",
+      ru: "Современный комфорт в традиционной юрте: собственная терраса с видом на горы и закат.",
       uz: "An'anaviy yurtada zamonaviy qulaylik: xususiy terrasa, toğ manzarasi va quyoş botişiga töğridan-töğri qaraş.",
       en: "Modern comfort in a traditional yurt: a private terrace, mountain views and a clear view of the sunset.",
     },
     description: {
       // Сбор — как в оферте ред. № 4 (п. 5.1.5): только иностранцы. У глэмпинга
       // и шале в описании ещё «с каждого гостя» — это старая формулировка.
-      ru: "Современный комфорт в традиционной юрте. Отдельная юрта с собственной террасой, видом на горы и прямым видом на закат. Рядом места для отдыха на открытом воздухе. Туристский сбор платят только иностранные гости — при заселении, отдельно от стоимости проживания.",
+      ru: "Традиционная юрта с современными удобствами. Стоит отдельно, у неё своя терраса с видом на горы и закат. Рядом — места для отдыха на открытом воздухе. Туристский сбор платят только иностранные гости — при заселении, отдельно от стоимости проживания.",
       uz: "An'anaviy yurtada zamonaviy qulaylik. Xususiy terrasali, toğ manzarali va quyoş botişi töğridan-töğri körinadigan alohida yurta. Yaqinida oçiq havoda dam oliş uçun joylar bor. Turistik yiğimni faqat çet ellik mehmonlar tölaydi — joylaşiş paytida, yaşaş narxidan alohida.",
       en: "Modern comfort in a traditional yurt. A standalone yurt with its own terrace, mountain views and a clear view of the sunset. Outdoor seating areas are right nearby. The tourist levy applies to foreign guests only and is paid at check-in, separately from the room rate.",
     },

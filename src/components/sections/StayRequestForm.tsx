@@ -50,7 +50,7 @@ const COPY: Record<Locale, Record<string, string>> = {
     phone: "Телефон",
     email: "Почта",
     comment: "Комментарий",
-    commentPh: "Пожелания: этаж, время заезда, дополнительное место",
+    commentPh: "Пожелания: время заезда, дополнительное место",
     send: "Отправить заявку",
     sending: "Отправляем…",
     done: "Заявка принята",

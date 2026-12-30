@@ -39,7 +39,7 @@ export function BookingDrawer({ locale, roomTitle, roomSlug, priceFrom }: Bookin
       : locale === "uz"
         ? `Nonuşta kiritilgan, ${stayRules.breakfast}`
         : `Breakfast included, ${stayRules.breakfast}`,
-    locale === "ru" ? "Подбор подходящих дат" : locale === "uz" ? "Mos sanalarni tanlaymiz" : "We help pick the dates",
+    locale === "ru" ? "Поможем выбрать даты" : locale === "uz" ? "Mos sanalarni tanlaymiz" : "We help pick the dates",
   ];
 
   /**

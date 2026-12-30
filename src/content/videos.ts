@@ -91,7 +91,7 @@ export const tubingVideos: VideoClip[] = [
     ratio: "9/16",
     title: { ru: "Домики на газоне", uz: "Maysazordagi uyçalar", en: "Cabins on the lawn" },
     caption: {
-      ru: "A-frame глэмпинг и дорожки между домиками",
+      ru: "Глэмпинг A-frame и дорожки между домиками",
       uz: "A-frame glemping va uyçalar orasidagi yölakçalar",
       en: "A-frame glamping and the paths between the cabins",
     },
@@ -152,7 +152,7 @@ export const extraTubingVideos: VideoClip[] = [
     ratio: "9/16",
     title: { ru: "На горке", uz: "Tepalikda", en: "On the hill" },
     caption: {
-      ru: "Как проходит спуск с точки зрения гостя",
+      ru: "Спуск глазами гостя",
       uz: "Tuşiş mehmon közi bilan qanday körinadi",
       en: "The run as a guest sees it",
     },
@@ -165,7 +165,7 @@ export const extraTubingVideos: VideoClip[] = [
     ratio: "9/16",
     title: { ru: "Трасса и подъём", uz: "Trassa va kötariliş", en: "The track and the lift" },
     caption: {
-      ru: "Подъём обратной тягой — наверх пешком идти не нужно",
+      ru: "Наверх тюбинг везёт подъёмник — идти пешком не нужно",
       uz: "Tros bilan yuqoriga kötariliş — yuqoriga piyoda çiqiş şart emas",
       en: "The powered lift — nobody walks back up",
     },

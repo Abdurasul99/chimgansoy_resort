@@ -49,11 +49,11 @@ export function bestDayIdx(daily: DayW[]): number {
 /* Activity suggestion */
 export function activity(code: number, temp: number, l: string): string {
   const a: { [k: string]: { ru: string; uz: string; en: string } } = {
-    topchan:  { ru: "отдыха на топчане",            uz: "topçanda dam oliş",        en: "topchan & kurpacha" },
-    hike:     { ru: "прогулок по горным тропам",    uz: "toğ söqmoqlarida sayr",       en: "mountain hikes" },
-    indoor:   { ru: "ужина в ресторане",             uz: "restoranda keçki ovqat",    en: "restaurant dinner" },
-    glamping: { ru: "наблюдения звёзд с глэмпинга", uz: "glempingdan yulduzlarni kuzatiş", en: "stargazing from glamping" },
-    bbq:      { ru: "барбекю на свежем воздухе",    uz: "oçiq havoda barbekyu",      en: "outdoor barbecue" },
+    topchan:  { ru: "посидеть на топчане",            uz: "topçanda dam oliş",        en: "topchan & kurpacha" },
+    hike:     { ru: "погулять по горным тропам",    uz: "toğ söqmoqlarida sayr",       en: "mountain hikes" },
+    indoor:   { ru: "поужинать в ресторане",             uz: "restoranda keçki ovqat",    en: "restaurant dinner" },
+    glamping: { ru: "посмотреть на звёзды с террасы", uz: "glempingdan yulduzlarni kuzatiş", en: "stargazing from glamping" },
+    bbq:      { ru: "пожарить шашлык на воздухе",    uz: "oçiq havoda barbekyu",      en: "outdoor barbecue" },
   };
   const pick =
     code === 0 && temp >= 22 ? "topchan" :

@@ -256,7 +256,7 @@ describe("контекст обращения — что именно спраш
       const result = await submitContact(makeFormData({ formType: "inquiry", name: "Samandar", phone: VALID_PHONE }));
 
       expect(result.ok).toBe(false);
-      expect(result.ok === false && result.error).toMatch(/о чём вопрос/i);
+      expect(result.ok === false && result.error).toMatch(/о чём ваш вопрос/i);
       expect(resendCalls).toHaveLength(0);
     });
 

@@ -243,7 +243,7 @@ function ReelCard({
 
       {/* The first card is the slide itself — marked so it reads as the point
           of the page rather than one clip among five. */}
-      {index === 0 && (
+      {index === 0 && clip.key.startsWith("tubing") && (
         <span className="absolute left-4 top-4 rounded-full bg-[var(--sun)] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--on-accent)]">
           {locale === "uz" ? "Trassa" : locale === "en" ? "The track" : "Трасса"}
         </span>

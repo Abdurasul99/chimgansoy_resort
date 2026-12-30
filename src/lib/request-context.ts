@@ -39,7 +39,7 @@ export function pageLabel(path: string): string {
     [/^\/bron/, "бронирование"],
     [/^\/contact/, "контакты"],
     [/^\/services\/buggy/, "багги"],
-    [/^\/services\/snezhok/, "электро-санки «Снежок»"],
+    [/^\/services\/snezhok/, "электросанки «Снежок»"],
     [/^\/services\/sanki/, "санки"],
     [/^\/services/, "услуги"],
     [/^\/place/, "окрестности"],

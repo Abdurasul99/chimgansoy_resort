@@ -65,7 +65,7 @@ export const restaurantCopy: Record<Locale, RestaurantCopy> = {
   ru: {
     navLabel: "Ресторан",
     eyebrow: "Ресторан в горах · 1700 м",
-    teaser: { title: "Меню и фото", text: "Блюда, порции и цены — и как выглядит ресторан" },
+    teaser: { title: "Меню и фото", text: "Блюда, порции, цены и фотографии ресторана" },
     hours: "Часы работы",
     hoursUnknown: "Часы работы уточняйте по телефону",
     openNow: "Открыто сейчас",

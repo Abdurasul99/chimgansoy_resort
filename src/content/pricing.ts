@@ -195,7 +195,7 @@ export const priceList: PriceItem[] = [
     key: "firewood",
     icon: "firewood",
     title: { ru: "Дрова", uz: "Ötin", en: "Firewood" },
-    subtitle: { ru: "1 пучок", uz: "1 dasta", en: "1 bundle" },
+    subtitle: { ru: "1 вязанка", uz: "1 dasta", en: "1 bundle" },
     weekday: 50_000,
     weekend: 50_000,
   },

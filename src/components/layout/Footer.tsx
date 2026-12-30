@@ -36,7 +36,7 @@ const SERVICES_LABEL = {
   en: "Services on the grounds",
 };
 const SERVICES_HINT = {
-  ru: "Аренда, активности и сервисы — цены и заявка",
+  ru: "Аренда и активности — цены и заявка",
   uz: "Ijara, faol dam oliş va xizmatlar — narxlar va ariza",
   en: "Rentals, activities and services — prices and requests",
 };

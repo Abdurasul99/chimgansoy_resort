@@ -152,11 +152,11 @@ describe("bestDayIdx", () => {
 describe("activity", () => {
   it("code=0 + temp≥22 → topchan", () => {
     expect(activity(0, 25, "en")).toBe("topchan & kurpacha");
-    expect(activity(0, 22, "ru")).toBe("отдыха на топчане");
+    expect(activity(0, 22, "ru")).toBe("посидеть на топчане");
   });
   it("code=0 + temp<22 → glamping/stargazing", () => {
     expect(activity(0, 15, "en")).toBe("stargazing from glamping");
-    expect(activity(0, 21, "ru")).toBe("наблюдения звёзд с глэмпинга");
+    expect(activity(0, 21, "ru")).toBe("посмотреть на звёзды с террасы");
   });
   it("code≤2 + temp≥16 → hike", () => {
     expect(activity(2, 20, "en")).toBe("mountain hikes");
@@ -164,19 +164,19 @@ describe("activity", () => {
   });
   it("code≤2 + temp<16 → bbq", () => {
     expect(activity(1, 10, "en")).toBe("outdoor barbecue");
-    expect(activity(2, 15, "ru")).toBe("барбекю на свежем воздухе");
+    expect(activity(2, 15, "ru")).toBe("пожарить шашлык на воздухе");
   });
   it("code=3 → bbq", () => {
     expect(activity(3, 20, "en")).toBe("outdoor barbecue");
-    expect(activity(3, 5, "ru")).toBe("барбекю на свежем воздухе");
+    expect(activity(3, 5, "ru")).toBe("пожарить шашлык на воздухе");
   });
   it("rainy/stormy code → indoor restaurant", () => {
     expect(activity(61, 20, "en")).toBe("restaurant dinner");
-    expect(activity(95, 30, "ru")).toBe("ужина в ресторане");
+    expect(activity(95, 30, "ru")).toBe("поужинать в ресторане");
     expect(activity(80, 10, "uz")).toBe("restoranda keçki ovqat");
   });
   it("falls back to ru for unknown locale", () => {
-    expect(activity(0, 25, "fr")).toBe("отдыха на топчане");
+    expect(activity(0, 25, "fr")).toBe("посидеть на топчане");
   });
 });
 

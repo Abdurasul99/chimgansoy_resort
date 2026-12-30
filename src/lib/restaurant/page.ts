@@ -29,14 +29,15 @@ export function openNow(settings: RestaurantSettings, now = Date.now()): boolean
 }
 
 const SUFFIX: Record<Locale, string> = {
-  ru: "меню и фото — ресторан в CHIMGAN DARBAZA",
+  ru: "меню и фото ресторана CHIMGAN DARBAZA",
   uz: "menyu va suratlar — CHIMGAN DARBAZA restorani",
   en: "menu and photos — restaurant at CHIMGAN DARBAZA",
 };
 
 export function restaurantSeo(settings: RestaurantSettings): PageSeo {
   const name = (l: Locale) => pickText(settings.name, l);
-  const desc = (l: Locale) => pickText(settings.tagline, l) + ". " + pickText(settings.about, l);
+  // «О ресторане» уже начинается с названия и места: подпись перед ним повторяла то же самое.
+  const desc = (l: Locale) => pickText(settings.about, l) || pickText(settings.tagline, l);
   return {
     title: {
       ru: `«${name("ru")}» — ${SUFFIX.ru}`,

@@ -86,7 +86,7 @@ export const resortImages = {
     localSrc: "/images/resort/rooms/aframe-room.jpg",
     position: "center",
     alt: {
-      ru: "Интерьер глэмпинга A-frame: кровать, панорамное окно с шторами и зона отдыха",
+      ru: "Интерьер глэмпинга A-frame: кровать, панорамное окно со шторами и зона отдыха",
       uz: "A-frame glemping içki körinişi: karavot, pardali panoramali deraza va dam oliş zonasi",
       en: "A-frame glamping interior: bed, curtained panoramic window and seating area",
     },
@@ -217,7 +217,7 @@ export const resortImages = {
     localSrc: "/images/resort/rooms/chalet-kitchen.jpg",
     position: "center",
     alt: {
-      ru: "Кухонная зона шале: холодильник, минибар и посуда",
+      ru: "Кухонная зона шале: холодильник, мини-бар и посуда",
       uz: "Şale oşxona zonasi: sovutgiç, minibar va idişlar",
       en: "Chalet kitchen area: fridge, minibar and crockery",
     },
@@ -1009,7 +1009,7 @@ export const resortImages = {
     localSrc: "/images/resort/winter-2026/snezhok.jpg",
     position: "70% center",
     alt: {
-      ru: "Гость на электро-санках «Снежок» перед домиками A-frame зимним вечером",
+      ru: "Гость на электросанках «Снежок» перед домиками A-frame зимним вечером",
       uz: "Mehmon qişki oqşomda A-frame uyçalari oldida «Snejok» elektr çanasida",
       en: "A guest on the “Snezhok” electric sled in front of the A-frame cabins on a winter evening",
     },
@@ -1019,7 +1019,7 @@ export const resortImages = {
     localSrc: "/images/resort/winter-2026/snezhok-card.jpg",
     position: "center",
     alt: {
-      ru: "Электро-санки «Снежок» с зажжённой фарой на снегу",
+      ru: "Электросанки «Снежок» с зажжённой фарой на снегу",
       uz: "Farasi yoqilgan «Snejok» elektr çanasi qorda",
       en: "The “Snezhok” electric sled on the snow with its headlight on",
     },
@@ -1188,7 +1188,7 @@ export const resortImages = {
     localSrc: "/images/resort/tubing-2026-08/tubes-canopy.jpg",
     position: "center",
     alt: {
-      ru: "Тюбинги под навесом на пункте выдачи",
+      ru: "Тюбинги под навесом в пункте выдачи",
       uz: "Tyubing beriladigan joyda soyabon ostidagi tyubinglar",
       en: "Tubes stacked under the canopy at the handout point",
     },

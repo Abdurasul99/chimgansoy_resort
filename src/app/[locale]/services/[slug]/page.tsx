@@ -72,8 +72,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     locale,
     {
       title: {
-        ru: `${text(service.title, "ru")} CHIMGAN DARBAZA`,
-        uz: `${text(service.title, "uz")} CHIMGAN DARBAZA`,
+        ru: `${text(service.title, "ru")} в Чимгане | CHIMGAN DARBAZA`,
+        uz: `${text(service.title, "uz")} | CHIMGAN DARBAZA`,
         en: `${text(service.title, "en")} at CHIMGAN DARBAZA`,
       },
       description: service.shortDescription,
