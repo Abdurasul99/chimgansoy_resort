@@ -31,7 +31,7 @@ export type Activity = {
 };
 
 const AFTER_BRIEFING: LocalizedString = {
-  ru: "Катание — после инструктажа оператора",
+  ru: "Кататься можно после инструктажа",
   uz: "Sayr — operator yöriqnomasidan keyin",
   en: "Rides start after the operator's briefing",
 };
@@ -44,7 +44,7 @@ export const activities: Activity[] = [
     title: { ru: "Багги для взрослых", uz: "Kattalar uçun baggi", en: "Buggy rides for adults" },
     short: { ru: "Багги", uz: "Baggi", en: "Buggy" },
     lead: {
-      ru: "Поездка на багги по снежной трассе под Чимганом. Перед выездом оператор проводит инструктаж.",
+      ru: "Катание на багги по снежной трассе у подножия Чимгана. Перед стартом оператор проводит инструктаж.",
       uz: "Çimyon etagidagi qorli trassada baggida sayr. Yurişdan oldin operator yöriqnoma beradi.",
       en: "A buggy ride on the snow track below Chimgan. The operator briefs you before you set off.",
     },
@@ -54,7 +54,7 @@ export const activities: Activity[] = [
       en: "You drive along a marked track on the resort grounds. The operator decides who may drive and how many people ride, looking at age, weight and the number of seats. Rides may be paused in a blizzard, on ice, in poor visibility and after dark.",
     },
     highlights: {
-      ru: ["Для взрослых", "Инструктаж перед каждым выездом", "Обозначенная снежная трасса", "Одна цена всю неделю"],
+      ru: ["Для взрослых", "Инструктаж перед каждым стартом", "Размеченная снежная трасса", "Одна цена всю неделю"],
       uz: ["Kattalar uçun", "Har bir yurişdan oldin yöriqnoma", "Belgilangan qorli trassa", "Butun hafta bir xil narx"],
       en: ["For adults", "A briefing before every ride", "A marked snow track", "One price all week"],
     },
@@ -68,7 +68,7 @@ export const activities: Activity[] = [
     title: { ru: "Электро-санки «Снежок»", uz: "«Snejok» elektr çanasi", en: "“Snezhok” electric sled" },
     short: { ru: "«Снежок»", uz: "«Snejok»", en: "“Snezhok”" },
     lead: {
-      ru: "Санки с электромотором: едут по снегу сами, вам остаётся рулить. Перед выездом — инструктаж оператора.",
+      ru: "Санки с электромотором: едут сами, вам остаётся только рулить. Перед стартом оператор проводит инструктаж.",
       uz: "Elektr motorli çana: qorda özi yuradi, sizga faqat boşqariş qoladi. Yurişdan oldin operator yöriqnoma beradi.",
       en: "A sled with an electric motor: it drives itself over the snow, you just steer. The operator briefs you first.",
     },
@@ -78,7 +78,7 @@ export const activities: Activity[] = [
       en: "“Snezhok” runs on a marked track on the resort grounds. The operator sets the age, weight and other limits on site. Rides may be paused in a blizzard, on ice, in poor visibility and after dark.",
     },
     highlights: {
-      ru: ["Электромотор", "Инструктаж перед каждым выездом", "Обозначенная снежная трасса", "Одна цена всю неделю"],
+      ru: ["Электромотор", "Инструктаж перед каждым стартом", "Размеченная снежная трасса", "Одна цена всю неделю"],
       uz: ["Elektr motor", "Har bir yurişdan oldin yöriqnoma", "Belgilangan qorli trassa", "Butun hafta bir xil narx"],
       en: ["Electric motor", "A briefing before every ride", "A marked snow track", "One price all week"],
     },
@@ -108,7 +108,7 @@ export const activities: Activity[] = [
     },
     bestFor: { ru: "Активности · для всей семьи", uz: "Faol dam oliş · butun oila uçun", en: "Activities · for the family" },
     priceNote: {
-      ru: "Катание — только на отведённом участке",
+      ru: "Кататься можно только на отведённом участке",
       uz: "Uçiş — faqat ajratilgan joyda",
       en: "Sledding is allowed only in the marked area",
     },

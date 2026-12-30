@@ -109,7 +109,7 @@ export type StayView = ReturnType<typeof stayViews>[number];
 /** Что входит в цену любого домика — под удобствами в карточке главы. */
 export function perkLine(locale: Locale): string {
   return {
-    ru: `Завтрак ${stayRules.breakfast} и спуск с тюбинг-горки — в цене`,
+    ru: `Завтрак ${stayRules.breakfast} и спуск с тюбинг-горки входят в цену`,
     uz: `Nonuşta ${stayRules.breakfast} va tyubing tepaligidan uçiş — narxda`,
     en: `Breakfast ${stayRules.breakfast} and a tubing ride are included`,
   }[locale];
